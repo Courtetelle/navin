@@ -23,8 +23,12 @@ export interface VoyageCard {
   title: string;
   /** Company or office. */
   org: string;
-  /** Contract or policy number. */
+  /** Contract or policy number, shown above its documents. */
   ref: string;
+  /** File reference (« Référence de dossier »). */
+  dossier: string;
+  /** Validity date of the contract (YYYY-MM-DD), above its documents. */
+  valid: string;
   adresse: string;
   tel: string;
   mail: string;
@@ -35,6 +39,48 @@ export interface VoyageCard {
   notes: string;
   persons: VoyagePerson[];
 }
+
+/** A question or an observation, and its answer. */
+export interface VoyageQuestion {
+  id: string;
+  /** Where it was asked: `loueur`, `courtiers` or `boat`. */
+  chapter: string;
+  question: string;
+  answer: string;
+  /** When it was written (ISO), set on its own. */
+  at: string;
+}
+
+/** An itinerary project. */
+export interface VoyagePlan {
+  id: string;
+  name: string;
+  /** Characteristics: start, end, stops, boat… */
+  specs: string;
+  /** Distance (NM), as typed. */
+  distance: string;
+  /** Duration, as typed. */
+  duration: string;
+  /** Day by day. */
+  days: string;
+  /** Comments and appreciations. */
+  comments: string;
+  /** Points of attention. */
+  attention: string;
+}
+
+/** The text fields of an itinerary project, in their order. */
+export const PLAN_FIELDS: ReadonlyArray<
+  readonly [key: Exclude<keyof VoyagePlan, 'id'>, label: string, area: boolean]
+> = [
+  ['name', 'Nom du projet', false],
+  ['distance', 'Distance (NM)', false],
+  ['duration', 'Durée', false],
+  ['specs', 'Spécifications : départ, arrivée, escales, bateau…', true],
+  ['days', 'Planning des journées', true],
+  ['comments', 'Commentaires, appréciations', true],
+  ['attention', 'Points d’attention', true],
+];
 
 /** A category of the contracts (Agence, Loueur, Assurances…). */
 export interface VoyageCategory {
@@ -73,6 +119,29 @@ export interface Voyages {
   crew: VoyageCrewLine[];
   categories: VoyageCategory[];
   docs: VoyageDoc[];
+  /**
+   * Ids of the documents deleted, so that another device does not bring
+   * them back (Corban, 29/11).
+   * @default undefined
+   */
+  docsGone?: string[];
+  /**
+   * Tiles frozen with their box in the ✔ mode: out of the menu, their data
+   * kept (Corban, 29/11).
+   * @default undefined
+   */
+  frozen?: string[];
+  /**
+   * Questions and observations of this cruise to its charter company, its
+   * boat or its broker, each with its answer (Corban, 29/11).
+   * @default undefined
+   */
+  questions?: VoyageQuestion[];
+  /**
+   * Itinerary projects (Corban, 29/11).
+   * @default undefined
+   */
+  plans?: VoyagePlan[];
   /** Photo id of the medallion of the cruise (base photos), if any. */
   photo?: string;
   /** The crew of the cruise: a saved crew of data › Équipages (its id). */
@@ -95,17 +164,31 @@ export const VOYAGE_ROLES: readonly string[] = [
   'Équipier',
 ];
 
+/** The fields shown at the head of the documents of a contract (Corban, 29/11). */
+export const DOC_HEAD_FIELDS: ReadonlySet<string> = new Set(['ref', 'valid']);
+
 /** The fields of a contract, in the order shown: key, label, link kind. */
 export const CARD_FIELDS: ReadonlyArray<
   readonly [
     key:
-      'org' | 'ref' | 'adresse' | 'tel' | 'urgence' | 'mail' | 'web' | 'notes',
+      | 'org'
+      | 'dossier'
+      | 'ref'
+      | 'valid'
+      | 'adresse'
+      | 'tel'
+      | 'urgence'
+      | 'mail'
+      | 'web'
+      | 'notes',
     label: string,
-    kind: 'text' | 'tel' | 'mail' | 'web' | 'area',
+    kind: 'text' | 'tel' | 'mail' | 'web' | 'area' | 'date',
   ]
 > = [
   ['org', 'Société', 'text'],
+  ['dossier', 'Référence de dossier', 'text'],
   ['ref', 'N° de contrat ou de police', 'text'],
+  ['valid', 'Date de validité', 'date'],
   ['adresse', 'Adresse', 'text'],
   ['tel', 'Téléphone', 'tel'],
   ['urgence', 'Urgence, assistance 24 h / 24', 'tel'],
@@ -131,12 +214,33 @@ export const INFO_FIELDS: ReadonlyArray<
   ['duH', 'Heure de départ', 'time'],
   ['au', 'Au', 'date'],
   ['auH', 'Heure d’arrivée', 'time'],
-  ['vhfMarina', 'Canal VHF de la marina', 'text'],
+  ['vhfMarina', 'Canal VHF de la capitainerie / marina', 'text'],
   ['telMarina', 'Téléphone de la capitainerie / marina', 'tel'],
+  ['gardeNom', 'Prénom et Nom du Garde-port', 'text'],
+  ['gardeTel', 'Téléphone du Garde-port', 'tel'],
   ['webMarina', 'Site internet', 'url'],
   ['coastStation', 'Station côtière radio', 'text'],
   ['meteo', 'Observations / Remarques', 'area'],
 ];
+
+/** Shown at sea only: no VHF nor coast station on a lake (Corban, 29/11). */
+const SEA_INFO = new Set(['vhfMarina', 'coastStation']);
+/** Shown on a lake only. */
+const LAKE_INFO = new Set(['gardeNom', 'gardeTel']);
+/** Kept, no longer shown: the berth is on the boat sheet (Corban, 29/11). */
+const HIDDEN_INFO = new Set(['quai']);
+
+/**
+ * The fields of « Port d’attache » shown for a cruise (sea) or an outing
+ * (lake).
+ * @param lake - A lake outing.
+ * @returns Its fields.
+ */
+export function infoFieldsOf(lake: boolean | undefined): typeof INFO_FIELDS {
+  return INFO_FIELDS.filter(
+    ([key]) => !HIDDEN_INFO.has(key) && !(lake ? SEA_INFO : LAKE_INFO).has(key),
+  );
+}
 
 /** Fields of the cruise kept to itself: not given to its navigations. */
 const OWN_INFO = new Set(['meteo']);
@@ -167,6 +271,8 @@ export function emptyCard(id: string, title: string): VoyageCard {
     title,
     org: '',
     ref: '',
+    dossier: '',
+    valid: '',
     adresse: '',
     tel: '',
     mail: '',
@@ -198,7 +304,7 @@ export const SEA_CONTRACT_KINDS: readonly ContractKind[] = [
   { id: 'courtiers', icon: '🤝', name: 'Courtier (broker)' },
   { id: 'loueur', icon: '⛵', name: 'Compagnie de location (charter)' },
   { id: 'annulation', icon: '🛡', name: 'Assurance annulation' },
-  { id: 'caution', icon: '🔐', name: 'Protection de caution' },
+  { id: 'caution', icon: '🔐', name: 'Assurance protection de caution' },
 ];
 
 /** The owner of the boat, for a lake outing (instead of the companies). */
@@ -358,6 +464,14 @@ function cleanCard(raw: Record<string, unknown>): VoyageCard | null {
   return card;
 }
 
+function texts(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter(
+        (item): item is string => typeof item === 'string' && item !== '',
+      )
+    : [];
+}
+
 /**
  * Read stored or received content; anything malformed is dropped.
  * @param raw - Untrusted value.
@@ -416,6 +530,40 @@ export function cleanVoyages(raw: unknown): Voyages | null {
     const kept = text(value[key]);
     if (kept) out[key] = kept;
   }
+  const gone = texts(value.docsGone);
+  if (gone.length > 0) {
+    out.docsGone = gone;
+    out.docs = out.docs.filter((doc) => !gone.includes(doc.id));
+  }
+  const frozen = texts(value.frozen);
+  if (frozen.length > 0) out.frozen = frozen;
+  const questions = list(value.questions)
+    .map((item) => ({
+      id: text(item.id),
+      chapter: text(item.chapter),
+      question: text(item.question),
+      answer: text(item.answer),
+      at: text(item.at),
+    }))
+    .filter((item) => item.id && item.chapter);
+  if (questions.length > 0) out.questions = questions;
+  const plans = list(value.plans)
+    .map((item) => {
+      const plan: VoyagePlan = {
+        id: text(item.id),
+        name: '',
+        specs: '',
+        distance: '',
+        duration: '',
+        days: '',
+        comments: '',
+        attention: '',
+      };
+      for (const [key] of PLAN_FIELDS) plan[key] = text(item[key]);
+      return plan;
+    })
+    .filter((plan) => plan.id);
+  if (plans.length > 0) out.plans = plans;
   return out;
 }
 
@@ -533,11 +681,18 @@ export function mergedVoyages<Content extends Voyages>(
 ): Content {
   const newer = (received.mod || '') > (kept.mod || '') ? received : kept;
   const older = newer === received ? kept : received;
-  const docs = [...newer.docs];
+  // A document deleted on either side stays deleted.
+  const gone = [
+    ...new Set([...(kept.docsGone ?? []), ...(received.docsGone ?? [])]),
+  ];
+  const docs = newer.docs.filter((doc) => !gone.includes(doc.id));
   for (const doc of older.docs) {
+    if (gone.includes(doc.id)) continue;
     if (!docs.some((item) => item.id === doc.id)) docs.push(doc);
   }
-  return { ...newer, docs };
+  return gone.length > 0
+    ? { ...newer, docs, docsGone: gone }
+    : { ...newer, docs };
 }
 
 /** The sections a cruise can hold; more will come. */
@@ -760,12 +915,42 @@ export function blankVoyage(
     categories: contractCategories([], newId),
     id,
     num,
-    name: `${num} ${lake ? 'Nouvelle sortie' : 'Nouvelle croisière'} ${now.getFullYear()}`,
+    name: lake
+      ? lakeOutingName(list, now)
+      : `${num} Nouvelle croisière ${now.getFullYear()}`,
     created: now.toISOString(),
     sections: ALL_SECTIONS.filter((key) => sections.includes(key)),
     mod: now.toISOString(),
     ...(lake ? { lake: true } : {}),
   };
+}
+
+const pad2 = (value: number) => String(value).padStart(2, '0');
+
+/**
+ * The name of a new lake outing (Corban, 29/11): « L 26.11.27·01_Sortie »,
+ * its date (year, month, day) then its number in the year, from 01 each
+ * year, after the outings of that year.
+ * @param list - The cruises and outings kept.
+ * @param now - Its date.
+ * @returns The name, its text after « _ » to change.
+ */
+export function lakeOutingName(list: readonly Voyage[], now: Date): string {
+  const year = now.getFullYear();
+  const yy = pad2(year % 100);
+  let last = 0;
+  for (const voyage of list) {
+    if (!voyage.lake) continue;
+    const said = /^L (?<yy>\d\d)\.\d\d\.\d\d·(?<n>\d+)/u.exec(voyage.name);
+    if (said?.groups?.yy === yy) {
+      last = Math.max(last, Number(said.groups.n));
+    }
+  }
+  const sameYear = list.filter(
+    (voyage) => voyage.lake && new Date(voyage.created).getFullYear() === year,
+  ).length;
+  const next = Math.max(last, sameYear) + 1;
+  return `L ${yy}.${pad2(now.getMonth() + 1)}.${pad2(now.getDate())}·${pad2(next)}_Sortie`;
 }
 
 /**
@@ -838,6 +1023,11 @@ export function voyageNavInfo(
         .join(', ');
       lines.push(`${name || who} : ${person.tel.trim()}`);
     }
+  }
+  const keeper = voyage.info.gardeTel?.trim();
+  if (keeper) {
+    const name = voyage.info.gardeNom?.trim();
+    lines.push(`Garde-port${name ? ` ${name}` : ''} : ${keeper}`);
   }
   if (lines.length > 0) out.base = lines.join('\n');
   return out;

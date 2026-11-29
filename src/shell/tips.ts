@@ -10,7 +10,7 @@ export const tipFocus = signal<string | null>(null);
 const TIPS: ReadonlyArray<readonly [string | null, string]> = [
   [
     'tracker',
-    'NavIn : touchez plusieurs fois pour faire défiler ses choix (Météo, PréP, Téléphone ou VHF ; la trace a son propre bouton START) · appui long sur un choix : il se lance · toucher ailleurs : retour à NavIn · appui long sur le logo : change la zone de navigation',
+    'NavIn : touchez plusieurs fois pour faire défiler ses choix (Météo, Téléphone ou VHF ; la trace a son propre bouton START) · appui long sur un choix : il se lance · toucher ailleurs : retour à NavIn · appui long sur le logo : change la zone de navigation',
   ],
   [
     'more',
@@ -34,8 +34,8 @@ const TIPS: ReadonlyArray<readonly [string | null, string]> = [
 /** The same buttons on the landscape tablet, where they work otherwise. */
 const WIDE_TIPS: Readonly<Record<string, string>> = {
   tracker:
-    'NavIn : un toucher déroule PréP et Téléphone ou VHF (data et Paramétrages : sous Météo en paysage, sinon leur languette) · son logo montre la zone · appui long : Atlantique, Méditerranée ou Lacs',
-  gear: 'Curseurs : les réglages (dans la rangée de NavIn)',
+    'NavIn : un toucher ramène la carte (Téléphone ou VHF : sous Météo sur la tablette couchée, sinon NavIn le déroule ; data et Paramétrages : sous Météo en paysage, sinon leur languette) · son logo montre la zone · appui long : Atlantique, Méditerranée ou Lacs',
+  gear: 'Curseurs : les réglages de l’écran, en haut · appui long : mode nuit ou mode jour',
 };
 
 function wide(): boolean {

@@ -5,11 +5,17 @@ import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { FoldSection } from '../../components/shared/FoldSection.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
+import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { ShareButton } from '../../components/shared/ShareButton.tsx';
 import { usePhotoUrl } from '../../features/onwater/index.ts';
 import { NoVoyage } from '../../features/voyages/NoVoyage.tsx';
 import { DocImport, DocList } from '../../features/voyages/VoyageDocs.tsx';
+import { WhatsAppLogo } from '../../features/voyages/WhatsAppLogo.tsx';
+import {
+  pickCrewMedal,
+  removeCrewPicture,
+} from '../../features/voyages/crewPhotos.ts';
 import { useChapterEdit } from '../../features/voyages/useChapterEdit.tsx';
 import {
   chooseVoyageCrewSet,
@@ -28,6 +34,7 @@ import {
   voyageWord,
   voyageWordCap,
 } from '../../features/voyages/voyageWords.ts';
+import { whatsappHref } from '../../features/voyages/whatsapp.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
 import { roleLabel } from '../../model/crewFields.ts';
@@ -41,6 +48,12 @@ import {
   state,
   toast,
 } from '../../state/index.ts';
+
+function CrewMedal({ photo }: { photo: string }) {
+  const url = usePhotoUrl(photo);
+  if (!url) return null;
+  return <img className="voy-medal" alt="" data-crewmedal={photo} src={url} />;
+}
 
 function GroupPhoto({ photo, caption }: { photo: string; caption?: string }) {
   const url = usePhotoUrl(photo);
@@ -73,6 +86,7 @@ export function VoyageCrewPage() {
   }, []);
   if (!id) return <NoVoyage />;
   const photo = chosen?.photo as string | undefined;
+  const medal = chosen?.medal as string | undefined;
   // Without a crew, the list is shown at once; once chosen, the pencil
   // changes it.
   return (
@@ -96,9 +110,35 @@ export function VoyageCrewPage() {
         {`👥 Équipage · ${lines.length}`}
       </PageTitle>
       {chosen ? (
-        <h2 className="sub-h" data-voycrewset={chosen.id}>
+        <h2 className="sub-h voy-title" data-voycrewset={chosen.id}>
+          {medal ? <CrewMedal photo={medal} /> : null}
           {crewSetName(chosen)}
         </h2>
+      ) : null}
+      {chosen && editing ? (
+        <ButtonRow className="row c2">
+          <Button
+            className="btn big"
+            data-crewmedal="pick"
+            onClick={() => {
+              buzz();
+              pickCrewMedal(chosen.id, medal);
+            }}
+          >
+            {tr(medal ? '📷 Changer le médaillon' : '📷 + médaillon')}
+            <small>{tr('une photo ronde, comme pour les croisières')}</small>
+          </Button>
+          {medal ? (
+            <HoldDeleteButton
+              className="btn big danger"
+              data-crewmedal="del"
+              onClick={buzz}
+              onDelete={() => removeCrewPicture(sets, chosen.id, 'medal')}
+            >
+              {tr('🗑 Retirer le médaillon')}
+            </HoldDeleteButton>
+          ) : null}
+        </ButtonRow>
       ) : null}
       {photo ? (
         <GroupPhoto
@@ -106,10 +146,22 @@ export function VoyageCrewPage() {
           caption={chosen?.photoCap as string | undefined}
         />
       ) : null}
+      {photo && chosen && editing ? (
+        <ButtonRow>
+          <HoldDeleteButton
+            className="btn big danger"
+            data-crewphoto="del"
+            onClick={buzz}
+            onDelete={() => removeCrewPicture(sets, chosen.id, 'photo')}
+          >
+            {tr('🗑 Supprimer la photo de groupe')}
+          </HoldDeleteButton>
+        </ButtonRow>
+      ) : null}
       {lines.map((line, index) => {
         const member = members.find((item) => item.id === line.memberId);
         const tel = memberField(member, 'tel');
-        const mail = memberField(member, 'email');
+        const whatsapp = tel ? whatsappHref(tel) : null;
         return (
           <div
             key={line.memberId}
@@ -129,9 +181,16 @@ export function VoyageCrewPage() {
                   📞 {tel}
                 </a>
               ) : null}
-              {mail ? (
-                <a className="voy-link" href={`mailto:${mail}`}>
-                  ✉️ {mail}
+              {whatsapp ? (
+                <a
+                  className="voy-link voy-wa"
+                  href={whatsapp}
+                  target="_blank"
+                  rel="noopener"
+                  data-voywa={tel}
+                  aria-label={tr('Appel WhatsApp')}
+                >
+                  <WhatsAppLogo /> WhatsApp
                 </a>
               ) : null}
             </div>

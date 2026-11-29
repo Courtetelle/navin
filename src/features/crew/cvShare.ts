@@ -2,7 +2,12 @@ import { createElement } from 'react';
 
 import type { ShareFormat } from '../../components/shared/shareFormat.ts';
 import type { MemberCv } from '../../model/memberCv.ts';
-import { cvFacts, cvTrips } from '../../model/memberCv.ts';
+import {
+  cvBoatName,
+  cvCharterText,
+  cvFacts,
+  cvTrips,
+} from '../../model/memberCv.ts';
 import type { Member } from '../../model/types.ts';
 import { deliver, memberName, toast } from '../../state/index.ts';
 import { sheetPng } from '../boats/index.ts';
@@ -133,10 +138,11 @@ function cvSections(
             trip.when ?? '',
             [
               trip.boat,
+              cvBoatName(trip),
               trip.boatType,
               trip.role,
               trip.route,
-              trip.charter ? `Compagnie Charter : ${trip.charter}` : '',
+              cvCharterText(trip),
               trip.duration,
               nmShown(trip.nm),
             ]
@@ -150,7 +156,13 @@ function cvSections(
   if (certs.length > 0) {
     sections.push({
       title: 'Brevets, certificats et formations',
-      rows: certs.map((cert) => [cert.when ?? '', cert.label ?? ''] as const),
+      rows: certs.map(
+        (cert) =>
+          [
+            cert.when ? `Délivré le : ${cert.when}` : '',
+            cert.label ?? '',
+          ] as const,
+      ),
     });
   }
   sections.push({ title: '', rows: [['', footLine(cv)]] });

@@ -226,6 +226,19 @@ function putBack(kind: TrashKind, content: unknown): void {
 }
 
 /**
+ * Delete records of the Poubelle for good, at once.
+ * @param keys - Their `kind:id`.
+ * @returns When done.
+ */
+export async function purgeTrash(keys: readonly string[]): Promise<void> {
+  const gone = new Set(keys);
+  save(trashLines.peek().filter((line) => !gone.has(line.key)));
+  /* eslint-disable no-await-in-loop -- one IndexedDB delete at a time */
+  for (const key of keys) await dropPhoto(`${TRASH_PREFIX}${key}`);
+  /* eslint-enable no-await-in-loop */
+}
+
+/**
  * Forget the records kept more than 30 days, and free the photos of the bin.
  * @param now - Current time.
  * @returns When done.

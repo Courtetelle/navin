@@ -74,7 +74,7 @@ export const LEMAN_RULES: ReadonlyArray<readonly [string, readonly string[]]> =
         'Porter secours aux personnes en danger si cela ne met pas son propre bateau en danger (ONI art. 12).',
         'S’il y a des blessés, des morts ou des disparus, avertir la police sans délai : 117 en Suisse, 112 partout. Pour une ambulance, 144. Pour l’hélicoptère, Rega 1414.',
         'En cas de dégâts matériels, prévenir le lésé dès que possible et rester disponible pour le constat (ONI art. 12).',
-        'Savannah : noter l’incident dans la fiche du jour. Pour la franchise de CHF 500, voir Bateau et croisière › Règlement.',
+        'Savannah : noter l’incident dans la fiche du jour. Pour la franchise de CHF 500, voir la sortie active › Contrat.',
       ],
     ],
     [

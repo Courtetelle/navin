@@ -80,6 +80,14 @@ function subscribeTablet(changed: () => void): () => void {
 }
 
 /**
+ * Whether the screen is the tablet sideways, now.
+ * @returns `true` on such a screen.
+ */
+export function tabletSideways(): boolean {
+  return tabletList()?.matches ?? false;
+}
+
+/**
  * Whether the screen is the tablet sideways, following rotations.
  * @returns `true` on such a screen.
  */

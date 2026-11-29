@@ -212,6 +212,10 @@ export async function shareVoyageDocs(
 export function removeVoyageDoc(id: string): void {
   updateVoyages((voyages) => {
     voyages.docs = voyages.docs.filter((doc) => doc.id !== id);
+    voyages.docsGone = [
+      ...(voyages.docsGone ?? []).filter((item) => item !== id),
+      id,
+    ];
   });
   void delPhoto(id);
 }
