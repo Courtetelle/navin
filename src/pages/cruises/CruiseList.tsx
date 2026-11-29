@@ -3,6 +3,7 @@ import { useSignals } from '@preact/signals-react/runtime';
 import { Button } from '../../components/shared/Button.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
 import { SwipeRow } from '../../features/prep/index.ts';
+import { openActiveVoyage } from '../../features/voyages/openActive.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
 import { fmtShortDate } from '../../lib/format.ts';
@@ -80,7 +81,7 @@ export function CruiseList({ mode, lines }: CruiseListProps) {
             name={name}
             onDelete={removeCruise}
             onView={() => {
-              if (current) go('info');
+              if (current) openActiveVoyage();
               else open(id);
             }}
           >
@@ -100,7 +101,7 @@ export function CruiseList({ mode, lines }: CruiseListProps) {
                     data-act="info"
                     onClick={() => {
                       buzz();
-                      go('info');
+                      openActiveVoyage();
                     }}
                   >
                     {tr('Modifier')}

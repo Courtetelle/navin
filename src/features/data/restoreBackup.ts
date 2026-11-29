@@ -35,6 +35,7 @@ import {
 import { getPhoto, putPhoto } from '../../storage/photos.ts';
 import { store } from '../../storage/store.ts';
 import { mergeRoutings } from '../map/routingState.ts';
+import { mergePhoneBook } from '../safety/phoneBook.ts';
 
 import { mergeCruise } from './mergeCruise.ts';
 
@@ -109,6 +110,7 @@ export interface BackupFile {
   /** @default undefined */
   traceNames?: unknown;
   traceVoyages?: unknown;
+  phoneBook?: unknown;
   /** @default undefined */
   keyBook?: unknown;
   /** @default undefined */
@@ -235,6 +237,7 @@ export async function restoreBackup(file: BackupFile): Promise<RestoreResult> {
   }
   mergeTraceNames(file.traceNames);
   mergeTraceVoyages(file.traceVoyages);
+  mergePhoneBook(file.phoneBook);
   mergeKeyBook(file.keyBook);
   mergeSiteLinks(file.siteLinks);
   restoreRecords(file);
@@ -273,6 +276,7 @@ export function mergeSynced(file: BackupFile, tracked?: string): void {
   }
   mergeTraceNames(file.traceNames);
   mergeTraceVoyages(file.traceVoyages);
+  mergePhoneBook(file.phoneBook);
   mergeSiteLinks(file.siteLinks);
   restoreRecords(file);
   // Saving a merged cruise marks it current: the open one stays so.

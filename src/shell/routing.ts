@@ -69,6 +69,7 @@ const COMMON_TABS: Record<string, string> = {
   vrecs: 'more',
   vinfo: 'more',
   vboat: 'more',
+  vplans: 'more',
 };
 
 /**
@@ -166,6 +167,8 @@ const VOYAGE_VIEWS = new Set([
   'vrecords',
   'vinfo',
   'vboat',
+  'vplans',
+  'vrecs',
 ]);
 
 const DATA_BACK_VIEWS = new Set([
@@ -206,7 +209,6 @@ const DATA_BACK_VIEWS = new Set([
 export function backFallback(current: string): string {
   if (DATA_BACK_VIEWS.has(current)) return 'more';
   if (current === 'beaufort' || current === 'douglas') return 'lists';
-  if (current === 'vrecs') return 'vrecords';
   if (VOYAGE_VIEWS.has(current)) return 'voyage';
   if (current === 'voyage') {
     return lakeOpen?.() ? 'sorties' : 'voyages';

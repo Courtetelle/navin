@@ -14,6 +14,8 @@ import type {
 import {
   CV_BOAT_TYPES,
   CV_ROLES,
+  cvBoatName,
+  cvCharterText,
   cvFacts,
   cvFilled,
   cvNmText,
@@ -116,10 +118,11 @@ function CvReading({ cv }: { cv: MemberCv }) {
                   <b>{trip.when}</b>{' '}
                   {[
                     trip.boat,
+                    cvBoatName(trip),
                     trip.boatType,
                     trip.role,
                     trip.route,
-                    trip.charter ? `Compagnie Charter : ${trip.charter}` : '',
+                    cvCharterText(trip),
                     trip.duration,
                   ]
                     .filter(Boolean)
@@ -142,7 +145,7 @@ function CvReading({ cv }: { cv: MemberCv }) {
             {cv.certs.map((cert) => (
               <li key={cert.id}>
                 {cert.label}
-                {cert.when ? <b> · {cert.when}</b> : null}
+                {cert.when ? <b> · Délivré le : {cert.when}</b> : null}
               </li>
             ))}
           </ul>
@@ -259,6 +262,12 @@ function CvEditor({ cv, save }: EditProps) {
               onChange={(boat) => setTrip(trip.id, { boat })}
             />
             <CvText
+              label="Nom du bateau"
+              placeholder="ex. Inspiration"
+              value={trip.boatName}
+              onChange={(boatName) => setTrip(trip.id, { boatName })}
+            />
+            <CvText
               label="Type de bateau"
               list="cvTypes"
               value={trip.boatType}
@@ -278,8 +287,14 @@ function CvEditor({ cv, save }: EditProps) {
             />
             <CvText
               wide
-              label="Compagnie Charter"
-              placeholder="ex. Dream Yacht, Sunsail"
+              label={
+                trip.waters === 'lac'
+                  ? 'Propriétaire (pas dans le CV)'
+                  : 'Compagnie de location Charter'
+              }
+              placeholder={
+                trip.waters === 'lac' ? '' : 'ex. Dream Yacht, Sunsail'
+              }
               value={trip.charter}
               onChange={(charter) => setTrip(trip.id, { charter })}
             />
@@ -319,7 +334,7 @@ function CvEditor({ cv, save }: EditProps) {
               onChange={(label) => setCert(cert.id, { label })}
             />
             <CvText
-              label="Année"
+              label="Délivré le :"
               value={cert.when}
               onChange={(when) => setCert(cert.id, { when })}
             />

@@ -2,8 +2,10 @@ import { radioDesc } from '../lib/boatDescription.ts';
 import {
   callsignClean,
   callsignNote,
+  callsignSpoken,
   mmsiClean,
   mmsiNote,
+  mmsiSpoken,
 } from '../lib/radioId.ts';
 
 import { BOAT_DATA_FIELDS } from './boatDataFields.ts';
@@ -22,6 +24,7 @@ export const RADIO_ID_FIELDS: readonly FieldDefinition[] = [
     placeholder: 'ex. 269 123 456',
     clean: mmsiClean,
     note: mmsiNote,
+    spoken: mmsiSpoken,
   },
   {
     key: 'callsign',
@@ -32,6 +35,7 @@ export const RADIO_ID_FIELDS: readonly FieldDefinition[] = [
     placeholder: 'ex. HBY1234',
     clean: callsignClean,
     note: callsignNote,
+    spoken: callsignSpoken,
   },
 ];
 

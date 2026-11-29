@@ -27,6 +27,7 @@ import {
   alertLog,
   eraseAlerts,
   eraseAlertsBetween,
+  state,
   toast,
 } from '../../state/index.ts';
 
@@ -40,26 +41,33 @@ import {
 export function AlertsPage() {
   useSignals();
   const tr = useTr();
-  const alerts = latestFirst(alertLog.value);
+  // From a cruise or outing › Journaux: only its alerts (Corban, 29/11).
+  const arg: unknown = state.view.viewArg.value;
+  const mine = typeof arg === 'string' && arg ? arg : null;
+  const alerts = latestFirst(
+    mine
+      ? alertLog.value.filter((alert) => alert.voyage === mine)
+      : alertLog.value,
+  );
   const [open, setOpen] = useState<string | null>(null);
   return (
     <>
       <PageBack
-        label="◀ data"
-        data-go="more"
+        label={mine ? '◀ Journaux' : '◀ data'}
+        data-go={mine ? 'vrecords' : 'more'}
         onClick={() => {
           buzz();
-          go('more');
+          go(mine ? 'vrecords' : 'more');
         }}
       >
-        {tr('◀ data')}
+        {tr(mine ? '◀ Journaux' : '◀ data')}
       </PageBack>
       <PageTitle
         helps={[
           'Toutes les alertes données par NavIn, avec ou sans croisière ouverte : vent, orage, feux d’avis des lacs, profondeur. Toucher une alerte la montre en entier ; la glisser vers la gauche : 📤 Partager, 🗑 Effacer (appui long).',
         ]}
       >
-        🔔 Journal des alertes
+        {mine ? '🔔 Journal des alertes' : '🔔 Tous les journaux des alertes'}
       </PageTitle>
       {alerts.length === 0 ? (
         <HelpText>Aucune alerte pour l’instant.</HelpText>
@@ -75,7 +83,7 @@ export function AlertsPage() {
           ))}
         </div>
       )}
-      {alerts.length > 0 ? (
+      {alerts.length > 0 && !mine ? (
         <>
           <ListPublishRow kind="alerts" />
           <EraseBetween />

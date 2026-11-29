@@ -22,6 +22,7 @@ import {
   freeRecords,
   voyageRecords,
 } from '../../features/voyages/voyageRecords.ts';
+import { voyageBack } from '../../features/voyages/voyageWords.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
 import { PageBack } from '../../shell/navbar/PageBack.tsx';
@@ -160,14 +161,14 @@ export function VoyageRecordListPage() {
   const { editing, validate } = useChapterEdit(undefined, mine.length === 0);
   const back = (
     <PageBack
-      label="◀ Enregistrements"
-      data-go="vrecords"
+      label={voyageBack()}
+      data-go="voyage"
       onClick={() => {
         buzz();
-        go('vrecords');
+        go('voyage');
       }}
     >
-      {tr('◀ Enregistrements')}
+      {tr(voyageBack())}
     </PageBack>
   );
   if (!voyage.id) {

@@ -129,6 +129,12 @@ export interface FieldDefinition extends FieldLayout {
    */
   note?: (value: string) => string;
   /**
+   * The value as it is said on the radio, on its own line under it (e.g. an
+   * MMSI in English words by groups of three).
+   * @default undefined
+   */
+  spoken?: (value: string) => string;
+  /**
    * Taken from the boat sheet: shown, never typed here.
    * @default false
    */

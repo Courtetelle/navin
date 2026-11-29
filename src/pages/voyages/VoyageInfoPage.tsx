@@ -9,7 +9,7 @@ import { voyageBack, voyageWord } from '../../features/voyages/voyageWords.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { showsUtc } from '../../lib/clockMode.ts';
 import { buzz } from '../../lib/dom.ts';
-import { INFO_FIELDS } from '../../model/voyages.ts';
+import { infoFieldsOf } from '../../model/voyages.ts';
 import { PageBack } from '../../shell/navbar/PageBack.tsx';
 import { go } from '../../shell/router.ts';
 import {
@@ -38,14 +38,15 @@ export function VoyageInfoPage() {
   useSignals();
   const tr = useTr();
   const voyage = state.data.voyages.value;
-  const empty = !INFO_FIELDS.some(([key]) => voyage.info[key]?.trim());
+  const fields = infoFieldsOf(voyage.lake);
+  const empty = !fields.some(([key]) => voyage.info[key]?.trim());
   // A cruise still empty opens on its fields, for the first entry.
   const { editing, validate } = useChapterEdit(
     () => syncVoyageNavigations(voyage.id),
     empty,
   );
   if (!voyage.id) return <NoVoyage />;
-  const filled = INFO_FIELDS.filter(
+  const filled = fields.filter(
     ([key, , kind]) => kind !== 'time' && voyage.info[key]?.trim(),
   );
   return (
@@ -70,7 +71,7 @@ export function VoyageInfoPage() {
       </PageTitle>
       {editing ? (
         <div className="cgrid voy-info">
-          {INFO_FIELDS.map(([key, label, kind]) => (
+          {fields.map(([key, label, kind]) => (
             <div
               key={key}
               className={`cf voy-${key} ${kind === 'date' || kind === 'time' ? '' : 'wide'}`}

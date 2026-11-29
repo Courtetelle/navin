@@ -18,6 +18,8 @@ export interface AlertRecord {
   text: string;
   /** The cruise open then, by name. */
   cruise?: string;
+  /** The cruise or outing active then, by id (its journal, Corban 29/11). */
+  voyage?: string;
 }
 
 /** The kinds in their order, with their name and sign. */

@@ -219,7 +219,7 @@ function alertsTile(): MoreTile {
   const count = alertLog.value.length;
   return {
     key: 'alerts',
-    title: '🔔 Journal des alertes',
+    title: '🔔 Tous les journaux des alertes',
     sub: count
       ? `${count} alerte${count > 1 ? 's' : ''} : vent, orage, feux d’avis, profondeur`
       : 'vent, orage, feux d’avis, profondeur',
@@ -227,7 +227,11 @@ function alertsTile(): MoreTile {
 }
 
 function sosLogsTile(): MoreTile {
-  return { key: 'soslogs', title: '🆘 Journal SOS', sub: sosLogsCount() };
+  return {
+    key: 'soslogs',
+    title: '🆘 Tous les journaux SOS',
+    sub: sosLogsCount(),
+  };
 }
 
 function peopleTile(count: number): MoreTile {

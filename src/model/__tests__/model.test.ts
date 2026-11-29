@@ -131,8 +131,6 @@ test('section definitions keep the legacy keys', () => {
     'boat',
     'waters',
     'model',
-    'hullType',
-    'ceCategory',
     'year',
     'pas',
     'loaFt',
@@ -157,22 +155,27 @@ test('section definitions keep the legacy keys', () => {
     'waterCap',
     'waterCap2',
     'waterCap3',
+    'berth',
+    'berthPlace',
     'builder',
     'architect',
     'hin',
+    'category',
+    'ceCategory',
     'ceId',
     'flag',
     'homePort',
     'flagNo',
     'reg',
-    'category',
     'lhull',
     'lwl',
     'displ',
     'keelWeight',
+    'keelType',
     'anchor',
     'anchorKg',
     'rig',
+    'hullType',
     'rigging',
     'sails',
     'engine',
@@ -216,7 +219,7 @@ test('boat sheet: custom fields, aliases and sub-label', () => {
     (section) => section.title === 'Informations',
   );
   const keys = information?.fields.map((field) => field.key) ?? [];
-  expect(keys.slice(0, 2)).toStrictEqual(['x_c2', 'builder']);
+  expect(keys.slice(0, 2)).toStrictEqual(['x_c2', 'berth']);
   expect(keys[keys.indexOf('homePort') + 1]).toBe('x_c1');
   expect(keys.at(-1)).toBe('x_c3');
   expect(information?.fields.find((field) => field.key === 'reg')?.label).toBe(

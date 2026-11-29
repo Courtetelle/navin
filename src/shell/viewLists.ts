@@ -51,6 +51,7 @@ export const VIEW_NAMES = [
   'vboat',
   'voyage',
   'voyages',
+  'vplans',
   'vrecords',
   'vrecs',
   'weather',
@@ -116,4 +117,5 @@ export const NO_CRUISE_VIEWS: readonly string[] = [
   'vrecs',
   'vinfo',
   'vboat',
+  'vplans',
 ];
