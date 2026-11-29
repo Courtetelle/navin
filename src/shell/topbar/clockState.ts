@@ -9,13 +9,8 @@ import { utcClock } from '../../lib/clockMode.ts';
 import { pad } from '../../lib/format.ts';
 import { placeTimeText } from '../../lib/placeZone.ts';
 import { sunTimes } from '../../lib/sun.ts';
-import {
-  lastKnownPos,
-  navZone,
-  sailedSea,
-  state,
-  toast,
-} from '../../state/index.ts';
+import { lastKnownPos, navZone, state, toast } from '../../state/index.ts';
+import { store } from '../../storage/store.ts';
 import { setBodyClass } from '../bodyClass.ts';
 
 /** What the top bar clock shows since the last tick. */
@@ -40,10 +35,14 @@ export const clockFace = signal<ClockFace>({
   tick: 0,
 });
 
-/** The time chosen by a tap (`true` zone time), until the zone changes. */
-let chosen: boolean | null = null;
-/** The zone of the last tick: lake, Atlantique or Méditerranée, GPS or chosen. */
-let lastZone: string | null = null;
+/** Where the last choice of the clock is kept (`true` legal time). */
+const CHOSEN_KEY = 'ldb.clockLocal';
+
+/** The time chosen by a tap (`true` legal time), kept from one opening to the next. */
+function chosenTime(): boolean | null {
+  const kept = store.get<unknown>(CHOSEN_KEY, null);
+  return typeof kept === 'boolean' ? kept : null;
+}
 let sunTimer: ReturnType<typeof setInterval> | undefined;
 
 /** Sunrise and sunset shown four times each, in turn. */
@@ -54,9 +53,9 @@ const SUN_STEP_MS = 2000;
 const GPS_FRESH_MS = 120_000;
 
 /**
- * Inland waters show the zone time, the sea UTC; a tap switches and the
- * choice stays until the zone changes (any change: lake, Atlantique,
- * Méditerranée, GPS), which brings back the time of the new zone. Every time
+ * A tap switches UTC / legal time, and the choice is kept, from one opening
+ * of the app to the next and whatever the water; before any choice, the
+ * lakes show the legal time and the sea UTC. Every time
  * of day in the app follows it ({@link utcClock}, body class `utc-times`).
  * Also sets the body classes `zone-lac` and `zone-auto`.
  * @param now - Current time (ms).
@@ -69,12 +68,9 @@ export function tickClock(now = Date.now()): void {
   } catch {
     inland = false;
   }
-  const zone = zoneKey(inland);
-  if (zone !== lastZone) {
-    lastZone = zone;
-    chosen = null;
-  }
-  const local = chosen ?? inland;
+  // The last choice (Corban 26/11), whatever the water; before any, the
+  // lakes in legal time and the sea in UTC.
+  const local = chosenTime() ?? inland;
   const date = new Date(now);
   const time = clockText(date, local, sunPlace(now));
   batch(() => {
@@ -88,23 +84,6 @@ export function tickClock(now = Date.now()): void {
 }
 
 /**
- * The zone the clock follows: chosen with NavIn or GPS, and which water.
- * @param inland - On a lake.
- * @returns A key that changes with the zone.
- */
-function zoneKey(inland: boolean): string {
-  let water = 'lac';
-  if (!inland) {
-    try {
-      water = sailedSea();
-    } catch {
-      water = 'mer';
-    }
-  }
-  return `${state.view.zoneSimV.value}|${water}`;
-}
-
-/**
  * A tap on the clock switches UTC / zone time, and the clock keeps it.
  */
 export function toggleClock(): void {
@@ -113,7 +92,7 @@ export function toggleClock(): void {
     tickClock();
     return;
   }
-  chosen = !clockFace.value.local;
+  store.set(CHOSEN_KEY, !clockFace.value.local);
   tickClock();
 }
 

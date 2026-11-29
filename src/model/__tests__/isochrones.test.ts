@@ -52,6 +52,19 @@ function tide(_lat: number, _lon: number, ms: number): Sea {
   };
 }
 
+/** A time after the departure. */
+function at(minutes: number): number {
+  return DEPART + minutes * 60_000;
+}
+
+/** A gust of 20 minutes, then a wind that stays. */
+function gustThenWind(_lat: number, _lon: number, ms: number): Wind {
+  return {
+    twd: 0,
+    tws: (ms >= at(30) && ms < at(50)) || ms >= at(90) ? 12 : 2,
+  };
+}
+
 type Done = Extract<RoutingResult, { kind: 'done' }>;
 
 function done(result: RoutingResult): Done {
@@ -105,6 +118,16 @@ describe('routeIsochrones', () => {
     expect(iso.sailMin).toBe(0);
     expect(iso.steps.every((step) => step.mode === 'motor')).toBe(true);
     expect(hours(iso)).toBeCloseTo(1, 1);
+  });
+
+  it('raises the sails again only when the wind holds 30 minutes', () => {
+    const to = destination(START, 90, 12);
+    const iso = done(
+      routeIsochrones({ ...ask(to, null), windAt: gustThenWind }),
+    );
+    const sailing = iso.steps.filter((step) => step.mode === 'sail');
+    expect(sailing.length).toBeGreaterThan(0);
+    expect(sailing.every((step) => step.ms >= at(90))).toBe(true);
   });
 
   it('keeps out of the land when it knows the water', () => {

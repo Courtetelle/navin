@@ -8,9 +8,11 @@ import type {
 } from 'leaflet';
 
 import { buzz } from '../../lib/dom.ts';
+import type { LatLon } from '../../lib/geo.ts';
 import { bearing, destination, distNM } from '../../lib/geo.ts';
-import { state } from '../../state/index.ts';
+import { state, toast } from '../../state/index.ts';
 
+import { escapeHtml } from './escapeHtml.ts';
 import { leaflet } from './leaflet.ts';
 import { openRulerEditor } from './rulerEditor.ts';
 import { rulerText } from './rulerText.ts';
@@ -87,49 +89,241 @@ function endIcon(onBoat: boolean, arrow: number | null) {
   });
 }
 
+/** A finger held this long on the label: the measure in several segments. */
+const LONG_MS = 600;
+
+/**
+ * Where the label goes: the middle of the part of the line seen on the
+ * screen (the whole line when it is all seen).
+ * @param points - The line, screen pixels.
+ * @param width - Width of the map, pixels.
+ * @param height - Height of the map, pixels.
+ * @returns The point, or `null` when no part is seen.
+ */
+export function seenMiddle(
+  points: ReadonlyArray<{ x: number; y: number }>,
+  width: number,
+  height: number,
+): { x: number; y: number } | null {
+  const pieces: Array<[{ x: number; y: number }, { x: number; y: number }]> =
+    [];
+  for (let rank = 1; rank < points.length; rank++) {
+    const piece = clip(
+      points[rank - 1] as { x: number; y: number },
+      points[rank] as { x: number; y: number },
+      width,
+      height,
+    );
+    if (piece) pieces.push(piece);
+  }
+  let total = 0;
+  for (const [a, b] of pieces) total += Math.hypot(b.x - a.x, b.y - a.y);
+  if (pieces.length === 0) return null;
+  let left = total / 2;
+  for (const [a, b] of pieces) {
+    const length = Math.hypot(b.x - a.x, b.y - a.y);
+    if (left <= length || length === 0) {
+      const share = length === 0 ? 0 : left / length;
+      return { x: a.x + (b.x - a.x) * share, y: a.y + (b.y - a.y) * share };
+    }
+    left -= length;
+  }
+  const last = pieces.at(-1) as [
+    { x: number; y: number },
+    { x: number; y: number },
+  ];
+  return last[1];
+}
+
+/** A segment cut to the screen (Liang–Barsky), `null` when outside. */
+function clip(
+  a: { x: number; y: number },
+  b: { x: number; y: number },
+  width: number,
+  height: number,
+): [{ x: number; y: number }, { x: number; y: number }] | null {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  let low = 0;
+  let high = 1;
+  const sides: Array<[number, number]> = [
+    [-dx, a.x],
+    [dx, width - a.x],
+    [-dy, a.y],
+    [dy, height - a.y],
+  ];
+  for (const [p, q] of sides) {
+    if (p === 0) {
+      if (q < 0) return null;
+      continue;
+    }
+    const r = q / p;
+    if (p < 0) low = Math.max(low, r);
+    else high = Math.min(high, r);
+    if (low > high) return null;
+  }
+  return [
+    { x: a.x + dx * low, y: a.y + dy * low },
+    { x: a.x + dx * high, y: a.y + dy * high },
+  ];
+}
+
+/**
+ * The text of a measure in several segments: each one, then the total and
+ * the course from the first point to the last.
+ * @param points - The points, in order.
+ * @returns The lines.
+ */
+export function multiText(points: readonly LatLon[]): string[] {
+  const lines: string[] = [];
+  let total = 0;
+  for (let rank = 1; rank < points.length; rank++) {
+    const a = points[rank - 1] as LatLon;
+    const b = points[rank] as LatLon;
+    total += distNM(a, b);
+    lines.push(`${rank}. ${rulerText(a, b)}`);
+  }
+  const first = points[0];
+  const last = points.at(-1);
+  if (first && last) {
+    const course = String(Math.round(bearing(first, last)) % 360).padStart(
+      3,
+      '0',
+    );
+    lines.push(
+      `Total ${total.toFixed(total < 10 ? 2 : 1).replace('.', ',')} NM · cap ${course}° du départ à l’arrivée`,
+    );
+  }
+  return lines;
+}
+
+/** The dividers measure several segments (a tap on the map adds a point). */
+export const rulerMulti = signal(false);
+
 /**
  * Dividers on a map: a button shows two points joined by a line; each point
  * moves with one finger. The point touched last is an arrow, and the label
  * gives the distance and the course from the other point towards it. A point
- * dropped near the boat sticks to it and follows it.
+ * dropped near the boat sticks to it and follows it; while a track is
+ * recorded, the dividers start on the boat. A long press on the label
+ * measures several segments: each tap on the map adds a point, the label
+ * gives each segment, the total and the course from the first to the last.
  * @param map - Leaflet map.
  */
 export function addRulerControl(map: LeafletMap): void {
   const L = leaflet();
-  let ends: [End, End] | null = null;
-  /** Rank of the arrow, the point the course leads to. */
+  let ends: End[] | null = null;
+  /** Rank of the arrow, the point the course leads to (two points). */
   let target = 1;
+  let multi = false;
   let line: Polyline | null = null;
   let label: Marker | null = null;
   let stopFollow: (() => void) | null = null;
 
+  /** The points in the order of the course, the arrow last. */
+  const ordered = (): End[] => {
+    if (!ends) return [];
+    if (multi || ends.length !== 2) return ends;
+    return target === 1 ? ends : [ends[1] as End, ends[0] as End];
+  };
+
+  /** The label at the middle of the part of the line seen. */
+  const placeLabel = () => {
+    if (!label) return;
+    const points = ordered().map((end) =>
+      map.latLngToContainerPoint(end.marker.getLatLng()),
+    );
+    const size = map.getSize();
+    const middle = seenMiddle(points, size.x, size.y);
+    if (middle) {
+      label.setLatLng(map.containerPointToLatLng([middle.x, middle.y]));
+    }
+  };
+
   const redraw = () => {
     if (!ends || !line || !label) return;
-    const from = ends[1 - target]?.marker.getLatLng();
-    const to = ends[target]?.marker.getLatLng();
-    if (!from || !to) return;
-    line.setLatLngs([from, to]);
-    label.setLatLng(L.latLng((from.lat + to.lat) / 2, (from.lng + to.lng) / 2));
-    const text = rulerText(
-      { lat: from.lat, lon: from.lng },
-      { lat: to.lat, lon: to.lng },
-    );
+    const order = ordered();
+    const at = order.map((end) => end.marker.getLatLng());
+    if (at.length < 2) return;
+    line.setLatLngs(at);
+    const places = at.map((point) => ({ lat: point.lat, lon: point.lng }));
+    const text = multi
+      ? multiText(places)
+          .map((one) => escapeHtml(one))
+          .join('<br>')
+      : rulerText(places[0] as LatLon, places[1] as LatLon);
     label.setIcon(
       L.divIcon({
-        className: 'ruler-label',
+        className: multi ? 'ruler-label ruler-multi' : 'ruler-label',
         html: `<span>${text}</span>`,
         iconSize: [0, 0],
       }),
     );
-    const a = map.latLngToContainerPoint(from);
-    const b = map.latLngToContainerPoint(to);
+    bindLabel();
+    placeLabel();
+    const a = map.latLngToContainerPoint(at.at(-2) as LatLng);
+    const b = map.latLngToContainerPoint(at.at(-1) as LatLng);
     const screenAngle = (Math.atan2(b.x - a.x, a.y - b.y) * 180) / Math.PI;
+    const arrow = order.at(-1);
     for (const [rank, end] of ends.entries()) {
       end.marker.setIcon(
-        endIcon(end.onBoat, rank === target ? screenAngle : null),
+        endIcon(end.onBoat, end === arrow ? screenAngle : null),
       );
       bindDrag(end, rank);
     }
+  };
+
+  /** A finger held on the label: one measure in several segments, or back. */
+  const bindLabel = () => {
+    const element = label?.getElement();
+    if (!element || element.dataset.ruler === '1') return;
+    element.dataset.ruler = '1';
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const cancel = () => clearTimeout(timer);
+    element.addEventListener('pointerdown', () => {
+      cancel();
+      timer = setTimeout(() => {
+        longAt = Date.now();
+        toggleMulti();
+      }, LONG_MS);
+    });
+    element.addEventListener('pointerup', cancel);
+    element.addEventListener('pointercancel', cancel);
+    element.addEventListener('pointerleave', cancel);
+  };
+
+  /** When the last long press on the label ended (its click is not a tap). */
+  let longAt = 0;
+
+  const toggleMulti = () => {
+    if (!ends) return;
+    buzz();
+    if (multi) {
+      // Back to two points: the first and the last.
+      const order = ordered();
+      for (const end of order.slice(1, -1)) end.marker.remove();
+      ends = [order[0] as End, order.at(-1) as End];
+      target = 1;
+      multi = false;
+      rulerMulti.value = false;
+      toast('Compas : deux points');
+    } else {
+      ends = ordered();
+      multi = true;
+      rulerMulti.value = true;
+      toast(
+        'Mesure en plusieurs segments : touchez la carte pour ajouter un point · appui long sur l’étiquette : revenir à deux points',
+      );
+    }
+    redraw();
+  };
+
+  /** A tap on the map, measuring several segments: one more point. */
+  const addPoint = (event: { latlng: LatLng }) => {
+    if (!multi || !ends) return;
+    buzz();
+    ends.push(makeEnd(event.latlng, false));
+    redraw();
   };
 
   /** A finger on a point moves it; the map stays still meanwhile. */
@@ -144,7 +338,7 @@ export function addRulerControl(map: LeafletMap): void {
       element.setPointerCapture(event.pointerId);
       map.dragging.disable();
       end.onBoat = false;
-      target = rank;
+      if (!multi) target = rank;
       const box = map.getContainer().getBoundingClientRect();
       const move = (next: PointerEvent) => {
         next.preventDefault();
@@ -189,11 +383,11 @@ export function addRulerControl(map: LeafletMap): void {
     return { marker, onBoat };
   };
 
-  /** A touch on the label: type the course and the distance of the arrow. */
-  /** The two points as the course reads: from the other point to the arrow. */
+  /** The last segment as the course reads: from the point before to the arrow. */
   const course = () => {
-    const from = ends?.[1 - target]?.marker.getLatLng();
-    const arrow = ends?.[target];
+    const order = ordered();
+    const from = order.at(-2)?.marker.getLatLng();
+    const arrow = order.at(-1);
     const to = arrow?.marker.getLatLng();
     if (!from || !to || !arrow) return null;
     return {
@@ -204,7 +398,9 @@ export function addRulerControl(map: LeafletMap): void {
     };
   };
 
+  /** A touch on the label: type the course and the distance of the arrow. */
   const editCourse = () => {
+    if (Date.now() - longAt < 800) return;
     const shown = course();
     if (!shown) return;
     buzz();
@@ -234,14 +430,26 @@ export function addRulerControl(map: LeafletMap): void {
     rulerOn.value = true;
     button?.classList.add('on');
     flipLaid = () => {
-      target = 1 - target;
+      if (multi && ends) ends.reverse();
+      else target = 1 - target;
       redraw();
     };
     const boat = boatLatLng();
-    // Towards a point: from the boat wherever it is; otherwise from the boat
-    // when it is on screen.
+    // While a track is recorded, from the boat (Corban 29/11); towards a
+    // point, from the boat wherever it is; otherwise from the boat when it
+    // is on screen.
+    const recording = state.view.tracking.peek();
     const boatSeen =
-      boat !== null && (to !== undefined || map.getBounds().contains(boat));
+      boat !== null &&
+      (to !== undefined || recording || map.getBounds().contains(boat));
+    if (
+      boat &&
+      recording &&
+      to === undefined &&
+      !map.getBounds().contains(boat)
+    ) {
+      map.panTo(boat, { animate: false });
+    }
     const first = boatSeen ? boat : map.getCenter();
     const size = map.getSize();
     const second =
@@ -262,9 +470,12 @@ export function addRulerControl(map: LeafletMap): void {
     }).addTo(map);
     label.on('click', () => editCourse());
     target = 1;
+    multi = false;
     ends = [makeEnd(first, boatSeen), makeEnd(second, false)];
     redraw();
     map.on('rotate zoomend', redraw);
+    map.on('move', placeLabel);
+    map.on('click', addPoint);
     // The boat marker moves with every GPS position, recorded or not.
     const timer = setInterval(() => {
       const here = boatLatLng();
@@ -290,12 +501,16 @@ export function addRulerControl(map: LeafletMap): void {
     stopFollow?.();
     stopFollow = null;
     map.off('rotate zoomend', redraw);
+    map.off('move', placeLabel);
+    map.off('click', addPoint);
     for (const end of ends ?? []) end.marker.remove();
     line?.remove();
     label?.remove();
     ends = null;
     line = null;
     label = null;
+    multi = false;
+    rulerMulti.value = false;
   };
 
   const control = new L.Control({ position: 'topleft' }) as Control;

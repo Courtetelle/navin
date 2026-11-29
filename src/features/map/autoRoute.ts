@@ -9,9 +9,11 @@ import { bendLegs, cellMetres } from './waterRoute.ts';
 export interface AutoOptions {
   /** Least distance to the shore, metres. */
   marginM: number;
+  /** ✓ Terminer rounds the land first. @default true */
+  aroundOnDone: boolean;
 }
 
-const DEFAULTS: AutoOptions = { marginM: 200 };
+const DEFAULTS: AutoOptions = { marginM: 200, aroundOnDone: true };
 
 /** Room around the route, in nautical miles, for the way round. */
 const PAD_NM = 3;
@@ -29,6 +31,10 @@ export function autoOptions(): AutoOptions {
       typeof kept.marginM === 'number' && Number.isFinite(kept.marginM)
         ? kept.marginM
         : DEFAULTS.marginM,
+    aroundOnDone:
+      typeof kept.aroundOnDone === 'boolean'
+        ? kept.aroundOnDone
+        : DEFAULTS.aroundOnDone,
   };
 }
 

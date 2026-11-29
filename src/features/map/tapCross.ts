@@ -21,7 +21,7 @@ import { leaflet } from './leaflet.ts';
 import { marksRedraw } from './marksDraw.ts';
 import { bearingText, relativeHtml } from './relativeText.ts';
 import { routeEditing } from './routeMode.ts';
-import { rulerToPoint } from './rulerTool.ts';
+import { rulerMulti, rulerToPoint } from './rulerTool.ts';
 import { shoreNoteAt } from './shoreBands.ts';
 import { setFollow, tracker } from './trackerState.ts';
 import { areaNotesAt } from './vectorLayers.ts';
@@ -92,8 +92,9 @@ export function crossAttach(map: LeafletMap): void {
   };
   map.on('click', (event: LeafletMouseEvent) => {
     if (Date.now() - longAt < AFTER_LONG_MS) return;
-    // A route being drawn takes the taps for its points.
-    if (routeEditing.peek()) return;
+    // A route being drawn, or the dividers measuring several segments,
+    // take the taps for their points.
+    if (routeEditing.peek() || rulerMulti.peek()) return;
     if (cross) {
       remove();
       return;

@@ -192,6 +192,29 @@ function motorHere(
   return best.kn < ask.motorBelow;
 }
 
+/** The sails go up again only if they hold this long, minutes. */
+const SAILS_HOLD_MIN = 30;
+
+/**
+ * Under motor, the sails go up again only when the wind forecast lets them
+ * make way above the motor threshold for at least {@link SAILS_HOLD_MIN}
+ * minutes (Corban 26/11), not for a gust.
+ */
+function sailsHold(
+  ask: RoutingAsk,
+  node: Node,
+  ms: number,
+  sea: Sea,
+  toTarget: number,
+): boolean {
+  for (let minutes = 10; minutes <= SAILS_HOLD_MIN; minutes += 10) {
+    const later = ask.windAt(node.lat, node.lon, ms + minutes * 60_000);
+    if (!later) return true;
+    if (motorHere(ask, later, sea, toTarget)) return false;
+  }
+  return true;
+}
+
 /** The boat changes side under sail: a tack or a gybe. */
 function turned(before: Node, doing: Doing, wind: Wind): boolean {
   const was = before.doing;
@@ -365,7 +388,10 @@ function routeLeg(
       const dy = goal.y - node.y;
       const left = Math.hypot(dx, dy);
       const toTarget = course(dx, dy);
-      const motor = motorHere(ask, wind, sea, toTarget);
+      const motor =
+        motorHere(ask, wind, sea, toTarget) ||
+        (node.doing?.motor === true &&
+          !sailsHold(ask, node, ms, sea, toTarget));
       // Straight to the point, up into the current, from a few steps away.
       let speed = speedAt(ask, wind, sea, toTarget, motor);
       let crab = crabInto(toTarget, speed.kn, sea);

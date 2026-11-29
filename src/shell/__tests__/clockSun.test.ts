@@ -3,6 +3,8 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { placeTimeText } from '../../lib/placeZone.ts';
 import { sunTimes } from '../../lib/sun.ts';
 import { state, updateSettings } from '../../state/index.ts';
+import { createMemoryStorage } from '../../storage/memoryStorage.ts';
+import { setStorageBackend, store } from '../../storage/store.ts';
 import {
   clockFace,
   endSunTimes,
@@ -82,8 +84,9 @@ test('another screen brings the time back', () => {
   expect(clockFace.value.sun).toBeUndefined();
 });
 
-test('a tap switches UTC / legal time and stays; a change of zone brings back the time of the zone', () => {
+test('a tap switches UTC / legal time, kept whatever the water and the next opening', () => {
   vi.useFakeTimers({ now: NOW });
+  setStorageBackend(createMemoryStorage({}));
   state.view.zoneSimV.value = 'mer';
   tickClock();
   expect(clockFace.value.local).toBe(false);
@@ -92,42 +95,26 @@ test('a tap switches UTC / legal time and stays; a change of zone brings back th
   vi.advanceTimersByTime(60_000);
   tickClock();
   expect(clockFace.value.local).toBe(true);
-  toggleClock();
-  expect(clockFace.value.local).toBe(false);
-  toggleClock();
+  // Another water, another sea: the choice stays.
   state.view.zoneSimV.value = 'lac';
   tickClock();
-  expect(clockFace.value.local).toBe(true);
-  toggleClock();
-  expect(clockFace.value.local).toBe(false);
-  state.view.zoneSimV.value = 'mer';
-  tickClock();
-  expect(clockFace.value.local).toBe(false);
-  state.view.zoneSimV.value = 'lac';
-  tickClock();
-  expect(clockFace.value.local).toBe(true);
-  state.view.zoneSimV.value = '';
-});
-
-test('from the Atlantique in legal time to the Méditerranée, the clock starts again in UTC', () => {
-  vi.useFakeTimers({ now: NOW });
-  state.view.zoneSimV.value = 'mer';
-  updateSettings((draft) => {
-    draft.seaBasin = 'atl';
-  });
-  tickClock();
-  toggleClock();
   expect(clockFace.value.local).toBe(true);
   updateSettings((draft) => {
     draft.seaBasin = 'med';
   });
+  state.view.zoneSimV.value = 'mer';
   tickClock();
-  expect(clockFace.value.local).toBe(false);
+  expect(clockFace.value.local).toBe(true);
   toggleClock();
-  updateSettings((draft) => {
-    draft.seaBasin = 'atl';
-  });
+  expect(clockFace.value.local).toBe(false);
+  // Kept on the device: the next opening shows UTC again.
+  expect(store.get('ldb.clockLocal', null)).toBe(false);
+  state.view.zoneSimV.value = 'lac';
   tickClock();
   expect(clockFace.value.local).toBe(false);
+  store.set('ldb.clockLocal', null);
+  tickClock();
+  expect(clockFace.value.local).toBe(true);
   state.view.zoneSimV.value = '';
+  setStorageBackend(undefined);
 });

@@ -89,23 +89,42 @@ function Choice<T extends string>({
   onPick: (key: T) => void;
 }) {
   const tr = useTr();
+  const chosen = choices.some((choice) => choice.key === value);
+  // Once chosen, only the choice shows: touched, the others unroll.
+  const [open, setOpen] = useState(!chosen);
+  const shown =
+    open || !chosen ? choices : choices.filter(({ key }) => key === value);
   return (
-    <div className="rtg-choice" id={id} role="group" aria-label={tr(label)}>
+    <div
+      className={`rtg-choice${open || !chosen ? '' : ' rtg-rolled'}`}
+      id={id}
+      role="group"
+      aria-label={tr(label)}
+    >
       <span className="rtg-choice-title">{tr(label)}</span>
-      <ButtonRow className="row c2">
-        {choices.map(({ key, text }) => (
+      <ButtonRow className={shown.length > 1 ? 'row c2' : 'row'}>
+        {shown.map(({ key, text }) => (
           <Button
             key={key}
             type="button"
             className={key === value ? 'btn on' : 'btn'}
             aria-pressed={key === value}
+            aria-expanded={key === value ? open : undefined}
             data-choice={key}
             onClick={() => {
               buzz();
+              if (key === value && !open) {
+                setOpen(true);
+                return;
+              }
               onPick(key);
+              setOpen(false);
             }}
           >
             {tr(text)}
+            {key === value && !open && shown.length < choices.length
+              ? ' ▾'
+              : ''}
           </Button>
         ))}
       </ButtonRow>
@@ -236,17 +255,17 @@ export function RoutingPanel() {
           id="rtgMotorAssist"
           label="Le moteur"
           choices={[
-            { key: 'replace', text: 'remplace les voiles' },
+            { key: 'replace', text: 'remplace les voiles (voiles affalées)' },
             {
               key: 'assist',
-              text: 'appuie les voiles (voiles + moteur)',
+              text: 'appuie les voiles (la meilleure des deux vitesses)',
             },
           ]}
           value={prefs.motorAssist ? 'assist' : 'replace'}
           onPick={(key) => change({ motorAssist: key === 'assist' })}
         />
         <label>
-          {tr('Vitesse au moteur (nd)')}
+          {tr('Vitesse moyenne au moteur à considérer (nd)')}
           <input
             type="number"
             id="rtgMotorKn"

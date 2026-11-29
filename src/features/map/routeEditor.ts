@@ -1,23 +1,15 @@
 import type { LatLng, Map as LeafletMap, Marker, Polyline } from 'leaflet';
 
 import { buzz } from '../../lib/dom.ts';
-import {
-  fmtDur,
-  fmtTime,
-  fr,
-  fromLocalInput,
-  toLocalInput,
-} from '../../lib/format.ts';
+import { fr } from '../../lib/format.ts';
 import { distNM } from '../../lib/geo.ts';
 import type { NavRoute, RoutePoint } from '../../model/routes.ts';
 import {
   DEFAULT_ROUTE_SPEED,
   midpoint,
   pointName,
-  routeDuration,
   routeLegs,
   routeNm,
-  routeTimes,
 } from '../../model/routes.ts';
 import { setBodyClass } from '../../shell/bodyClass.ts';
 import { go } from '../../shell/router.ts';
@@ -30,14 +22,26 @@ import {
 } from '../../state/index.ts';
 
 import type { AutoAnswer } from './autoRoute.ts';
-import { aroundLand, autoOptions, saveAutoOptions } from './autoRoute.ts';
+import { aroundLand, autoOptions } from './autoRoute.ts';
 import { escapeHtml } from './escapeHtml.ts';
 import { setGoto } from './goto.ts';
 import { leaflet } from './leaflet.ts';
 import { routeEditing } from './routeMode.ts';
-import { readNumber } from './rulerEditor.ts';
 import { endsLongPress } from './tapCross.ts';
 import { setFollow, tracker } from './trackerState.ts';
+
+/** The panel of the route on the map: what it is, then its buttons. */
+const PANEL_HTML = `
+  <div class="rp-sum"></div>
+  <div class="rp-hint"></div>
+  <div class="rp-btns">
+    <button type="button" class="btn" data-rp="undo">↶ Annuler</button>
+    <button type="button" class="btn danger" data-rp="drop" hidden></button>
+    <button type="button" class="btn" data-rp="goto">🎯 Go to</button>
+    <button type="button" class="btn" data-rp="list">🧭 Planification d’itinéraire</button>
+    <button type="button" class="btn primary" data-rp="done">✓ Terminer</button>
+  </div>
+  <div class="rp-msg" hidden></div>`;
 
 /** A finger held this long on a point, without moving, deletes it. */
 const HOLD_MS = 700;
@@ -74,7 +78,7 @@ export function editRoute(id: string | null): void {
 /**
  * The text of a route at a glance.
  * @param route - Points and speed.
- * @returns For example « 4 points · 12,4 NM · 1 h 55 à 6,5 nd ».
+ * @returns For example « 4 points · 12,4 NM ».
  */
 export function routeSummary(
   route: Pick<NavRoute, 'points' | 'speed'>,
@@ -82,10 +86,7 @@ export function routeSummary(
   const count = route.points.length;
   const parts = [`${count} point${count > 1 ? 's' : ''}`];
   if (count > 1) {
-    parts.push(
-      `${fr(routeNm(route.points), 1)} NM`,
-      `${fmtDur(routeDuration(route))} à ${fr(route.speed, 1)} nd`,
-    );
+    parts.push(`${fr(routeNm(route.points), 1)} NM`);
   }
   return parts.join(' · ');
 }
@@ -141,6 +142,8 @@ export function addRouteControl(map: LeafletMap): void {
   let depart: string | null = null;
   let how: NavRoute['how'] = 'manual';
   let busy = false;
+  /** The way round the land was done on the points as they are. */
+  let rounded = false;
   let selected: number | null = null;
   let line: Polyline | null = null;
   let dots: Marker[] = [];
@@ -150,6 +153,7 @@ export function addRouteControl(map: LeafletMap): void {
   const isOpen = () => line !== null;
 
   const save = () => {
+    rounded = false;
     if (!route && points.length < 2) return;
     route = saveRoute({
       ...route,
@@ -208,21 +212,14 @@ export function addRouteControl(map: LeafletMap): void {
     globalThis.addEventListener('pointercancel', up);
   };
 
-  const times = () => routeTimes({ points, speed, depart });
-
-  const dotIcon = (index: number, at: number[] | null) => {
+  const dotIcon = (index: number) => {
     const classes = ['route-pt'];
     if (index === 0) classes.push('route-first');
     if (index === points.length - 1 && index > 0) classes.push('route-last');
     if (index === selected) classes.push('route-sel');
-    const time = at?.[index];
-    const tag =
-      time === undefined
-        ? ''
-        : `<span class="route-time">${fmtTime(new Date(time))}</span>`;
     return L.divIcon({
       className: classes.join(' '),
-      html: `<span class="route-n">${index + 1}</span>${tag}`,
+      html: `<span class="route-n">${index + 1}</span>`,
       iconSize: [30, 30],
       iconAnchor: [15, 15],
     });
@@ -345,13 +342,12 @@ export function addRouteControl(map: LeafletMap): void {
 
   const drawDots = () => {
     for (const dot of dots) dot.remove();
-    const at = times();
     dots = points.map((point, index) => {
       const dot = L.marker([point.lat, point.lon], {
         keyboard: false,
         bubblingMouseEvents: false,
         zIndexOffset: 2000,
-        icon: dotIcon(index, at),
+        icon: dotIcon(index),
       }).addTo(map);
       bindDot(dot, index);
       return dot;
@@ -370,14 +366,9 @@ export function addRouteControl(map: LeafletMap): void {
     if (!panel) return;
     const name = route?.name ?? 'Nouvelle route';
     const summary = routeSummary({ points, speed });
-    const at = times();
-    const arrival =
-      at && points.length > 1
-        ? ` · arrivée ${fmtTime(new Date(at.at(-1) as number))}`
-        : '';
     const sum = panel.querySelector('.rp-sum');
     if (sum) {
-      sum.innerHTML = `<b>${escapeHtml(name)}</b> · ${escapeHtml(summary + arrival)}`;
+      sum.innerHTML = `<b>${escapeHtml(name)}</b> · ${escapeHtml(summary)}`;
     }
     const hint = panel.querySelector('.rp-hint');
     if (hint) {
@@ -396,10 +387,10 @@ export function addRouteControl(map: LeafletMap): void {
     }
     const goto = panel.querySelector<HTMLButtonElement>('[data-rp="goto"]');
     if (goto) goto.disabled = points.length < 2;
-    const auto = panel.querySelector<HTMLButtonElement>('[data-rp="auto"]');
-    if (auto) {
-      auto.disabled = busy || points.length < 2;
-      auto.textContent = busy ? '⏳ Calcul…' : '⛵ Contourner la terre';
+    const done = panel.querySelector<HTMLButtonElement>('[data-rp="done"]');
+    if (done) {
+      done.disabled = busy;
+      done.textContent = busy ? '⏳ Contourne la terre…' : '✓ Terminer';
     }
   };
 
@@ -444,7 +435,12 @@ export function addRouteControl(map: LeafletMap): void {
     }
   };
 
-  const goAround = () => {
+  /**
+   * Round the land (Paramétrages › Routages): the points move off the
+   * shore; then `after` with the answer.
+   * @param after - What follows, with the answer (`null` unread map).
+   */
+  const goAround = (after: (answer: AutoAnswer | null) => void) => {
     if (busy || points.length < 2) return;
     busy = true;
     say('');
@@ -460,6 +456,7 @@ export function addRouteControl(map: LeafletMap): void {
         how = 'auto';
         change(answer.points);
       }
+      rounded = true;
       drawAll();
       if (answer) {
         sayAnswer(answer, before, options.marginM);
@@ -469,29 +466,25 @@ export function addRouteControl(map: LeafletMap): void {
         );
       }
       if (answer?.kind === 'done') fitRoute();
+      after(answer);
     };
     aroundLand(points, options).then(done, () => done(null));
   };
 
-  const panelHtml = () => `
-    <div class="rp-sum"></div>
-    <div class="rp-hint"></div>
-    <div class="rp-set">
-      <label>Vitesse <input data-rp="speed" class="text" inputmode="decimal" enterkeyhint="done" value="${escapeHtml(fr(speed, 1))}" aria-label="Vitesse prévue, nœuds"> nd</label>
-      <label>Départ <input data-rp="depart" class="text" type="datetime-local" value="${depart ? toLocalInput(new Date(depart)) : ''}" aria-label="Heure de départ prévue"></label>
-    </div>
-    <div class="rp-btns">
-      <button type="button" class="btn" data-rp="undo">↶ Annuler</button>
-      <button type="button" class="btn danger" data-rp="drop" hidden></button>
-      <button type="button" class="btn" data-rp="goto">🎯 Go to</button>
-      <button type="button" class="btn" data-rp="list">🧭 Planification d’itinéraire</button>
-      <button type="button" class="btn primary" data-rp="done">✓ Terminer</button>
-    </div>
-    <div class="rp-auto">
-      <button type="button" class="btn" data-rp="auto">⛵ Contourner la terre</button>
-      <label>Marge <input data-rp="margin" class="text" inputmode="numeric" enterkeyhint="done" value="${autoOptions().marginM}" aria-label="Distance à la côte, mètres"> m</label>
-    </div>
-    <div class="rp-msg" hidden></div>`;
+  /**
+   * ✓ Terminer: the way round the land first when set (the route stays
+   * open to see it when points moved), else closed.
+   */
+  const finish = () => {
+    if (busy) return;
+    if (!autoOptions().aroundOnDone || points.length < 2 || rounded) {
+      close();
+      return;
+    }
+    goAround((answer) => {
+      if (answer?.kind !== 'done') close();
+    });
+  };
 
   const onPanel = (action: string) => {
     buzz();
@@ -517,9 +510,7 @@ export function addRouteControl(map: LeafletMap): void {
       close();
       go('routes');
     } else if (action === 'done') {
-      close();
-    } else if (action === 'auto') {
-      goAround();
+      finish();
     } else if (action === 'cartes') {
       close();
       go('cartes');
@@ -528,7 +519,7 @@ export function addRouteControl(map: LeafletMap): void {
 
   const makePanel = () => {
     const element = L.DomUtil.create('div', 'route-panel', map.getContainer());
-    element.innerHTML = panelHtml();
+    element.innerHTML = PANEL_HTML;
     L.DomEvent.disableClickPropagation(element);
     L.DomEvent.disableScrollPropagation(element);
     element.addEventListener('click', (event) => {
@@ -538,40 +529,6 @@ export function addRouteControl(map: LeafletMap): void {
       const action = target?.dataset.rp;
       if (action && target instanceof HTMLButtonElement) onPanel(action);
     });
-    element
-      .querySelector<HTMLInputElement>('[data-rp="speed"]')
-      ?.addEventListener('change', (event) => {
-        const typed = readNumber((event.target as HTMLInputElement).value);
-        if (typed === null || typed <= 0 || typed > 40) {
-          toast('Vitesse entre 0,1 et 40 nœuds.');
-          (event.target as HTMLInputElement).value = fr(speed, 1);
-          return;
-        }
-        speed = typed;
-        save();
-        drawAll();
-      });
-    element
-      .querySelector<HTMLInputElement>('[data-rp="margin"]')
-      ?.addEventListener('change', (event) => {
-        const input = event.target as HTMLInputElement;
-        const typed = readNumber(input.value);
-        if (typed === null || typed < 0 || typed > 5000) {
-          toast('Marge entre 0 et 5000 m.');
-          input.value = String(autoOptions().marginM);
-          return;
-        }
-        saveAutoOptions({ ...autoOptions(), marginM: Math.round(typed) });
-      });
-    element
-      .querySelector<HTMLInputElement>('[data-rp="depart"]')
-      ?.addEventListener('change', (event) => {
-        // Typed in UTC when the clock shows UTC, like the times shown.
-        const typed = fromLocalInput((event.target as HTMLInputElement).value);
-        depart = Number.isFinite(typed) ? new Date(typed).toISOString() : null;
-        save();
-        drawAll();
-      });
     return element;
   };
 

@@ -10005,6 +10005,13 @@ body.nav-search:not(.trk-mode) #searchBtn {
 .ruler-label {
   cursor: pointer;
 }
+/* Several segments: one line each, then the total (Corban 29/11). */
+.ruler-label.ruler-multi span {
+  transform: translate(-50%, calc(-100% - 14px));
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.35;
+}
 .ruler-label span {
   display: inline-block;
   transform: translate(-50%, -150%);
@@ -16433,4 +16440,21 @@ div.doc-viewer-body {
 
 .wa-logo {
   vertical-align: middle;
+}
+/* Paramétrages › Routages: the hours of the port, two by two (Corban 29/11). */
+.rtg-port-hours {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  margin: 8px 0;
+}
+.rtg-port-hours .rtg-port-hour {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 600;
+}
+.rtg-rule-btns .btn {
+  white-space: normal;
+  text-align: left;
 }
