@@ -5,6 +5,14 @@ import type { RoutingResult } from '../../model/sailRouting.ts';
 import type { Boat } from '../../model/types.ts';
 import { state, toast } from '../../state/index.ts';
 
+import type { RoutingFacts, RoutingRules, RuleKey } from './routingRules.ts';
+import {
+  factsOfDone,
+  mostBinding,
+  rankByRules,
+  routingRules,
+  ruleName,
+} from './routingRules.ts';
 import { runRouting } from './routingRun.ts';
 import { showRouting } from './routingShown.ts';
 import type {
@@ -206,10 +214,28 @@ export const rankSort = signal<{
   plan: RoutingPlan;
   rank: number;
   count: number;
+  /** A rule taken as a risk: the one that cost the most. @default undefined */
+  eased?: { key: RuleKey; gainMin: number };
 } | null>(null);
 
-/** The routings of the green sort, most efficient first. */
+/** The routings of the green sort, most optimal first. */
 let ranked: Done[] = [];
+/** The same, unsorted, with what checks the rules. */
+let pool: Array<{ item: Done; facts: RoutingFacts }> = [];
+
+/**
+ * Routings ranked by the rules of Paramétrages › Routages: those that keep
+ * them all first, the fastest first (the motor counting more).
+ * @param items - The routings and their facts.
+ * @param rules - The rules.
+ * @returns The routings, most optimal first.
+ */
+function rankDone(
+  items: ReadonlyArray<{ item: Done; facts: RoutingFacts }>,
+  rules: RoutingRules = routingRules.peek(),
+): Done[] {
+  return rankByRules(items, rules).map(({ item }) => item);
+}
 
 /**
  * Back to « Départ imminent »; in the green sort, to the most efficient.
@@ -249,8 +275,8 @@ export function stepRank(step: number): Promise<void> {
   if (rank === sort.rank) {
     toast(
       rank === 0
-        ? 'Déjà le routage le plus efficient'
-        : 'Déjà le routage le moins efficient',
+        ? 'Déjà le routage le plus optimal'
+        : 'Déjà le routage le moins optimal',
     );
     return Promise.resolve();
   }
@@ -261,6 +287,41 @@ export function stepRank(step: number): Promise<void> {
 export function leaveRankSort(): void {
   rankSort.value = null;
   ranked = [];
+  pool = [];
+}
+
+/**
+ * In the green sort: the rule that costs the most is taken as a risk (the
+ * best routing without it shown, and which rule said); touched again, the
+ * rules all hold again.
+ * @returns When done.
+ */
+export function easeRules(): Promise<void> {
+  const sort = rankSort.peek();
+  if (!sort || pool.length === 0) return Promise.resolve();
+  const rules = routingRules.peek();
+  if (sort.eased) {
+    ranked = rankDone(pool, rules);
+    rankSort.value = { plan: sort.plan, rank: 0, count: ranked.length };
+    keepBest(sort.plan, ranked);
+    toast('Toutes les contraintes du routage sont de nouveau appliquées');
+    return showRank(0);
+  }
+  const eased = mostBinding(pool, rules);
+  if (!eased) {
+    toast('Aucune contrainte ne retarde le meilleur départ');
+    return Promise.resolve();
+  }
+  ranked = rankDone(pool, {
+    ...rules,
+    on: { ...rules.on, [eased.key]: false },
+  });
+  rankSort.value = { ...sort, rank: 0, eased };
+  keepBest(sort.plan, ranked);
+  toast(
+    `Risque admis : ${ruleName(eased.key)}${eased.gainMin > 0 ? ` · ${eased.gainMin} min gagnées` : ''}`,
+  );
+  return showRank(0);
 }
 
 /**
@@ -297,12 +358,15 @@ export function rankDeparts(
   return departs;
 }
 
-/** Every ETD of the next hours set, routed; why not when none. */
+/**
+ * Every ETD of the next hours set, routed, with what checks the rules; why
+ * not when none.
+ */
 async function routeAhead(
   plan: RoutingPlan,
   route: NavRoute,
   boat: Boat,
-): Promise<Done[] | { error: string }> {
+): Promise<Array<{ item: Done; facts: RoutingFacts }> | { error: string }> {
   const prefs = shiftPrefs.peek();
   const found: Done[] = [];
   let lastError = '';
@@ -315,7 +379,8 @@ async function routeAhead(
   if (found.length === 0) {
     return { error: lastError || 'Aucun départ possible sur cette plage.' };
   }
-  return sortByCost(found);
+  const end = route.points.at(-1) ?? { lat: 0, lon: 0 };
+  return found.map((item) => ({ item, facts: factsOfDone(item, end) }));
 }
 
 /** The most efficient routing of the next hours, for the label. */
@@ -401,7 +466,7 @@ export async function findBestAhead(): Promise<void> {
   seeking.on = true;
   try {
     const found = await routeAhead(ask.plan, ask.route, ask.boat);
-    if (Array.isArray(found)) keepBest(ask.plan, found);
+    if (Array.isArray(found)) keepBest(ask.plan, rankDone(found));
   } finally {
     seeking.on = false;
   }
@@ -417,12 +482,13 @@ export function sortAhead(): Promise<void> {
   return busyWith(async ({ plan, route, boat }) => {
     const found = await routeAhead(plan, route, boat);
     if (!Array.isArray(found)) return found;
-    ranked = found;
-    const best = found[0] as Done;
-    keepBest(plan, found);
+    pool = found;
+    ranked = rankDone(found);
+    const best = ranked[0] as Done;
+    keepBest(plan, ranked);
     rankSort.value = { plan, rank: 0, count: ranked.length };
     toast(
-      `${ranked.length} routages des ${shiftPrefs.peek().rankHours} prochaines heures, du plus au moins efficient : ▼ le suivant, ▲ le précédent`,
+      `${ranked.length} routages des ${shiftPrefs.peek().rankHours} prochaines heures, du plus au moins optimal selon les contraintes : ▼ le suivant, ▲ le précédent`,
     );
     return best;
   });

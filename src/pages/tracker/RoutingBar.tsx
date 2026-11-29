@@ -3,9 +3,11 @@ import { useEffect, useRef, useState } from 'react';
 
 import { useLongPress } from '../../components/shared/useLongPress.ts';
 import { hourText, labelLines } from '../../features/map/routingLabel.ts';
+import { routingRules } from '../../features/map/routingRules.ts';
 import {
   bestAhead,
   canGoEarlier,
+  easeRules,
   findBestAhead,
   leaveRankSort,
   rankSort,
@@ -231,7 +233,7 @@ export function RoutingBar() {
           id="rtgLater"
           aria-label={tr(
             green
-              ? 'Routage plus efficient · appui long : réglages'
+              ? 'Routage plus optimal · appui long : réglages'
               : `Départ ${step} plus tard · appui long : réglages`,
           )}
           aria-disabled={!later}
@@ -242,7 +244,7 @@ export function RoutingBar() {
           {...up.handlers}
         >
           <span aria-hidden="true">▲</span>
-          <small>{green ? tr('plus efficient') : `+${step}`}</small>
+          <small>{green ? tr('+ optimal') : `+${step}`}</small>
         </button>
         <button
           type="button"
@@ -250,8 +252,8 @@ export function RoutingBar() {
           id="rtgInfo"
           aria-label={tr(
             green
-              ? 'Toucher : routage le plus efficient · appui long : retour au départ à l’heure'
-              : `Toucher : Départ imminent · appui long : routages des ${prefs.rankHours} prochaines heures, du plus efficient au moins efficient`,
+              ? 'Toucher : routage le plus optimal · appui long : retour au départ à l’heure'
+              : `Toucher : Départ imminent · appui long : routages des ${prefs.rankHours} prochaines heures, du plus optimal au moins optimal`,
           )}
           disabled={busy}
           onClick={() => {
@@ -273,7 +275,7 @@ export function RoutingBar() {
           id="rtgEarlier"
           aria-label={tr(
             green
-              ? 'Routage moins efficient · appui long : réglages'
+              ? 'Routage moins optimal · appui long : réglages'
               : `Départ ${step} plus tôt · appui long : réglages`,
           )}
           // Not before now: greyed, its long press still opens the settings.
@@ -285,9 +287,30 @@ export function RoutingBar() {
           {...down.handlers}
         >
           <span aria-hidden="true">▼</span>
-          <small>{green ? tr('moins efficient') : `−${step}`}</small>
+          <small>{green ? tr('− optimal') : `−${step}`}</small>
         </button>
         <RainButton />
+        {green ? (
+          <button
+            type="button"
+            className={`rail-btn rtg-ease${sort.eased ? ' on' : ''}`}
+            id="rtgEase"
+            aria-pressed={sort.eased !== undefined}
+            aria-label={tr(
+              sort.eased
+                ? 'Appliquer de nouveau toutes les contraintes'
+                : 'Admettre comme risque la contrainte qui retarde le plus le meilleur départ',
+            )}
+            disabled={busy}
+            onClick={() => {
+              buzz();
+              void easeRules();
+            }}
+          >
+            <span aria-hidden="true">⚖</span>
+            <small>{tr(sort.eased ? 'contraintes' : 'assouplir')}</small>
+          </button>
+        ) : null}
         {live ? (
           <button
             type="button"
@@ -474,7 +497,9 @@ function RoutingLabel() {
   ) {
     return null;
   }
-  const lines = labelLines(shown, best);
+  const sort = rankSort.value;
+  const eased = sort?.plan === shown.plan ? (sort.eased?.key ?? null) : null;
+  const lines = labelLines(shown, best, routingRules.value, eased);
   const width = globalThis.innerWidth || 800;
   const height = globalThis.innerHeight || 600;
   const left =

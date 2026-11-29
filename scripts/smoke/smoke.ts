@@ -2452,7 +2452,8 @@ async function routeAround(page: Page, theme: string): Promise<void> {
   await page.waitForTimeout(500);
   await page.locator('#rtList .mark-head').first().click();
   await page.waitForTimeout(1500);
-  await page.locator('.route-panel [data-rp="auto"]').click();
+  // ✓ Terminer rounds the land first (Paramétrages › Routages).
+  await page.locator('.route-panel [data-rp="done"]').click();
   await page.waitForFunction(
     () => !document.querySelector<HTMLElement>('.rp-msg')?.hidden,
     null,
@@ -3213,10 +3214,10 @@ async function routeByHand(page: Page, theme: string): Promise<void> {
   );
   check(
     theme,
-    'the panel gives the length and the time of the route',
-    /3 points · [\d,]+ NM · \d+ h \d\d à 6,5 nd/.test(
+    'the panel gives the length of the route, without speed nor time',
+    /3 points · [\d,]+ NM$/u.test(
       (await page.locator('.route-panel .rp-sum').textContent()) ?? '',
-    ),
+    ) && (await page.locator('.route-panel [data-rp="speed"]').count()) === 0,
   );
   await page.locator('.route-panel [data-rp="list"]').click();
   await page.waitForTimeout(900);
