@@ -235,8 +235,9 @@ export function addRulerControl(map: LeafletMap): void {
     );
     const size = map.getSize();
     const middle = seenMiddle(points, size.x, size.y);
-    if (middle)
-      {label.setLatLng(map.containerPointToLatLng([middle.x, middle.y]));}
+    if (middle) {
+      label.setLatLng(map.containerPointToLatLng([middle.x, middle.y]));
+    }
   };
 
   const redraw = () => {
