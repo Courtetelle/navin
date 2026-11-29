@@ -7,16 +7,20 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <meta name="robots" content="noindex" />
-    <title>NavIn · essai SP10X et téléphone</title>
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Essai X" />
+    <title>NavIn · X taille réelle</title>
     <style>
-      /* Development only: NavIn at the size of the Sailproof SP10X screen
-         (10 inches, 800 x 1280 pixels), to judge it on an iPad. */
+      /* Development only: NavIn on the screen of X, the Sailproof SP10X
+         (10.1 inch, 1280 x 800 pixels), as large on the iPad as it is in the
+         hand, lying (paysage) or standing (portrait). */
       :root {
-        color-scheme: light dark;
+        color-scheme: dark;
         --bg: #1b1f27;
         --fg: #e8ecf2;
         --btn: #2c3340;
         --on: #0b3d91;
+        --warn: #ffd166;
       }
       * {
         box-sizing: border-box;
@@ -28,27 +32,42 @@
         background: var(--bg);
         color: var(--fg);
         font:
-          15px/1.3 -apple-system,
+          14px/1.2 -apple-system,
           system-ui,
           sans-serif;
         overflow: hidden;
       }
-      header {
+      /* The switch, in the free band above X when there is one. */
+      #bar {
+        position: fixed;
+        z-index: 2;
+        top: 3px;
+        left: 50%;
+        transform: translateX(-50%);
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 8px;
-        padding: 6px 12px;
-        height: 52px;
+        justify-content: center;
+        gap: 6px;
+        max-width: calc(100% - 8px);
       }
-      header b {
-        margin-right: auto;
+      /* No free band: a small switch over the top right corner of X. */
+      #bar.float {
+        left: auto;
+        right: 6px;
+        top: 6px;
+        transform: none;
+        justify-content: flex-end;
+        opacity: 0.75;
+      }
+      #bar.float .long {
+        display: none;
       }
       button {
-        min-height: 40px;
-        padding: 4px 12px;
+        min-height: 30px;
+        padding: 2px 10px;
         border: 0;
-        border-radius: 10px;
+        border-radius: 9px;
         background: var(--btn);
         color: var(--fg);
         font: inherit;
@@ -58,63 +77,20 @@
         background: var(--on);
         color: #fff;
       }
-      #stage {
-        position: absolute;
-        inset: 52px 0 0;
-        overflow: hidden;
+      #hint {
+        flex-basis: 100%;
+        padding: 2px 8px;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.75);
+        color: var(--warn);
+        text-align: center;
       }
-      /* Phone view: the switch in the left margin, the phone beside it. */
-      body.phone header {
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        left: 0;
-        width: 170px;
-        height: auto;
-        flex-direction: column;
-        flex-wrap: nowrap;
-        align-items: stretch;
-        padding: 12px;
-      }
-      body.phone header b {
-        margin: 0 0 8px;
-      }
-      body.phone #stage {
-        inset: 0 0 0 170px;
+      #hint[hidden] {
+        display: none;
       }
       #frame {
         position: absolute;
-        left: 50%;
-        top: 50%;
-        border: 14px solid #000;
-        border-radius: 22px;
-        box-shadow: 0 6px 30px rgba(0, 0, 0, 0.6);
-        transform-origin: center;
-      }
-      /* Real size: the SP10X screen as large as it is in the hand (10.1 inch,
-         217.6 x 136 mm), the iPad drawing 5.2 points to the millimetre; no
-         bar, no border, a small button to come back. */
-      body.real header {
-        display: none;
-      }
-      body.real #stage {
-        inset: 0;
-      }
-      body.real #frame {
-        border: 0;
-        border-radius: 0;
-        box-shadow: none;
-      }
-      #leave {
-        display: none;
-        position: fixed;
-        right: 8px;
-        top: 8px;
-        z-index: 2;
-        opacity: 0.7;
-      }
-      body.real #leave {
-        display: block;
+        transform-origin: 0 0;
       }
       iframe {
         display: block;
@@ -124,86 +100,112 @@
     </style>
   </head>
   <body>
-    <header>
-      <b><span id="what">Essai SP10X</span> · <span id="size"></span></b>
-      <button type="button" data-size="1280x800" aria-pressed="true">
-        Paysage 1280 × 800
+    <div id="bar">
+      <button type="button" data-turn="paysage" aria-pressed="true">
+        Paysage<span class="long"> taille réelle</span>
       </button>
-      <button type="button" data-size="800x1280">Portrait</button>
-      <button type="button" data-size="800x1280" data-real="1">
-        Portrait taille réelle
+      <button type="button" data-turn="portrait" aria-pressed="false">
+        Portrait<span class="long"> taille réelle</span>
       </button>
-      <button type="button" data-size="1280x800" data-real="1">
-        Paysage taille réelle
-      </button>
-      <button type="button" data-size="960x600">Paysage 960 × 600</button>
-      <button type="button" data-size="390x844">Téléphone</button>
-      <button type="button" id="reload">↻</button>
-    </header>
-    <button type="button" id="leave">✕ cadre</button>
-    <div id="stage">
-      <div id="frame"><iframe id="app" src="./" title="NavIn"></iframe></div>
+      <button type="button" id="reload" aria-label="Recharger NavIn">↻</button>
+      <span id="hint" hidden></span>
     </div>
+    <div id="frame"><iframe id="app" src="./" title="NavIn"></iframe></div>
     <script>
-      // Téléphone: the size of an iPhone, to see the phone layout on the iPad.
-      // 1280 x 800 if the tablet shows one CSS pixel per screen pixel, as
-      // most 10-inch Android tablets of this resolution; 960 x 600 if it
-      // enlarges by a third.
       const app = document.getElementById('app');
       const frame = document.getElementById('frame');
-      const stage = document.getElementById('stage');
-      let size = [1280, 800];
-      let real = false;
-      // The SP10X screen: 10.1 inch, 16:10, 1280 x 800 pixels.
-      const SP10X_MM = [217.6, 136];
-      // An iPad (264 pixels per inch, two to the point): 5.2 points per mm.
-      const IPAD_POINTS_PER_MM = 264 / 2 / 25.4;
+      const bar = document.getElementById('bar');
+      const hint = document.getElementById('hint');
+      // X, the Sailproof SP10X: 10.1 inch, 16:10, 1280 x 800 pixels, its
+      // long side 217.6 mm.
+      const X_PX = [1280, 800];
+      const X_LONG_MM = 217.6;
+      // iPads draw two pixels to the point, 264 pixels to the inch, except
+      // the iPad mini (744 points wide) at 326.
+      const IPAD_PPI =
+        Math.min(screen.width, screen.height) === 744 ? 326 : 264;
+      const POINTS_PER_MM = IPAD_PPI / 2 / 25.4;
+      const SCALE = (X_LONG_MM * POINTS_PER_MM) / X_PX[0];
+      const GAP = 3;
+      const KEY = 'navin.sp10x.turn';
+      // The warning goes away after a few seconds, so as not to hide NavIn.
+      const HINT_MS = 8000;
+      let turn = 'paysage';
+      let told = '';
+      let hintTimer = 0;
+
+      /** Why X does not fit whole on the iPad, or '' when it does. */
+      function missing(sw, sh, vw, vh) {
+        const cut = Math.max(sw - vw, sh - vh);
+        if (cut < 1) return '';
+        const mm = Math.ceil(cut / POINTS_PER_MM);
+        const ipadLong = Math.max(screen.width, screen.height);
+        if (Math.max(sw, sh) > ipadLong) {
+          return `⚠ L’iPad est plus petit que X : ${mm} mm cachés`;
+        }
+        if (sw > sh && vw < vh) return '⚠ Tournez l’iPad à l’horizontale';
+        if (sh > sw && vh < vw) return '⚠ Tournez l’iPad à la verticale';
+        return `⚠ ${mm} mm cachés par les barres de Safari : ouvrez la page depuis l’écran d’accueil`;
+      }
+
       function fit() {
-        const [w, h] = size;
-        const phone = w < 600;
-        document.body.classList.toggle('phone', phone);
-        document.body.classList.toggle('real', real);
-        document.getElementById('what').textContent = phone
-          ? 'Essai téléphone'
-          : 'Essai SP10X';
+        const [w, h] = turn === 'portrait' ? [X_PX[1], X_PX[0]] : X_PX;
+        const sw = w * SCALE;
+        const sh = h * SCALE;
+        const vw = document.documentElement.clientWidth;
+        const vh = document.documentElement.clientHeight;
+        const why = missing(sw, sh, vw, vh);
+        if (why !== told) {
+          told = why;
+          hint.textContent = why;
+          hint.hidden = !why;
+          clearTimeout(hintTimer);
+          if (why) hintTimer = setTimeout(() => (hint.hidden = true), HINT_MS);
+        }
+        bar.classList.remove('float');
+        const below = bar.getBoundingClientRect().bottom + GAP;
+        const docked = !why && vh - below >= sh;
+        bar.classList.toggle('float', !docked);
+        const top = docked ? below + (vh - below - sh) / 2 : (vh - sh) / 2;
         app.style.width = `${w}px`;
         app.style.height = `${h}px`;
-        const room = stage.getBoundingClientRect();
-        const long = Math.max(w, h);
-        const scale = real
-          ? (SP10X_MM[0] * IPAD_POINTS_PER_MM) / long
-          : Math.min(
-              1,
-              (room.width - 16) / (w + 28),
-              (room.height - 16) / (h + 28),
-            );
-        frame.style.transform = `translate(-50%, -50%) scale(${scale})`;
-        document.getElementById('size').textContent =
-          `${w} × ${h} px, affiché à ${Math.round(scale * 100)} %`;
+        frame.style.left = `${(vw - sw) / 2}px`;
+        frame.style.top = `${top}px`;
+        frame.style.transform = `scale(${SCALE})`;
+        for (const button of document.querySelectorAll('[data-turn]')) {
+          button.setAttribute(
+            'aria-pressed',
+            String(button.dataset.turn === turn),
+          );
+        }
+        bar.title = `X ${w} × ${h} px, ${Math.round(sw / POINTS_PER_MM)} × ${Math.round(sh / POINTS_PER_MM)} mm, affiché à ${Math.round(SCALE * 100)} %`;
       }
-      for (const button of document.querySelectorAll('[data-size]')) {
+
+      for (const button of document.querySelectorAll('[data-turn]')) {
         button.addEventListener('click', () => {
-          size = button.dataset.size.split('x').map(Number);
-          real = button.dataset.real === '1';
-          for (const other of document.querySelectorAll('[data-size]')) {
-            other.setAttribute('aria-pressed', String(other === button));
+          turn = button.dataset.turn;
+          try {
+            localStorage.setItem(KEY, turn);
+          } catch {
+            // Private browsing: the choice is not kept.
           }
           fit();
         });
       }
+      hint.addEventListener('click', () => (hint.hidden = true));
       document.getElementById('reload').addEventListener('click', () => {
         app.src = './';
       });
-      document.getElementById('leave').addEventListener('click', () => {
-        real = false;
-        fit();
-      });
-      // sp10x.html?reel=portrait (or paysage) opens straight at real size.
-      const asked = new URLSearchParams(location.search).get('reel');
-      if (asked) {
-        real = true;
-        size = asked === 'paysage' ? [1280, 800] : [800, 1280];
+      // sp10x.html?reel=portrait (or paysage) opens straight that way;
+      // otherwise the last choice, paysage the first time.
+      let kept = null;
+      try {
+        kept = localStorage.getItem(KEY);
+      } catch {
+        // No storage: paysage.
       }
+      const asked = new URLSearchParams(location.search).get('reel') ?? kept;
+      if (asked === 'portrait') turn = 'portrait';
       addEventListener('resize', fit);
       fit();
     </script>
