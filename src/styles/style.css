@@ -16380,3 +16380,21 @@ div.doc-viewer-body {
 .voy-record-to .btn {
   width: auto;
 }
+
+/* Paramétrages › Routages: the hours of the port, two by two (Corban 29/11). */
+.rtg-port-hours {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  margin: 8px 0;
+}
+.rtg-port-hours .rtg-port-hour {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 600;
+}
+.rtg-rule-btns .btn {
+  white-space: normal;
+  text-align: left;
+}

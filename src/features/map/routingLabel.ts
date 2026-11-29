@@ -3,6 +3,8 @@ import { angDiff } from '../../lib/geo.ts';
 import { sunTimes } from '../../lib/sun.ts';
 import { REFERENCE } from '../../model/goNoGo.ts';
 
+import type { RoutingRules, RuleKey } from './routingRules.ts';
+import { breaches, factsOfShown, ruleName } from './routingRules.ts';
 import type { BestAhead } from './routingShift.ts';
 import { planKey, routingChanges } from './routingShift.ts';
 import type { ShownRouting } from './routingState.ts';
@@ -151,11 +153,15 @@ export function bestLine(shown: ShownRouting, best: BestAhead): string {
  * and what changed against the first routing.
  * @param shown - The routing.
  * @param best - The most efficient routing of the next hours, if found.
+ * @param rules - The rules of the best departure, checked on it.
+ * @param eased - The rule taken as a risk, if any.
  * @returns The lines.
  */
 export function labelLines(
   shown: ShownRouting,
   best: BestAhead | null,
+  rules: RoutingRules | null = null,
+  eased: RuleKey | null = null,
 ): string[] {
   const { stats, marks, plan } = shown;
   const departMs = shown.departMs ?? 0;
@@ -167,6 +173,16 @@ export function labelLines(
   ];
   if (best && plan && best.key === planKey(plan)) {
     lines.push(bestLine(shown, best));
+  }
+  const facts = rules ? factsOfShown(shown) : null;
+  if (rules && facts) {
+    const broken = breaches(facts, rules).filter((key) => key !== eased);
+    lines.push(
+      broken.length === 0
+        ? 'Contraintes respectées'
+        : `⚠ Hors contraintes : ${broken.map((key) => ruleName(key)).join(', ')}`,
+    );
+    if (eased) lines.push(`Risque admis : ${ruleName(eased)}`);
   }
   if (stats && stats.nm > 0) {
     const speed = lengthMin > 0 ? stats.nm / (lengthMin / 60) : 0;
