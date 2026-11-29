@@ -10,11 +10,11 @@ import { VHF_ASK, VHF_CALLS } from '../../features/safety/vhfCalls.ts';
 import { vhfSettingKey } from '../../features/safety/vhfContext.ts';
 import { currentVhfContext } from '../../features/safety/vhfState.ts';
 import type { VhfCallKey } from '../../features/safety/vhfTypes.ts';
+import { openActiveVoyage } from '../../features/voyages/openActive.ts';
 import { buzz } from '../../lib/dom.ts';
 import { textOf } from '../../lib/format.ts';
 import { PageBack } from '../../shell/navbar/PageBack.tsx';
 import { useNavFields } from '../../shell/navbar/navHooks.ts';
-import { go } from '../../shell/router.ts';
 import { state, updateSettings } from '../../state/index.ts';
 
 /** Props of {@link VhfCallScreen}. */
@@ -82,19 +82,19 @@ export function VhfCallScreen({ call, onBack }: VhfCallScreenProps) {
         <ScriptLines lines={definition.script(context)} />
       </div>
       <HelpText>
-        Bateau, indicatif, MMSI et dimensions viennent de Bateau et croisière.
-        Position : dernière position GPS connue.
+        Bateau, indicatif, MMSI et dimensions viennent du bateau de la croisière
+        ou sortie active. Position : dernière position GPS connue.
       </HelpText>
       {!info?.boat || !info.loa ? (
         <Button
           className="btn"
-          data-go="info"
+          data-go="vboat"
           onClick={() => {
             buzz();
-            go('info');
+            openActiveVoyage('vboat');
           }}
         >
-          Compléter dans Bateau et croisière
+          Compléter dans la croisière ou sortie active
         </Button>
       ) : null}
     </>

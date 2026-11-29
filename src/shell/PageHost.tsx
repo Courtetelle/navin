@@ -7,7 +7,7 @@ import { noteError } from '../storage/errLog.ts';
 import { errorContext } from './errorContext.ts';
 import { pages } from './pageRegistry.ts';
 import { blankedNavigation } from './parityHook.ts';
-import { navigation } from './router.ts';
+import { navigation, scrollBack } from './router.ts';
 import type { ViewName } from './routing.ts';
 import { VIEW_NAMES } from './routing.ts';
 import { UiEditScopeContext } from './uiEdit/scope.ts';
@@ -22,7 +22,9 @@ export function PageHost() {
   const current = navigation.value;
   useLayoutEffect(() => {
     globalThis.scrollTo(0, 0);
-  }, [current.id]);
+    // Back on a list: where it was (Corban, 29/11).
+    if (current.scroll) scrollBack(current.scroll);
+  }, [current.id, current.scroll]);
   if (current.id === 0 || !isViewName(current.view)) return null;
   if (blankedNavigation.value === current.id) return null;
   const Page = pages[current.view];

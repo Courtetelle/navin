@@ -16,6 +16,7 @@ import {
 import { getPhoto } from '../../storage/photos.ts';
 import { store } from '../../storage/store.ts';
 import { savedRoutings } from '../map/routingState.ts';
+import { savedPhones } from '../safety/phoneBook.ts';
 
 /** One photo carried by a sync file. */
 interface BackupPhoto {
@@ -138,6 +139,9 @@ export function backupAll(): BackupPack {
   // some: they go to another device with the backup.
   const book = keyBook();
   if (book) content.keyBook = book;
+  // The numbers typed in the phone book, with their cruises and sections.
+  const phones = savedPhones();
+  if (phones.length > 0) content.phoneBook = phones;
   // The links to sites changed with their pencil.
   const links = siteLinkEdits();
   if (Object.keys(links).length > 0) content.siteLinks = links;

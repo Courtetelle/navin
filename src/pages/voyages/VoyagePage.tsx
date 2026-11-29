@@ -103,6 +103,9 @@ export function VoyagePage() {
             }}
           >
             {tr(tile.title)}
+            {tile.when ? (
+              <span className="voy-tile-when">{tile.when}</span>
+            ) : null}
             <small>{tr(tile.sub)}</small>
           </Button>
         ))}

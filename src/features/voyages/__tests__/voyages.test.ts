@@ -62,7 +62,7 @@ test('a cruise has four contracts: broker, charter, cancellation, deposit; an ou
     'Courtier (broker)',
     'Compagnie de location (charter)',
     'Assurance annulation',
-    'Protection de caution',
+    'Assurance protection de caution',
     'Contrat',
   ]);
   expect(voyages.categories.every((cat) => cat.cards.length === 1)).toBe(true);
@@ -204,6 +204,14 @@ test('the newer content wins, the documents of both are kept', () => {
 
   expect(merged.categories).toStrictEqual([]);
   expect(merged.docs.map((doc) => doc.id)).toStrictEqual(['b', 'a']);
+  // Deleted on one device, it does not come back from the other.
+  const gone = mergedVoyages<typeof kept>(
+    { ...kept, docs: [], docsGone: ['a'], mod: '2026-04-01' },
+    received,
+  );
+  expect(gone.docs.map((doc) => doc.id)).toStrictEqual(['b']);
+  const back = mergedVoyages<typeof kept>(kept, { ...received, docsGone: ['a'] });
+  expect(back.docs.map((doc) => doc.id)).toStrictEqual(['b']);
 });
 
 test('the crew of the cruise is a saved crew, and goes to the backup', () => {

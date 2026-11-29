@@ -23,8 +23,12 @@ export interface VoyageCard {
   title: string;
   /** Company or office. */
   org: string;
-  /** Contract or policy number. */
+  /** Contract or policy number, shown above its documents. */
   ref: string;
+  /** File reference (« Référence de dossier »). */
+  dossier: string;
+  /** Validity date of the contract (YYYY-MM-DD), above its documents. */
+  valid: string;
   adresse: string;
   tel: string;
   mail: string;
@@ -73,6 +77,12 @@ export interface Voyages {
   crew: VoyageCrewLine[];
   categories: VoyageCategory[];
   docs: VoyageDoc[];
+  /**
+   * Ids of the documents deleted, so that another device does not bring
+   * them back (Corban, 29/11).
+   * @default undefined
+   */
+  docsGone?: string[];
   /** Photo id of the medallion of the cruise (base photos), if any. */
   photo?: string;
   /** The crew of the cruise: a saved crew of data › Équipages (its id). */
@@ -95,17 +105,31 @@ export const VOYAGE_ROLES: readonly string[] = [
   'Équipier',
 ];
 
+/** The fields shown at the head of the documents of a contract (Corban, 29/11). */
+export const DOC_HEAD_FIELDS: ReadonlySet<string> = new Set(['ref', 'valid']);
+
 /** The fields of a contract, in the order shown: key, label, link kind. */
 export const CARD_FIELDS: ReadonlyArray<
   readonly [
     key:
-      'org' | 'ref' | 'adresse' | 'tel' | 'urgence' | 'mail' | 'web' | 'notes',
+      | 'org'
+      | 'dossier'
+      | 'ref'
+      | 'valid'
+      | 'adresse'
+      | 'tel'
+      | 'urgence'
+      | 'mail'
+      | 'web'
+      | 'notes',
     label: string,
-    kind: 'text' | 'tel' | 'mail' | 'web' | 'area',
+    kind: 'text' | 'tel' | 'mail' | 'web' | 'area' | 'date',
   ]
 > = [
   ['org', 'Société', 'text'],
+  ['dossier', 'Référence de dossier', 'text'],
   ['ref', 'N° de contrat ou de police', 'text'],
+  ['valid', 'Date de validité', 'date'],
   ['adresse', 'Adresse', 'text'],
   ['tel', 'Téléphone', 'tel'],
   ['urgence', 'Urgence, assistance 24 h / 24', 'tel'],
@@ -131,12 +155,33 @@ export const INFO_FIELDS: ReadonlyArray<
   ['duH', 'Heure de départ', 'time'],
   ['au', 'Au', 'date'],
   ['auH', 'Heure d’arrivée', 'time'],
-  ['vhfMarina', 'Canal VHF de la marina', 'text'],
+  ['vhfMarina', 'Canal VHF de la capitainerie / marina', 'text'],
   ['telMarina', 'Téléphone de la capitainerie / marina', 'tel'],
+  ['gardeNom', 'Prénom et Nom du Garde-port', 'text'],
+  ['gardeTel', 'Téléphone du Garde-port', 'tel'],
   ['webMarina', 'Site internet', 'url'],
   ['coastStation', 'Station côtière radio', 'text'],
   ['meteo', 'Observations / Remarques', 'area'],
 ];
+
+/** Shown at sea only: no VHF nor coast station on a lake (Corban, 29/11). */
+const SEA_INFO = new Set(['vhfMarina', 'coastStation']);
+/** Shown on a lake only. */
+const LAKE_INFO = new Set(['gardeNom', 'gardeTel']);
+/** Kept, no longer shown: the berth is on the boat sheet (Corban, 29/11). */
+const HIDDEN_INFO = new Set(['quai']);
+
+/**
+ * The fields of « Port d’attache » shown for a cruise (sea) or an outing
+ * (lake).
+ * @param lake - A lake outing.
+ * @returns Its fields.
+ */
+export function infoFieldsOf(lake: boolean | undefined): typeof INFO_FIELDS {
+  return INFO_FIELDS.filter(
+    ([key]) => !HIDDEN_INFO.has(key) && !(lake ? SEA_INFO : LAKE_INFO).has(key),
+  );
+}
 
 /** Fields of the cruise kept to itself: not given to its navigations. */
 const OWN_INFO = new Set(['meteo']);
@@ -167,6 +212,8 @@ export function emptyCard(id: string, title: string): VoyageCard {
     title,
     org: '',
     ref: '',
+    dossier: '',
+    valid: '',
     adresse: '',
     tel: '',
     mail: '',
@@ -198,7 +245,7 @@ export const SEA_CONTRACT_KINDS: readonly ContractKind[] = [
   { id: 'courtiers', icon: '🤝', name: 'Courtier (broker)' },
   { id: 'loueur', icon: '⛵', name: 'Compagnie de location (charter)' },
   { id: 'annulation', icon: '🛡', name: 'Assurance annulation' },
-  { id: 'caution', icon: '🔐', name: 'Protection de caution' },
+  { id: 'caution', icon: '🔐', name: 'Assurance protection de caution' },
 ];
 
 /** The owner of the boat, for a lake outing (instead of the companies). */
@@ -416,6 +463,15 @@ export function cleanVoyages(raw: unknown): Voyages | null {
     const kept = text(value[key]);
     if (kept) out[key] = kept;
   }
+  const gone = Array.isArray(value.docsGone)
+    ? value.docsGone.filter(
+        (item): item is string => typeof item === 'string' && item !== '',
+      )
+    : [];
+  if (gone.length > 0) {
+    out.docsGone = gone;
+    out.docs = out.docs.filter((doc) => !gone.includes(doc.id));
+  }
   return out;
 }
 
@@ -533,11 +589,18 @@ export function mergedVoyages<Content extends Voyages>(
 ): Content {
   const newer = (received.mod || '') > (kept.mod || '') ? received : kept;
   const older = newer === received ? kept : received;
-  const docs = [...newer.docs];
+  // A document deleted on either side stays deleted.
+  const gone = [
+    ...new Set([...(kept.docsGone ?? []), ...(received.docsGone ?? [])]),
+  ];
+  const docs = newer.docs.filter((doc) => !gone.includes(doc.id));
   for (const doc of older.docs) {
+    if (gone.includes(doc.id)) continue;
     if (!docs.some((item) => item.id === doc.id)) docs.push(doc);
   }
-  return { ...newer, docs };
+  return gone.length > 0
+    ? { ...newer, docs, docsGone: gone }
+    : { ...newer, docs };
 }
 
 /** The sections a cruise can hold; more will come. */
@@ -838,6 +901,11 @@ export function voyageNavInfo(
         .join(', ');
       lines.push(`${name || who} : ${person.tel.trim()}`);
     }
+  }
+  const keeper = voyage.info.gardeTel?.trim();
+  if (keeper) {
+    const name = voyage.info.gardeNom?.trim();
+    lines.push(`Garde-port${name ? ` ${name}` : ''} : ${keeper}`);
   }
   if (lines.length > 0) out.base = lines.join('\n');
   return out;

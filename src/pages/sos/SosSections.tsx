@@ -7,6 +7,7 @@ import { spell, spellDigits } from '../../features/safety/nato.ts';
 import { openView } from '../../features/safety/openView.ts';
 import type { SosKind } from '../../features/safety/sosScripts.ts';
 import { SOS, SOS_KINDS, VOCAB } from '../../features/safety/sosScripts.ts';
+import { openActiveVoyage } from '../../features/voyages/openActive.ts';
 import { radioDesc } from '../../lib/boatDescription.ts';
 import { buzz } from '../../lib/dom.ts';
 import { textOf } from '../../lib/format.ts';
@@ -105,8 +106,12 @@ export function RadioIdentity({
         <div>{radioDesc(info, 'en')}</div>
       </div>
       {offerInfo && (!info.boat || !info.mmsi) ? (
-        <Button className="btn" data-go="info" onClick={() => openView('info')}>
-          Compléter dans Bateau et croisière
+        <Button
+          className="btn"
+          data-go="vboat"
+          onClick={() => openActiveVoyage('vboat')}
+        >
+          Compléter dans la croisière ou sortie active
         </Button>
       ) : null}
     </FoldSection>

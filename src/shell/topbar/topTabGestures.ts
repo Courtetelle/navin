@@ -1,5 +1,5 @@
 import { buzz } from '../../lib/dom.ts';
-import { railsScreen } from '../../lib/useWide.ts';
+import { railsScreen, tabletSideways } from '../../lib/useWide.ts';
 import { state, toast } from '../../state/index.ts';
 import { menuButtonPress } from '../menuOwner.ts';
 import { navBack } from '../navbar/navActions.ts';
@@ -103,7 +103,8 @@ export function tabClick(key: TopTabKey, active: boolean): void {
     // Each touch brings the map back on the place of the zone (from the
     // GPS, back to the zone where the boat is), the row rolling in or out.
     topMenuDomainActions().zoneTap();
-    toggleNavinRow();
+    // The tablet sideways has the phone under Météo: nothing to unroll.
+    if (!tabletSideways()) toggleNavinRow();
     return;
   }
   // data: one step back at each touch inside its menu, the same rule as the

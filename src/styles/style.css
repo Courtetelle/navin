@@ -5018,6 +5018,14 @@ small.exp-note.radio-note {
   font-weight: 600;
   color: var(--muted, #5b6472);
 }
+/* The MMSI and call sign as said on the radio, in English (Corban, 29/11) */
+small.exp-note.radio-spoken {
+  display: block;
+  font-weight: 700;
+  font-size: 15px;
+  white-space: pre-wrap;
+  color: var(--ink, inherit);
+}
 /* v234 (Corban) : imprimer / envoyer une liste de data (PDF ou image) */
 .lx-box {
   margin-top: 18px;
@@ -15236,6 +15244,21 @@ html body.menus-fading .rail-btn.routes-sub {
     right: auto !important;
     translate: 0 calc(var(--rp-weather, 0) * 100vh);
   }
+  /* The phone (VHF at sea) under Météo on the tablet sideways (29/11) */
+  html:root body .side-rail-left .rail-btn.rail-comm {
+    position: fixed !important;
+    top: calc(
+      var(--rb-row-top) + var(--ri-phone, 0) * var(--rb-step)
+    ) !important;
+    bottom: auto !important;
+    left: var(--rb-side) !important;
+    right: auto !important;
+    translate: 0 calc(var(--rp-phone, 0) * 100vh);
+    transition:
+      translate 0.25s ease,
+      top 0.25s ease;
+    touch-action: none;
+  }
   html:root body header.topbar nav.topnav .top-tab.top-tab.tab-sos {
     top: auto !important;
     left: var(--rb-side) !important;
@@ -16372,4 +16395,15 @@ div.doc-viewer-body {
 }
 .voy-record-to .btn {
   width: auto;
+}
+
+/* The dates of Port d’attache, on their own line under its title (29/11) */
+.voy-tile-when {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.wa-logo {
+  vertical-align: middle;
 }

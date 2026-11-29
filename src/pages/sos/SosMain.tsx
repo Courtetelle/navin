@@ -103,7 +103,10 @@ export function SosMain({ onScript, onRedraw }: SosMainProps) {
           {contacts.length > 0 ? (
             <ContactButtons items={contacts} />
           ) : (
-            <HelpText>Ajoutez-les dans Bateau et croisière.</HelpText>
+            <HelpText>
+              Ajoutez-les dans la croisière ou sortie active (contrats, Port
+              d’attache).
+            </HelpText>
           )}
         </div>
       </FoldSection>

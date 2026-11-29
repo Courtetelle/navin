@@ -68,7 +68,7 @@ export function BoatPolarButton({ boat, onOpen }: BoatPolarButtonProps) {
   const tr = useTr();
   const kept = boatPolarOf(boat);
   return (
-    <ButtonRow style={{ padding: '0 14px' }}>
+    <ButtonRow style={{ padding: '0 14px', marginTop: 12 }}>
       <Button
         className="btn no-navact"
         data-polar={boat.id}

@@ -19,7 +19,7 @@ export const VIEW_LABELS: Readonly<Record<string, string>> = {
   routes: 'Routes',
   checklist: 'Check-lists',
   crew: 'Équipage',
-  info: 'Bateau et croisière',
+  info: 'Croisière ou sortie active',
   sheet: 'Fiche du jour',
   cruises: 'Mes navigations',
   boats: 'Bateaux',

@@ -164,10 +164,63 @@ export function historySnapshot(): string[] {
   return [...history];
 }
 
+/** The screens gone through, each with where its list was scrolled. */
+const trail: Array<{ key: string; y: number }> = [];
+const TRAIL_MAX = 40;
+
+function screenKey(view: string, arg: unknown): string {
+  return typeof arg === 'string' || typeof arg === 'number'
+    ? `${view}:${arg}`
+    : view;
+}
+
+/**
+ * Back on a list after one of its tiles: the place it was scrolled to comes
+ * back (Corban, 29/11, a rule for every list). A new screen starts at the
+ * top.
+ * @param fromKey - The screen left.
+ * @param toKey - The screen opened.
+ * @returns Where to scroll the screen opened.
+ */
+function placeOf(fromKey: string, toKey: string): number {
+  const y = globalThis.scrollY || 0;
+  const top = trail.at(-1);
+  if (top?.key === fromKey) top.y = y;
+  else trail.push({ key: fromKey, y });
+  const before = trail.at(-2);
+  if (before?.key === toKey) {
+    trail.pop();
+    return before.y;
+  }
+  trail.push({ key: toKey, y: 0 });
+  if (trail.length > TRAIL_MAX) trail.splice(0, trail.length - TRAIL_MAX);
+  return 0;
+}
+
+/**
+ * Scroll back once the page has drawn enough of itself (pages load lazily).
+ * @param y - Where.
+ */
+export function scrollBack(y: number): void {
+  let tries = 0;
+  const step = () => {
+    tries += 1;
+    const height = document.documentElement.scrollHeight;
+    if (height - globalThis.innerHeight >= y - 4 || tries > 60) {
+      globalThis.scrollTo(0, y);
+      return;
+    }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
 function render(requested: string, requestedArg: unknown): void {
   const from = state.view.currentView.value;
+  const fromKey = screenKey(from, state.view.viewArg.value);
   const cruiseOpen = state.data.cruise.value !== null;
   const { view, arg } = resolveView(requested, requestedArg, cruiseOpen);
+  const scroll = placeOf(fromKey, screenKey(view, arg));
   emit({ phase: 'before', from, to: view, arg });
   batch(() => {
     if (view === 'settings' && !state.view.gear.value) {
@@ -186,7 +239,13 @@ function render(requested: string, requestedArg: unknown): void {
       settingsFrom: state.view.settingsFrom.value,
     });
     voyageName.value = computeVoyageName();
-    navigation.value = { id: navigation.value.id + 1, view, arg, from };
+    navigation.value = {
+      id: navigation.value.id + 1,
+      view,
+      arg,
+      from,
+      ...(scroll > 0 ? { scroll } : {}),
+    };
   });
   emit({ phase: 'after', from, to: view, arg });
   globalThis.scrollTo?.(0, 0);

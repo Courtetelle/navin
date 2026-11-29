@@ -38,8 +38,18 @@ export function LineField({ field }: { field: FieldDefinition }) {
   const lock = useFieldLock(field, cell.text, cell.focused, input);
   useMarquee(input);
   useDependentPicker(field, input);
-  const { key, type, prefix, expiry, wind, minFrom, clean, note, fromBoat } =
-    field;
+  const {
+    key,
+    type,
+    prefix,
+    expiry,
+    wind,
+    minFrom,
+    clean,
+    note,
+    spoken,
+    fromBoat,
+  } = field;
   const { inputmode, placeholder = '' } = field;
   const formStore = form.store;
   useEffect(() => {
@@ -99,6 +109,11 @@ export function LineField({ field }: { field: FieldDefinition }) {
       {expiry ? (
         <small className="exp-note">
           {tr(expNote(expired), { help: true })}
+        </small>
+      ) : null}
+      {spoken ? (
+        <small className="exp-note radio-spoken" lang="en">
+          {spoken(cell.text)}
         </small>
       ) : null}
       {note ? (

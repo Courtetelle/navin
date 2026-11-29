@@ -2,7 +2,6 @@ import { useSignals } from '@preact/signals-react/runtime';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
-import { FoldSection } from '../../components/shared/FoldSection.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
 import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
@@ -10,6 +9,7 @@ import { ShareButton } from '../../components/shared/ShareButton.tsx';
 import { NoVoyage } from '../../features/voyages/NoVoyage.tsx';
 import { DocImport, DocList } from '../../features/voyages/VoyageDocs.tsx';
 import { useChapterEdit } from '../../features/voyages/useChapterEdit.tsx';
+import { dayText } from '../../features/voyages/voyageDates.ts';
 import { shareSections } from '../../features/voyages/voyageShare.ts';
 import {
   voyageBack,
@@ -24,6 +24,7 @@ import type { VoyageCard, VoyagePerson } from '../../model/voyages.ts';
 import {
   CARD_FIELDS,
   CONTRACT_KINDS,
+  DOC_HEAD_FIELDS,
   PERSON_FIELDS,
   contractCard,
   contractFilled,
@@ -40,7 +41,7 @@ import {
   updateVoyages,
 } from '../../state/index.ts';
 
-type LinkKind = 'text' | 'tel' | 'mail' | 'web' | 'area';
+type LinkKind = 'text' | 'tel' | 'mail' | 'web' | 'area' | 'date';
 
 /**
  * A value read: a phone number calls, a mail writes, a site opens.
@@ -89,7 +90,121 @@ function Value({ value, kind }: { value: string; kind: LinkKind }) {
       </a>
     );
   }
+  if (kind === 'date') {
+    return <span className="voy-text">{dayText(value, '') || value}</span>;
+  }
   return <span className="voy-text">{value}</span>;
+}
+
+type CardField = (typeof CARD_FIELDS)[number];
+
+/**
+ * One field of a contract, saved at each letter.
+ * @param props - The field.
+ * @param props.catId - Category id.
+ * @param props.card - The contract.
+ * @param props.field - Key, label and kind.
+ * @returns The label and its input.
+ */
+function CardFieldInput({
+  catId,
+  card,
+  field,
+}: {
+  catId: string;
+  card: VoyageCard;
+  field: CardField;
+}) {
+  const tr = useTr();
+  const [key, label, kind] = field;
+  const id = `vc-${card.id}-${key}`;
+  const save = (value: string) =>
+    patchCard(catId, card.id, (draft) => {
+      draft[key] = value;
+    });
+  return (
+    <div className={`cf ${kind === 'area' || key === 'adresse' ? 'wide' : ''}`}>
+      <label htmlFor={id}>{tr(label)}</label>
+      {kind === 'area' ? (
+        <textarea
+          id={id}
+          className="text"
+          rows={3}
+          value={card[key]}
+          onChange={(event) => save(event.target.value)}
+        />
+      ) : (
+        <input
+          id={id}
+          className="text"
+          value={card[key]}
+          type={
+            kind === 'tel'
+              ? 'tel'
+              : kind === 'mail'
+                ? 'email'
+                : kind === 'web'
+                  ? 'url'
+                  : kind === 'date'
+                    ? 'date'
+                    : 'text'
+          }
+          autoComplete="off"
+          onChange={(event) => save(event.target.value)}
+        />
+      )}
+    </div>
+  );
+}
+
+/**
+ * The contract or policy number and its validity date, at the head of its
+ * documents (Corban, 29/11).
+ * @param props - The contract.
+ * @param props.catId - Category id.
+ * @param props.card - The contract.
+ * @param props.editing - The pencil is on.
+ * @returns The fields or the lines.
+ */
+function DocHead({
+  catId,
+  card,
+  editing,
+}: {
+  catId: string;
+  card: VoyageCard;
+  editing: boolean;
+}) {
+  const tr = useTr();
+  const fields = CARD_FIELDS.filter(([key]) => DOC_HEAD_FIELDS.has(key));
+  if (editing) {
+    return (
+      <div className="cgrid voy-doc-head">
+        {fields.map((field) => (
+          <CardFieldInput
+            key={field[0]}
+            catId={catId}
+            card={card}
+            field={field}
+          />
+        ))}
+      </div>
+    );
+  }
+  const lines = fields.filter(([key]) => card[key].trim());
+  if (lines.length === 0) return null;
+  return (
+    <dl className="voy-lines voy-doc-head">
+      {lines.map(([key, label, kind]) => (
+        <div key={key} className={`voy-line voy-${key}`}>
+          <dt>{tr(label)}</dt>
+          <dd>
+            <Value value={card[key].trim()} kind={kind} />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
 }
 
 function patchCard(
@@ -113,7 +228,9 @@ function patchCard(
  */
 function CardReading({ card }: { card: VoyageCard }) {
   const tr = useTr();
-  const lines = CARD_FIELDS.filter(([key]) => card[key].trim());
+  const lines = CARD_FIELDS.filter(
+    ([key]) => !DOC_HEAD_FIELDS.has(key) && card[key].trim(),
+  );
   const persons = card.persons.filter((person) =>
     [person.nom, person.role, person.tel, person.mail].some((part) =>
       part.trim(),
@@ -223,48 +340,16 @@ function CardEdit({ catId, card }: { catId: string; card: VoyageCard }) {
   return (
     <div className="voy-card-edit">
       <div className="cgrid">
-        {CARD_FIELDS.map(([key, label, kind]) => (
-          <div
-            key={key}
-            className={`cf ${kind === 'area' || key === 'adresse' ? 'wide' : ''}`}
-          >
-            <label htmlFor={`vc-${card.id}-${key}`}>{tr(label)}</label>
-            {kind === 'area' ? (
-              <textarea
-                id={`vc-${card.id}-${key}`}
-                className="text"
-                rows={3}
-                value={card[key]}
-                onChange={(event) =>
-                  patchCard(catId, card.id, (draft) => {
-                    draft[key] = event.target.value;
-                  })
-                }
-              />
-            ) : (
-              <input
-                id={`vc-${card.id}-${key}`}
-                className="text"
-                value={card[key]}
-                type={
-                  kind === 'tel'
-                    ? 'tel'
-                    : kind === 'mail'
-                      ? 'email'
-                      : kind === 'web'
-                        ? 'url'
-                        : 'text'
-                }
-                autoComplete="off"
-                onChange={(event) =>
-                  patchCard(catId, card.id, (draft) => {
-                    draft[key] = event.target.value;
-                  })
-                }
-              />
-            )}
-          </div>
-        ))}
+        {CARD_FIELDS.filter(([key]) => !DOC_HEAD_FIELDS.has(key)).map(
+          (field) => (
+            <CardFieldInput
+              key={field[0]}
+              catId={catId}
+              card={card}
+              field={field}
+            />
+          ),
+        )}
       </div>
       <h3 className="sub-h">{tr('Contacts')}</h3>
       {card.persons.map((person) => (
@@ -329,7 +414,7 @@ function ContractScreen({ kind }: { kind: (typeof CONTRACT_KINDS)[number] }) {
       <PageTitle
         titleText={kind.name}
         helps={[
-          'Le crayon en haut ouvre les champs : société, n° de contrat, adresse, téléphones, courriel, site, notes et contacts ; ✔ pour finir. Un numéro touché appelle, un courriel touché écrit.',
+          'Le crayon en haut ouvre les champs : société, référence de dossier, adresse, téléphones, courriel, site, notes et contacts ; ✔ pour finir. Un numéro touché appelle, un courriel touché écrit.',
         ]}
       >
         {`${kind.icon} ${kind.name}`}
@@ -343,12 +428,16 @@ function ContractScreen({ kind }: { kind: (typeof CONTRACT_KINDS)[number] }) {
           )}
         </div>
       ) : null}
-      <FoldSection title="📎 Documents" titleText={`voy-docs-${kind.id}`}>
-        <div className="voy-cat-body">
-          <DocList cat={kind.id} editing={editing} />
-          {editing ? <DocImport cat={kind.id} /> : null}
-        </div>
-      </FoldSection>
+      <h2 className="sub-h" data-voydocs={kind.id}>
+        {tr('📎 Documents')}
+      </h2>
+      <div className="voy-cat-body">
+        {card ? (
+          <DocHead catId={kind.id} card={card} editing={editing} />
+        ) : null}
+        <DocList cat={kind.id} editing={editing} />
+        {editing ? <DocImport cat={kind.id} /> : null}
+      </div>
       <ShareButton
         data-voyshare={kind.id}
         onShare={(format) =>
@@ -365,7 +454,7 @@ function ContractScreen({ kind }: { kind: (typeof CONTRACT_KINDS)[number] }) {
 
 /**
  * Screen `vcontracts` (data › Croisières › Contrats): four buttons, Courtier,
- * Compagnie de location, Assurance annulation, Protection de caution; each
+ * Compagnie de location, Assurance annulation, Assurance protection de caution; each
  * opens its sheet (`go('vcontracts', kind)`), filled with the pencil.
  * @param props - Page props; `arg` is the contract opened.
  * @returns The screen content.

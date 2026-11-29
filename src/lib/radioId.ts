@@ -116,6 +116,87 @@ export function mmsiNote(text: string): string {
   return country ? `${country} (MID ${mid})` : `MID ${mid}`;
 }
 
+const DIGIT_WORDS = [
+  'zero',
+  'one',
+  'two',
+  'three',
+  'four',
+  'five',
+  'six',
+  'seven',
+  'eight',
+  'nine',
+] as const;
+
+/** The international phonetic alphabet, said on the radio. */
+const LETTER_WORDS: Readonly<Record<string, string>> = {
+  A: 'Alfa',
+  B: 'Bravo',
+  C: 'Charlie',
+  D: 'Delta',
+  E: 'Echo',
+  F: 'Foxtrot',
+  G: 'Golf',
+  H: 'Hotel',
+  I: 'India',
+  J: 'Juliett',
+  K: 'Kilo',
+  L: 'Lima',
+  M: 'Mike',
+  N: 'November',
+  O: 'Oscar',
+  P: 'Papa',
+  Q: 'Quebec',
+  R: 'Romeo',
+  S: 'Sierra',
+  T: 'Tango',
+  U: 'Uniform',
+  V: 'Victor',
+  W: 'Whiskey',
+  X: 'X-ray',
+  Y: 'Yankee',
+  Z: 'Zulu',
+};
+
+function digitsSaid(digits: string): string {
+  return Array.from(digits, (digit) => digit)
+    .map((digit) => DIGIT_WORDS[Number(digit)])
+    .join(' ');
+}
+
+/**
+ * An MMSI as said on the radio: English words, by groups of three
+ * (Corban, 29/11).
+ * @param text - MMSI.
+ * @returns e.g. `two two seven   one six three   six six zero`.
+ */
+export function mmsiSpoken(text: string): string {
+  const digits = text.replaceAll(/\D/g, '').slice(0, 9);
+  const groups = digits.match(/\d{1,3}/g) ?? [];
+  return groups.map(digitsSaid).join(' '.repeat(3));
+}
+
+/**
+ * A call sign as said on the radio: its letters in the phonetic alphabet,
+ * then its digits in English words, the two apart.
+ * @param text - Call sign.
+ * @returns e.g. `Hotel Bravo Yankee   one two three four`.
+ */
+export function callsignSpoken(text: string): string {
+  const sign = callsignClean(text);
+  const parts = sign.match(/[A-Z]+|\d+/g) ?? [];
+  return parts
+    .map((part) =>
+      /\d/.test(part)
+        ? digitsSaid(part)
+        : Array.from(part, (letter) => letter)
+            .map((letter) => LETTER_WORDS[letter] ?? letter)
+            .join(' '),
+    )
+    .join(' '.repeat(3));
+}
+
 /**
  * A call sign as typed: capital letters and digits, 7 at most.
  * @param text - Typed text.
