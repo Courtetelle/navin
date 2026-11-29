@@ -2453,7 +2453,8 @@ async function routeAround(page: Page, theme: string): Promise<void> {
   await page.waitForTimeout(500);
   await page.locator('#rtList .mark-head').first().click();
   await page.waitForTimeout(1500);
-  await page.locator('.route-panel [data-rp="auto"]').click();
+  // ✓ Terminer rounds the land first (Paramétrages › Routages).
+  await page.locator('.route-panel [data-rp="done"]').click();
   await page.waitForFunction(
     () => !document.querySelector<HTMLElement>('.rp-msg')?.hidden,
     null,

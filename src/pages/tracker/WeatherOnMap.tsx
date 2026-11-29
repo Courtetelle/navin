@@ -421,8 +421,9 @@ const RAIN_ONLY: WeatherLayers = {
 };
 
 /**
- * The hour of the forecast for the boat played: hours after the hour now.
- * @param ms - The time played, `null` when not played (the hour now).
+ * The hour of the forecast for the boat played, or its departure: hours
+ * after the hour now.
+ * @param ms - The time, `null` for the hour now.
  * @returns Hours ahead, 0 at least.
  */
 function playStep(ms: number | null): number {
@@ -450,7 +451,10 @@ export function WeatherOnMap() {
   const routed = shownRouting.value !== null;
   const play = routingPlay.value;
   const layers = routed ? RAIN_ONLY : weatherLayers.value;
-  const step = routed ? playStep(play?.ms ?? null) : forecastStep.value;
+  // Not played: the hour of departure shown (▲ ▼, the sort move it).
+  const step = routed
+    ? playStep(play?.ms ?? shownRouting.value?.departMs ?? null)
+    : forecastStep.value;
   const on = routed ? routingRain.value : asked > 0;
   const lake = onLake();
   const drawn = weatherRead.value;

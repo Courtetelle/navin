@@ -14,9 +14,8 @@ import {
 } from '../../features/publish/index.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
-import { fmtDateTime } from '../../lib/format.ts';
 import type { NavRoute } from '../../model/routes.ts';
-import { routeTimes, routeToGpx } from '../../model/routes.ts';
+import { routeToGpx } from '../../model/routes.ts';
 import { deliver, removeRoute, renameRoute, state } from '../../state/index.ts';
 
 import { RoutingPanel } from './RoutingPanel.tsx';
@@ -130,10 +129,6 @@ function RouteItem({ route }: { route: NavRoute }) {
   const tr = useTr();
   const [editing, setEditing] = useState<string | null>(null);
   const press = useLongPress(() => setEditing(route.name));
-  const times = routeTimes(route);
-  const start = times
-    ? ` · départ ${fmtDateTime(new Date(times[0] as number))}`
-    : '';
   const auto = route.how === 'auto' ? ' · calculée' : '';
   const save = (text: string) => {
     setEditing(null);
@@ -179,7 +174,7 @@ function RouteItem({ route }: { route: NavRoute }) {
             </span>
             <span className="mk-text">
               <b className="b-nm">{route.name}</b>
-              <small>{tr(`${routeSummary(route)}${start}${auto}`)}</small>
+              <small>{tr(`${routeSummary(route)}${auto}`)}</small>
             </span>
           </button>
         ) : (

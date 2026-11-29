@@ -9997,6 +9997,13 @@ body.nav-search:not(.trk-mode) #searchBtn {
 .ruler-label {
   cursor: pointer;
 }
+/* Several segments: one line each, then the total (Corban 29/11). */
+.ruler-label.ruler-multi span {
+  transform: translate(-50%, calc(-100% - 14px));
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.35;
+}
 .ruler-label span {
   display: inline-block;
   transform: translate(-50%, -150%);
