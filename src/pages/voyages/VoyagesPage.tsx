@@ -25,12 +25,15 @@ import { createVoyage, openVoyage, state, toast } from '../../state/index.ts';
  */
 function NewVoyage({ onClose, lake }: { onClose: () => void; lake: boolean }) {
   const tr = useTr();
-  const offered = knownSections(
-    state.data.voyageStore.value.list.filter(
-      (voyage) => Boolean(voyage.lake) === lake,
-    ),
+  // A lake outing offers every section, its contract unticked.
+  const offered = lake
+    ? VOYAGE_SECTIONS.map((section) => section.key)
+    : knownSections(
+        state.data.voyageStore.value.list.filter((voyage) => !voyage.lake),
+      );
+  const [ticked, setTicked] = useState<VoyageSectionKey[]>(
+    lake ? offered.filter((key) => key !== 'contracts') : offered,
   );
-  const [ticked, setTicked] = useState<VoyageSectionKey[]>(offered);
   const [active, setActive] = useState(true);
   return (
     <section className="field voy-new">
@@ -59,7 +62,7 @@ function NewVoyage({ onClose, lake }: { onClose: () => void; lake: boolean }) {
                 {on ? '☑ ' : '☐ '}
                 {tr(
                   lake && section.key === 'contracts'
-                    ? '🔑 Propriétaire'
+                    ? '📑 Contrat'
                     : section.title,
                 )}
               </Button>
@@ -205,11 +208,8 @@ function VoyageList({ lake }: { lake: boolean }) {
                 {voyage.name}
               </span>
               <small>
-                {voyage.id === active
-                  ? tr(lake ? 'sortie active · ' : 'croisière active · ')
-                  : ''}
                 {/* The dates once both are given, else the day it was made. */}
-                {cruiseSpan(voyage.info) ||
+                {cruiseSpan(voyage.info, lake) ||
                   (voyage.created
                     ? `${tr('créée le')} ${fmtShortDate(new Date(voyage.created))}`
                     : '')}

@@ -242,13 +242,6 @@ function trackerMenu(
   return [
     base,
     weatherItem(actions),
-    {
-      label: 'PréP',
-      html: [FLAG_SVG],
-      bare: true,
-      hint: 'Toucher encore : menu suivant · appui long : préparer la sortie pas à pas',
-      act: actions.prepStart,
-    },
     vhfItem(context, actions, VHF_HINT, true),
   ];
 }

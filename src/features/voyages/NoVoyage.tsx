@@ -13,7 +13,7 @@ export function NoVoyage() {
   const tr = useTr();
   return (
     <>
-      <HelpText>Aucune croisière ouverte.</HelpText>
+      <HelpText>Aucune croisière ni sortie ouverte.</HelpText>
       <ButtonRow>
         <Button
           className="btn big"

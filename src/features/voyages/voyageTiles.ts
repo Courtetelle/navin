@@ -75,6 +75,13 @@ export function voyageTiles(): VoyageTile[] {
           },
         ],
   );
+  // The safety briefing, no longer in PréP (Corban, 29/11).
+  tiles.push({
+    key: 'brief',
+    view: 'checklist',
+    title: '🦺 Briefing sécurité',
+    sub: 'à faire avec l’équipage',
+  });
   const records = voyageRecords(id);
   const total =
     records.traces.length +

@@ -63,7 +63,7 @@ test('a cruise has four contracts: broker, charter, cancellation, deposit; an ou
     'Compagnie de location (charter)',
     'Assurance annulation',
     'Protection de caution',
-    'Propriétaire',
+    'Contrat',
   ]);
   expect(voyages.categories.every((cat) => cat.cards.length === 1)).toBe(true);
   expect(docCategories(voyages).map((cat) => cat.id)).toStrictEqual([
@@ -235,6 +235,7 @@ test('the crew of the cruise is a saved crew, and goes to the backup', () => {
   expect(voyageTiles().map((tile) => tile.key)).toStrictEqual([
     'vcrew',
     'vdocs',
+    'brief',
     'vrecords',
   ]);
   expect(voyageTiles()[0]?.sub).toBe('Bretagne · 2 personnes');

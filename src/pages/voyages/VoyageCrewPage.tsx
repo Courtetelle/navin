@@ -23,7 +23,11 @@ import {
   voyageCrewSet,
 } from '../../features/voyages/voyageCrew.ts';
 import { shareSections } from '../../features/voyages/voyageShare.ts';
-import { voyageBack } from '../../features/voyages/voyageWords.ts';
+import {
+  voyageBack,
+  voyageWord,
+  voyageWordCap,
+} from '../../features/voyages/voyageWords.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
 import { roleLabel } from '../../model/crewFields.ts';
@@ -86,7 +90,7 @@ export function VoyageCrewPage() {
       {validate}
       <PageTitle
         helps={[
-          'L’équipage de la croisière est un des équipages de data › Équipages : touchez-le dans la liste. Une fois choisi, la liste disparaît ; le crayon en haut permet d’en changer, de le modifier d’ici ou d’en créer un nouveau.',
+          `L’équipage de la ${voyageWord()} est un des équipages de data › Équipages : touchez-le dans la liste. Une fois choisi, la liste disparaît ; le crayon en haut permet d’en changer, de le modifier d’ici ou d’en créer un nouveau.`,
         ]}
       >
         {`👥 Équipage · ${lines.length}`}
@@ -192,8 +196,8 @@ export function VoyageCrewPage() {
                       chooseVoyageCrewSet(on ? undefined : set.id);
                       toast(
                         on
-                          ? 'Plus d’équipage pour cette croisière'
-                          : `Équipage de la croisière : ${crewSetName(set)}`,
+                          ? `Plus d’équipage pour cette ${voyageWord()}`
+                          : `Équipage de la ${voyageWord()} : ${crewSetName(set)}`,
                       );
                     }}
                   >
@@ -232,7 +236,11 @@ export function VoyageCrewPage() {
             toast('Personne dans l’équipage pour l’instant');
             return;
           }
-          void shareSections('Croisière · équipage', crewSections(), format);
+          void shareSections(
+            `${voyageWordCap()} · équipage`,
+            crewSections(),
+            format,
+          );
         }}
       />
     </>

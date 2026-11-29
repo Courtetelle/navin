@@ -9,7 +9,7 @@ import { NoVoyage } from '../../features/voyages/NoVoyage.tsx';
 import { DocImport, DocList } from '../../features/voyages/VoyageDocs.tsx';
 import { useChapterEdit } from '../../features/voyages/useChapterEdit.tsx';
 import { docsOf, shareVoyageDocs } from '../../features/voyages/voyageFiles.ts';
-import { voyageBack } from '../../features/voyages/voyageWords.ts';
+import { voyageBack, voyageWord } from '../../features/voyages/voyageWords.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
 import { docCategories } from '../../model/voyages.ts';
@@ -77,7 +77,10 @@ export function VoyageDocsPage() {
           data-voyshare="docs"
           onClick={() => {
             buzz();
-            void shareVoyageDocs(voyages.docs, 'Documents de la croisière');
+            void shareVoyageDocs(
+              voyages.docs,
+              `Documents de la ${voyageWord()}`,
+            );
           }}
         >
           {tr('📤 Tout partager')}

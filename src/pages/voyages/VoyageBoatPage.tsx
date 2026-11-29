@@ -15,7 +15,11 @@ import {
   voyageBoat,
 } from '../../features/voyages/voyageBoat.ts';
 import { shareSections } from '../../features/voyages/voyageShare.ts';
-import { voyageBack } from '../../features/voyages/voyageWords.ts';
+import {
+  voyageBack,
+  voyageWord,
+  voyageWordCap,
+} from '../../features/voyages/voyageWords.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
 import { PageBack } from '../../shell/navbar/PageBack.tsx';
@@ -62,7 +66,7 @@ export function VoyageBoatPage() {
       {validate}
       <PageTitle
         helps={[
-          'Le bateau de la croisière est un des bateaux de data › Bateaux : touchez-le dans la liste. Une fois choisi, la liste disparaît ; le crayon en haut permet d’en changer ou de modifier sa fiche d’ici.',
+          `Le bateau de la ${voyageWord()} est un des bateaux de data › Bateaux : touchez-le dans la liste. Une fois choisi, la liste disparaît ; le crayon en haut permet d’en changer ou de modifier sa fiche d’ici.`,
         ]}
       >
         {`🚤 ${boat?.info.boat || tr('Bateau')}`}
@@ -102,7 +106,9 @@ export function VoyageBoatPage() {
               >
                 {tr('✏️ Modifier ce bateau')}
                 <small>
-                  {tr('sa fiche dans data › Bateaux · ◀ ramène à la croisière')}
+                  {tr(
+                    `sa fiche dans data › Bateaux · ◀ ramène à la ${voyageWord()}`,
+                  )}
                 </small>
               </Button>
             </ButtonRow>
@@ -123,8 +129,8 @@ export function VoyageBoatPage() {
                       chooseVoyageBoat(on ? undefined : item.id);
                       toast(
                         on
-                          ? 'Plus de bateau pour cette croisière'
-                          : `Bateau de la croisière : ${name}`,
+                          ? `Plus de bateau pour cette ${voyageWord()}`
+                          : `Bateau de la ${voyageWord()} : ${name}`,
                       );
                     }}
                   >
@@ -161,7 +167,7 @@ export function VoyageBoatPage() {
             return;
           }
           void shareSections(
-            `Croisière · ${boat.info.boat || 'bateau'}`,
+            `${voyageWordCap()} · ${boat.info.boat || 'bateau'}`,
             sections,
             format,
           );
