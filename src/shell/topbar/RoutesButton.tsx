@@ -7,7 +7,6 @@ import {
   ROUTE_ICON,
   ROUTE_NEW_ICON,
   ROUTE_WX_ICON,
-  routesPart,
 } from '../../features/map/routeMode.ts';
 import { clearRouting } from '../../features/map/routingShown.ts';
 import { shownRouting } from '../../features/map/routingState.ts';
@@ -28,10 +27,10 @@ function leaveRouting(): void {
 }
 
 /**
- * Routes: the routes drawn on the map (« Planification d’itinéraire »). At
+ * Routes: the routes drawn on the map (screen Routes). At
  * the top (unrolled by the tab of the menus), or on the tablet sideways in
  * the column under START, where a touch also unrolls Nouvelle route and
- * Routage météo at its right. It blinks while its page shows; with a
+ * Routages météo at its right. It blinks while its page shows; with a
  * routing on the map, a red cross blinks on it and a touch leaves the
  * routing.
  * @param props - Where it stands.
@@ -40,7 +39,8 @@ function leaveRouting(): void {
  */
 export function RoutesButton({ rail = false }: { rail?: boolean }) {
   useSignals();
-  const here = state.view.currentView.value === 'routes' || inMenu('routes');
+  const view = state.view.currentView.value;
+  const here = view === 'routes' || view === 'routings' || inMenu('routes');
   const routing = shownRouting.value !== null;
   return (
     <Button
@@ -94,8 +94,8 @@ export function RoutesButton({ rail = false }: { rail?: boolean }) {
 }
 
 /**
- * « Nouvelle route », drawn at once on the map of NavIn, and « Routage
- * météo »: under Routes at the top (at its left upright), unrolled and
+ * « Nouvelle route », drawn at once on the map of NavIn, and « Routages
+ * météo » (its own screen): under Routes at the top (at its left upright), unrolled and
  * faded with it; at its right in the column of the tablet.
  * @param props - Where they stand.
  * @param props.rail - In the column of the tablet.
@@ -131,13 +131,12 @@ export function RoutesUnroll({ rail = false }: { rail?: boolean }) {
         noUiEdit
         className={`${sub} routes-sub-wx`}
         id="routeWxBtn"
-        aria-label="Routage météo"
-        title="Routage météo"
+        aria-label="Routages météo"
+        title="Routages météo"
         onClick={() => {
           buzz();
           done();
-          routesPart.value = 'routing';
-          go('routes');
+          go('routings');
         }}
       >
         <span className="rail-icon">{markupToReact(ROUTE_WX_ICON)}</span>

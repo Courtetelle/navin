@@ -656,7 +656,7 @@ function RouteChooser({
           {routing ? (
             <p className="bd-how" data-gng="route-routing">
               {tr(
-                `Durée : routage polaire du bateau avec le vent, les vagues et les courants prévus, moteur sous ${fr(routing.motorBelow, 1)} nd à ${fr(routing.motorKn, 1)} nd (réglages de Routes › Routage météo).`,
+                `Durée : routage polaire du bateau avec le vent, les vagues et les courants prévus, moteur sous ${fr(routing.motorBelow, 1)} nd à ${fr(routing.motorKn, 1)} nd (réglages de Routages météo).`,
               )}
             </p>
           ) : null}

@@ -164,6 +164,10 @@ const pageLoaders: Record<ViewName, () => PageModule> = {
     import('../pages/routes/RoutesPage.tsx').then((module) => ({
       default: module.RoutesPage,
     })),
+  routings: () =>
+    import('../pages/routes/RoutingsPage.tsx').then((module) => ({
+      default: module.RoutingsPage,
+    })),
   rules: () =>
     import('../pages/rules/RulesPage.tsx').then((module) => ({
       default: module.RulesPage,

@@ -6,7 +6,6 @@ import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { useLongPress } from '../../components/shared/useLongPress.ts';
 import { editRoute, routeSummary } from '../../features/map/routeEditor.ts';
-import { routesPart } from '../../features/map/routeMode.ts';
 import { SwipeRow } from '../../features/prep/index.ts';
 import {
   ListPublishRow,
@@ -18,17 +17,14 @@ import type { NavRoute } from '../../model/routes.ts';
 import { routeToGpx } from '../../model/routes.ts';
 import { deliver, removeRoute, renameRoute, state } from '../../state/index.ts';
 
-import { RoutingPanel } from './RoutingPanel.tsx';
-
 /**
- * Screen `routes` (Planification d’itinéraire), in two parts: « Route » (the routes drawn on the map,
- * a new one, and Partager) and « Routage météo » (a routing along a route).
+ * Screen `routes` (Routes): the routes drawn on the map, a new one, and
+ * Partager. The weather routings have their own screen, `routings`.
  * @returns The screen content, rendered inside `<main id="view">`.
  */
 export function RoutesPage() {
   useSignals();
   const tr = useTr();
-  const part = routesPart.value;
   const routes = state.data.routes.value.toSorted((a, b) =>
     (b.mod || '').localeCompare(a.mod || ''),
   );
@@ -36,72 +32,36 @@ export function RoutesPage() {
     <>
       <PageTitle
         helps={[
-          'Une route se trace sur la carte de NavIn : touchez la carte pour poser les points dans l’ordre, déplacez-les au doigt, le ＋ au milieu d’un segment le plie, un appui long sur un point le supprime. Chaque segment donne son cap et sa distance ; avec la vitesse et l’heure de départ, chaque point a son heure de passage.',
+          'Une route se trace sur la carte de NavIn : touchez la carte pour poser les points dans l’ordre, déplacez-les au doigt, le ＋ au milieu d’un segment le plie, un appui long sur un point le supprime. Chaque segment donne son cap et sa distance ; « ✓ Terminer » contourne la terre si c’est réglé dans Paramétrages › Routages.',
           'Toucher une route : l’ouvrir sur la carte. Appui long : changer son nom. Glisser vers la gauche : 🗺 Sur la carte, 📤 Partager (texte ou GPX), 🗑 Effacer. Sur la carte, 🎯 Go to mène au prochain point.',
         ]}
       >
-        {tr('🧭 Planification d’itinéraire')}
+        {tr('✏️ Routes')}
       </PageTitle>
-      <div className="rt-parts" role="tablist" id="rtParts">
-        <button
-          type="button"
-          role="tab"
-          className={`btn big rt-part${part === 'draw' ? ' rt-part-on' : ''}`}
-          aria-selected={part === 'draw'}
-          data-part="draw"
+      <ButtonRow>
+        <Button
+          className="btn primary"
+          data-rt="new"
           onClick={() => {
             buzz();
-            routesPart.value = 'draw';
+            editRoute(null);
           }}
         >
-          {tr('✏️ Route')}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          className={`btn big rt-part${part === 'routing' ? ' rt-part-on' : ''}`}
-          aria-selected={part === 'routing'}
-          data-part="routing"
-          onClick={() => {
-            buzz();
-            routesPart.value = 'routing';
-          }}
-        >
-          {tr('⛵ Routage météo')}
-        </button>
-      </div>
-      {part === 'routing' ? (
-        <RoutingPanel />
-      ) : (
-        <>
-          <ButtonRow>
-            <Button
-              className="btn primary"
-              data-rt="new"
-              onClick={() => {
-                buzz();
-                editRoute(null);
-              }}
-            >
-              {tr('＋ Nouvelle route sur la carte')}
-            </Button>
-          </ButtonRow>
-          <section className="field">
-            <div id="rtList">
-              {routes.length > 0 ? (
-                routes.map((route) => (
-                  <RouteItem key={route.id} route={route} />
-                ))
-              ) : (
-                <p className="help">
-                  {tr('Aucune route pour l’instant.', { help: true })}
-                </p>
-              )}
-            </div>
-          </section>
-          <ListPublishRow kind="routes" />
-        </>
-      )}
+          {tr('＋ Nouvelle route sur la carte')}
+        </Button>
+      </ButtonRow>
+      <section className="field">
+        <div id="rtList">
+          {routes.length > 0 ? (
+            routes.map((route) => <RouteItem key={route.id} route={route} />)
+          ) : (
+            <p className="help">
+              {tr('Aucune route pour l’instant.', { help: true })}
+            </p>
+          )}
+        </div>
+      </section>
+      <ListPublishRow kind="routes" />
     </>
   );
 }

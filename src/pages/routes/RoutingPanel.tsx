@@ -166,11 +166,25 @@ export function RoutingPanel() {
   };
   if (routes.length === 0) {
     return (
-      <HelpText>
-        Aucune route pour l’instant : dessinez d’abord la route (partie « Route
-        »), même grossièrement. Le routage part de son premier point, passe par
-        les suivants et finit au dernier.
-      </HelpText>
+      <>
+        <HelpText>
+          Aucune route pour l’instant : dessinez d’abord la route (page « Routes
+          »), même grossièrement. Le routage part de son premier point, passe
+          par les suivants et finit au dernier.
+        </HelpText>
+        <ButtonRow>
+          <Button
+            className="btn primary"
+            id="rtgNoRoute"
+            onClick={() => {
+              buzz();
+              editRoute(null);
+            }}
+          >
+            {tr('＋ Nouvelle route sur la carte')}
+          </Button>
+        </ButtonRow>
+      </>
     );
   }
   return (

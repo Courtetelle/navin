@@ -26,7 +26,7 @@ import {
 } from './topTabGestures.ts';
 
 /** Menus that blink on their own button (pin, routes, gear, VHF), not on data. */
-const OWN_BUTTON = new Set(['marks', 'routes', 'settings', 'vhf']);
+const OWN_BUTTON = new Set(['marks', 'routes', 'routings', 'settings', 'vhf']);
 
 const TAB_CLASS: Record<TopTabKey, string> = {
   tracker: 'tab top-tab',

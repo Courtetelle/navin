@@ -14620,20 +14620,6 @@ html body.menus-fading .rail-btn.routes-sub {
   padding: 8px 14px;
 }
 /* Routes: two parts, draw or a weather routing */
-.rt-parts {
-  display: flex;
-  gap: 8px;
-  padding: 0 14px 8px;
-}
-.rt-part {
-  flex: 1;
-  min-height: 56px;
-  font-size: 18px;
-}
-.rt-part.rt-part-on {
-  outline: 3px solid currentColor;
-  font-weight: 700;
-}
 .rtg-form {
   display: grid;
   gap: 8px;
