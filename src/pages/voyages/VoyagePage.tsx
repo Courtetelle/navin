@@ -194,9 +194,9 @@ export function VoyagePage() {
             menu et ses données restent. Le nom se change dans le titre.
           </HelpText>
           <div className="voy-medal-edit" data-voymedal>
+            <h3>{tr(`Médaillon de la ${word}`)}</h3>
             <HelpText>
-              Une photo ronde à la place de l’étoile, dans la liste et en haut
-              {`de la ${word}.`}
+              {`Une photo ronde à la place de l’étoile, dans la liste et en haut de la ${word}.`}
             </HelpText>
             <ButtonRow className={voyage.photo ? 'row c2' : undefined}>
               <Button

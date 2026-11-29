@@ -16409,9 +16409,9 @@ div.doc-viewer-body {
 }
 .voy-tile-box {
   position: absolute;
-  top: 6px;
-  left: 10px;
-  font-size: 26px;
+  top: 8px;
+  right: 14px;
+  font-size: 30px;
   line-height: 1;
 }
 .data-tiles .btn:has(.voy-tile-box) {
@@ -16425,7 +16425,10 @@ div.doc-viewer-body {
   text-align: center;
 }
 .voy-medal-edit {
-  margin-top: 12px;
+  margin: 12px 0;
+}
+.voy-medal-edit h3 {
+  margin: 0 0 4px;
 }
 
 .wa-logo {
