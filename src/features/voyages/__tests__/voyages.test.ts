@@ -46,7 +46,11 @@ import {
 } from '../voyageCrew.ts';
 import { cruiseSpan, dayText } from '../voyageDates.ts';
 import { freeRecords, voyageRecords } from '../voyageRecords.ts';
-import { voyageTiles } from '../voyageTiles.ts';
+import {
+  allVoyageTiles,
+  toggleVoyageTile,
+  voyageTiles,
+} from '../voyageTiles.ts';
 import { whatsappHref } from '../whatsapp.ts';
 
 beforeEach(useHarnessClock);
@@ -210,7 +214,10 @@ test('the newer content wins, the documents of both are kept', () => {
     received,
   );
   expect(gone.docs.map((doc) => doc.id)).toStrictEqual(['b']);
-  const back = mergedVoyages<typeof kept>(kept, { ...received, docsGone: ['a'] });
+  const back = mergedVoyages<typeof kept>(kept, {
+    ...received,
+    docsGone: ['a'],
+  });
   expect(back.docs.map((doc) => doc.id)).toStrictEqual(['b']);
 });
 
@@ -244,9 +251,38 @@ test('the crew of the cruise is a saved crew, and goes to the backup', () => {
     'vcrew',
     'vdocs',
     'brief',
+    'rec-nav',
+    'rec-route',
+    'rec-routing',
+    'rec-mark',
+    'vplans',
     'vrecords',
   ]);
   expect(voyageTiles()[0]?.sub).toBe('Bretagne · 2 personnes');
+
+  // Unticked in the ✔ mode, a tile leaves the menu; ticked, it comes back.
+  const brief = allVoyageTiles().find((tile) => tile.key === 'brief');
+  const crewTile = allVoyageTiles().find((tile) => tile.key === 'vcrew');
+  if (!brief || !crewTile) throw new Error('no tile');
+  toggleVoyageTile(brief);
+  toggleVoyageTile(crewTile);
+
+  expect(voyageTiles().map((tile) => tile.key)).not.toContain('brief');
+  expect(voyageTiles().map((tile) => tile.key)).not.toContain('vcrew');
+  expect(state.data.voyages.value.frozen).toStrictEqual(['brief']);
+
+  for (const tile of allVoyageTiles().filter(
+    (item) => !item.on && ['brief', 'vcrew'].includes(item.key),
+  )) {
+    toggleVoyageTile(tile);
+  }
+
+  expect(
+    voyageTiles()
+      .map((tile) => tile.key)
+      .slice(0, 3),
+  ).toStrictEqual(['vcrew', 'vdocs', 'brief']);
+  expect(state.data.voyages.value.frozen).toBeUndefined();
   expect(
     store.get<{ list: Array<{ crewSet?: string }> } | null>('ldb.voyages', null)
       ?.list[0]?.crewSet,
@@ -492,13 +528,15 @@ test('a document keeps its remarks', () => {
   expect(kept?.docs[0]?.note).toBe('Caution 2 000 €');
 });
 
-test('a lake outing is numbered apart and shows its owner only', () => {
+test('a lake outing is named « L yy.mm.dd·01_ », numbered in its year, and has its contract', () => {
   const sea = createVoyage(['contracts'], false);
   const lake = createVoyage(['contracts', 'docs'], false, true);
 
   expect(sea.lake).toBeUndefined();
   expect(lake.lake).toBe(true);
-  expect(lake.name).toMatch(/^1 Nouvelle sortie \d{4}$/u);
+  expect(lake.name).toMatch(/^L \d\d\.\d\d\.\d\d·01_Sortie$/u);
+  const second = createVoyage(['docs'], false, true);
+  expect(second.name).toMatch(/·02_Sortie$/u);
   expect(contractKindsOf(lake).map((kind) => kind.id)).toStrictEqual([
     'proprio',
   ]);

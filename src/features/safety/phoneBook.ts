@@ -167,7 +167,6 @@ export function deletePhone(id: string): void {
   );
 }
 
-
 const EMAIL_RE = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/gu;
 
 /** A person of the crew cards or of the open outing. */

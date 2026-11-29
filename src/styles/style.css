@@ -16403,6 +16403,30 @@ div.doc-viewer-body {
   font-size: 16px;
   font-weight: 700;
 }
+/* ✔ mode of a cruise: each tile ticked or frozen (Corban, 29/11). */
+.data-tiles .btn.voy-tile-off {
+  opacity: 0.45;
+}
+.voy-tile-box {
+  position: absolute;
+  top: 6px;
+  left: 10px;
+  font-size: 26px;
+  line-height: 1;
+}
+.data-tiles .btn:has(.voy-tile-box) {
+  position: relative;
+}
+.voy-title-input.text {
+  min-width: 0;
+  width: min(100%, 520px);
+  font-size: inherit;
+  font-weight: inherit;
+  text-align: center;
+}
+.voy-medal-edit {
+  margin-top: 12px;
+}
 
 .wa-logo {
   vertical-align: middle;

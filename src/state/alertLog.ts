@@ -40,6 +40,8 @@ export function recordAlert(
   const cruise = data.cruise.peek()?.info.name;
   const alert: AlertRecord = { id: uid(), t: at, kind, title, text };
   if (cruise) alert.cruise = cruise;
+  const { active } = data.voyageStore.peek();
+  if (active) alert.voyage = active;
   save([...alertLog.peek(), alert].slice(-MOST));
   return alert;
 }

@@ -40,6 +40,48 @@ export interface VoyageCard {
   persons: VoyagePerson[];
 }
 
+/** A question or an observation, and its answer. */
+export interface VoyageQuestion {
+  id: string;
+  /** Where it was asked: `loueur`, `courtiers` or `boat`. */
+  chapter: string;
+  question: string;
+  answer: string;
+  /** When it was written (ISO), set on its own. */
+  at: string;
+}
+
+/** An itinerary project. */
+export interface VoyagePlan {
+  id: string;
+  name: string;
+  /** Characteristics: start, end, stops, boat… */
+  specs: string;
+  /** Distance (NM), as typed. */
+  distance: string;
+  /** Duration, as typed. */
+  duration: string;
+  /** Day by day. */
+  days: string;
+  /** Comments and appreciations. */
+  comments: string;
+  /** Points of attention. */
+  attention: string;
+}
+
+/** The text fields of an itinerary project, in their order. */
+export const PLAN_FIELDS: ReadonlyArray<
+  readonly [key: Exclude<keyof VoyagePlan, 'id'>, label: string, area: boolean]
+> = [
+  ['name', 'Nom du projet', false],
+  ['distance', 'Distance (NM)', false],
+  ['duration', 'Durée', false],
+  ['specs', 'Spécifications : départ, arrivée, escales, bateau…', true],
+  ['days', 'Planning des journées', true],
+  ['comments', 'Commentaires, appréciations', true],
+  ['attention', 'Points d’attention', true],
+];
+
 /** A category of the contracts (Agence, Loueur, Assurances…). */
 export interface VoyageCategory {
   id: string;
@@ -83,6 +125,23 @@ export interface Voyages {
    * @default undefined
    */
   docsGone?: string[];
+  /**
+   * Tiles frozen with their box in the ✔ mode: out of the menu, their data
+   * kept (Corban, 29/11).
+   * @default undefined
+   */
+  frozen?: string[];
+  /**
+   * Questions and observations of this cruise to its charter company, its
+   * boat or its broker, each with its answer (Corban, 29/11).
+   * @default undefined
+   */
+  questions?: VoyageQuestion[];
+  /**
+   * Itinerary projects (Corban, 29/11).
+   * @default undefined
+   */
+  plans?: VoyagePlan[];
   /** Photo id of the medallion of the cruise (base photos), if any. */
   photo?: string;
   /** The crew of the cruise: a saved crew of data › Équipages (its id). */
@@ -405,6 +464,14 @@ function cleanCard(raw: Record<string, unknown>): VoyageCard | null {
   return card;
 }
 
+function texts(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter(
+        (item): item is string => typeof item === 'string' && item !== '',
+      )
+    : [];
+}
+
 /**
  * Read stored or received content; anything malformed is dropped.
  * @param raw - Untrusted value.
@@ -463,15 +530,40 @@ export function cleanVoyages(raw: unknown): Voyages | null {
     const kept = text(value[key]);
     if (kept) out[key] = kept;
   }
-  const gone = Array.isArray(value.docsGone)
-    ? value.docsGone.filter(
-        (item): item is string => typeof item === 'string' && item !== '',
-      )
-    : [];
+  const gone = texts(value.docsGone);
   if (gone.length > 0) {
     out.docsGone = gone;
     out.docs = out.docs.filter((doc) => !gone.includes(doc.id));
   }
+  const frozen = texts(value.frozen);
+  if (frozen.length > 0) out.frozen = frozen;
+  const questions = list(value.questions)
+    .map((item) => ({
+      id: text(item.id),
+      chapter: text(item.chapter),
+      question: text(item.question),
+      answer: text(item.answer),
+      at: text(item.at),
+    }))
+    .filter((item) => item.id && item.chapter);
+  if (questions.length > 0) out.questions = questions;
+  const plans = list(value.plans)
+    .map((item) => {
+      const plan: VoyagePlan = {
+        id: text(item.id),
+        name: '',
+        specs: '',
+        distance: '',
+        duration: '',
+        days: '',
+        comments: '',
+        attention: '',
+      };
+      for (const [key] of PLAN_FIELDS) plan[key] = text(item[key]);
+      return plan;
+    })
+    .filter((plan) => plan.id);
+  if (plans.length > 0) out.plans = plans;
   return out;
 }
 
@@ -823,12 +915,42 @@ export function blankVoyage(
     categories: contractCategories([], newId),
     id,
     num,
-    name: `${num} ${lake ? 'Nouvelle sortie' : 'Nouvelle croisière'} ${now.getFullYear()}`,
+    name: lake
+      ? lakeOutingName(list, now)
+      : `${num} Nouvelle croisière ${now.getFullYear()}`,
     created: now.toISOString(),
     sections: ALL_SECTIONS.filter((key) => sections.includes(key)),
     mod: now.toISOString(),
     ...(lake ? { lake: true } : {}),
   };
+}
+
+const pad2 = (value: number) => String(value).padStart(2, '0');
+
+/**
+ * The name of a new lake outing (Corban, 29/11): « L 26.11.27·01_Sortie »,
+ * its date (year, month, day) then its number in the year, from 01 each
+ * year, after the outings of that year.
+ * @param list - The cruises and outings kept.
+ * @param now - Its date.
+ * @returns The name, its text after « _ » to change.
+ */
+export function lakeOutingName(list: readonly Voyage[], now: Date): string {
+  const year = now.getFullYear();
+  const yy = pad2(year % 100);
+  let last = 0;
+  for (const voyage of list) {
+    if (!voyage.lake) continue;
+    const said = /^L (?<yy>\d\d)\.\d\d\.\d\d·(?<n>\d+)/u.exec(voyage.name);
+    if (said?.groups?.yy === yy) {
+      last = Math.max(last, Number(said.groups.n));
+    }
+  }
+  const sameYear = list.filter(
+    (voyage) => voyage.lake && new Date(voyage.created).getFullYear() === year,
+  ).length;
+  const next = Math.max(last, sameYear) + 1;
+  return `L ${yy}.${pad2(now.getMonth() + 1)}.${pad2(now.getDate())}·${pad2(next)}_Sortie`;
 }
 
 /**

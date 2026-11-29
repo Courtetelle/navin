@@ -41,18 +41,21 @@ interface SosLogsContentProps {
 
 function SosLogsContent({ openLog, onRedraw }: SosLogsContentProps) {
   const tr = useTr();
-  const { active, ended } = untracked(readScreen);
+  // From a cruise or outing › Journaux: only its logs (Corban, 29/11).
+  const arg: unknown = state.view.viewArg.value;
+  const mine = typeof arg === 'string' && arg ? arg : null;
+  const { active, ended } = untracked(() => readScreen(mine));
   return (
     <>
       <PageBack
-        label="◀ data"
-        data-go="more"
+        label={mine ? '◀ Journaux' : '◀ data'}
+        data-go={mine ? 'vrecords' : 'more'}
         onClick={() => {
           buzz();
-          go('more');
+          go(mine ? 'vrecords' : 'more');
         }}
       >
-        {tr('◀ data')}
+        {tr(mine ? '◀ Journaux' : '◀ data')}
       </PageBack>
       <PageTitle
         helps={[
@@ -62,7 +65,7 @@ function SosLogsContent({ openLog, onRedraw }: SosLogsContentProps) {
             : []),
         ]}
       >
-        🆘 SOS · logs
+        {mine ? '🆘 Journal SOS' : '🆘 Tous les journaux SOS'}
       </PageTitle>
       {active ? (
         <div className="mob-live">
@@ -79,18 +82,19 @@ function SosLogsContent({ openLog, onRedraw }: SosLogsContentProps) {
           onRedraw={onRedraw}
         />
       ))}
-      <ListPublishRow kind="soslogs" />
+      {mine ? null : <ListPublishRow kind="soslogs" />}
     </>
   );
 }
 
-function readScreen() {
+function readScreen(voyage: string | null) {
   const ended = [];
   for (const log of state.data.sosLogs.value) {
-    if (log.end) ended.unshift(log);
+    if (log.end && (!voyage || log.voyage === voyage)) ended.unshift(log);
   }
+  const active = sosLogActive();
   return {
-    active: sosLogActive(),
+    active: active && (!voyage || active.voyage === voyage) ? active : null,
     ended,
   };
 }

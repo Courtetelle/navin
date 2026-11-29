@@ -9,6 +9,7 @@ import { ShareButton } from '../../components/shared/ShareButton.tsx';
 import { boatInfoRows, boatsByNav } from '../../features/boats/index.ts';
 import { usePhotoUrl } from '../../features/onwater/index.ts';
 import { NoVoyage } from '../../features/voyages/NoVoyage.tsx';
+import { QuestionsBox } from '../../features/voyages/QuestionsBox.tsx';
 import { useChapterEdit } from '../../features/voyages/useChapterEdit.tsx';
 import {
   chooseVoyageBoat,
@@ -159,6 +160,7 @@ export function VoyageBoatPage() {
           </ButtonRow>
         </>
       )}
+      <QuestionsBox chapter="boat" />
       <ShareButton
         data-voyshare="boat"
         onShare={(format) => {

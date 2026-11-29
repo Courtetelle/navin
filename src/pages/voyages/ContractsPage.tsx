@@ -7,6 +7,7 @@ import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { ShareButton } from '../../components/shared/ShareButton.tsx';
 import { NoVoyage } from '../../features/voyages/NoVoyage.tsx';
+import { QuestionsBox } from '../../features/voyages/QuestionsBox.tsx';
 import { DocImport, DocList } from '../../features/voyages/VoyageDocs.tsx';
 import { useChapterEdit } from '../../features/voyages/useChapterEdit.tsx';
 import { dayText } from '../../features/voyages/voyageDates.ts';
@@ -427,6 +428,9 @@ function ContractScreen({ kind }: { kind: (typeof CONTRACT_KINDS)[number] }) {
             <CardReading card={card} />
           )}
         </div>
+      ) : null}
+      {['loueur', 'courtiers', 'proprio'].includes(kind.id) ? (
+        <QuestionsBox chapter={kind.id} />
       ) : null}
       <h2 className="sub-h" data-voydocs={kind.id}>
         {tr('📎 Documents')}
