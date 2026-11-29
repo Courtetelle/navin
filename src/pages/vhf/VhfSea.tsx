@@ -5,11 +5,11 @@ import { FoldSection } from '../../components/shared/FoldSection.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { openView } from '../../features/safety/openView.ts';
+import { sosContext } from '../../features/safety/sosContext.ts';
 import { VHF_CALLS, VHF_CALL_KEYS } from '../../features/safety/vhfCalls.ts';
 import { VHF_CHANNELS, vhfDialog } from '../../features/safety/vhfDialog.ts';
 import type { VhfCallKey } from '../../features/safety/vhfTypes.ts';
 import { buzz } from '../../lib/dom.ts';
-import { textOf } from '../../lib/format.ts';
 import { keyedItems } from '../../lib/keyedItems.ts';
 import { PageBack } from '../../shell/navbar/PageBack.tsx';
 import { state } from '../../state/index.ts';
@@ -28,9 +28,20 @@ interface VhfSeaProps {
  * @returns The screen content.
  */
 export function VhfSea({ onCall }: VhfSeaProps) {
-  const me = untracked(() =>
-    (textOf(state.data.cruise.value?.info.boat) || 'Inspiration').toUpperCase(),
-  );
+  // The example speaks with the boat of the active cruise (Corban, 29/11).
+  const boat = untracked(() => {
+    const cruise = state.data.cruise.value;
+    return sosContext(
+      {
+        info: cruise?.info ?? {},
+        crew: cruise?.crew ?? [],
+        position: null,
+        now: new Date(),
+      },
+      null,
+    );
+  });
+  const me = boat.boat;
   return (
     <>
       <PageBack
@@ -73,8 +84,7 @@ export function VhfSea({ onCall }: VhfSeaProps) {
         <ol className="asn">
           <li>Écouter avant de parler : le canal doit être libre.</li>
           <li>
-            Appel : nom de la station 2 ou 3 fois, puis « This is » et votre nom
-            3 fois.
+            {`Appel : nom de la station 2 ou 3 fois, puis « This is ${boat.boat3} »${boat.callsignSaid ? ` et l’indicatif « ${boat.callsignSaid} »` : ''}.`}
           </li>
           <li>
             Sur le 16, appeler seulement puis dégager vers un canal de travail.
@@ -86,10 +96,10 @@ export function VhfSea({ onCall }: VhfSeaProps) {
       </FoldSection>
       <FoldSection title="Exemple : du canal 16 vers un canal de travail">
         <HelpText>
-          {`${me} appelle le voilier ${OTHER_BOAT} ancré non loin. Le 16 sert seulement à se trouver : on dégage tout de suite.`}
+          {`${me} appelle le voilier ${OTHER_BOAT} ancré non loin. Le 16 sert seulement à se trouver : on dégage tout de suite. Nom, indicatif, MMSI, coque et voiles, personnes à bord : ceux de la croisière active.`}
         </HelpText>
         <div className="vhf-dlg">
-          {keyedItems(vhfDialog(me, OTHER_BOAT), (turn) => turn[2]).map(
+          {keyedItems(vhfDialog(boat, OTHER_BOAT), (turn) => turn[2]).map(
             ({ key, item: [who, channel, english, french] }) =>
               who === '—' ? (
                 <p key={key} className="vhf-sw">
