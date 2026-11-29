@@ -31,7 +31,6 @@ import { takePhoto } from '../../features/onwater/index.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
 import { useRails, useTabletSideways } from '../../lib/useWide.ts';
-import { hasBodyClass } from '../../shell/bodyClass.ts';
 import { inMenu, menuButtonPress } from '../../shell/menuOwner.ts';
 import { menusOpen, openMenus } from '../../shell/menusRoll.ts';
 import { navBack } from '../../shell/navbar/navActions.ts';
@@ -44,16 +43,11 @@ import {
   RoutesUnroll,
 } from '../../shell/topbar/RoutesButton.tsx';
 import { domainActions } from '../../shell/topbar/tabDisplays.ts';
-import {
-  FLAG_SVG,
-  FLAG_WAVE_SVG,
-  MOOR_SVG,
-} from '../../shell/topbar/tabIcons.ts';
+import { MOOR_SVG } from '../../shell/topbar/tabIcons.ts';
 import {
   addMark,
   isLake,
   navZone,
-  prepReady,
   state,
   toast,
   wxCheckState,
@@ -241,7 +235,7 @@ function WeatherButton() {
 }
 
 /**
- * The row NavIn unrolls at its right: PréP, then the phone or the VHF
+ * The row NavIn unrolls at its right: the phone or the VHF
  * (data and Paramétrages: under Météo sideways, their tab upright). Leaving one of their menus
  * rolls it back. Météo has its own button.
  * @returns The row, or nothing while rolled.
@@ -251,9 +245,6 @@ function NavinRow() {
   if (!navinRowOpen.value) return null;
   return (
     <div className="navin-row" onClickCapture={navinRowChosen}>
-      <div className="navin-row-first">
-        <PrepButton />
-      </div>
       <div className="navin-row-comm">
         <CommButton />
       </div>
@@ -536,42 +527,6 @@ function RulerButton() {
 function openCalls(zone: 'ext' | 'int'): void {
   buzz();
   go('vhf', zone);
-}
-
-/**
- * PréP, first of the row of NavIn: it opens the PréP menu (zone, weather,
- * type of outing, check-in, safety briefing).
- * @returns The button.
- */
-function PrepButton() {
-  useSignals();
-  const tr = useTr();
-  const prepOn = state.data.prep.value !== null;
-  const inPrep =
-    prepOn &&
-    (state.view.currentView.value === 'prep' || hasBodyClass('prep-on'));
-  const classes = ['rail-btn', 'rail-prep'];
-  if (inPrep) classes.push('rail-on');
-  else if (prepOn) classes.push('prep-held', 'menu-here');
-  const ready = state.data.prep.value === null ? prepReady.value : null;
-  if (ready) classes.push('prep-ready', `prep-ready-${ready}`);
-  return (
-    <Button
-      type="button"
-      noUiEdit
-      className={classes.join(' ')}
-      aria-label={tr(prepOn ? 'PréP en cours' : 'PréP')}
-      aria-pressed={prepOn}
-      onClick={() => {
-        buzz();
-        go('prepmenu');
-      }}
-    >
-      <span className="rail-icon">
-        {markupToReact(inPrep ? FLAG_WAVE_SVG : FLAG_SVG)}
-      </span>
-    </Button>
-  );
 }
 
 /**

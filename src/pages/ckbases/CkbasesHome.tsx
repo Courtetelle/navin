@@ -19,6 +19,7 @@ import { go } from '../../shell/router.ts';
 import { state, updateCkLib, updateSettings } from '../../state/index.ts';
 
 import { BoatLists } from './BoatLists.tsx';
+import { CheckInLists } from './CheckInLists.tsx';
 
 const BASES_HELP =
   'Listes modèles gardées dans le téléphone. On les reprend pour créer ou compléter la check-list d’un bateau ou d’une croisière.';
@@ -68,6 +69,7 @@ export function CkbasesHome({
           <TitleInNav>
             <h1>{tr('Check-lists')}</h1>
           </TitleInNav>
+          <CheckInLists onBase={onBase} />
           <h2 className="sub-h">{tr('Check-in des bateaux')}</h2>
           {boats.map((boat) => (
             <BoatLists key={boat.id} boat={boat} onBoatList={onBoatList} />
@@ -76,7 +78,11 @@ export function CkbasesHome({
           <HelpText>{BASES_HELP}</HelpText>
         </>
       ) : (
-        <PageTitle helps={[BASES_HELP]}>Check-lists</PageTitle>
+        <>
+          <PageTitle helps={[BASES_HELP]}>Check-lists</PageTitle>
+          <CheckInLists onBase={onBase} />
+          <h2 className="sub-h">{tr('Bases (modèles)')}</h2>
+        </>
       )}
       {categories.length > 1 ? (
         <div className="chips ck-cats">

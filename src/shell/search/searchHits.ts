@@ -90,7 +90,7 @@ const LISTS: Readonly<Record<string, { title: string; kind: HitKind }>> = {
 };
 
 /** Menus: only the functions of the app are searched there. */
-const MENU_VIEWS = new Set(['more', 'prep', 'prepmenu', 'dock', 'nonav']);
+const MENU_VIEWS = new Set(['more', 'prep', 'dock', 'nonav']);
 
 const MAP_VIEWS = new Set(['tracker', 'map', 'cartes', 'meteo', 'weather']);
 

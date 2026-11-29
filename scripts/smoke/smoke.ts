@@ -491,7 +491,6 @@ async function bars(page: Page, theme: string): Promise<void> {
         document.querySelector(selector)?.getBoundingClientRect();
       const column = [
         '.top-tab[data-view="tracker"]',
-        '.navin-row .rail-prep',
         '.navin-row .rail-comm',
       ].map(box);
       if (column.some((item) => !item)) return false;
@@ -1986,8 +1985,8 @@ async function tablet(page: Page, theme: string): Promise<void> {
   await page.waitForTimeout(400);
   check(
     theme,
-    'tablet: a touch on NavIn unrolls PréP and the phone, not data nor the settings',
-    (await page.locator('.navin-row .rail-prep').isVisible()) &&
+    'tablet: a touch on NavIn unrolls the phone, no more PréP, not data nor the settings',
+    (await page.locator('.navin-row .rail-prep').count()) === 0 &&
       (await page.locator('.navin-row .top-tab.tab-data').count()) === 0 &&
       (await page.locator('.navin-row #gearBtn').count()) === 0 &&
       (await page.locator('.navin-row .rail-comm').isVisible()),
@@ -2575,8 +2574,8 @@ async function trackButton(page: Page, theme: string): Promise<void> {
   await page.waitForTimeout(400);
   check(
     theme,
-    'tablet: during a track the row of NavIn keeps PréP, Météo has its own button',
-    (await page.locator('.navin-row .rail-prep').count()) === 1 &&
+    'tablet: during a track the row of NavIn has no PréP, Météo has its own button',
+    (await page.locator('.navin-row .rail-prep').count()) === 0 &&
       (await page.locator('.navin-row .rail-weather').count()) === 0 &&
       (await page.locator('.rail-weather').count()) === 1,
   );

@@ -38,11 +38,15 @@ function utcDayText(moment: Date): string {
  * The dates of a cruise for its label, « Croisière du Samedi 12/06/2027 au
  * Samedi 19/06/2027 », without the hours; empty while one of them is missing.
  * @param info - The cruise fields (`du`, `au`).
+ * @param lake - A lake outing: « Sortie du … ».
  * @returns The text, or `''`.
  */
-export function cruiseSpan(info: Readonly<Record<string, string>>): string {
+export function cruiseSpan(
+  info: Readonly<Record<string, string>>,
+  lake = false,
+): string {
   const from = info.du?.trim() ?? '';
   const to = info.au?.trim() ?? '';
   if (!from || !to) return '';
-  return `Croisière du ${dayText(from, '')} au ${dayText(to, '')}`;
+  return `${lake ? 'Sortie' : 'Croisière'} du ${dayText(from, '')} au ${dayText(to, '')}`;
 }

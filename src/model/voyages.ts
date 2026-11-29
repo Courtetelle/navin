@@ -204,8 +204,8 @@ export const SEA_CONTRACT_KINDS: readonly ContractKind[] = [
 /** The owner of the boat, for a lake outing (instead of the companies). */
 export const OWNER_KIND: ContractKind = {
   id: 'proprio',
-  icon: '🔑',
-  name: 'Propriétaire',
+  icon: '📑',
+  name: 'Contrat',
 };
 
 /** Every contract sheet a cruise or an outing keeps. */

@@ -5,7 +5,7 @@ import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { NoVoyage } from '../../features/voyages/NoVoyage.tsx';
 import { useChapterEdit } from '../../features/voyages/useChapterEdit.tsx';
 import { dayText } from '../../features/voyages/voyageDates.ts';
-import { voyageBack } from '../../features/voyages/voyageWords.ts';
+import { voyageBack, voyageWord } from '../../features/voyages/voyageWords.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { showsUtc } from '../../lib/clockMode.ts';
 import { buzz } from '../../lib/dom.ts';
@@ -63,7 +63,7 @@ export function VoyageInfoPage() {
       {validate}
       <PageTitle
         helps={[
-          'À la première ouverture, les champs sont prêts à remplir ; ensuite le crayon en haut permet de les changer. Au ✔, les navigations de la croisière reprennent ports, dates, VHF et téléphone de la marina (appels VHF, page SOS, CV nautique).',
+          `À la première ouverture, les champs sont prêts à remplir ; ensuite le crayon en haut permet de les changer. Au ✔, les navigations de la ${voyageWord()} reprennent ports, dates, VHF et téléphone de la marina (appels VHF, page SOS, CV nautique).`,
         ]}
       >
         🧭 Port d’attache

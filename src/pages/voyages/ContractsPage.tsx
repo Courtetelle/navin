@@ -11,7 +11,11 @@ import { NoVoyage } from '../../features/voyages/NoVoyage.tsx';
 import { DocImport, DocList } from '../../features/voyages/VoyageDocs.tsx';
 import { useChapterEdit } from '../../features/voyages/useChapterEdit.tsx';
 import { shareSections } from '../../features/voyages/voyageShare.ts';
-import { voyageBack } from '../../features/voyages/voyageWords.ts';
+import {
+  voyageBack,
+  voyageWord,
+  voyageWordCap,
+} from '../../features/voyages/voyageWords.ts';
 import { whatsappHref } from '../../features/voyages/whatsapp.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
@@ -349,7 +353,7 @@ function ContractScreen({ kind }: { kind: (typeof CONTRACT_KINDS)[number] }) {
         data-voyshare={kind.id}
         onShare={(format) =>
           void shareSections(
-            `Croisière · ${kind.name}`,
+            `${voyageWordCap()} · ${kind.name}`,
             contractSections(category ? [category] : []),
             format,
           )
@@ -392,7 +396,7 @@ export function ContractsPage({ arg }: PageProps) {
       </PageBack>
       <PageTitle
         helps={[
-          'Un bouton par contrat de la croisière : touchez-le pour ouvrir sa fiche, puis le crayon en haut pour la remplir.',
+          `Un bouton par contrat de la ${voyageWord()} : touchez-le pour ouvrir sa fiche, puis le crayon en haut pour la remplir.`,
         ]}
       >
         📑 Contrats
@@ -426,7 +430,7 @@ export function ContractsPage({ arg }: PageProps) {
         data-voyshare="contracts"
         onShare={(format) =>
           void shareSections(
-            'Croisière · contrats',
+            `${voyageWordCap()} · contrats`,
             contractSections(shown),
             format,
           )

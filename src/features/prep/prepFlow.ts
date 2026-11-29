@@ -107,10 +107,10 @@ export function prepGo(step: number, browse = false): void {
     go('crew');
     return;
   }
-  // The check-in is no longer a step of the outing: it has its own entry
-  // in the PréP menu, where the steps end.
+  // The check-in is no longer a step of the outing: it lives in data ›
+  // Check-lists; the steps end on the map.
   if (prep?.step === 4) {
-    go('prepmenu');
+    go('tracker');
     return;
   }
   go('prep');

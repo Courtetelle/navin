@@ -13,7 +13,7 @@ async function store(id: string, file: File) {
     patchVoyage(id, (draft) => {
       draft.photo = photo;
     });
-    toast('📷 Médaillon de la croisière ajouté');
+    toast('📷 Médaillon ajouté');
   } catch {
     toast('Photo impossible à enregistrer');
   }

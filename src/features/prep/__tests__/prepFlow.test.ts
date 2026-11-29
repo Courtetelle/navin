@@ -102,11 +102,11 @@ test('prepGo stays inside the steps', () => {
   expect(prepFlow()?.step).toBe(0);
 });
 
-test('after the crew, back to the PréP menu (the check-in has its own entry)', () => {
+test('after the crew, back to the map (the check-in is in data)', () => {
   setPrep({ step: 3, reach: 3 });
   setCruise(blankCruise('Test', null));
   prepGo(4);
-  expect(navigation.value.view).toBe('prepmenu');
+  expect(navigation.value.view).toBe('tracker');
 });
 
 test('the next step of a lake skips the duration', () => {

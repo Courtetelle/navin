@@ -21,15 +21,15 @@ const idle: TopMenuContext = {
   zone: 'lac',
 };
 
-test('NavIn cycles Météo, PréP and the phone inland, the VHF at sea (START has its own button)', () => {
+test('NavIn cycles Météo and the phone inland (no more PréP), the VHF at sea (START has its own button)', () => {
   expect(
     topMenu('tracker', idle, actions).map((item) => item.label),
-  ).toStrictEqual(['NavIn', 'Météo', 'PréP', 'Téléphone']);
+  ).toStrictEqual(['NavIn', 'Météo', 'Téléphone']);
   expect(
     topMenu('tracker', { ...idle, zone: 'mer' }, actions).map(
       (item) => item.label,
     ),
-  ).toStrictEqual(['NavIn', 'Météo', 'PréP', 'VHF']);
+  ).toStrictEqual(['NavIn', 'Météo', 'VHF']);
 });
 
 test('during a track, NavIn keeps none of its steps: they are on its own button', () => {

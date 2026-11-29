@@ -10,6 +10,7 @@ import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { bumpIn, inMenuOrder } from '../../features/data/dataOrder.ts';
 import { NoVoyage } from '../../features/voyages/NoVoyage.tsx';
 import { VoyageMedal } from '../../features/voyages/VoyageMedal.tsx';
+import { openBrief } from '../../features/voyages/brief.ts';
 import { useChapterEdit } from '../../features/voyages/useChapterEdit.tsx';
 import {
   pickVoyagePhoto,
@@ -97,7 +98,8 @@ export function VoyagePage() {
             onClick={() => {
               bumpIn('voyage', shown, tile.key);
               buzz();
-              go(tile.view ?? tile.key, tile.arg);
+              if (tile.key === 'brief') openBrief();
+              else go(tile.view ?? tile.key, tile.arg);
             }}
           >
             {tr(tile.title)}
@@ -144,7 +146,7 @@ export function VoyagePage() {
       </ButtonRow>
       {editing ? (
         <>
-          <FoldSection title="Nom de la croisière" titleText="voy-name">
+          <FoldSection title={`Nom de la ${word}`} titleText="voy-name">
             <div className="cgrid">
               <div className="cf wide">
                 <label htmlFor="voyName">{tr('Nom')}</label>
@@ -157,7 +159,7 @@ export function VoyagePage() {
                   onBlur={() => {
                     if (name.trim() && name.trim() !== voyage.name) {
                       renameVoyage(voyage.id, name);
-                      toast('Croisière renommée');
+                      toast(`${Word} renommée`);
                     } else {
                       setName(voyage.name);
                     }
@@ -166,10 +168,10 @@ export function VoyagePage() {
               </div>
             </div>
           </FoldSection>
-          <FoldSection title="Médaillon de la croisière" titleText="voy-medal">
+          <FoldSection title={`Médaillon de la ${word}`} titleText="voy-medal">
             <HelpText>
               Une photo ronde à la place de l’étoile, dans la liste et en haut
-              de la croisière.
+              {`de la ${word}.`}
             </HelpText>
             <ButtonRow className={voyage.photo ? 'row c2' : undefined}>
               <Button
@@ -196,7 +198,7 @@ export function VoyagePage() {
             </ButtonRow>
           </FoldSection>
           <FoldSection
-            title="Sections de la croisière"
+            title={`Sections de la ${word}`}
             titleText="voy-sections"
           >
             <HelpText>
@@ -225,7 +227,11 @@ export function VoyagePage() {
                     }}
                   >
                     {on ? '☑ ' : '☐ '}
-                    {tr(section.title)}
+                    {tr(
+                      voyage.lake && section.key === 'contracts'
+                        ? '📑 Contrat'
+                        : section.title,
+                    )}
                   </Button>
                 );
               })}
