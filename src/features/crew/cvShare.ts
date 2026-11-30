@@ -15,6 +15,7 @@ import { printInHolder } from '../publish/index.ts';
 
 import { CvPage } from './CvPrintPage.tsx';
 import { WATERS_TITLE, footLine, identity, nmShown, tiles } from './cvParts.ts';
+import { cvPdf } from './cvPdf.ts';
 
 /** The A4 page of the CV, its colours kept in print. */
 const CV_CSS = `@media print {
@@ -75,13 +76,23 @@ export async function shareCv(
     .replaceAll(/[̀-ͯ]/g, '')
     .replaceAll(/[^a-z0-9]+/gi, '-');
   if (format === 'pdf') {
-    printInHolder({
-      className: 'print-only book lx-print cv-print',
-      title: file,
-      delay: 150,
-      css: CV_CSS,
-      content: createElement(CvPage, { member, cv }),
-    });
+    // A real PDF file: printed or sent, nothing is added to it by the
+    // browser, no web address, date nor page number (Corban, 30/11).
+    try {
+      await deliver(
+        cvPdf(member, cv, `CV nautique · ${name}`) as Uint8Array<ArrayBuffer>,
+        `${file}.pdf`,
+        'application/pdf',
+      );
+    } catch {
+      printInHolder({
+        className: 'print-only book lx-print cv-print',
+        title: file,
+        delay: 150,
+        css: CV_CSS,
+        content: createElement(CvPage, { member, cv }),
+      });
+    }
     return;
   }
   try {
