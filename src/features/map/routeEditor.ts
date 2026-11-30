@@ -20,6 +20,7 @@ import {
   state,
   toast,
 } from '../../state/index.ts';
+import { followPlaceZone } from '../tracking/zone.ts';
 
 import type { AutoAnswer } from './autoRoute.ts';
 import { aroundLand, autoOptions } from './autoRoute.ts';
@@ -65,6 +66,10 @@ const openers = new WeakMap<LeafletMap, (id: string | null) => void>();
  * @param id - The route, or `null` for a new route.
  */
 export function editRoute(id: string | null): void {
+  const first = id
+    ? state.data.routes.peek().find((route) => route.id === id)?.points[0]
+    : undefined;
+  if (first) followPlaceZone(first);
   const map = tracker.current?.map;
   const opener = map ? openers.get(map) : undefined;
   if (opener && state.view.currentView.peek() === 'tracker') {

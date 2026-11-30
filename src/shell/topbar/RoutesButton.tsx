@@ -29,8 +29,8 @@ function leaveRouting(): void {
 /**
  * Routes: the routes drawn on the map (screen Routes). At
  * the top (unrolled by the tab of the menus), or on the tablet sideways in
- * the column under START, where a touch also unrolls Nouvelle route and
- * Routages météo at its right. It blinks while its page shows; with a
+ * the column under START, where a touch only unrolls Nouvelle route and
+ * Routages météo at its right (no page opens). It blinks while its page shows; with a
  * routing on the map, a red cross blinks on it and a touch leaves the
  * routing.
  * @param props - Where it stands.
@@ -65,7 +65,11 @@ export function RoutesButton({ rail = false }: { rail?: boolean }) {
           return;
         }
         navinRowChosen();
-        if (rail) routesRowOpen.value = !routesRowOpen.peek();
+        // In the column, it only unrolls its two buttons (Corban, 30/11).
+        if (rail) {
+          routesRowOpen.value = !routesRowOpen.peek();
+          return;
+        }
         menuButtonPress('routes', navBack);
       }}
     >

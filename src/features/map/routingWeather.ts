@@ -11,7 +11,12 @@ export const ROUTING_MODELS: ReadonlyArray<{ id: string; name: string }> = [
   { id: 'meteofrance_seamless', name: 'Météo-France AROME / ARPEGE' },
   { id: 'icon_seamless', name: 'DWD ICON' },
   { id: 'gfs_seamless', name: 'NOAA GFS' },
+  { id: 'meteoswiss_icon_ch2', name: 'MétéoSuisse ICON-CH2 (2 km, 5 jours)' },
+  { id: 'meteoswiss_icon_ch1', name: 'MétéoSuisse ICON-CH1 (1 km, 33 h)' },
 ];
+
+/** On a lake, the model of MétéoSuisse by default (Corban, 30/11). */
+export const LAKE_MODEL = 'meteoswiss_icon_ch2';
 
 /** At most this many places along the route are asked: one request. */
 const MOST_PLACES = 12;
