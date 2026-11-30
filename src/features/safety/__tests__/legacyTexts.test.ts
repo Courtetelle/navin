@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 
+import { textOf } from '../../../lib/format.ts';
 import type { CrewMember, CruiseInfo, Day } from '../../../model/types.ts';
 import type { ContactItem } from '../contacts.ts';
 import { contactItems, crewCalls } from '../contacts.ts';
@@ -8,7 +9,7 @@ import { mobLogText } from '../mobLogText.ts';
 import { spell, spellDigits } from '../nato.ts';
 import { sosContext } from '../sosContext.ts';
 import { sosPlaceWords } from '../sosPlaces.ts';
-import type { ScriptLine, SosKind } from '../sosScripts.ts';
+import type { ScriptContext, ScriptLine, SosKind } from '../sosScripts.ts';
 import { SOS } from '../sosScripts.ts';
 import { VHF_CALLS } from '../vhfCalls.ts';
 import { vhfContext } from '../vhfContext.ts';
@@ -56,6 +57,77 @@ function present(lines: readonly ScriptLine[]): ScriptLine[] {
   return lines.filter(Boolean);
 }
 
+/** Legacy identity of the boat: figures first, then the words said. */
+function legacyIds(info: Readonly<CruiseInfo>): {
+  line: string;
+  short: string;
+} {
+  const callsign = textOf(info.callsign);
+  const mmsi = textOf(info.mmsi);
+  return {
+    short: [callsign, mmsi].filter(Boolean).join('  '),
+    line: [
+      callsign ? `Call sign ${callsign} (${spell(callsign)})` : '',
+      mmsi ? `MMSI ${spellDigits(mmsi)}` : '',
+    ]
+      .filter(Boolean)
+      .join(' · '),
+  };
+}
+
+/**
+ * The legacy lines with the changes asked by Corban on 29/11: the call sign and
+ * the MMSI are said first, the figures in brackets after (checked word for word
+ * in the sample MAYDAY below), and every routine call says the identity.
+ */
+function corbanIds(
+  lines: readonly string[][],
+  info: Readonly<CruiseInfo>,
+  context: Readonly<ScriptContext>,
+): string[][] {
+  const legacy = legacyIds(info);
+  return lines.map((line) => {
+    if (line[0]?.startsWith('This is sailing yacht ')) {
+      if (line[1] !== undefined) expect(line[1]).toBe(legacy.line);
+      return [line[0], context.idLine];
+    }
+    return line.map((text) =>
+      text === `MAYDAY ${context.boat} ${legacy.short}`
+        ? `MAYDAY ${context.boat} ${context.idShort}`
+        : text,
+    );
+  });
+}
+
+/** Lines added to the legacy routine calls on 29/11: hull, sails, crew. */
+function corbanVhf(
+  call: VhfCallKey,
+  lines: string[][],
+  context: Readonly<ScriptContext>,
+): string[][] {
+  const described = [context.desc, context.descFr];
+  const after = (start: string): string[][] => {
+    const at = lines.findIndex((line) => line[0]?.startsWith(start));
+    return [...lines.slice(0, at + 1), described, ...lines.slice(at + 1)];
+  };
+  if (call === 'arrive') return after('We are at the harbour entrance.');
+  if (call === 'intent') return after('My position ');
+  if (call === 'ship') {
+    return [
+      ...lines,
+      described,
+      [`${context.pob} people on board.`, `${context.pob} personnes à bord.`],
+      ['OVER'],
+    ];
+  }
+  return lines;
+}
+
+/** A spelling changed on purpose: accented letters are spelled (29/11). */
+const SPELL_NOW: Readonly<Record<string, string>> = {
+  'hb-12 é': 'Hotel Bravo One Two Echo',
+};
+
 function escaped(text: string): string {
   return text
     .replaceAll('&', '&amp;')
@@ -78,7 +150,7 @@ function contactHtml(item: ContactItem): string {
 
 test('spelling matches legacy', () => {
   for (const [text, expected] of golden.spell) {
-    expect(spell(text)).toBe(expected);
+    expect(spell(text)).toBe(SPELL_NOW[text] ?? expected);
   }
   for (const [text, expected] of golden.spellDigits) {
     expect(spellDigits(text)).toBe(expected);
@@ -89,22 +161,25 @@ test('spelling matches legacy', () => {
   );
 });
 
-test('the 685 SOS messages are character-identical to legacy', () => {
+test('the 685 SOS messages are character-identical to legacy, identity said first', () => {
   expect(golden.sos).toHaveLength(685);
   for (const entry of golden.sos) {
     const procedure = SOS[entry.kind];
     const nature =
       entry.nature >= 0 ? (procedure.natures?.[entry.nature] ?? null) : null;
+    const info = golden.infos[entry.info] as CruiseInfo;
     const context = sosContext(
       {
-        info: golden.infos[entry.info] as CruiseInfo,
+        info,
         crew: golden.crews[entry.crew] as CrewMember[],
         position: golden.positions[entry.position] ?? null,
         now,
       },
       nature,
     );
-    expect(present(procedure.script(context))).toStrictEqual(entry.lines);
+    expect(present(procedure.script(context))).toStrictEqual(
+      corbanIds(entry.lines, info, context),
+    );
   }
 });
 
@@ -127,20 +202,23 @@ test('the MAYDAY of the sample boat reads as expected', () => {
     ['MAYDAY MAYDAY MAYDAY'],
     [
       'This is sailing yacht MISTRAL MISTRAL MISTRAL',
-      'Call sign HB1234 (Hotel Bravo One Two Three Four) · MMSI Two Six Niner · Zero Zero Zero · Zero Zero Zero',
+      'Call sign Hotel Bravo One Two Three Four (HB1234) · MMSI Two Six Niner · Zero Zero Zero · Zero Zero Zero (269 000 000)',
     ],
-    ['MAYDAY MISTRAL HB1234  269000000'],
+    [
+      'MAYDAY MISTRAL Hotel Bravo One Two Three Four (HB1234)  Two Six Niner · Zero Zero Zero · Zero Zero Zero (269 000 000)',
+    ],
     ["Position 43°03,600' N  016°10,980' E", 'at 08:30 UTC'],
     ['We are on fire.', 'Nous sommes en feu.'],
     ['2 people on board.', '2 personnes à bord.'],
   ]);
 });
 
-test('the 360 routine VHF calls are character-identical to legacy', () => {
+test('the 360 routine VHF calls are legacy plus identity, hull, sails and crew', () => {
   expect(golden.vhf).toHaveLength(360);
   for (const entry of golden.vhf) {
+    const info = golden.infos[entry.info] as CruiseInfo;
     const context = vhfContext(entry.call, {
-      info: golden.infos[entry.info] as CruiseInfo,
+      info,
       crew: golden.crews[0] as CrewMember[],
       position: golden.positions[entry.position] ?? null,
       now,
@@ -149,7 +227,9 @@ test('the 360 routine VHF calls are character-identical to legacy', () => {
       nearestPort: entry.nearestPort,
     });
     const definition = VHF_CALLS[entry.call];
-    expect(present(definition.script(context))).toStrictEqual(entry.lines);
+    expect(present(definition.script(context))).toStrictEqual(
+      corbanVhf(entry.call, corbanIds(entry.lines, info, context), context),
+    );
     const fields = definition.ask.map((field) => context.raw(field) ?? null);
     expect(fields).toStrictEqual(entry.raw);
   }

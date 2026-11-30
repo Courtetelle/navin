@@ -50,11 +50,11 @@ test('the crew list numbers its lines', () => {
   expect(html).toMatch(/<td>4<\/td><td>[^<]*<\/td><td>Invité sans fiche<\/td>/);
 });
 
-test('the safety page spells the call sign', () => {
+test('the safety page says the call sign and the MMSI, figures after', () => {
   const html = renderToStaticMarkup(<SafetyPage cruise={seaCruise()} />);
 
   expect(html).toContain(
-    '· Indicatif HB1234 (Hotel Bravo One Two Three Four) · MMSI 269000000</p>',
+    '· Indicatif Hotel Bravo One Two Three Four (HB1234) · MMSI Two Six Niner · Zero Zero Zero · Zero Zero Zero (269 000 000)</p>',
   );
 });
 

@@ -49,7 +49,14 @@ export {
 export { SosEndButton } from './SosEndButton.tsx';
 export { SosLogBanner } from './SosLogBanner.tsx';
 export { SosPosBlock } from './SosPosBlock.tsx';
-export { NATO, spell, spellDigits } from './nato.ts';
+export {
+  NATO,
+  callsignSaid,
+  mmsiSaid,
+  spell,
+  spellDigits,
+  withoutAccents,
+} from './nato.ts';
 export type { ScriptSource } from './sosContext.ts';
 export { sosContext } from './sosContext.ts';
 export { sosLogStart } from './sosLogStart.ts';

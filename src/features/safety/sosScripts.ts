@@ -4,6 +4,10 @@ export interface ScriptContext {
   boat3: string;
   idShort: string;
   idLine: string;
+  /** Call sign as said, figures in brackets, or `''`. */
+  callsignSaid: string;
+  /** MMSI as said, figures in brackets, or `''`. */
+  mmsiSaid: string;
   pos: string;
   utc: string;
   pob: string | number;
@@ -218,6 +222,8 @@ export const VOCAB: ReadonlyArray<readonly [string, string]> = [
   ['Roger, going up', 'compris, je commute'],
   ['Negative / Correct', 'non / exact'],
   ['Decimal', 'virgule'],
+  ['MMSI', 'se dit lettre par lettre en anglais : « èm-èm-èss-aï »'],
+  ['Call sign', 'indicatif'],
   ['Station calling?', 'qui m’appelle ?'],
   ['Seelonce Mayday', 'silence imposé (détresse en cours)'],
   ['Seelonce finee', 'fin du silence'],

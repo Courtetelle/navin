@@ -3,7 +3,7 @@ import { pad, textOf } from '../../lib/format.ts';
 import { fmtPos } from '../../lib/geo.ts';
 import type { CrewMember, CruiseInfo } from '../../model/types.ts';
 
-import { spell, spellDigits } from './nato.ts';
+import { callsignSaid, mmsiSaid } from './nato.ts';
 import type { ScriptContext, SosNature } from './sosScripts.ts';
 
 /** What a radio message is built from. */
@@ -26,8 +26,9 @@ export function sosContext(
 ): ScriptContext {
   const { info, crew, position, now } = source;
   const boat = (textOf(info.boat) || '[nom du bateau]').toUpperCase();
-  const callsign = textOf(info.callsign);
-  const mmsi = textOf(info.mmsi);
+  // Said first, figures in brackets after (Corban, 29/11).
+  const callsign = callsignSaid(info.callsign);
+  const mmsi = mmsiSaid(info.mmsi);
   let onBoard = 0;
   for (const member of crew) if (member.nom) onBoard++;
   return {
@@ -35,11 +36,13 @@ export function sosContext(
     boat3: `${boat} ${boat} ${boat}`,
     idShort: [callsign, mmsi].filter(Boolean).join('  '),
     idLine: [
-      callsign ? `Call sign ${callsign} (${spell(callsign)})` : '',
-      mmsi ? `MMSI ${spellDigits(mmsi)}` : '',
+      callsign ? `Call sign ${callsign}` : '',
+      mmsi ? `MMSI ${mmsi}` : '',
     ]
       .filter(Boolean)
       .join(' · '),
+    callsignSaid: callsign,
+    mmsiSaid: mmsi,
     pos: position ? fmtPos(position) : '[position]',
     utc: `${pad(now.getUTCHours())}:${pad(now.getUTCMinutes())}`,
     pob: onBoard || '[nombre]',

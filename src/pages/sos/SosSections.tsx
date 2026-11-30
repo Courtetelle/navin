@@ -3,7 +3,7 @@ import { FoldSection } from '../../components/shared/FoldSection.tsx';
 import { CallButton, ContactButtons } from '../../features/safety/Contacts.tsx';
 import type { CallItem } from '../../features/safety/contacts.ts';
 import { contactItems } from '../../features/safety/contacts.ts';
-import { spell, spellDigits } from '../../features/safety/nato.ts';
+import { callsignSaid, mmsiSaid } from '../../features/safety/nato.ts';
 import { openView } from '../../features/safety/openView.ts';
 import type { SosKind } from '../../features/safety/sosScripts.ts';
 import { SOS, SOS_KINDS, VOCAB } from '../../features/safety/sosScripts.ts';
@@ -93,15 +93,12 @@ export function RadioIdentity({
         <div>
           <b>{textOf(info.boat) || '–'}</b>
         </div>
+        {/* Said first, figures in brackets after (Corban, 29/11). */}
         <div>
-          Indicatif : <b>{textOf(info.callsign) || '–'}</b>
-          <br />
-          <small>{spell(info.callsign)}</small>
+          Indicatif : <b>{callsignSaid(info.callsign) || '–'}</b>
         </div>
         <div>
-          MMSI : <b>{textOf(info.mmsi) || '–'}</b>
-          <br />
-          <small>{spellDigits(info.mmsi)}</small>
+          MMSI : <b>{mmsiSaid(info.mmsi) || '–'}</b>
         </div>
         <div>{radioDesc(info, 'en')}</div>
       </div>
