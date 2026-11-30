@@ -1,8 +1,11 @@
 import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 
+import { deliver, toast } from '../../state/index.ts';
+
 import { PdfSheet } from './PdfSheet.tsx';
 import { PrintDrawn } from './PrintDrawn.tsx';
+import { htmlPdf } from './htmlPdf.ts';
 
 /**
  * The rules of every PDF: no margin left to the browser (so no web address,
@@ -56,12 +59,40 @@ export interface PrintInHolderOptions {
 }
 
 /**
+ * An A4 document as a real PDF file (Corban, 30/11): nothing added by the
+ * browser, pages numbered « 1/3 ». The print dialog stays when the file
+ * cannot be made.
+ * @param options - Holder class, content, title, delay and stylesheet.
+ */
+export function printInHolder(options: PrintInHolderOptions): void {
+  const { className, content, title, delay = 50 } = options;
+  const css = options.css ?? PRINT_CSS_A4_PORTRAIT;
+  toast('PDF en préparation…');
+  void (async () => {
+    let bytes: Uint8Array<ArrayBuffer>;
+    try {
+      bytes = await htmlPdf(content, {
+        className,
+        css,
+        title,
+        delay,
+        rules: PDF_RULES,
+      });
+    } catch {
+      printOnPaper(options);
+      return;
+    }
+    await deliver(bytes, `${title}.pdf`, 'application/pdf');
+  })();
+}
+
+/**
  * Print a document the way every legacy print did: a `.print-only` holder at
  * the end of `<body>`, a temporary print stylesheet and document title, all
  * removed after printing.
  * @param options - Holder class, content, title, delay and stylesheet.
  */
-export function printInHolder({
+export function printOnPaper({
   className,
   content,
   title,

@@ -26,7 +26,7 @@ import {
 
 const TITLE = 'Partager le livre de bord';
 const HELP =
-  'Cochez les pages, puis « 📤 Partager » : 💬 en images (journées, équipage, PréP) ou 🖨 en PDF A4 (toutes les pages). Pour le PDF, choisissez « Enregistrer en PDF » (ou une imprimante) dans la fenêtre qui s’ouvre.';
+  'Cochez les pages, puis « 📤 Partager » : 💬 en images (journées, équipage, PréP) ou 🖨 en PDF A4 (toutes les pages). Le PDF est un fichier, sans adresse ni date ajoutées, à garder dans Fichiers, imprimer ou envoyer.';
 
 /**
  * Screen `print` (legacy `VIEWS.print`): choose the pages of the log book, then

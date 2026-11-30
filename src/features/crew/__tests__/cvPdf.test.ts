@@ -53,3 +53,10 @@ test('the sailing CV is a real PDF file, over several pages, with no web address
   expect(text).not.toMatch(/https?:/u);
   expect(text).not.toContain('(? ');
 });
+
+test('a CV of several pages is numbered 1/n at the bottom right', () => {
+  const text = new TextDecoder('latin1').decode(cvPdf(member, cv, 'CV'));
+  const count = Number(/\/Count (?<n>\d+)/u.exec(text)?.groups?.n);
+  expect(text).toContain(`(1/${count}) Tj`);
+  expect(text).toContain(`(${count}/${count}) Tj`);
+});
