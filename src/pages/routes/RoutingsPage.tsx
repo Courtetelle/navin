@@ -1,6 +1,7 @@
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { useTr } from '../../i18n/useTr.ts';
 
+import { RoutesNav } from './RoutesNav.tsx';
 import { RoutingPanel } from './RoutingPanel.tsx';
 
 /**
@@ -21,6 +22,7 @@ export function RoutingsPage() {
       >
         {tr('⛵ Routages météo')}
       </PageTitle>
+      <RoutesNav to="routes" />
       <RoutingPanel />
     </>
   );

@@ -13,10 +13,12 @@ import type {
 import { routeSail } from '../../model/sailRouting.ts';
 import type { Boat } from '../../model/types.ts';
 import { store } from '../../storage/store.ts';
+import { onLake } from '../onwater/onLake.ts';
 
 import { autoOptions, routeBox } from './autoRoute.ts';
 import type { RouteWind } from './routingWeather.ts';
 import {
+  LAKE_MODEL,
   fetchRouteSea,
   fetchRouteWind,
   seaAt,
@@ -52,12 +54,23 @@ function number(value: unknown, fallback: number): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
 }
 
+/** What is kept: the model of the sea, and apart the model of the lakes. */
+type KeptPrefs = Partial<RoutingPrefs> & { lakeModel?: string };
+
 /**
- * The routing preferences kept on the device.
+ * The routing preferences kept on the device. On a lake, the model is the
+ * one chosen for the lakes, MétéoSuisse by default.
+ * @param lake - On a lake (the zone Lacs, or a lake outing).
  * @returns The preferences.
  */
-export function routingPrefs(): RoutingPrefs {
-  const kept = store.get<Partial<RoutingPrefs> | null>(PREFS_KEY, null);
+export function routingPrefs(lake: boolean = onLake()): RoutingPrefs {
+  const kept = store.get<KeptPrefs | null>(PREFS_KEY, null);
+  if (lake) {
+    return {
+      ...routingPrefs(false),
+      model: typeof kept?.lakeModel === 'string' ? kept.lakeModel : LAKE_MODEL,
+    };
+  }
   return {
     motorBelow: number(kept?.motorBelow, DEFAULT_ROUTING.motorBelow),
     motorKn: number(kept?.motorKn, DEFAULT_ROUTING.motorKn),
@@ -68,11 +81,26 @@ export function routingPrefs(): RoutingPrefs {
 }
 
 /**
- * Keep the routing preferences.
+ * Keep the routing preferences; on a lake, the model is kept as the model
+ * of the lakes, the one of the sea left as it was.
  * @param prefs - The preferences.
+ * @param lake - On a lake (the zone Lacs, or a lake outing).
  */
-export function saveRoutingPrefs(prefs: RoutingPrefs): void {
-  store.set(PREFS_KEY, prefs);
+export function saveRoutingPrefs(
+  prefs: RoutingPrefs,
+  lake: boolean = onLake(),
+): void {
+  const kept = store.get<KeptPrefs | null>(PREFS_KEY, null);
+  store.set(
+    PREFS_KEY,
+    lake
+      ? {
+          ...prefs,
+          model: routingPrefs(false).model,
+          lakeModel: prefs.model,
+        }
+      : { ...prefs, lakeModel: kept?.lakeModel },
+  );
 }
 
 /** A real box counts once the boat sailed it this many minutes. */

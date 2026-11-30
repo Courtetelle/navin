@@ -3,6 +3,7 @@ import { BASIN_CYC, BASIN_NAMES } from '../../model/basins.ts';
 import { tickClock } from '../../shell/topbar/clockState.ts';
 import { resetTopTabs } from '../../shell/topbar/topMenuState.ts';
 import {
+  basinAt,
   chosenSea,
   currentBasin,
   setZoneSim,
@@ -91,4 +92,24 @@ export function cycleZone(): void {
   const next = nextBasin(currentBasin());
   if (next !== 'lac') setSeaBasin(next);
   zoneSet(next === 'lac' ? 'lac' : 'mer');
+}
+
+/**
+ * A route or a routing opened elsewhere than the zone of NavIn: NavIn
+ * changes zone with it (Lacs, Atlantique, Méditerranée), so that the clock,
+ * the menus and the weather are those of the place (Corban, 30/11).
+ * @param place - The first point of the route.
+ * @param place.lat - Latitude.
+ * @param place.lon - Longitude.
+ * @returns The zone was changed.
+ */
+export function followPlaceZone(place: { lat: number; lon: number }): boolean {
+  const there = basinAt(place);
+  if (there === currentBasin()) return false;
+  if (there !== 'lac') setSeaBasin(there);
+  setZoneSim(there === 'lac' ? 'lac' : 'mer');
+  tickClock();
+  resetTopTabs();
+  toast(`Zone : ${BASIN_NAMES[there]} · celle de la route`);
+  return true;
 }

@@ -17,6 +17,8 @@ import type { NavRoute } from '../../model/routes.ts';
 import { routeToGpx } from '../../model/routes.ts';
 import { deliver, removeRoute, renameRoute, state } from '../../state/index.ts';
 
+import { RoutesNav } from './RoutesNav.tsx';
+
 /**
  * Screen `routes` (Routes): the routes drawn on the map, a new one, and
  * Partager. The weather routings have their own screen, `routings`.
@@ -38,6 +40,7 @@ export function RoutesPage() {
       >
         {tr('✏️ Routes')}
       </PageTitle>
+      <RoutesNav to="routings" />
       <ButtonRow>
         <Button
           className="btn primary"

@@ -1931,6 +1931,11 @@ async function tablet(page: Page, theme: string): Promise<void> {
     );
     await page.locator('#routesBtn').click();
     await page.waitForTimeout(500);
+    check(
+      theme,
+      'tablet: Routes only unrolls its buttons, no page opens',
+      (await page.locator('#rtList, #rtgSaved, #rtgNoRoute').count()) === 0,
+    );
     const made = await page.locator('#routeNewBtn').boundingBox();
     const wx = await page.locator('#routeWxBtn').boundingBox();
     check(
@@ -2457,6 +2462,18 @@ async function routeAround(page: Page, theme: string): Promise<void> {
   await page.waitForTimeout(500);
   await page.locator('#rtList .mark-head').first().click();
   await page.waitForTimeout(1500);
+  check(
+    theme,
+    'a route of the Mediterranean opened: NavIn changes to its zone',
+    await page.evaluate(
+      () =>
+        (
+          JSON.parse(localStorage.getItem('ldb.settings') ?? '{}') as {
+            seaBasin?: string;
+          }
+        ).seaBasin === 'med' && localStorage.getItem('ldb.zoneSim') === 'mer',
+    ),
+  );
   // ✓ Terminer rounds the land first (Paramétrages › Routages).
   await page.locator('.route-panel [data-rp="done"]').click();
   await page.waitForFunction(
@@ -2773,6 +2790,23 @@ async function routingWeather(page: Page, theme: string): Promise<void> {
     (await page.locator('#rtgForm').count()) === 1 &&
       (await page.locator('#rtList').count()) === 0,
   );
+  await page.locator('#rtNavGo[data-to="routes"]').click();
+  await page.waitForTimeout(500);
+  check(
+    theme,
+    '( Routes ➜ ) goes from Routages météo to Routes',
+    (await page.locator('#rtList').count()) === 1 &&
+      (await page.locator('#rtNavGo[data-to="routings"]').count()) === 1,
+  );
+  await page.locator('#rtNavExit').click();
+  await page.waitForTimeout(500);
+  check(
+    theme,
+    '✕ Sortir leaves Routes for the map',
+    (await page.locator('#rtList').count()) === 0 &&
+      (await page.locator('.trk-map').isVisible()),
+  );
+  await openRoutings(page);
   await page.locator('#rtgRun').click();
   await page
     .locator('#rtgResult, #rtgMsg')

@@ -15,6 +15,7 @@ import {
   windColor,
 } from '../onwater/mapWeather.ts';
 import { steepnessOf } from '../onwater/steepness.ts';
+import { followPlaceZone } from '../tracking/zone.ts';
 
 import { escapeHtml } from './escapeHtml.ts';
 import { gotoTarget, setGoto } from './goto.ts';
@@ -502,6 +503,8 @@ const playing = computed(() => routingPlay.value !== null);
 export function fitRouting(map: LeafletMap): void {
   const shown = shownRouting.peek();
   if (!shown || shown.track.length === 0) return;
+  const [lat, lon] = shown.track[0] as [number, number];
+  followPlaceZone({ lat, lon });
   map.fitBounds(shown.track, { padding: [60, 60], maxZoom: 15 });
 }
 

@@ -16428,6 +16428,15 @@ div.doc-viewer-body {
   vertical-align: middle;
 }
 /* Paramétrages › Routages: the hours of the port, two by two (Corban 29/11). */
+.rt-nav .btn {
+  min-height: 56px;
+  font-size: 18px;
+}
+/* The way to the other page of the routes: a blue arrow. */
+.rt-nav-arrow {
+  color: #1e6fd9;
+  font-weight: 700;
+}
 .rtg-port-hours {
   display: grid;
   grid-template-columns: 1fr 1fr;
