@@ -9,7 +9,7 @@ import { TECH_FIELDS } from '../../../model/techFields.ts';
 import type { Cruise } from '../../../model/types.ts';
 import { constatKey } from '../../../model/views.ts';
 import { constatTitle } from '../../../state/index.ts';
-import { spell } from '../../safety/index.ts';
+import { callsignSaid, mmsiSaid } from '../../safety/index.ts';
 
 import { kvRows } from './kvRows.tsx';
 
@@ -146,7 +146,7 @@ export function SafetyPage({ cruise }: BookPageProps) {
       <p className="pre">{textOf(info.meteo)}</p>
       <h3>Identité radio</h3>
       <p>
-        {`${info.boat || ''} · Indicatif ${textOf(info.callsign)} (${spell(info.callsign)}) · MMSI ${textOf(info.mmsi)}`}
+        {`${info.boat || ''} · Indicatif ${callsignSaid(info.callsign)} · MMSI ${mmsiSaid(info.mmsi)}`}
       </p>
       <p>{radioDesc(info, 'en')}</p>
       <h3>Canaux bateau à bateau</h3>

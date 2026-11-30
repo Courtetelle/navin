@@ -38,7 +38,7 @@ export const VHF_CALLS: Readonly<Record<VhfCallKey, VhfCall>> = {
     tip: 'Appeler la capitainerie sur son canal (souvent 9) 30 à 60 min avant l’arrivée.',
     script: (c) => [
       [`${c.station} ${c.station}`],
-      [`This is sailing yacht ${c.boat3}`],
+      [`This is sailing yacht ${c.boat3}`, c.idLine],
       [
         `I would like a berth for ${c.nights} night${c.nights === '1' ? '' : 's'}.`,
         `Je souhaite une place pour ${c.nights} nuit${c.nights === '1' ? '' : 's'}.`,
@@ -61,8 +61,9 @@ export const VHF_CALLS: Readonly<Record<VhfCallKey, VhfCall>> = {
     tip: 'À l’entrée du port, pare-battages et amarres prêts.',
     script: (c) => [
       [`${c.station} ${c.station}`],
-      [`This is sailing yacht ${c.boat3}`],
+      [`This is sailing yacht ${c.boat3}`, c.idLine],
       ['We are at the harbour entrance.', 'Nous sommes à l’entrée du port.'],
+      [c.desc, c.descFr],
       [
         'Please give us a berth number and send a marinero to help us moor.',
         'Merci de nous indiquer un numéro de place et de nous envoyer un marinero pour l’amarrage.',
@@ -81,7 +82,7 @@ export const VHF_CALLS: Readonly<Record<VhfCallKey, VhfCall>> = {
     tip: 'Zones de mouillage organisé, parcs marins (Port-Cros, Calanques…).',
     script: (c) => [
       [`${c.station} ${c.station}`],
-      [`This is sailing yacht ${c.boat3}`],
+      [`This is sailing yacht ${c.boat3}`, c.idLine],
       [
         `I would like a mooring buoy for ${c.nights} night${c.nights === '1' ? '' : 's'}.`,
         `Je souhaite une bouée pour ${c.nights} nuit${c.nights === '1' ? '' : 's'}.`,
@@ -99,7 +100,7 @@ export const VHF_CALLS: Readonly<Record<VhfCallKey, VhfCall>> = {
     ask: ['station', 'chan', 'eta'],
     script: (c) => [
       [`${c.station} ${c.station}`],
-      [`This is sailing yacht ${c.boat3}`],
+      [`This is sailing yacht ${c.boat3}`, c.idLine],
       [
         `Is the fuel station open? We would like diesel, arriving at ${c.eta}.`,
         `La station carburant est-elle ouverte ? Nous souhaitons du gazole, arrivée à ${c.eta}.`,
@@ -114,7 +115,7 @@ export const VHF_CALLS: Readonly<Record<VhfCallKey, VhfCall>> = {
     tip: 'Appel sur le 16, puis dégager vers 6, 8, 72 ou 77.',
     script: (c) => [
       [`${c.other} ${c.other}`],
-      [`This is sailing yacht ${c.boat3}`],
+      [`This is sailing yacht ${c.boat3}`, c.idLine],
       [`Please switch to channel ${c.chan}.`, `Passez sur le canal ${c.chan}.`],
       ['OVER'],
       ['— puis sur le canal de travail —'],
@@ -122,6 +123,9 @@ export const VHF_CALLS: Readonly<Record<VhfCallKey, VhfCall>> = {
         `${c.other}, this is ${c.boat}, on channel ${c.chan}.`,
         `${c.other}, ici ${c.boat}, sur le canal ${c.chan}.`,
       ],
+      [c.desc, c.descFr],
+      [`${c.pob} people on board.`, `${c.pob} personnes à bord.`],
+      ['OVER'],
     ],
   },
   intent: {
@@ -133,6 +137,7 @@ export const VHF_CALLS: Readonly<Record<VhfCallKey, VhfCall>> = {
       [`Vessel ${c.other}, vessel ${c.other}`],
       [`This is sailing yacht ${c.boat3}`, c.idLine],
       [`My position ${c.pos}.`, `Ma position ${c.pos}.`],
+      [c.desc, c.descFr],
       [
         'Please advise your intentions. Do you see me?',
         'Quelles sont vos intentions ? Me voyez-vous ?',
@@ -147,7 +152,7 @@ export const VHF_CALLS: Readonly<Record<VhfCallKey, VhfCall>> = {
     tip: 'En France, le CROSS diffuse les bulletins aux heures annoncées sur le 16 : écouter d’abord.',
     script: (c) => [
       [`${c.station} ${c.station}`],
-      [`This is sailing yacht ${c.boat3}`],
+      [`This is sailing yacht ${c.boat3}`, c.idLine],
       [`Position ${c.pos}.`, `Position ${c.pos}.`],
       [
         'Request the latest weather forecast for this area.',
@@ -181,7 +186,7 @@ export const VHF_CALLS: Readonly<Record<VhfCallKey, VhfCall>> = {
     ask: ['station', 'chan', 'eta'],
     script: (c) => [
       [`${c.station} ${c.station}`],
-      [`This is sailing yacht ${c.boat3}`],
+      [`This is sailing yacht ${c.boat3}`, c.idLine],
       [
         `Request passage at ${c.eta}, inbound. Air draft ${c.airEn} metres.`,
         `Je demande le passage à ${c.eta}. Tirant d’air ${c.airDraft} m.`,
