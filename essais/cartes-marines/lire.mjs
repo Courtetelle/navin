@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { applyUpdate, parseS57, toGeoJSON } from '@s57-parser/s57';
-import { OBJL_NAMES } from '@s57-parser/s52-render';
+import { OBJL } from '@s57-parser/s52-render';
 
 const [dir, out] = process.argv.slice(2);
 const files = [];
@@ -18,7 +18,9 @@ const buf = (p) => {
   const b = readFileSync(p);
   return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
 };
-const NAMES = OBJL_NAMES;
+const NAMES = Object.fromEntries(
+  Object.entries(OBJL).map(([acronym, code]) => [code, acronym]),
+);
 const KEY = [
   'DEPARE',
   'DEPCNT',

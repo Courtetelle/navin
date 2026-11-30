@@ -31,26 +31,42 @@ const attr = (f, code) => {
   return a ? a.get(code) : undefined;
 };
 const dangers = [];
+const parClasse = {};
+const note = (f, classe) => {
+  dangers.push(f);
+  parClasse[classe] = (parClasse[classe] ?? 0) + 1;
+};
 for (const f of res.geojson.features) {
   const o = f.properties.OBJL;
   if (o === OBJL.UWTROC || o === OBJL.WRECKS || o === OBJL.OBSTRN) {
     const v = Number(attr(f, ATTL.VALSOU));
-    if (!Number.isFinite(v) || v < draft) dangers.push(f);
+    const classe =
+      o === OBJL.UWTROC
+        ? 'roches'
+        : o === OBJL.WRECKS
+          ? 'epaves'
+          : 'obstructions';
+    if (!Number.isFinite(v)) note(f, `${classe} sans sonde`);
+    else if (v < draft) note(f, classe);
   } else if (o === OBJL.DEPARE) {
     const v = Number(attr(f, ATTL.DRVAL1));
-    if (Number.isFinite(v) && v < draft) dangers.push(f);
+    if (Number.isFinite(v) && v < draft) note(f, 'zones de sonde < tirant');
   }
 }
+map.createPane('dangers').style.zIndex = '650';
 const hazard = L.geoJSON(
   { type: 'FeatureCollection', features: dangers },
   {
-    style: { color: '#d00', weight: 1, fillColor: '#f00', fillOpacity: 0.25 },
+    pane: 'dangers',
+    renderer: L.svg({ pane: 'dangers' }),
+    style: { color: '#d00', weight: 1.5, fillColor: '#f00', fillOpacity: 0.3 },
     pointToLayer: (_f, ll) =>
       L.circleMarker(ll, {
-        radius: 4,
+        pane: 'dangers',
+        radius: 5,
         color: '#d00',
         weight: 2,
-        fillOpacity: 0.6,
+        fillOpacity: 0.7,
       }),
   },
 );
@@ -64,6 +80,7 @@ window.essai = {
   lecture_ms: Math.round(t2 - t1),
   premier_dessin_ms: Math.round(t3 - t2),
   dangers_tirant: dangers.length,
+  dangers_par_classe: parClasse,
   tirant: draft,
   bounds: bounds.toBBoxString(),
 };
