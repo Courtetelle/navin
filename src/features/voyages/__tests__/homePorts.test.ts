@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 import {
-  createVoyage, recordAlert,
-  setActiveVoyage, state ,
+  createVoyage,
+  recordAlert,
+  setActiveVoyage,
+  state,
   updateVoyages,
 } from '../../../state/index.ts';
 import { load, useHarnessClock } from '../../data/__tests__/fixtures.ts';

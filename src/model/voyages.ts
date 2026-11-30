@@ -946,8 +946,9 @@ export function lakeOutingName(list: readonly Voyage[], now: Date): string {
   let last = 0;
   for (const voyage of list) {
     if (!voyage.lake) continue;
-    const said =
-      /^(?:L )?(?<yy>\d\d)(?:\.\d\d\.\d\d)?·(?<n>\d+)/u.exec(voyage.name);
+    const said = /^(?:L )?(?<yy>\d\d)(?:\.\d\d\.\d\d)?·(?<n>\d+)/u.exec(
+      voyage.name,
+    );
     if (said?.groups?.yy === yy) {
       last = Math.max(last, Number(said.groups.n));
     }
