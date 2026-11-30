@@ -1,0 +1,35 @@
+{
+ "normal": {
+  "nom": "US5MA1EJ.000",
+  "format": "S-57",
+  "objets": 3860,
+  "telechargement_ms": 21,
+  "lecture_ms": 314,
+  "premier_dessin_ms": 217,
+  "dangers_tirant": 2002,
+  "tirant": 2.2,
+  "bounds": "-70.725,41.475,-70.65,41.55"
+ },
+ "dangers": {
+  "nom": "US5MA1EJ.000",
+  "format": "S-57",
+  "objets": 3860,
+  "telechargement_ms": 23,
+  "lecture_ms": 353,
+  "premier_dessin_ms": 214,
+  "dangers_tirant": 2002,
+  "tirant": 2.2,
+  "bounds": "-70.725,41.475,-70.65,41.55"
+ },
+ "telephone_cpu_x4": {
+  "nom": "US5MA1EJ.000",
+  "format": "S-57",
+  "objets": 3860,
+  "telechargement_ms": 68,
+  "lecture_ms": 973,
+  "premier_dessin_ms": 641,
+  "dangers_tirant": 2002,
+  "tirant": 2.2,
+  "bounds": "-70.725,41.475,-70.65,41.55"
+ }
+}
