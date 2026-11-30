@@ -3,12 +3,16 @@ import { useSignals } from '@preact/signals-react/runtime';
 import { Button } from '../../components/shared/Button.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { NoVoyage } from '../../features/voyages/NoVoyage.tsx';
+import {
+  voyageAlerts,
+  voyageSosLogs,
+} from '../../features/voyages/voyageJournals.ts';
 import { voyageBack } from '../../features/voyages/voyageWords.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
 import { PageBack } from '../../shell/navbar/PageBack.tsx';
 import { go } from '../../shell/router.ts';
-import { alertLog, state } from '../../state/index.ts';
+import { state } from '../../state/index.ts';
 
 /**
  * Screen `vrecords` (a cruise or outing › Journaux): its SOS journal and its
@@ -40,12 +44,8 @@ export function VoyageRecordsPage() {
     );
   }
   const word = voyage.lake ? 'sortie' : 'croisière';
-  const sos = state.data.sosLogs.value.filter(
-    (log) => log.voyage === voyage.id,
-  ).length;
-  const alerts = alertLog.value.filter(
-    (alert) => alert.voyage === voyage.id,
-  ).length;
+  const sos = voyageSosLogs(voyage).length;
+  const alerts = voyageAlerts(voyage).length;
   const tiles = [
     {
       key: 'soslogs',

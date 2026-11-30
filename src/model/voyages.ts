@@ -148,6 +148,11 @@ export interface Voyages {
   crewSet?: string;
   /** The boat of the cruise: one of data › Bateaux (its id). */
   boat?: string;
+  /**
+   * Its home port, ticked in the list of the ports (Corban, 30/11).
+   * @default undefined
+   */
+  homePort?: string;
   /** ISO time of the last change (the newer one wins in a restoration). */
   mod: string;
 }
@@ -526,7 +531,7 @@ export function cleanVoyages(raw: unknown): Voyages | null {
     docs,
     mod: text(value.mod),
   };
-  for (const key of ['photo', 'crewSet', 'boat'] as const) {
+  for (const key of ['photo', 'crewSet', 'boat', 'homePort'] as const) {
     const kept = text(value[key]);
     if (kept) out[key] = kept;
   }
@@ -928,9 +933,9 @@ export function blankVoyage(
 const pad2 = (value: number) => String(value).padStart(2, '0');
 
 /**
- * The name of a new lake outing (Corban, 29/11): « L 26.11.27·01_Sortie »,
- * its date (year, month, day) then its number in the year, from 01 each
- * year, after the outings of that year.
+ * The name of a new lake outing (Corban, 30/11): « 26·01_Sortie », its
+ * year then its number in the year, from 01 each year, after the outings
+ * of that year (also those named « L 26.11.27·01_ » before).
  * @param list - The cruises and outings kept.
  * @param now - Its date.
  * @returns The name, its text after « _ » to change.
@@ -941,7 +946,8 @@ export function lakeOutingName(list: readonly Voyage[], now: Date): string {
   let last = 0;
   for (const voyage of list) {
     if (!voyage.lake) continue;
-    const said = /^L (?<yy>\d\d)\.\d\d\.\d\d·(?<n>\d+)/u.exec(voyage.name);
+    const said =
+      /^(?:L )?(?<yy>\d\d)(?:\.\d\d\.\d\d)?·(?<n>\d+)/u.exec(voyage.name);
     if (said?.groups?.yy === yy) {
       last = Math.max(last, Number(said.groups.n));
     }
@@ -950,7 +956,7 @@ export function lakeOutingName(list: readonly Voyage[], now: Date): string {
     (voyage) => voyage.lake && new Date(voyage.created).getFullYear() === year,
   ).length;
   const next = Math.max(last, sameYear) + 1;
-  return `L ${yy}.${pad2(now.getMonth() + 1)}.${pad2(now.getDate())}·${pad2(next)}_Sortie`;
+  return `${yy}·${pad2(next)}_Sortie`;
 }
 
 /**

@@ -6,6 +6,11 @@ import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { ListPublishRow } from '../../features/publish/index.ts';
 import { SosEndButton } from '../../features/safety/SosEndButton.tsx';
 import { useRedraw } from '../../features/safety/useRedraw.ts';
+import {
+  inVoyage,
+  voyageById,
+  voyageSosLogs,
+} from '../../features/voyages/voyageJournals.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
 import { PageBack } from '../../shell/navbar/PageBack.tsx';
@@ -43,7 +48,8 @@ function SosLogsContent({ openLog, onRedraw }: SosLogsContentProps) {
   const tr = useTr();
   // From a cruise or outing › Journaux: only its logs (Corban, 29/11).
   const arg: unknown = state.view.viewArg.value;
-  const mine = typeof arg === 'string' && arg ? arg : null;
+  const mine =
+    typeof arg === 'string' && arg ? (voyageById(arg) ?? null) : null;
   const { active, ended } = untracked(() => readScreen(mine));
   return (
     <>
@@ -87,14 +93,20 @@ function SosLogsContent({ openLog, onRedraw }: SosLogsContentProps) {
   );
 }
 
-function readScreen(voyage: string | null) {
+function readScreen(
+  voyage: { id: string; info: Record<string, string> } | null,
+) {
   const ended = [];
-  for (const log of state.data.sosLogs.value) {
-    if (log.end && (!voyage || log.voyage === voyage)) ended.unshift(log);
+  const logs = voyage ? voyageSosLogs(voyage) : state.data.sosLogs.value;
+  for (const log of logs) {
+    if (log.end) ended.unshift(log);
   }
   const active = sosLogActive();
   return {
-    active: active && (!voyage || active.voyage === voyage) ? active : null,
+    active:
+      active && (!voyage || inVoyage(voyage, active.voyage, active.start))
+        ? active
+        : null,
     ended,
   };
 }

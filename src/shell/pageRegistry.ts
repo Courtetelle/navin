@@ -116,6 +116,10 @@ const pageLoaders: Record<ViewName, () => PageModule> = {
     import('../pages/voyages/VoyageRecordsPage.tsx').then((module) => ({
       default: module.VoyageRecordsPage,
     })),
+  ports: () =>
+    import('../pages/ports/PortsPage.tsx').then((module) => ({
+      default: module.PortsPage,
+    })),
   vplans: () =>
     import('../pages/voyages/VoyagePlansPage.tsx').then((module) => ({
       default: module.VoyagePlansPage,

@@ -2,6 +2,7 @@ import { useSignals } from '@preact/signals-react/runtime';
 
 import { HelpText } from '../../components/shared/HelpText.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
+import { HomePortPicker } from '../../features/voyages/HomePortPicker.tsx';
 import { NoVoyage } from '../../features/voyages/NoVoyage.tsx';
 import { useChapterEdit } from '../../features/voyages/useChapterEdit.tsx';
 import { dayText } from '../../features/voyages/voyageDates.ts';
@@ -69,6 +70,7 @@ export function VoyageInfoPage() {
       >
         🧭 Port d’attache
       </PageTitle>
+      {editing ? <HomePortPicker /> : null}
       {editing ? (
         <div className="cgrid voy-info">
           {fields.map(([key, label, kind]) => (

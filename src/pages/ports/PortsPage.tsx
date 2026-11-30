@@ -1,0 +1,206 @@
+import { useSignals } from '@preact/signals-react/runtime';
+import { useState } from 'react';
+
+import { Button } from '../../components/shared/Button.tsx';
+import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
+import { HelpText } from '../../components/shared/HelpText.tsx';
+import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
+import { PageTitle } from '../../components/shared/PageTitle.tsx';
+import type { HomePort } from '../../features/voyages/homePorts.ts';
+import {
+  PORT_KEYS,
+  addHomePort,
+  homePorts,
+  patchHomePort,
+  removeHomePort,
+} from '../../features/voyages/homePorts.ts';
+import { useChapterEdit } from '../../features/voyages/useChapterEdit.tsx';
+import { useTr } from '../../i18n/useTr.ts';
+import { buzz } from '../../lib/dom.ts';
+import { infoFieldsOf } from '../../model/voyages.ts';
+import { PageBack } from '../../shell/navbar/PageBack.tsx';
+import { go } from '../../shell/router.ts';
+import { state } from '../../state/index.ts';
+
+/**
+ * The fields of a port, by its waters.
+ * @param lake - A lake port.
+ * @returns Key, label and kind of each.
+ */
+function portFields(lake: boolean) {
+  return infoFieldsOf(lake).filter(([key]) => PORT_KEYS.includes(key));
+}
+
+/**
+ * The cruises and outings whose home port it is.
+ * @param id - The port.
+ * @returns Their names.
+ */
+function homeOf(id: string): string[] {
+  return state.data.voyageStore.value.list
+    .filter((voyage) => voyage.homePort === id)
+    .map((voyage) => voyage.name);
+}
+
+function PortReading({ port }: { port: HomePort }) {
+  const tr = useTr();
+  const lines = portFields(port.lake).filter(([key]) =>
+    port.fields[key]?.trim(),
+  );
+  const home = homeOf(port.id);
+  return (
+    <section className="field voy-plan" data-port={port.id}>
+      <h2>{`${port.lake ? '🏞' : '⚓'} ${port.name}`}</h2>
+      {home.length > 0 ? (
+        <HelpText>{`Port d’attache de : ${home.join(', ')}`}</HelpText>
+      ) : null}
+      {lines.length > 0 ? (
+        <dl className="voy-lines">
+          {lines.map(([key, label, kind]) => (
+            <div key={key} className="voy-line">
+              <dt>{tr(label)}</dt>
+              <dd>
+                {kind === 'tel' ? (
+                  <a
+                    className="voy-link"
+                    href={`tel:${(port.fields[key] ?? '').replaceAll(/[^\d+]/gu, '')}`}
+                  >
+                    📞 {port.fields[key]}
+                  </a>
+                ) : (
+                  <span className="voy-text" data-no-hr="">
+                    {port.fields[key]}
+                  </span>
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+    </section>
+  );
+}
+
+function PortEdit({ port }: { port: HomePort }) {
+  const tr = useTr();
+  const [name, setName] = useState(port.name);
+  return (
+    <section className="field voy-plan" data-port={port.id}>
+      <div className="cgrid">
+        <div className="cf wide">
+          <label htmlFor={`pt-${port.id}-name`}>{tr('Nom du port')}</label>
+          <input
+            id={`pt-${port.id}-name`}
+            className="text"
+            value={name}
+            autoComplete="off"
+            onChange={(event) => setName(event.target.value)}
+            onBlur={() => {
+              if (name.trim()) patchHomePort(port.id, { name: name.trim() });
+              else setName(port.name);
+            }}
+          />
+        </div>
+        {portFields(port.lake).map(([key, label, kind]) => (
+          <div key={key} className="cf wide">
+            <label htmlFor={`pt-${port.id}-${key}`}>{tr(label)}</label>
+            <input
+              id={`pt-${port.id}-${key}`}
+              className="text"
+              type={kind === 'tel' || kind === 'url' ? kind : 'text'}
+              value={port.fields[key] ?? ''}
+              autoComplete="off"
+              onChange={(event) =>
+                patchHomePort(port.id, {
+                  fields: { [key]: event.target.value },
+                })
+              }
+            />
+          </div>
+        ))}
+      </div>
+      <ButtonRow>
+        <HoldDeleteButton
+          className="btn danger"
+          data-portdel={port.id}
+          onClick={buzz}
+          onDelete={() => removeHomePort(port.id)}
+        >
+          {tr('🗑 Effacer ce port')}
+        </HoldDeleteButton>
+      </ButtonRow>
+    </section>
+  );
+}
+
+/**
+ * Screen `ports` (data › Liste des ports, Corban 29-30/11): the ports, sea
+ * and lake, like the boats. A cruise or outing ticks its home port among
+ * them in « Port d’attache ». The pencil at the top adds, changes or erases.
+ * @returns The screen content.
+ */
+export function PortsPage() {
+  useSignals();
+  const tr = useTr();
+  const { list } = homePorts.value;
+  const { editing, validate } = useChapterEdit(undefined, list.length === 0);
+  const groups = [
+    { lake: false, title: '⚓ Ports maritimes' },
+    { lake: true, title: '🏞 Ports lacustres' },
+  ];
+  return (
+    <>
+      <PageBack
+        label="◀ data"
+        data-go="more"
+        onClick={() => {
+          buzz();
+          go('more');
+        }}
+      >
+        {tr('◀ data')}
+      </PageBack>
+      {validate}
+      <PageTitle
+        helps={[
+          'Les ports où l’on part, comme la liste des bateaux. Dans une croisière ou une sortie, « Port d’attache » montre cette liste : cocher un port en fait son port d’attache et reprend son nom, sa VHF, ses téléphones et son site.',
+        ]}
+      >
+        {`⚓ Liste des ports · ${list.length}`}
+      </PageTitle>
+      {groups.map((group) => {
+        const ports = list.filter((port) => port.lake === group.lake);
+        if (ports.length === 0 && !editing) return null;
+        return (
+          <div key={group.title} className="ports-group">
+            <h3>{tr(group.title)}</h3>
+            {ports.map((port) =>
+              editing ? (
+                <PortEdit key={port.id} port={port} />
+              ) : (
+                <PortReading key={port.id} port={port} />
+              ),
+            )}
+            {editing ? (
+              <ButtonRow>
+                <Button
+                  className="btn big act-add"
+                  data-portadd={group.lake ? 'lake' : 'sea'}
+                  onClick={() => {
+                    buzz();
+                    addHomePort('', group.lake);
+                  }}
+                >
+                  {tr(group.lake ? '＋ Port lacustre' : '＋ Port maritime')}
+                </Button>
+              </ButtonRow>
+            ) : null}
+          </div>
+        );
+      })}
+      {list.length === 0 && !editing ? (
+        <HelpText>Aucun port pour l’instant : touchez le crayon.</HelpText>
+      ) : null}
+    </>
+  );
+}
