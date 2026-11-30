@@ -2794,15 +2794,16 @@ async function routingWeather(page: Page, theme: string): Promise<void> {
   await page.waitForTimeout(500);
   check(
     theme,
-    '( Routes ➜ ) goes from Routages météo to Routes',
+    'the blue sign goes from Routages météo to Routes, no « Revenir » there',
     (await page.locator('#rtList').count()) === 1 &&
+      !(await page.locator('#navBack').isVisible()) &&
       (await page.locator('#rtNavGo[data-to="routings"]').count()) === 1,
   );
   await page.locator('#rtNavExit').click();
   await page.waitForTimeout(500);
   check(
     theme,
-    '✕ Sortir leaves Routes for the map',
+    'the ✕ of the title line leaves Routes for the map',
     (await page.locator('#rtList').count()) === 0 &&
       (await page.locator('.trk-map').isVisible()),
   );
