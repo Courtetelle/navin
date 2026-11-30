@@ -6,7 +6,7 @@ interface PrintDrawnProps {
   /** Called once the content is in the page. */
   onDrawn: () => void;
   /** The document. */
-  children: ReactNode;
+  children?: ReactNode;
 }
 
 /**

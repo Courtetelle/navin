@@ -313,5 +313,6 @@ export function cvPdf(member: Member, cv: MemberCv, title: string): Uint8Array {
   certs(draw, cv);
   draw.room(30);
   draw.doc.text(footLine(cv), SIDE, draw.y + 24, { size: 9, color: GREY });
+  draw.doc.numberPages(SIDE + WIDTH, A4.height - 5 * MM);
   return draw.doc.bytes(title);
 }

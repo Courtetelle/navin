@@ -1,5 +1,3 @@
-import { toast } from '../../state/index.ts';
-
 import { ListPrintDocument } from './ListPrintDocument.tsx';
 import { itemAvatar, photoUrls } from './imageList.ts';
 import { dateStamp, documentOf, slug } from './listDocument.ts';
@@ -9,7 +7,7 @@ import { printInHolder } from './printHolder.tsx';
 import type { ListKind, PublishItem } from './types.ts';
 
 /**
- * Print a list as an A4 document (« Enregistrer en PDF » on a phone).
+ * Print a list as an A4 document (a PDF file).
  * @param kind - List kind.
  * @param list - Elements to print.
  */
@@ -41,5 +39,4 @@ export async function printList(
     delay: 400,
     removeStale: true,
   });
-  toast('Impression : choisir « Enregistrer en PDF » ou partager');
 }

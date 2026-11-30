@@ -129,8 +129,9 @@ export function SheetPage({ arg }: PageProps) {
       </ButtonRow>
       <HelpText>
         💬 Image : elle s’ouvre dans le menu de partage, choisissez WhatsApp
-        puis le groupe. 🖨 PDF : dans la fenêtre d’impression, « Enregistrer en
-        PDF » ou partager. Une simple capture d’écran de la fiche marche aussi.
+        puis le groupe. 🖨 PDF : NavIn crée le fichier, à garder dans Fichiers,
+        imprimer ou envoyer. Une simple capture d’écran de la fiche marche
+        aussi.
       </HelpText>
     </>
   );

@@ -66,13 +66,18 @@ function plain(text: string): string {
   return out;
 }
 
+function fixed(value: number): string {
+  return value.toFixed(2);
+}
+
 /** A font of the document. */
-export type PdfFont = 'regular' | 'bold' | 'italic';
+export type PdfFont = 'regular' | 'bold' | 'italic' | 'boldItalic';
 
 const FONT_NAME: Record<PdfFont, string> = {
   regular: 'F1',
   bold: 'F2',
   italic: 'F3',
+  boldItalic: 'F4',
 };
 
 /** A colour, `#rrggbb`. */
@@ -109,7 +114,7 @@ function baseOf(char: string): string {
  * @returns Its width.
  */
 export function textWidth(text: string, size: number, font: PdfFont): number {
-  const table = font === 'bold' ? BOLD : REGULAR;
+  const table = font === 'bold' || font === 'boldItalic' ? BOLD : REGULAR;
   let total = 0;
   for (const char of plain(text)) {
     const code = baseOf(char).codePointAt(0) ?? 63;
@@ -172,6 +177,19 @@ function pdfString(text: string): string {
 /** The size of an A4 page, in points. */
 export const A4 = { width: 595.28, height: 841.89 } as const;
 
+/**
+ * Whether a character can be written in the fonts of the document; the
+ * others (emoji, signs) are drawn as pictures.
+ * @param char - One character, or a cluster of them.
+ * @returns True when every sign of it has its code.
+ */
+export function writable(char: string): boolean {
+  for (const sign of plain(char)) {
+    if (sign !== '?' && codeOf(sign) === 63) return false;
+  }
+  return true;
+}
+
 /** Options of a text. */
 export interface TextOptions {
   size: number;
@@ -179,6 +197,43 @@ export interface TextOptions {
   color?: PdfColor;
   /** Space added between letters, in points. */
   spacing?: number;
+  /** Width of the letters, in percent (100: as drawn). */
+  scale?: number;
+}
+
+/** A picture of the document. */
+export type PdfImage =
+  | { kind: 'jpeg'; width: number; height: number; data: string }
+  | {
+      kind: 'rgba';
+      width: number;
+      height: number;
+      /** Red, green, blue then alpha of each pixel. */
+      pixels: Uint8ClampedArray;
+    };
+
+/** The size of a page, in points. */
+export interface PageSize {
+  width: number;
+  height: number;
+}
+
+/** A4 lying, in points. */
+export const A4_LANDSCAPE: PageSize = { width: 841.89, height: 595.28 };
+
+function binary(bytes: Uint8ClampedArray, from: number, step: number): string {
+  let out = '';
+  const chunk: number[] = [];
+  for (let index = from; index < bytes.length; index += 4) {
+    for (let part = 0; part < step; part += 1) {
+      chunk.push(bytes[index + part] ?? 0);
+    }
+    if (chunk.length >= 8192) {
+      out += String.fromCodePoint(...chunk);
+      chunk.length = 0;
+    }
+  }
+  return out + String.fromCodePoint(...chunk);
 }
 
 /**
@@ -188,14 +243,34 @@ export interface TextOptions {
 export class PdfDoc {
   private readonly pages: string[][] = [];
 
-  /** Start with one page. */
-  constructor() {
+  private readonly images: PdfImage[] = [];
+
+  private current = 0;
+
+  /** The size of its pages. */
+  readonly size: PageSize;
+
+  /**
+   * Start with one page.
+   * @param size - The size of the pages: A4 standing by default.
+   */
+  constructor(size: PageSize = A4) {
+    this.size = size;
     this.addPage();
   }
 
   /** Begin a new page; what is drawn next goes on it. */
   addPage(): void {
     this.pages.push([]);
+    this.current = this.pages.length - 1;
+  }
+
+  /**
+   * Draw again on a page already begun.
+   * @param index - The page, from 0.
+   */
+  toPage(index: number): void {
+    this.current = Math.max(0, Math.min(index, this.pages.length - 1));
   }
 
   /** How many pages there are. */
@@ -204,7 +279,71 @@ export class PdfDoc {
   }
 
   private draw(op: string): void {
-    this.pages.at(-1)?.push(op);
+    this.pages[this.current]?.push(op);
+  }
+
+  private top(y: number): number {
+    return this.size.height - y;
+  }
+
+  /**
+   * Keep what is drawn next inside a rectangle, until {@link unclip}.
+   * @param x - Left.
+   * @param y - Top.
+   * @param width - Width.
+   * @param height - Height.
+   */
+  clip(x: number, y: number, width: number, height: number): void {
+    this.draw(
+      `q ${x.toFixed(2)} ${this.top(y + height).toFixed(2)} ${width.toFixed(2)} ${height.toFixed(2)} re W n`,
+    );
+  }
+
+  /** End the last {@link clip}. */
+  unclip(): void {
+    this.draw('Q');
+  }
+
+  /**
+   * Add a picture, to draw with {@link image}.
+   * @param picture - JPEG bytes or pixels.
+   * @returns Its number.
+   */
+  addImage(picture: PdfImage): number {
+    this.images.push(picture);
+    return this.images.length;
+  }
+
+  /**
+   * Draw a picture added before.
+   * @param id - Its number.
+   * @param x - Left.
+   * @param y - Top.
+   * @param width - Width.
+   * @param height - Height.
+   */
+  image(id: number, x: number, y: number, width: number, height: number) {
+    this.draw(
+      `q ${width.toFixed(2)} 0 0 ${height.toFixed(2)} ${x.toFixed(2)} ${this.top(y + height).toFixed(2)} cm /Im${id} Do Q`,
+    );
+  }
+
+  /**
+   * Number the pages « 1/3 » at the bottom right, when there are several.
+   * @param right - Right end of the number, from the left of the page.
+   * @param baseline - Its baseline, from the top of the page.
+   */
+  numberPages(right: number, baseline: number): void {
+    const count = this.pages.length;
+    if (count < 2) return;
+    for (let index = 0; index < count; index += 1) {
+      const label = `${index + 1}/${count}`;
+      this.toPage(index);
+      this.text(label, right - textWidth(label, 9, 'regular'), baseline, {
+        size: 9,
+        color: '#4a5a75',
+      });
+    }
   }
 
   /**
@@ -217,9 +356,9 @@ export class PdfDoc {
   text(text: string, x: number, y: number, options: TextOptions): void {
     const font = FONT_NAME[options.font ?? 'regular'];
     // Set each time: the spacing of a text would stay for the next ones.
-    const spacing = `${(options.spacing ?? 0).toFixed(2)} Tc `;
+    const spacing = `${(options.spacing ?? 0).toFixed(2)} Tc ${(options.scale ?? 100).toFixed(1)} Tz `;
     this.draw(
-      `BT ${rgb(options.color ?? '#000000')} rg /${font} ${options.size} Tf ${spacing}${x.toFixed(2)} ${(A4.height - y).toFixed(2)} Td ${pdfString(text)} Tj ET`,
+      `BT ${rgb(options.color ?? '#000000')} rg /${font} ${options.size.toFixed(2)} Tf ${spacing}${x.toFixed(2)} ${this.top(y).toFixed(2)} Td ${pdfString(text)} Tj ET`,
     );
   }
 
@@ -233,8 +372,49 @@ export class PdfDoc {
    */
   rect(x: number, y: number, width: number, height: number, color: PdfColor) {
     this.draw(
-      `${rgb(color)} rg ${x.toFixed(2)} ${(A4.height - y - height).toFixed(2)} ${width.toFixed(2)} ${height.toFixed(2)} re f`,
+      `${rgb(color)} rg ${x.toFixed(2)} ${this.top(y + height).toFixed(2)} ${width.toFixed(2)} ${height.toFixed(2)} re f`,
     );
+  }
+
+  /**
+   * A rectangle with round corners, filled, outlined or both.
+   * @param x - Left.
+   * @param y - Top.
+   * @param width - Width.
+   * @param height - Height.
+   * @param radius - Radius of the corners.
+   * @param look - Its fill, outline and thickness.
+   * @param look.fill - Colour inside, or null.
+   * @param look.stroke - Colour of the outline, or null.
+   * @param look.thick - Thickness of the outline.
+   */
+  roundRect(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    radius: number,
+    look: { fill: PdfColor | null; stroke: PdfColor | null; thick: number },
+  ): void {
+    const r = Math.max(0, Math.min(radius, width / 2, height / 2));
+    const k = r * 0.5523;
+    const [left, right] = [x, x + width];
+    const [top, bottom] = [this.top(y), this.top(y + height)];
+    const n = fixed;
+    const path = [
+      `${n(left + r)} ${n(top)} m`,
+      `${n(right - r)} ${n(top)} l`,
+      `${n(right - r + k)} ${n(top)} ${n(right)} ${n(top - r + k)} ${n(right)} ${n(top - r)} c`,
+      `${n(right)} ${n(bottom + r)} l`,
+      `${n(right)} ${n(bottom + r - k)} ${n(right - r + k)} ${n(bottom)} ${n(right - r)} ${n(bottom)} c`,
+      `${n(left + r)} ${n(bottom)} l`,
+      `${n(left + r - k)} ${n(bottom)} ${n(left)} ${n(bottom + r - k)} ${n(left)} ${n(bottom + r)} c`,
+      `${n(left)} ${n(top - r)} l`,
+      `${n(left)} ${n(top - r + k)} ${n(left + r - k)} ${n(top)} ${n(left + r)} ${n(top)} c`,
+    ].join(' ');
+    const paint = look.fill && look.stroke ? 'B' : look.fill ? 'f' : 'S';
+    const colours = `${look.fill ? `${rgb(look.fill)} rg ` : ''}${look.stroke ? `${rgb(look.stroke)} RG ${look.thick.toFixed(2)} w ` : ''}`;
+    this.draw(`${colours}${path} h ${paint}`);
   }
 
   /**
@@ -255,7 +435,7 @@ export class PdfDoc {
     thick = 0.75,
   ) {
     this.draw(
-      `${rgb(color)} RG ${thick} w ${x.toFixed(2)} ${(A4.height - y - height).toFixed(2)} ${width.toFixed(2)} ${height.toFixed(2)} re S`,
+      `${rgb(color)} RG ${thick} w ${x.toFixed(2)} ${this.top(y + height).toFixed(2)} ${width.toFixed(2)} ${height.toFixed(2)} re S`,
     );
   }
 
@@ -277,7 +457,7 @@ export class PdfDoc {
     thick = 0.75,
   ) {
     this.draw(
-      `${rgb(color)} RG ${thick} w ${x1.toFixed(2)} ${(A4.height - y1).toFixed(2)} m ${x2.toFixed(2)} ${(A4.height - y2).toFixed(2)} l S`,
+      `${rgb(color)} RG ${thick} w ${x1.toFixed(2)} ${this.top(y1).toFixed(2)} m ${x2.toFixed(2)} ${this.top(y2).toFixed(2)} l S`,
     );
   }
 
@@ -295,13 +475,34 @@ export class PdfDoc {
     const catalog = add('');
     const pagesId = add('');
     const fonts = (
-      ['Helvetica', 'Helvetica-Bold', 'Helvetica-Oblique'] as const
+      [
+        'Helvetica',
+        'Helvetica-Bold',
+        'Helvetica-Oblique',
+        'Helvetica-BoldOblique',
+      ] as const
     ).map((base) =>
       add(
         `<< /Type /Font /Subtype /Type1 /BaseFont /${base} /Encoding /WinAnsiEncoding >>`,
       ),
     );
-    const resources = `<< /Font << /F1 ${fonts[0]} 0 R /F2 ${fonts[1]} 0 R /F3 ${fonts[2]} 0 R >> >>`;
+    const pictures = this.images.map((picture, index) => {
+      const head = `/Type /XObject /Subtype /Image /Width ${picture.width} /Height ${picture.height} /BitsPerComponent 8`;
+      if (picture.kind === 'jpeg') {
+        return `/Im${index + 1} ${add(
+          `<< ${head} /ColorSpace /DeviceRGB /Filter /DCTDecode /Length ${picture.data.length} >>\nstream\n${picture.data}\nendstream`,
+        )} 0 R`;
+      }
+      const alpha = binary(picture.pixels, 3, 1);
+      const mask = add(
+        `<< ${head} /ColorSpace /DeviceGray /Length ${alpha.length} >>\nstream\n${alpha}\nendstream`,
+      );
+      const colours = binary(picture.pixels, 0, 3);
+      return `/Im${index + 1} ${add(
+        `<< ${head} /ColorSpace /DeviceRGB /SMask ${mask} 0 R /Length ${colours.length} >>\nstream\n${colours}\nendstream`,
+      )} 0 R`;
+    });
+    const resources = `<< /Font << /F1 ${fonts[0]} 0 R /F2 ${fonts[1]} 0 R /F3 ${fonts[2]} 0 R /F4 ${fonts[3]} 0 R >> /XObject << ${pictures.join(' ')} >> >>`;
     const kids: number[] = [];
     for (const page of this.pages) {
       const content = page.join('\n');
@@ -310,7 +511,7 @@ export class PdfDoc {
       );
       kids.push(
         add(
-          `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${A4.width} ${A4.height}] /Resources ${resources} /Contents ${stream} 0 R >>`,
+          `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${this.size.width} ${this.size.height}] /Resources ${resources} /Contents ${stream} 0 R >>`,
         ),
       );
     }
