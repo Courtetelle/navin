@@ -47,7 +47,34 @@ export function voyageCrewSet(
 export function voyageCrewLines(
   voyages: Pick<Voyages, 'crewSet' | 'crew'>,
 ): Array<{ memberId: string; fonction?: string }> {
-  return voyageCrewSet(voyages)?.crew ?? voyages.crew;
+  const lines: ReadonlyArray<{ memberId: string; fonction?: string }> =
+    voyageCrewSet(voyages)?.crew ?? voyages.crew;
+  return byRole(lines);
+}
+
+function roleRank(role: string | undefined): number {
+  if (/skipper/iu.test(role ?? '')) return 0;
+  if (/second/iu.test(role ?? '')) return 1;
+  return 2;
+}
+
+/**
+ * The crew in its order: the skipper, the second, then the crew members,
+ * sorted again whenever a role changes (Corban, 29/11).
+ * @param lines - The lines.
+ * @returns The lines sorted, the others kept in their order.
+ */
+export function byRole<Line extends { fonction?: string }>(
+  lines: readonly Line[],
+): Line[] {
+  return lines
+    .map((line, index) => ({ line, index }))
+    .toSorted(
+      (one, two) =>
+        roleRank(one.line.fonction) - roleRank(two.line.fonction) ||
+        one.index - two.index,
+    )
+    .map(({ line }) => line);
 }
 
 /**

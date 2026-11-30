@@ -5018,6 +5018,14 @@ small.exp-note.radio-note {
   font-weight: 600;
   color: var(--muted, #5b6472);
 }
+/* The MMSI and call sign as said on the radio, in English (Corban, 29/11) */
+small.exp-note.radio-spoken {
+  display: block;
+  font-weight: 700;
+  font-size: 15px;
+  white-space: pre-wrap;
+  color: var(--ink, inherit);
+}
 /* v234 (Corban) : imprimer / envoyer une liste de data (PDF ou image) */
 .lx-box {
   margin-top: 18px;
@@ -15229,6 +15237,21 @@ html body.menus-fading .rail-btn.routes-sub {
     right: auto !important;
     translate: 0 calc(var(--rp-weather, 0) * 100vh);
   }
+  /* The phone (VHF at sea) under Météo on the tablet sideways (29/11) */
+  html:root body .side-rail-left .rail-btn.rail-comm {
+    position: fixed !important;
+    top: calc(
+      var(--rb-row-top) + var(--ri-phone, 0) * var(--rb-step)
+    ) !important;
+    bottom: auto !important;
+    left: var(--rb-side) !important;
+    right: auto !important;
+    translate: 0 calc(var(--rp-phone, 0) * 100vh);
+    transition:
+      translate 0.25s ease,
+      top 0.25s ease;
+    touch-action: none;
+  }
   html:root body header.topbar nav.topnav .top-tab.top-tab.tab-sos {
     top: auto !important;
     left: var(--rb-side) !important;
@@ -16367,6 +16390,43 @@ div.doc-viewer-body {
   width: auto;
 }
 
+/* The dates of Port d’attache, on their own line under its title (29/11) */
+.voy-tile-when {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+}
+/* ✔ mode of a cruise: each tile ticked or frozen (Corban, 29/11). */
+.data-tiles .btn.voy-tile-off {
+  opacity: 0.45;
+}
+.voy-tile-box {
+  position: absolute;
+  top: 8px;
+  right: 14px;
+  font-size: 30px;
+  line-height: 1;
+}
+.data-tiles .btn:has(.voy-tile-box) {
+  position: relative;
+}
+.voy-title-input.text {
+  min-width: 0;
+  width: min(100%, 520px);
+  font-size: inherit;
+  font-weight: inherit;
+  text-align: center;
+}
+.voy-medal-edit {
+  margin: 12px 0;
+}
+.voy-medal-edit h3 {
+  margin: 0 0 4px;
+}
+
+.wa-logo {
+  vertical-align: middle;
+}
 /* Paramétrages › Routages: the hours of the port, two by two (Corban 29/11). */
 .rtg-port-hours {
   display: grid;

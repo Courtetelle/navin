@@ -1,3 +1,4 @@
+import { openActiveVoyage } from '../../features/voyages/openActive.ts';
 import { buzz } from '../../lib/dom.ts';
 import type { ModeKey } from '../../model/modes.ts';
 import type { Boat, Cruise } from '../../model/types.ts';
@@ -72,6 +73,7 @@ export function createCruise({
   setCruise(created);
   saveCruise();
   toast(`${mode === 'lacj' ? 'Sortie' : 'Croisière'} « ${name} » ouverte`);
-  go(lake ? 'checklist' : 'info');
+  if (lake) go('checklist');
+  else openActiveVoyage();
   return true;
 }

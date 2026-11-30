@@ -37,6 +37,7 @@ const DATA_VIEWS: ReadonlySet<string> = new Set([
   'vrecs',
   'vinfo',
   'vboat',
+  'vplans',
 ]);
 
 const CHOICE_DATA = new Set([

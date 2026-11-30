@@ -86,6 +86,8 @@ export function sosLogAdd(what: string, type?: string): SosLog {
       boat: cruise ? cruise.info.boat || '' : '',
       events: [{ t, what: 'Début du log SOS', type: 'start' }],
     };
+    const { active: voyage } = data.voyageStore.peek();
+    if (voyage) created.voyage = voyage;
     data.sosLogs.value = [...data.sosLogs.value, created];
     active = created;
     setTimeout(() => {

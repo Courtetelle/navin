@@ -1883,6 +1883,7 @@ async function tablet(page: Page, theme: string): Promise<void> {
       '.top-tab[data-view="tracker"]',
       '.rail-photo',
       '.rail-weather',
+      '.side-rail-left .rail-comm',
       '.top-tab.tab-data',
       '#gearBtn',
       '.top-tab.tab-sos',
@@ -1985,11 +1986,16 @@ async function tablet(page: Page, theme: string): Promise<void> {
   await page.waitForTimeout(400);
   check(
     theme,
-    'tablet: a touch on NavIn unrolls the phone, no more PréP, not data nor the settings',
-    (await page.locator('.navin-row .rail-prep').count()) === 0 &&
-      (await page.locator('.navin-row .top-tab.tab-data').count()) === 0 &&
-      (await page.locator('.navin-row #gearBtn').count()) === 0 &&
-      (await page.locator('.navin-row .rail-comm').isVisible()),
+    tall
+      ? 'tablet sideways: the phone stands under Météo, NavIn unrolls nothing'
+      : 'phone sideways: a touch on NavIn unrolls the phone, no more PréP, not data nor the settings',
+    tall
+      ? (await page.locator('.navin-row').count()) === 0 &&
+          (await page.locator('.side-rail-left .rail-comm').count()) === 1
+      : (await page.locator('.navin-row .rail-prep').count()) === 0 &&
+          (await page.locator('.navin-row .top-tab.tab-data').count()) === 0 &&
+          (await page.locator('.navin-row #gearBtn').count()) === 0 &&
+          (await page.locator('.navin-row .rail-comm').isVisible()),
   );
   await page.locator(NAVIN).click();
   await page.waitForTimeout(400);

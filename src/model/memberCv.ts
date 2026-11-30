@@ -26,8 +26,35 @@ export interface CvTrip {
   duration?: string;
   /** Nautical miles sailed, as typed. */
   nm?: string;
-  /** The charter company the boat was rented from. */
+  /**
+   * The charter company the boat was rented from; on a lake, its owner,
+   * kept out of the CV (Corban, 29/11).
+   */
   charter?: string;
+  /** The name of the boat, « Inspiration », under its type in the CV. */
+  boatName?: string;
+}
+
+/**
+ * The charter company of a navigation, as the CV says it; nothing on a lake
+ * (the owner stays out of the CV).
+ * @param trip - The navigation.
+ * @returns The text, or `''`.
+ */
+export function cvCharterText(trip: CvTrip): string {
+  const charter = trip.charter?.trim();
+  if (!charter || trip.waters === 'lac') return '';
+  return `Compagnie de location Charter : ${charter}`;
+}
+
+/**
+ * The name of the boat in quotes, « " Inspiration " ».
+ * @param trip - The navigation.
+ * @returns The text, or `''`.
+ */
+export function cvBoatName(trip: CvTrip): string {
+  const name = trip.boatName?.trim();
+  return name ? `" ${name} "` : '';
 }
 
 /** A licence, certificate or training. */

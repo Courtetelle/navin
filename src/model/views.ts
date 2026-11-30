@@ -20,7 +20,7 @@ export const VIEW_LABELS: Readonly<Record<string, string>> = {
   routings: 'Routages météo',
   checklist: 'Check-lists',
   crew: 'Équipage',
-  info: 'Bateau et croisière',
+  info: 'Croisière ou sortie active',
   sheet: 'Fiche du jour',
   cruises: 'Mes navigations',
   boats: 'Bateaux',
@@ -39,6 +39,7 @@ export const VIEW_LABELS: Readonly<Record<string, string>> = {
   vrecs: 'Enregistrements de la croisière : une sorte',
   vinfo: 'Croisière : ports, dates, VHF, météo',
   vboat: 'Croisière : bateau',
+  vplans: 'Projets d’itinéraires',
 };
 
 /** Views whose settings may switch the night mode (legacy `NIGHT_VIEWS`). */

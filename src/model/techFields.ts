@@ -1,6 +1,7 @@
 import { marginVal, pairConv, pairManual } from '../lib/boatValues.ts';
 import { frN, num } from '../lib/format.ts';
 
+import { CE_CATEGORY_HELP } from './boatDataFields.ts';
 import type { FieldDefinition } from './field.ts';
 import { numField as n } from './field.ts';
 
@@ -46,6 +47,15 @@ export function powerPair(
 
 /** Technical sheet fields, at the top of the "Informations" section (legacy `TECH_FIELDS`). */
 export const TECH_FIELDS: readonly FieldDefinition[] = [
+  // The berth of the boat, first line (Corban, 29/11: from Port d’attache).
+  {
+    key: 'berth',
+    label: 'Quai n°, estacade n°',
+    type: 'line',
+    grow: true,
+    frame: 'berth',
+  },
+  { key: 'berthPlace', label: 'N° de place', type: 'line', frame: 'berth' },
   {
     key: 'builder',
     label: 'Constructeur',
@@ -60,7 +70,20 @@ export const TECH_FIELDS: readonly FieldDefinition[] = [
     grow: true,
     wide: true,
   },
-  { key: 'hin', label: 'CIN / HIN n°', type: 'line', grow: true, wide: true },
+  { key: 'hin', label: 'N° CIN/HIN', type: 'line', grow: true, wide: true },
+  n('category', 'Nombre maximal de personnes à bord', 'personnes', {
+    wide: true,
+  }),
+  // Typed freely, A, B, C or D (Corban, 29/11).
+  {
+    key: 'ceCategory',
+    label: 'Catégorie de conception CE',
+    type: 'line',
+    grow: true,
+    wide: true,
+    placeholder: 'A, B, C ou D',
+    help: CE_CATEGORY_HELP,
+  },
   {
     key: 'ceId',
     label: 'Identification CE',
@@ -69,24 +92,26 @@ export const TECH_FIELDS: readonly FieldDefinition[] = [
     wide: true,
   },
   { key: 'flag', label: 'Pavillon', type: 'line', grow: true },
-  { key: 'homePort', label: 'Port d’attache', type: 'line', grow: true },
+  {
+    key: 'homePort',
+    label: 'Bureau de port d’attache',
+    type: 'line',
+    grow: true,
+  },
   {
     key: 'flagNo',
-    label: 'Pavillon / francisation n°',
+    label: 'N° de francisation',
     type: 'line',
     grow: true,
     wide: true,
   },
   {
     key: 'reg',
-    label: 'Immatriculation',
+    label: 'Numéro d’immatriculation',
     type: 'line',
     grow: true,
     wide: true,
   },
-  n('category', 'Nombre maximal de personnes à bord', 'personnes', {
-    wide: true,
-  }),
   n('lhull', 'Longueur de coque (LH)', 'm', {
     frame: 'lw',
     lock: true,
@@ -107,6 +132,14 @@ export const TECH_FIELDS: readonly FieldDefinition[] = [
   n('displ', 'Déplacement lège', 'kg', { frame: 'displ' }),
   n('keelWeight', 'dont quille', 'kg', { frame: 'displ' }),
   {
+    key: 'keelType',
+    label: 'Type de quille',
+    type: 'line',
+    grow: true,
+    wide: true,
+    placeholder: 'à bulbe, à aileron, bi-quille, etc.',
+  },
+  {
     key: 'anchor',
     label: 'Ancre (type, chaîne)',
     type: 'line',
@@ -122,6 +155,15 @@ export const TECH_FIELDS: readonly FieldDefinition[] = [
     wide: true,
     frame: 'rig',
   },
+  // « Type » moved here, under « Type de bateau » (Corban, 29/11).
+  {
+    key: 'hullType',
+    label: 'Type',
+    type: 'choice',
+    options: [['Monocoque'], ['Multicoque'], ['Dériveur']],
+    cycle: true,
+    wide: true,
+  },
   {
     key: 'rigging',
     label: 'Gréement',
@@ -134,8 +176,11 @@ export const TECH_FIELDS: readonly FieldDefinition[] = [
   n('sails', 'Surface de voilure au près', 'm²', { wide: true, frame: 'rig' }),
 ];
 
-/** Radio fields hidden in inland waters (MMSI and call sign need not: empty, they are not shown). */
+/** Radio fields hidden in inland waters. */
 export const WATERS_SEA_ONLY: readonly string[] = [
+  // No Radio VHF for a lake boat (Corban, 29/11).
+  'mmsi',
+  'callsign',
   'vhfMarina',
   'coastStation',
   'desc',

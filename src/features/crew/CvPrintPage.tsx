@@ -1,5 +1,12 @@
 import type { CvTrip, MemberCv } from '../../model/memberCv.ts';
-import { cvFacts, cvMiles, cvNmText, cvTrips } from '../../model/memberCv.ts';
+import {
+  cvBoatName,
+  cvCharterText,
+  cvFacts,
+  cvMiles,
+  cvNmText,
+  cvTrips,
+} from '../../model/memberCv.ts';
 import type { Member } from '../../model/types.ts';
 import { memberName } from '../../state/index.ts';
 
@@ -96,7 +103,7 @@ export function CvPage({ member, cv }: { member: Member; cv: MemberCv }) {
                   {cert.when ? (
                     <>
                       <br />
-                      <b>{cert.when}</b>
+                      <b>{`Délivré le : ${cert.when}`}</b>
                     </>
                   ) : null}
                 </li>
@@ -134,6 +141,9 @@ function TripRow({
         <td className="cv-boat">
           {trip.boat}
           {trip.boatType ? <small>{trip.boatType}</small> : null}
+          {cvBoatName(trip) ? (
+            <small className="cv-boatname">{cvBoatName(trip)}</small>
+          ) : null}
         </td>
       ) : null}
       <td className="cv-route">
@@ -144,15 +154,10 @@ function TripRow({
           </>
         ) : null}
         {trip.route}
-        {trip.charter || trip.duration ? (
+        {cvCharterText(trip) || trip.duration ? (
           <small>
             {trip.route ? ' · ' : ''}
-            {[
-              trip.charter ? `Compagnie Charter : ${trip.charter}` : '',
-              trip.duration,
-            ]
-              .filter(Boolean)
-              .join(' · ')}
+            {[cvCharterText(trip), trip.duration].filter(Boolean).join(' · ')}
           </small>
         ) : null}
       </td>

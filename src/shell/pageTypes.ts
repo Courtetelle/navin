@@ -24,4 +24,9 @@ export interface Navigation {
   arg: unknown;
   /** Screen shown before this navigation. */
   from: string;
+  /**
+   * Back on a list: where it was scrolled (px).
+   * @default undefined
+   */
+  scroll?: number;
 }

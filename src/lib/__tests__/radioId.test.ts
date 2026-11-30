@@ -3,9 +3,21 @@ import { expect, test } from 'vitest';
 import {
   callsignClean,
   callsignNote,
+  callsignSpoken,
   mmsiClean,
   mmsiNote,
+  mmsiSpoken,
 } from '../radioId.ts';
+
+test('the MMSI and call sign as said on the radio, in English', () => {
+  expect(mmsiSpoken('227 163 660')).toBe(
+    'two two seven   one six three   six six zero',
+  );
+  expect(mmsiSpoken('')).toBe('');
+  expect(callsignSpoken('hby1234')).toBe(
+    'Hotel Bravo Yankee   one two three four',
+  );
+});
 
 test('an MMSI is typed by groups of three digits, nine at most', () => {
   expect(mmsiClean('269123456')).toBe('269 123 456');

@@ -3,7 +3,6 @@ import { useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
-import { FoldSection } from '../../components/shared/FoldSection.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
 import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
@@ -16,14 +15,16 @@ import {
   pickVoyagePhoto,
   removeVoyagePhoto,
 } from '../../features/voyages/voyagePhotos.ts';
-import { voyageTiles } from '../../features/voyages/voyageTiles.ts';
+import {
+  allVoyageTiles,
+  toggleVoyageTile,
+  voyageTiles,
+} from '../../features/voyages/voyageTiles.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
-import { VOYAGE_SECTIONS } from '../../model/voyages.ts';
 import { PageBack } from '../../shell/navbar/PageBack.tsx';
 import { go } from '../../shell/router.ts';
 import {
-  patchVoyage,
   removeVoyage,
   renameVoyage,
   setActiveVoyage,
@@ -51,13 +52,22 @@ export function VoyagePage() {
   const word = voyage.lake ? 'sortie' : 'croisière';
   const Word = voyage.lake ? 'Sortie' : 'Croisière';
   // Alphabetical, or by their use: the button at the right of the title.
+  // In the ✔ mode every tile, with its box to freeze it (Corban, 29/11).
   const tiles = inMenuOrder(
     'voyage',
-    voyageTiles(),
+    editing ? allVoyageTiles() : voyageTiles(),
     (tile) => tile.key,
     (tile) => tr(tile.title).replace(/^\P{L}+/u, ''),
   );
-  const shown = tiles.map((tile) => tile.key);
+  const shown = tiles.filter((tile) => tile.on).map((tile) => tile.key);
+  const saveName = () => {
+    if (name.trim() && name.trim() !== voyage.name) {
+      renameVoyage(voyage.id, name);
+      toast(`${Word} renommée`);
+    } else {
+      setName(voyage.name);
+    }
+  };
   const back = (
     <PageBack
       label={list.back}
@@ -85,24 +95,57 @@ export function VoyagePage() {
       <PageTitle titleText={voyage.name} sort="voyage">
         <span className="voy-title">
           <VoyageMedal voyage={voyage} active={isActive} />
-          {voyage.name}
+          {editing ? (
+            // The name is changed right in the title (Corban, 29/11).
+            <input
+              id="voyName"
+              className="text voy-title-input"
+              aria-label={tr(`Nom de la ${word}`)}
+              value={name}
+              autoComplete="off"
+              onChange={(event) => setName(event.target.value)}
+              onBlur={saveName}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') event.currentTarget.blur();
+              }}
+            />
+          ) : (
+            voyage.name
+          )}
         </span>
       </PageTitle>
       <div className="row more-grid data-tiles">
         {tiles.map((tile) => (
           <Button
             key={tile.key}
-            className="btn big"
+            className={`btn big${tile.on ? '' : ' voy-tile-off'}`}
             data-go={tile.view ?? tile.key}
             data-tile={tile.key}
             onClick={() => {
+              if (editing) {
+                buzz();
+                toggleVoyageTile(tile);
+                return;
+              }
               bumpIn('voyage', shown, tile.key);
               buzz();
               if (tile.key === 'brief') openBrief();
               else go(tile.view ?? tile.key, tile.arg);
             }}
           >
+            {editing ? (
+              <span
+                className="voy-tile-box"
+                data-voyfreeze={tile.key}
+                aria-hidden="true"
+              >
+                {tile.on ? '☑' : '☐'}
+              </span>
+            ) : null}
             {tr(tile.title)}
+            {tile.when ? (
+              <span className="voy-tile-when">{tile.when}</span>
+            ) : null}
             <small>{tr(tile.sub)}</small>
           </Button>
         ))}
@@ -138,40 +181,22 @@ export function VoyagePage() {
           <small>
             {tr(
               isActive
-                ? 'les nouvelles navigations, routes et routages la rejoignent · toucher pour arrêter'
-                : 'les nouvelles navigations, routes et routages la rejoindront',
+                ? 'les nouvelles traces, routes, routages, marques et journaux la rejoignent · toucher pour arrêter'
+                : 'les nouvelles traces, routes, routages, marques et journaux la rejoindront',
             )}
           </small>
         </Button>
       </ButtonRow>
       {editing ? (
         <>
-          <FoldSection title={`Nom de la ${word}`} titleText="voy-name">
-            <div className="cgrid">
-              <div className="cf wide">
-                <label htmlFor="voyName">{tr('Nom')}</label>
-                <input
-                  id="voyName"
-                  className="text"
-                  value={name}
-                  autoComplete="off"
-                  onChange={(event) => setName(event.target.value)}
-                  onBlur={() => {
-                    if (name.trim() && name.trim() !== voyage.name) {
-                      renameVoyage(voyage.id, name);
-                      toast(`${Word} renommée`);
-                    } else {
-                      setName(voyage.name);
-                    }
-                  }}
-                />
-              </div>
-            </div>
-          </FoldSection>
-          <FoldSection title={`Médaillon de la ${word}`} titleText="voy-medal">
+          <HelpText>
+            Toucher une tuile la coche ou la décoche : décochée, elle sort du
+            menu et ses données restent. Le nom se change dans le titre.
+          </HelpText>
+          <div className="voy-medal-edit" data-voymedal>
+            <h3>{tr(`Médaillon de la ${word}`)}</h3>
             <HelpText>
-              Une photo ronde à la place de l’étoile, dans la liste et en haut
-              {`de la ${word}.`}
+              {`Une photo ronde à la place de l’étoile, dans la liste et en haut de la ${word}.`}
             </HelpText>
             <ButtonRow className={voyage.photo ? 'row c2' : undefined}>
               <Button
@@ -196,47 +221,7 @@ export function VoyagePage() {
                 </HoldDeleteButton>
               ) : null}
             </ButtonRow>
-          </FoldSection>
-          <FoldSection
-            title={`Sections de la ${word}`}
-            titleText="voy-sections"
-          >
-            <HelpText>
-              Toucher une section l’ajoute ou la retire ; une section retirée
-              garde ses données.
-            </HelpText>
-            <ButtonRow className="row c3">
-              {VOYAGE_SECTIONS.map((section) => {
-                const on = voyage.sections.includes(section.key);
-                return (
-                  <Button
-                    key={section.key}
-                    className={`btn big ${on ? 'on' : ''}`}
-                    data-voysec={section.key}
-                    onClick={() => {
-                      buzz();
-                      patchVoyage(voyage.id, (draft) => {
-                        draft.sections = on
-                          ? draft.sections.filter((key) => key !== section.key)
-                          : VOYAGE_SECTIONS.map((item) => item.key).filter(
-                              (key) =>
-                                key === section.key ||
-                                draft.sections.includes(key),
-                            );
-                      });
-                    }}
-                  >
-                    {on ? '☑ ' : '☐ '}
-                    {tr(
-                      voyage.lake && section.key === 'contracts'
-                        ? '📑 Contrat'
-                        : section.title,
-                    )}
-                  </Button>
-                );
-              })}
-            </ButtonRow>
-          </FoldSection>
+          </div>
           <ButtonRow>
             <HoldDeleteButton
               className="btn big danger"

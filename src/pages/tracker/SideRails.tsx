@@ -173,8 +173,11 @@ export function SideRails() {
         <RulerButton />
         <PhotoButton />
         <WeatherButton />
+        {/* Under Météo on the tablet sideways, data and Paramétrages
+            pushed lower (Corban, 29/11); elsewhere NavIn unrolls it. */}
+        {column ? <CommButton /> : null}
       </div>
-      <NavinRow />
+      {column ? null : <NavinRow />}
       {column ? null : <MenusTab />}
     </>
   );

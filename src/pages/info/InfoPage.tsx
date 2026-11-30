@@ -1,51 +1,16 @@
-import { useSignals } from '@preact/signals-react/runtime';
-import { useLayoutEffect } from 'react';
+import { useEffect } from 'react';
 
-import { PageTitle } from '../../components/shared/PageTitle.tsx';
-import { CompactForm } from '../../features/logbook/index.ts';
-import { useNavFields } from '../../shell/navbar/navHooks.ts';
-import { refreshVoyageName } from '../../shell/router.ts';
-import {
-  infoSections,
-  pullBoatIntoCruise,
-  state,
-  syncBoatFromCruise,
-  updateCruise,
-} from '../../state/index.ts';
-
-const HELP =
-  'Enregistrement automatique. Ces données servent aux calculs et aux messages SOS.';
+import { openActiveVoyage } from '../../features/voyages/openActive.ts';
 
 /**
- * Screen `info` (legacy `VIEWS.info`): the boat and cruise sheet, the boat's
- * own sheet taking precedence, saved at each change.
- * @returns The screen.
+ * Screen `info`, once « Bateau et croisière »: gone (Corban, 29/11), its
+ * values live in the active cruise or outing and its boat. An old link
+ * opens the active one.
+ * @returns Nothing.
  */
 export function InfoPage() {
-  useSignals();
-  useNavFields();
-  useLayoutEffect(() => {
-    pullBoatIntoCruise();
+  useEffect(() => {
+    openActiveVoyage();
   }, []);
-  const cruise = state.data.cruise.value;
-  return (
-    <>
-      <PageTitle helps={[HELP]}>Bateau et croisière</PageTitle>
-      <div id="infoForm">
-        {cruise ? (
-          <CompactForm
-            sections={infoSections()}
-            data={cruise.info}
-            onChange={(next, key) => {
-              updateCruise((draft) => {
-                draft.info = next;
-              });
-              syncBoatFromCruise(key);
-              refreshVoyageName();
-            }}
-          />
-        ) : null}
-      </div>
-    </>
-  );
+  return null;
 }

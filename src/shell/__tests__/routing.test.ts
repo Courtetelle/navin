@@ -17,7 +17,7 @@ test('there is one legacy view per page folder', () => {
   // journal of the alerts; data › Croisières maritimes, Sorties lacustres,
   // a cruise, its six pages and its records of one kind; Routages météo
   // apart from Routes.
-  expect(VIEW_NAMES).toHaveLength(55);
+  expect(VIEW_NAMES).toHaveLength(56);
 });
 
 test('the tab of a screen follows app.js:662', () => {

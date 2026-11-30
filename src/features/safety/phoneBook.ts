@@ -18,12 +18,25 @@ export const PHONE_KINDS: Record<PhoneKind, string> = {
 };
 
 /** A number typed in the phone book. */
-interface SavedPhone {
+export interface SavedPhone {
   id: string;
   name: string;
   number: string;
   kind: 'port' | 'contact';
+  /**
+   * The cruises or outings it is put in (Corban, 29/11).
+   * @default undefined
+   */
+  voyages?: string[];
+  /**
+   * The cruises or outings whose relatives it is among.
+   * @default undefined
+   */
+  proches?: string[];
 }
+
+/** The sections a typed number can be put in, for a cruise or outing. */
+export type PhoneSection = 'voyages' | 'proches';
 
 /** One line of the phone book. */
 export interface PhoneEntry {
@@ -43,12 +56,85 @@ export interface PhoneEntry {
 
 const KEY = 'ldb.phoneBook';
 
+const text = (value: unknown): string =>
+  typeof value === 'string' ? value.trim() : '';
+
+const ids = (value: unknown): string[] =>
+  Array.isArray(value)
+    ? value.filter((entry): entry is string => typeof entry === 'string')
+    : [];
+
 /**
  * The numbers typed in the phone book.
  * @returns They, as kept.
  */
-function savedPhones(): SavedPhone[] {
+export function savedPhones(): SavedPhone[] {
   return store.get<SavedPhone[]>(KEY, []);
+}
+
+/**
+ * Put a typed number in a section of a cruise or outing, or take it out:
+ * one number can be in several cruises and sections.
+ * @param id - The number.
+ * @param voyage - The cruise or outing.
+ * @param section - Its crew or its relatives.
+ * @param on - Put in, or taken out.
+ */
+export function setPhoneSection(
+  id: string,
+  voyage: string,
+  section: PhoneSection,
+  on: boolean,
+): void {
+  store.set(
+    KEY,
+    savedPhones().map((phone) => {
+      if (phone.id !== id) return phone;
+      const kept = (phone[section] ?? []).filter((item) => item !== voyage);
+      return { ...phone, [section]: on ? [...kept, voyage] : kept };
+    }),
+  );
+}
+
+/**
+ * The numbers typed on another device or in a backup: the unknown ones are
+ * added, a known one takes the cruises and sections of both.
+ * @param received - Untrusted content.
+ */
+export function mergePhoneBook(received: unknown): void {
+  if (!Array.isArray(received)) return;
+  const kept = savedPhones();
+  let changed = false;
+  for (const raw of received as unknown[]) {
+    if (!raw || typeof raw !== 'object') continue;
+    const item = raw as Record<string, unknown>;
+    const id = text(item.id);
+    const number = text(item.number);
+    if (!id || !number) continue;
+    const known = kept.find((phone) => phone.id === id);
+    if (known) {
+      for (const section of ['voyages', 'proches'] as const) {
+        const both = [
+          ...new Set([...(known[section] ?? []), ...ids(item[section])]),
+        ];
+        if (both.length !== (known[section] ?? []).length) {
+          known[section] = both;
+          changed = true;
+        }
+      }
+      continue;
+    }
+    kept.push({
+      id,
+      name: text(item.name) || number,
+      number,
+      kind: item.kind === 'contact' ? 'contact' : 'port',
+      voyages: ids(item.voyages),
+      proches: ids(item.proches),
+    });
+    changed = true;
+  }
+  if (changed) store.set(KEY, kept);
 }
 
 /**
@@ -61,11 +147,12 @@ export function addPhone(
   name: string,
   number: string,
   kind: 'port' | 'contact',
+  sections: Partial<Record<PhoneSection, string[]>> = {},
 ): void {
   const id = `ph${Date.now().toString(36)}`;
   store.set(KEY, [
     ...savedPhones(),
-    { id, name: name.trim(), number: number.trim(), kind },
+    { id, name: name.trim(), number: number.trim(), kind, ...sections },
   ]);
 }
 
@@ -79,9 +166,6 @@ export function deletePhone(id: string): void {
     savedPhones().filter((phone) => phone.id !== id),
   );
 }
-
-const text = (value: unknown): string =>
-  typeof value === 'string' ? value.trim() : '';
 
 const EMAIL_RE = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/gu;
 

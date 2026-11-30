@@ -20,6 +20,8 @@ export const RAIL_ORDER = [
   'navin',
   'photo',
   'weather',
+  // The phone (VHF at sea) under Météo on the tablet sideways (Corban, 29/11).
+  'phone',
   'data',
   'gear',
   'sos',
@@ -105,6 +107,7 @@ export function railKeys(): RailKey[] {
     (key) =>
       !(sideways && key === 'sos') &&
       !(!tablet && key === 'routes') &&
+      !(!tablet && key === 'phone') &&
       !(upright && (key === 'data' || key === 'gear')),
   );
 }

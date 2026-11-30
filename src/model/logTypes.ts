@@ -33,6 +33,11 @@ export interface SosLog {
   ex?: boolean;
   /** @default undefined */
   pos0?: Fix;
+  /**
+   * The cruise or outing active when it started, by id (Corban, 29/11).
+   * @default undefined
+   */
+  voyage?: string;
   [key: string]: unknown;
 }
 
