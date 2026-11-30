@@ -67,6 +67,8 @@ window.essai = {
   tirant: draft,
   bounds: bounds.toBBoxString(),
 };
-window.zoomTo = (z) => map.setZoom(z, { animate: false });
+window.zoomTo = (z) => {
+  map.setZoom(z, { animate: false });
+};
 window.carte = map;
 document.title = 'pret';
