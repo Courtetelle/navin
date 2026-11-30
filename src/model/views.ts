@@ -17,6 +17,7 @@ export const VIEW_LABELS: Readonly<Record<string, string>> = {
   more: 'data',
   marks: 'Marques',
   routes: 'Routes',
+  routings: 'Routages météo',
   checklist: 'Check-lists',
   crew: 'Équipage',
   info: 'Croisière ou sortie active',

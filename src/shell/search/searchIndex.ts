@@ -47,8 +47,13 @@ const OTHER_FUNCTIONS: readonly FunctionEntry[] = [
   { key: 'marks', title: '◆ Mes repères', sub: 'points marques' },
   {
     key: 'routes',
-    title: '🧭 Planification d’itinéraire',
-    sub: 'route tracer itinéraire points waypoints GPX',
+    title: '✏️ Routes',
+    sub: 'route tracer itinéraire planification points waypoints GPX',
+  },
+  {
+    key: 'routings',
+    title: '⛵ Routages météo',
+    sub: 'routage météo isochrones polaire vent meilleur départ',
   },
   {
     key: 'weather',

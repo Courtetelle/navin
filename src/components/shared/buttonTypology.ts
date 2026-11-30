@@ -7,6 +7,7 @@ const DATA_VIEWS: ReadonlySet<string> = new Set([
   'ckbases',
   'marks',
   'routes',
+  'routings',
   'traces',
   'docs',
   'lists',

@@ -2390,10 +2390,9 @@ async function liveButtons(page: Page, theme: string): Promise<void> {
   await page.waitForTimeout(500);
   check(
     theme,
-    'Routes: Routage météo opens its part',
-    (await page
-      .locator('[data-part="routing"][aria-selected="true"]')
-      .count()) === 1,
+    'Routes: Routages météo opens its own page',
+    (await page.locator('#rtgForm, #rtgNoRoute').count()) === 1 &&
+      (await page.locator('#rtList').count()) === 0,
   );
   await page.locator(NAVIN).click();
   await page.waitForTimeout(600);
@@ -2706,6 +2705,21 @@ async function shomSection(page: Page, theme: string): Promise<void> {
   await page.waitForTimeout(400);
 }
 
+/**
+ * Open Routages météo: Routes unrolls it (in the column of the tablet, or
+ * behind the tab of the menus).
+ * @param page - The page.
+ */
+async function openRoutings(page: Page): Promise<void> {
+  await page.locator(NAVIN).click();
+  await page.waitForTimeout(600);
+  const inColumn = (await page.locator('.menus-tab').count()) === 0;
+  await page.locator(inColumn ? '#routesBtn' : '.menus-tab').click();
+  await page.waitForTimeout(inColumn ? 1100 : 400);
+  await page.locator('#routeWxBtn').click();
+  await page.waitForTimeout(500);
+}
+
 async function routingWeather(page: Page, theme: string): Promise<void> {
   await page.route(/api\.open-meteo\.com\/v1\/forecast/, async (route) => {
     const url = new globalThis.URL(route.request().url());
@@ -2752,19 +2766,13 @@ async function routingWeather(page: Page, theme: string): Promise<void> {
       json: places > 1 ? Array.from({ length: places }, () => one) : one,
     });
   });
-  await showRow(page);
-  await page.locator('#routesBtn').click();
-  await page.waitForTimeout(400);
+  await openRoutings(page);
   check(
     theme,
-    'Planification d’itinéraire has two parts, Route and Routage',
-    (await page.locator('#rtParts [data-part]').count()) === 2 &&
-      ((await page.locator('[data-part="draw"]').textContent()) ?? '').includes(
-        'Route',
-      ),
+    'Routages météo is its own page, apart from Routes',
+    (await page.locator('#rtgForm').count()) === 1 &&
+      (await page.locator('#rtList').count()) === 0,
   );
-  await page.locator('[data-part="routing"]').click();
-  await page.waitForTimeout(300);
   await page.locator('#rtgRun').click();
   await page
     .locator('#rtgResult, #rtgMsg')
@@ -3013,9 +3021,7 @@ async function routingWeather(page: Page, theme: string): Promise<void> {
       (await page.locator('#routesBtn.routing-on').count()) === 0 &&
       (await page.locator('#rtgBar').count()) === 0,
   );
-  await showRow(page);
-  await page.locator('#routesBtn').click();
-  await page.waitForTimeout(400);
+  await openRoutings(page);
   check(
     theme,
     'and the routing is kept in Routages, named « Routage » with its date',
@@ -3041,7 +3047,6 @@ async function routingWeather(page: Page, theme: string): Promise<void> {
     (await page.locator('#rtgForm select').count()) === 0 &&
       (await page.locator('#rtgModel [aria-pressed="true"]').count()) === 1,
   );
-  await page.locator('[data-part="draw"]').click();
   await page.unroute(/api\.open-meteo\.com\/v1\/forecast/);
   await page.unroute(/marine-api\.open-meteo\.com\/v1\/marine/);
 }
