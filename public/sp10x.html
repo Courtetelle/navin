@@ -92,6 +92,13 @@
         position: absolute;
         transform-origin: 0 0;
       }
+      /* Printing from the iframe: no margin left to the browser for the web
+         address; NavIn draws its own foot with the date and time. */
+      @media print {
+        @page {
+          margin: 0;
+        }
+      }
       iframe {
         display: block;
         border: 0;

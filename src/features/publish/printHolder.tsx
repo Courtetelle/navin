@@ -7,6 +7,7 @@ import { PrintDrawn } from './PrintDrawn.tsx';
 /**
  * The rules of every PDF: no margin left to the browser (so no web address,
  * date or page title printed in it), our own margin on every page instead,
+ * with the date and time of the print at the foot,
  * and no card, section, table row or picture cut in two: it goes whole to
  * the next page.
  */
@@ -20,6 +21,8 @@ export const PDF_RULES = `@media print {
   table.pdf-sheet > thead > tr > td, table.pdf-sheet > tfoot > tr > td,
   table.pdf-sheet > tbody > tr > td { border: 0; padding: 0; background: none }
   table.pdf-sheet > thead > tr > td, table.pdf-sheet > tfoot > tr > td { height: 10mm }
+  table.pdf-sheet > tfoot > tr > td.pdf-foot { vertical-align: bottom; text-align: right;
+    padding: 0 10mm 3mm; font: 400 8pt system-ui, -apple-system, sans-serif; color: #6b7785 }
   table.pdf-sheet > tbody > tr > td.pdf-body { padding: 0 10mm }
   section, article, figure, img, svg, canvas, tr, li, details,
   .lx-card, .card, .section, .pdf-keep { break-inside: avoid; page-break-inside: avoid }

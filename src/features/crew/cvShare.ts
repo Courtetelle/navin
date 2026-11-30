@@ -34,7 +34,12 @@ const CV_CSS = `@media print {
 .cv-print .cv-tile { flex: 1; border: 1px solid #c9d6e8; border-radius: 3mm; padding: 3mm; text-align: center; background: #f2f6fb }
 .cv-print .cv-tile b { display: block; font-size: 17pt; color: #0b3a6e }
 .cv-print .cv-tile small { font-size: 8.5pt; color: #4a5a75 }
-.cv-print h2 { font-size: 13pt; color: #0b3a6e; border-bottom: 2px solid #0b3a6e; padding-bottom: 1mm; margin: 4mm 0 1.5mm }
+.cv-print h2 { font-size: 13pt; color: #0b3a6e; border-bottom: 2px solid #0b3a6e; padding-bottom: 1mm; margin: 9mm 0 1.5mm }
+@media print {
+  /* A chapter goes on right after the one before, cut between its rows if
+     it must, never sent whole to the next page (Corban, 30/11). */
+  .cv-print section { break-inside: auto !important; page-break-inside: auto !important }
+}
 .cv-print table.cv-tbl { width: 100%; border-collapse: collapse }
 .cv-print table.cv-tbl, .cv-print .cv-tbl td { border: 0 !important }
 .cv-print .cv-tbl td { border-bottom: 1px solid #e1e8f2 !important; padding: 1.3mm 2mm; vertical-align: top }

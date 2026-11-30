@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
@@ -514,30 +516,33 @@ function CvText({
   inputMode,
 }: CvTextProps) {
   const tr = useTr();
+  const id = useId();
+  // The field stands beside its label, not inside it: inside, it took the
+  // small capitals of the label (Corban, 30/11).
   return (
     <div className={wide ? 'cf wide' : 'cf'}>
-      <label>
-        {tr(label)}
-        {area ? (
-          <textarea
-            className="text"
-            rows={2}
-            value={value ?? ''}
-            placeholder={placeholder ? tr.placeholder(placeholder) : undefined}
-            onChange={(event) => onChange(event.target.value)}
-          />
-        ) : (
-          <input
-            className="text"
-            type="text"
-            list={list}
-            inputMode={inputMode}
-            value={value ?? ''}
-            placeholder={placeholder ? tr.placeholder(placeholder) : undefined}
-            onChange={(event) => onChange(event.target.value)}
-          />
-        )}
-      </label>
+      <label htmlFor={id}>{tr(label)}</label>
+      {area ? (
+        <textarea
+          id={id}
+          className="text"
+          rows={2}
+          value={value ?? ''}
+          placeholder={placeholder ? tr.placeholder(placeholder) : undefined}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      ) : (
+        <input
+          id={id}
+          className="text"
+          type="text"
+          list={list}
+          inputMode={inputMode}
+          value={value ?? ''}
+          placeholder={placeholder ? tr.placeholder(placeholder) : undefined}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      )}
     </div>
   );
 }
