@@ -56,6 +56,7 @@ export const VIEW_NAMES = [
   'vrecords',
   'vrecs',
   'weather',
+  'ports',
 ] as const;
 
 /** A screen name. */
@@ -120,4 +121,5 @@ export const NO_CRUISE_VIEWS: readonly string[] = [
   'vinfo',
   'vboat',
   'vplans',
+  'ports',
 ];

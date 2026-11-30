@@ -70,6 +70,7 @@ const COMMON_TABS: Record<string, string> = {
   vinfo: 'more',
   vboat: 'more',
   vplans: 'more',
+  ports: 'more',
 };
 
 /**

@@ -12,6 +12,10 @@ import {
   alertWhen,
   openListPublish,
 } from '../../features/publish/index.ts';
+import {
+  voyageAlerts,
+  voyageById,
+} from '../../features/voyages/voyageJournals.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
 import type { AlertRecord } from '../../model/alertLog.ts';
@@ -43,12 +47,8 @@ export function AlertsPage() {
   const tr = useTr();
   // From a cruise or outing › Journaux: only its alerts (Corban, 29/11).
   const arg: unknown = state.view.viewArg.value;
-  const mine = typeof arg === 'string' && arg ? arg : null;
-  const alerts = latestFirst(
-    mine
-      ? alertLog.value.filter((alert) => alert.voyage === mine)
-      : alertLog.value,
-  );
+  const mine = typeof arg === 'string' && arg ? voyageById(arg) : undefined;
+  const alerts = latestFirst(mine ? voyageAlerts(mine) : alertLog.value);
   const [open, setOpen] = useState<string | null>(null);
   return (
     <>
