@@ -1,6 +1,7 @@
 import type { MapOptions } from 'leaflet';
 
 import { addLemanVector } from '../../features/map/addLemanVector.ts';
+import { keepBandsStill } from '../../features/map/bandsStill.ts';
 import { keepBoatCentred } from '../../features/map/boatFollow.ts';
 import type { LatLngPair } from '../../features/map/constants.ts';
 import {
@@ -144,6 +145,7 @@ export function buildTrackerMap(box: HTMLElement, handle: TrackerHandle): void {
   );
   setFollow(!((simulatedSea || simulatedLake) && !here));
   recenterAfterDrag(map, handle);
+  keepBandsStill(map);
   const live = L.polyline([], {
     color: '#d00000',
     weight: 5,

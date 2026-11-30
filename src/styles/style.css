@@ -15267,9 +15267,11 @@ html body.menus-fading .rail-btn.routes-sub {
     flex-direction: row;
     translate: 0 calc(var(--rp-navin, 0) * 100vh);
   }
+  /* In from both sides: clear of the column of buttons at the left, and
+     of the band of the buttons at the right (Corban, 30/11) */
   html:root body .trk-full .trk-dash {
     left: var(--rb-col) !important;
-    right: var(--rb-side-r) !important;
+    right: calc(var(--rb-side-r) + var(--rb-w) + 10px) !important;
   }
 }
 /* The white figures: a swipe left or right shows the other five; two dots
@@ -16428,14 +16430,32 @@ div.doc-viewer-body {
   vertical-align: middle;
 }
 /* Paramétrages › Routages: the hours of the port, two by two (Corban 29/11). */
-.rt-nav .btn {
-  min-height: 56px;
-  font-size: 18px;
+/* Routes, Routages météo: the ✕ at the right of the title line */
+.title-line {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
-/* The way to the other page of the routes: a blue arrow. */
-.rt-nav-arrow {
-  color: #1e6fd9;
-  font-weight: 700;
+.title-line h1 {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+html body .btn.title-close,
+html body #navtop .btn.title-close {
+  flex: 0 0 auto;
+  width: 52px;
+  min-width: 52px;
+  height: 52px;
+  min-height: 52px;
+  padding: 0;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+}
+.btn.rt-nav-go {
+  margin-bottom: 12px;
 }
 .rtg-port-hours {
   display: grid;
@@ -16452,4 +16472,16 @@ div.doc-viewer-body {
 .rtg-rule-btns .btn {
   white-space: normal;
   text-align: left;
+}
+
+/* Landscape: the bubbles at the bottom stand between the band of buttons at
+   the left and the one at the right, never over them (Corban, 30/11) */
+@media (orientation: landscape) and (min-width: 560px) {
+  html body .toast:not(.toast-top),
+  html body #toast:not(.toast-top) {
+    left: var(--rb-col) !important;
+    right: calc(var(--rb-side-r) + var(--rb-w) + 10px) !important;
+    max-width: none !important;
+    margin-inline: 0;
+  }
 }
