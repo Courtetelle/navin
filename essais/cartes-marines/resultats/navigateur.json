@@ -3,10 +3,15 @@
   "nom": "US5MA1EJ.000",
   "format": "S-57",
   "objets": 3860,
-  "telechargement_ms": 21,
-  "lecture_ms": 314,
-  "premier_dessin_ms": 217,
+  "telechargement_ms": 60,
+  "lecture_ms": 463,
+  "premier_dessin_ms": 394,
   "dangers_tirant": 2002,
+  "dangers_par_classe": {
+   "obstructions": 120,
+   "roches": 1723,
+   "zones de sonde < tirant": 159
+  },
   "tirant": 2.2,
   "bounds": "-70.725,41.475,-70.65,41.55"
  },
@@ -14,10 +19,15 @@
   "nom": "US5MA1EJ.000",
   "format": "S-57",
   "objets": 3860,
-  "telechargement_ms": 23,
-  "lecture_ms": 353,
-  "premier_dessin_ms": 214,
+  "telechargement_ms": 26,
+  "lecture_ms": 436,
+  "premier_dessin_ms": 254,
   "dangers_tirant": 2002,
+  "dangers_par_classe": {
+   "obstructions": 120,
+   "roches": 1723,
+   "zones de sonde < tirant": 159
+  },
   "tirant": 2.2,
   "bounds": "-70.725,41.475,-70.65,41.55"
  },
@@ -25,10 +35,15 @@
   "nom": "US5MA1EJ.000",
   "format": "S-57",
   "objets": 3860,
-  "telechargement_ms": 68,
-  "lecture_ms": 973,
-  "premier_dessin_ms": 641,
+  "telechargement_ms": 118,
+  "lecture_ms": 1409,
+  "premier_dessin_ms": 924,
   "dangers_tirant": 2002,
+  "dangers_par_classe": {
+   "obstructions": 120,
+   "roches": 1723,
+   "zones de sonde < tirant": 159
+  },
   "tirant": 2.2,
   "bounds": "-70.725,41.475,-70.65,41.55"
  }
