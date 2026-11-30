@@ -528,13 +528,13 @@ test('a document keeps its remarks', () => {
   expect(kept?.docs[0]?.note).toBe('Caution 2 000 €');
 });
 
-test('a lake outing is named « L yy.mm.dd·01_ », numbered in its year, and has its contract', () => {
+test('a lake outing is named « yy·01_ », numbered in its year, and has its contract', () => {
   const sea = createVoyage(['contracts'], false);
   const lake = createVoyage(['contracts', 'docs'], false, true);
 
   expect(sea.lake).toBeUndefined();
   expect(lake.lake).toBe(true);
-  expect(lake.name).toMatch(/^L \d\d\.\d\d\.\d\d·01_Sortie$/u);
+  expect(lake.name).toMatch(/^\d\d·01_Sortie$/u);
   const second = createVoyage(['docs'], false, true);
   expect(second.name).toMatch(/·02_Sortie$/u);
   expect(contractKindsOf(lake).map((kind) => kind.id)).toStrictEqual([

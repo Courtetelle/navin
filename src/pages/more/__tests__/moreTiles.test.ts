@@ -28,6 +28,7 @@ test('without a cruise, the menu lists the records of the phone', () => {
     'meteo',
     'ckbases',
     'boats',
+    'ports',
     'people',
     'crews',
     'voyages',
@@ -43,7 +44,7 @@ test('without a cruise, the menu lists the records of the phone', () => {
     'sites',
   ]);
   expect(tiles[6]?.sub).toBe('5 bateaux, données et check-lists du lac');
-  expect(tiles[8]?.sub).toBe('3 groupes de navigants, avec les rôles');
+  expect(tiles[9]?.sub).toBe('3 groupes de navigants, avec les rôles');
 });
 
 test('a lake outing shows its day, its rules and the lake totals', () => {
@@ -64,6 +65,7 @@ test('a lake outing shows its day, its rules and the lake totals', () => {
     'rules',
     'stats',
     'boats',
+    'ports',
     'people',
     'crews',
     'voyages',
@@ -75,7 +77,7 @@ test('a lake outing shows its day, its rules and the lake totals', () => {
     'export',
   ]);
   expect(tiles[0]?.sub).toBe('fiche de la sortie');
-  expect(tiles[14]?.sub).toBe('3 à bord · 4 groupes enregistrés');
+  expect(tiles[15]?.sub).toBe('3 à bord · 4 groupes enregistrés');
 });
 
 test('a sea cruise has its task rotation and the GPX exchange', () => {

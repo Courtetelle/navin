@@ -17,6 +17,7 @@ import { getPhoto } from '../../storage/photos.ts';
 import { store } from '../../storage/store.ts';
 import { savedRoutings } from '../map/routingState.ts';
 import { savedPhones } from '../safety/phoneBook.ts';
+import { homePortsBackup } from '../voyages/homePorts.ts';
 
 /** One photo carried by a sync file. */
 interface BackupPhoto {
@@ -142,6 +143,9 @@ export function backupAll(): BackupPack {
   // The numbers typed in the phone book, with their cruises and sections.
   const phones = savedPhones();
   if (phones.length > 0) content.phoneBook = phones;
+  // The list of the ports (Corban, 30/11).
+  const ports = homePortsBackup();
+  if (ports) content.homePorts = ports;
   // The links to sites changed with their pencil.
   const links = siteLinkEdits();
   if (Object.keys(links).length > 0) content.siteLinks = links;

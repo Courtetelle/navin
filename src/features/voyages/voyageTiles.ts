@@ -4,12 +4,13 @@ import {
   contractFilled,
   contractKindsOf,
 } from '../../model/voyages.ts';
-import { alertLog, patchVoyage, state } from '../../state/index.ts';
+import { patchVoyage, state } from '../../state/index.ts';
 
 import { RECORD_KINDS } from './recordKinds.ts';
 import { voyageBoat } from './voyageBoat.ts';
 import { voyageCrewLines, voyageCrewSet } from './voyageCrew.ts';
 import { dayText } from './voyageDates.ts';
+import { voyageAlerts, voyageSosLogs } from './voyageJournals.ts';
 import { voyageRecords } from './voyageRecords.ts';
 
 /** One tile of a cruise menu. */
@@ -165,10 +166,8 @@ export function allVoyageTiles(): VoyageTile[] {
         ? plural(plans, 'projet')
         : 'distances, durées, jours, appréciations, points d’attention',
   });
-  const sos = state.data.sosLogs.value.filter(
-    (log) => log.voyage === id,
-  ).length;
-  const alerts = alertLog.value.filter((alert) => alert.voyage === id).length;
+  const sos = voyageSosLogs(voyage).length;
+  const alerts = voyageAlerts(voyage).length;
   extra({
     key: 'vrecords',
     title: '📓 Journaux',

@@ -1,4 +1,5 @@
 import { checklistSub } from '../../features/checklists/index.ts';
+import { homePorts } from '../../features/voyages/homePorts.ts';
 import {
   alertLog,
   hasAboard,
@@ -104,6 +105,7 @@ export function tilesWithoutCruise(): MoreTile[] {
       title: '🚤 Bateaux',
       sub: `${boatCount} bateau${boatCount > 1 ? 'x' : ''}, données et check-lists du lac`,
     },
+    portsTile(),
     peopleTile(members.value.length),
     {
       key: 'crews',
@@ -182,6 +184,7 @@ export function tilesWithCruise(): MoreTile[] {
       title: '🚤 Bateaux',
       sub: `${boatCount} bateau${boatCount > 1 ? 'x' : ''}, données et check-lists`,
     },
+    portsTile(),
     peopleTile(members.value.length),
     {
       key: 'crews',
@@ -213,6 +216,17 @@ function navigationInVoyage(): boolean {
 
 function hasLakeCruise(): boolean {
   return state.data.index.value.some((meta) => meta.type === 'lac');
+}
+
+function portsTile(): MoreTile {
+  const count = homePorts.value.list.length;
+  return {
+    key: 'ports',
+    title: '⚓ Liste des ports',
+    sub: count
+      ? `${count} port${count > 1 ? 's' : ''} · VHF, téléphones, garde-port`
+      : 'ports d’attache des croisières et sorties',
+  };
 }
 
 function alertsTile(): MoreTile {

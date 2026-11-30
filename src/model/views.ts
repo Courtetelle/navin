@@ -40,6 +40,7 @@ export const VIEW_LABELS: Readonly<Record<string, string>> = {
   vinfo: 'Croisière : ports, dates, VHF, météo',
   vboat: 'Croisière : bateau',
   vplans: 'Projets d’itinéraires',
+  ports: 'Liste des ports',
 };
 
 /** Views whose settings may switch the night mode (legacy `NIGHT_VIEWS`). */
