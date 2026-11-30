@@ -1,0 +1,14 @@
+{
+  "name": "essai-cartes-marines",
+  "private": true,
+  "type": "module",
+  "description": "Essai avant achat (30/11/2026) : lire une carte S-57 dans le navigateur et la dessiner sur Leaflet, comme le ferait NavIn.",
+  "dependencies": {
+    "@s57-parser/leaflet": "0.3.0",
+    "@s57-parser/s52-render": "0.3.0",
+    "@s57-parser/s57": "0.3.0",
+    "esbuild": "0.25.12",
+    "leaflet": "1.9.4",
+    "playwright-core": "1.56.1"
+  }
+}

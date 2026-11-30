@@ -1,0 +1,68 @@
+# Essai avant achat de cartes marines vectorielles (demande de Corban du 30/11/2026) :
+# lire des cellules S-57 du domaine public (NOAA) dans Chrome avec Leaflet et ranger les captures sur la branche.
+name: Essai cartes marines S-57
+
+on:
+  push:
+    branches:
+      - 'claude/**'
+    paths:
+      - essais/cartes-marines/*.mjs
+      - essais/cartes-marines/page.*
+      - essais/cartes-marines/package.json
+      - .github/workflows/essai-cartes.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: essais/cartes-marines
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: npm install --no-audit --no-fund
+      - name: Cellules NOAA (domaine public)
+        run: |
+          mkdir -p cells/noaa
+          curl -sSfL -o ma.zip https://charts.noaa.gov/ENCs/MA_ENCs.zip
+          unzip -q ma.zip -d cells/noaa
+          find cells/noaa -name '*.000' | wc -l
+      - name: Lire toutes les cellules
+        run: |
+          mkdir -p resultats
+          node lire.mjs cells/noaa resultats/lecture.json
+      - name: Dessiner dans Chrome (Leaflet)
+        run: |
+          npx esbuild page.js --bundle --format=esm --target=es2022 --loader:.png=dataurl --outdir=dist
+          # La cellule portuaire (US5) la plus riche sert de vitrine.
+          CELL=$(node -e "const r=require('./resultats/lecture.json');const c=r.cells.filter(c=>!c.erreur&&c.cell.startsWith('US5')).sort((a,b)=>b.objets-a.objets)[0];console.log(c.cell)")
+          echo "Cellule : $CELL"
+          mkdir -p web/cells
+          cp page.html web/ && cp -r dist web/
+          cp "$(find cells/noaa -name "$CELL" | head -1)" web/cells/
+          (cd web && python3 -m http.server 8765 >/dev/null 2>&1 &)
+          sleep 2
+          node photos.mjs http://127.0.0.1:8765 "$CELL" resultats
+      - name: Enregistrer sur la branche
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898099+github-actions[bot]@users.noreply.github.com'
+          git add resultats
+          if git diff --cached --quiet; then
+            echo 'Rien de nouveau'
+            exit 0
+          fi
+          git commit -m 'Essai cartes marines : captures et temps de lecture (workflow Essai cartes marines S-57)'
+          for attempt in 1 2 3; do
+            git pull --rebase origin ${GITHUB_REF_NAME} && git push origin HEAD:${GITHUB_REF_NAME} && exit 0
+            sleep 5
+          done
+          exit 1
