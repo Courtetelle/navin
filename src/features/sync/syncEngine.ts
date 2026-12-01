@@ -10,6 +10,7 @@
 
 import { signal } from '@preact/signals-react';
 
+import { fmtTime } from '../../lib/format.ts';
 import {
   ALERT_MOST,
   alertLog,
@@ -75,12 +76,35 @@ type Gone = Partial<Record<Kind, Record<string, number>>>;
 
 /** A deletion is remembered this long, then forgotten. */
 const GONE_MS = 180 * 24 * 3600 * 1000;
-/** Sent at most this often, unless asked (2 writes on the relay each time). */
-const SEND_EVERY_MS = 10 * 60 * 1000;
-/** Photos sent in one round: the free plan allows 1 000 writes a day. */
-const PHOTOS_PER_ROUND = 150;
+/*
+ * The relay keeps everything in a Cloudflare KV whose free plan allows
+ * 1 000 writes a day for the whole account (Corban, 1/12/2026: half of it
+ * used before noon). A pack sent is one write (two with an older relay), a
+ * photo one: what changed leaves together, never more often than below.
+ */
+/** Sent at most this often by the rounds NavIn runs by itself. */
+const SEND_EVERY_MS = 15 * 60 * 1000;
+/**
+ * NavIn leaving the screen, or a list swiped hard: sent at once if this
+ * long passed (not while a track is recorded, which changes all the time).
+ */
+const SOON_MS = 5 * 60 * 1000;
+/** Photos sent in one round, and in one day (UTC) by this device. */
+const PHOTOS_PER_ROUND = 30;
+const PHOTOS_PER_DAY = 200;
+/** A photo the relay did not have is asked again only after this. */
+const PHOTO_MISSING_MS = 3600 * 1000;
+/** Until when the relay is full for the day (its KV refused a write). */
+const FULL_KEY = 'ldb.syncFullUntil';
 /** Waited for the relay, then given up until the next round. */
 const WAIT_MS = 60_000;
+
+/**
+ * Why a round runs: `auto` by itself (start, every 5 minutes on screen),
+ * `soon` NavIn leaves the screen or a list is swiped hard, `now` touched by
+ * the user or a recording ended. `true` is `now`, `false` is `auto`.
+ */
+export type SyncWhy = 'auto' | 'soon' | 'now';
 
 /** The pack a device leaves on the relay, before encryption. */
 interface SyncPack extends BackupFile {
@@ -96,6 +120,8 @@ interface SyncPack extends BackupFile {
   tracesGone?: Record<string, number>;
   /** Records taken back from the Poubelle: their deletion no longer holds. */
   revived?: Gone;
+  /** Its `photoNames` are all on the relay (older devices listed them all). */
+  photosOnRelay?: boolean;
 }
 
 /**
@@ -134,18 +160,44 @@ const waiting = new Map<string, SyncPack>();
 
 /**
  * One round: what was deleted here is noted, what the others sent is merged,
- * then what changed here is sent.
- * @param asked - Touched by the user: sent even if sent a moment ago.
+ * then what changed here is sent, if it is time (see SyncWhy).
+ * @param why - Why it runs; `true` (touched by the user) sends at once.
  * @returns When done (never rejects).
  */
-export function syncRound(asked = false): Promise<void> {
-  running ??= round(asked).finally(() => {
+export function syncRound(why: SyncWhy | boolean = 'auto'): Promise<void> {
+  const reason: SyncWhy = why === true ? 'now' : why === false ? 'auto' : why;
+  running ??= round(reason).finally(() => {
     running = null;
   });
   return running;
 }
 
-async function round(asked: boolean): Promise<void> {
+/**
+ * How long after the last pack sent a round may send again.
+ * @param why - Why the round runs.
+ * @param tracking - A track is being recorded here.
+ * @returns Milliseconds.
+ */
+export function sendGap(why: SyncWhy, tracking: boolean): number {
+  if (why === 'now') return 0;
+  return why === 'soon' && !tracking ? SOON_MS : SEND_EVERY_MS;
+}
+
+/**
+ * The next midnight UTC, when Cloudflare starts a new day.
+ * @param now - Now.
+ * @returns Epoch milliseconds.
+ */
+export function nextUtcDay(now: number): number {
+  const day = new Date(now);
+  return Date.UTC(
+    day.getUTCFullYear(),
+    day.getUTCMonth(),
+    day.getUTCDate() + 1,
+  );
+}
+
+async function round(why: SyncWhy): Promise<void> {
   if (!syncReady()) {
     syncStatus.value = { kind: 'off', said: offWhy() };
     return;
@@ -165,9 +217,16 @@ async function round(asked: boolean): Promise<void> {
     await stampKeys();
     await receive(space, aes);
     noteKnown();
-    const photosLeft = await send(space, aes, key, asked);
+    // The relay full for the day: what changed waits here, the user may
+    // still try.
+    const full = Date.now() < store.get(FULL_KEY, 0) && why !== 'now';
+    const photosLeft = await send(space, aes, key, full ? 'never' : why);
     // A relay not yet updated has no place for them: the sync goes on.
-    await sendMenus(relay).catch(() => undefined);
+    if (!full) await sendMenus(relay).catch(() => undefined);
+    if (full) {
+      syncStatus.value = { kind: 'error', said: fullText(), at: before };
+      return;
+    }
     syncStatus.value = {
       kind: 'idle',
       said:
@@ -195,8 +254,17 @@ function offWhy(): string {
   return 'Pas encore de clé de synchronisation sur cet appareil';
 }
 
+/** The relay full for the day: when it starts again, the data waits here. */
+function fullText(): string {
+  return `Limite gratuite du jour atteinte chez Cloudflare : les envois reprennent à ${fmtTime(new Date(store.get(FULL_KEY, 0)))}, les données restent sur cet appareil`;
+}
+
 function errorText(error: unknown): string {
   const text = error instanceof Error ? error.message : String(error);
+  if (text.includes('relais 429')) {
+    store.set(FULL_KEY, nextUtcDay(Date.now()));
+    return fullText();
+  }
   if (text.includes('relais 400') || text.includes('relais 403')) {
     return 'Le relais doit être mis à jour : Clés météos et compte relais › « 📋 Copier le code du relais », puis Déployer sur Cloudflare';
   }
@@ -328,7 +396,10 @@ async function take(
   mergeSynced(kept2, tracked);
   if (tracked) waiting.set(pack.from, kept2);
   await takeKeys(pack.keys);
-  await fetchPhotos(space, aes, pack.photoNames ?? {});
+  const names = pack.photoNames ?? {};
+  // Already on the relay: never sent again from here.
+  if (pack.photosOnRelay) markUp(Object.values(names));
+  await fetchPhotos(space, aes, names);
 }
 
 function deleteHere(kept: Gone, tracked: string | undefined): void {
@@ -480,19 +551,46 @@ function takeRevived(received: Gone | undefined): Gone {
   return back;
 }
 
+/** The photos known on the relay: sent from here or read there. */
+function photosUp(): Set<string> {
+  return new Set(store.get<string[]>('ldb.syncPhotosUp', []));
+}
+
+function markUp(names: readonly string[]): void {
+  const up = photosUp();
+  const size = up.size;
+  for (const name of names) up.add(name);
+  if (up.size > size) store.set('ldb.syncPhotosUp', [...up]);
+}
+
 async function fetchPhotos(
   space: string,
   aes: CryptoKey,
   names: Record<string, string>,
 ): Promise<void> {
+  const missing = store.get<Record<string, number>>(
+    'ldb.syncPhotosMissing',
+    {},
+  );
+  const now = Date.now();
+  for (const [name, at] of Object.entries(missing)) {
+    if (!(now - at < PHOTO_MISSING_MS)) Reflect.deleteProperty(missing, name);
+  }
   /* eslint-disable no-await-in-loop -- one photo in memory at a time on a phone */
   for (const [id, name] of Object.entries(names)) {
-    if (await getPhoto(id)) continue;
+    if (missing[name] || (await getPhoto(id))) continue;
     const answer = await ask(`${space}/ph/${name}`);
-    if (answer.status === 404) continue;
+    if (answer.status === 404) {
+      // Not there (yet): asked again in an hour, not at every pack.
+      missing[name] = now;
+      continue;
+    }
     await putPhoto(id, await unseal(aes, await answer.text()));
+    // Read there: it is there, never sent again from here.
+    markUp([name]);
   }
   /* eslint-enable no-await-in-loop */
+  store.set('ldb.syncPhotosMissing', missing);
 }
 
 /* ---------- What is sent from here ---------- */
@@ -540,6 +638,7 @@ export function packOfDevice(): SyncPack {
     keys: keysOfDevice(),
     tracesGone: tracesGone(),
     revived: revived(),
+    photosOnRelay: true,
   };
 }
 
@@ -547,25 +646,34 @@ async function send(
   space: string,
   aes: CryptoKey,
   key: string,
-  asked: boolean,
+  why: SyncWhy | 'never',
 ): Promise<number> {
   const pack = packOfDevice();
-  const ids = photoIds(pack);
-  for (const id of ids) {
+  const names: Record<string, string> = {};
+  for (const id of photoIds(pack)) {
     // eslint-disable-next-line no-await-in-loop -- small hashes, in order
-    pack.photoNames[id] = await hashName(key, `photo:${id}`, 40);
+    names[id] = await hashName(key, `photo:${id}`, 40);
   }
-  const photosLeft = await sendPhotos(space, aes, pack.photoNames);
+  const sent = store.get<{ sum?: string; at?: number }>('ldb.syncSent', {});
+  const due =
+    why !== 'never' &&
+    Date.now() - (sent.at ?? 0) >= sendGap(why, state.view.tracking.peek());
+  const photosLeft = await sendPhotos(space, aes, names, due);
+  // Only the photos on the relay: the others would be asked for nothing.
+  const up = photosUp();
+  for (const [id, name] of Object.entries(names)) {
+    if (up.has(name)) pack.photoNames[id] = name;
+  }
   const text = JSON.stringify(pack);
   const sum = await hashName(text, 'sum');
-  const sent = store.get<{ sum?: string; at?: number }>('ldb.syncSent', {});
-  const recent = Date.now() - (sent.at ?? 0) < SEND_EVERY_MS;
-  if (sum === sent.sum || (recent && !asked)) return photosLeft;
+  if (sum === sent.sum || !due) return photosLeft;
   await ask(`${space}/dev/${syncDevice()}`, {
     method: 'PUT',
     body: await seal(aes, text),
   });
   store.set('ldb.syncSent', { sum, at: Date.now() });
+  // Taken again: the relay is no longer full.
+  store.del(FULL_KEY);
   return photosLeft;
 }
 
@@ -590,28 +698,56 @@ async function sendMenus(relay: string): Promise<void> {
   store.set('ldb.syncMenus', sum);
 }
 
+/** Photos without their picture on this device, not looked for again. */
+const noPicture = new Set<string>();
+
+/**
+ * Send the photos the relay does not have, a few at a time.
+ * @param space - The space on the relay.
+ * @param aes - The key.
+ * @param names - Id → name on the relay.
+ * @param due - The round may send: otherwise only counted.
+ * @returns How many are left to send.
+ */
 async function sendPhotos(
   space: string,
   aes: CryptoKey,
   names: Record<string, string>,
+  due: boolean,
 ): Promise<number> {
-  const up = new Set(store.get<string[]>('ldb.syncPhotosUp', []));
-  const todo = Object.entries(names).filter(([, name]) => !up.has(name));
+  const up = photosUp();
+  const todo = Object.entries(names).filter(
+    ([, name]) => !up.has(name) && !noPicture.has(name),
+  );
+  const today = new Date().toISOString().slice(0, 10);
+  const day = store.get<{ day?: string; n?: number }>('ldb.syncPhotosDay', {});
+  const sentToday = day.day === today ? (day.n ?? 0) : 0;
+  const most = due
+    ? Math.max(0, Math.min(PHOTOS_PER_ROUND, PHOTOS_PER_DAY - sentToday))
+    : 0;
+  let sent = 0;
   /* eslint-disable no-await-in-loop -- one photo in memory at a time on a phone */
-  for (const [id, name] of todo.slice(0, PHOTOS_PER_ROUND)) {
+  for (const [id, name] of todo) {
+    if (sent >= most) break;
     const photo = await getPhoto(id);
     const text = typeof photo === 'string' ? photo : await asDataUrl(photo);
-    if (text) {
-      await ask(`${space}/ph/${name}`, {
-        method: 'PUT',
-        body: await seal(aes, text),
-      });
+    if (!text) {
+      // Nothing to send: not listed, not counted, until NavIn starts again.
+      noPicture.add(name);
+      continue;
     }
-    up.add(name);
-    store.set('ldb.syncPhotosUp', [...up]);
+    await ask(`${space}/ph/${name}`, {
+      method: 'PUT',
+      body: await seal(aes, text),
+    });
+    sent += 1;
+    store.set('ldb.syncPhotosDay', { day: today, n: sentToday + sent });
+    markUp([name]);
   }
   /* eslint-enable no-await-in-loop */
-  return Math.max(0, todo.length - PHOTOS_PER_ROUND);
+  return todo.filter(
+    ([, name]) => !photosUp().has(name) && !noPicture.has(name),
+  ).length;
 }
 
 async function asDataUrl(photo: unknown): Promise<string> {

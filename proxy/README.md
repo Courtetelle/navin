@@ -18,6 +18,25 @@ Le relais ne sert que le site de NavIn, ne lit que ces deux serveurs, et garde
 chaque réponse 5 minutes. L’offre gratuite de Cloudflare permet 100 000
 requêtes par jour, très au-delà de l’usage de NavIn.
 
+## Limite gratuite du stockage « NAVIN » (KV)
+
+Le stockage gratuit permet 1 000 écritures et 100 000 lectures par jour pour
+tout le compte (remise à zéro à minuit UTC). Depuis le 1/12/2026, NavIn écrit
+peu :
+
+- le déclencheur (toutes les 10 minutes) : une écriture par passage, 144 par
+  jour ;
+- chaque appareil ouvert : ce qu’il a lu part toutes les 30 minutes, en une
+  écriture, et ses points seulement quand ils bougent (ou deux fois par jour) ;
+- la synchronisation : une écriture par envoi, au plus toutes les 15 minutes
+  (5 en quittant NavIn), seulement si quelque chose a changé ; une photo n’est
+  envoyée qu’une fois, par l’appareil qui l’a prise ;
+- rien d’inchangé n’est réécrit.
+
+Si la limite est atteinte quand même, le relais répond 429 : NavIn le dit dans
+Sauvegarde et synchronisation, garde tout sur l’appareil et reprend seul après
+minuit UTC. Le plan payant n’est pas nécessaire.
+
 ## Enregistrer toutes les stations NavIn fermé
 
 Avec l’enregistrement installé (KV « NAVIN » et déclencheur toutes les 10

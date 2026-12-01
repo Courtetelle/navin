@@ -17,6 +17,12 @@
  * Puertos del Estado, SOCIB, Rijkswaterstaat, IPMA, DMI, SMHI, FMI, DHMZ;
  * and each device sends what it read, so that T, P and X share one past.
  *
+ * The KV of the free plan allows 1 000 writes a day (and 100 000 reads):
+ * the cron writes once a run (144 a day every 10 minutes), a device sends
+ * what it read every half hour, a synchronised pack is one write, and
+ * nothing unchanged is written again. A write the KV refuses (its limit of
+ * the day) is answered 429: the data waits on the device.
+ *
  * Keyed networks NavIn closed (optional), each read only with its secret:
  * « MF_KEY » (Météo-France), « AEMET_KEY » (AEMET), « METOFFICE_KEY » (Met
  * Office Weather DataHub, land observations) and « FROST_KEY » (the client
@@ -73,6 +79,13 @@ const KEEP_MS = 24 * 3600 * 1000;
 const STEP_MS = 9 * 60 * 1000;
 /** A device that has sent nothing for a week is forgotten. */
 const POINTS_MS = 7 * 24 * 3600 * 1000;
+/**
+ * The free plan of the KV allows 1 000 writes a day: the points of a device
+ * are written again only when they moved (5 km, the same radius), or after
+ * 12 hours so that the device is not forgotten.
+ */
+const POINTS_AGAIN_MS = 12 * 3600 * 1000;
+const POINTS_SAME_KM = 5;
 const KN_PER_KMH = 1 / 1.852;
 const KN_PER_MS = 3600 / 1852;
 
@@ -126,8 +139,12 @@ async function readJson(env, key, fallback) {
   }
 }
 
-/** Add readings `{k, t, a, g, d}` to the past, keeping 24 h. */
+/**
+ * Add readings `{k, t, a, g, d}` to the past, keeping 24 h.
+ * @returns {number} How many were new (nothing new: nothing to write).
+ */
 function addReadings(past, readings, now) {
+  let added = 0;
   for (const r of readings) {
     if (typeof r?.k !== 'string' || r.k.length > 120) continue;
     if (!Number.isFinite(r.t) || !Number.isFinite(r.a)) continue;
@@ -140,13 +157,38 @@ function addReadings(past, readings, now) {
         Number.isFinite(r.g) ? Math.round(r.g * 10) / 10 : null,
         Number.isFinite(r.d) ? Math.round(r.d) : null,
       ]);
+      added += 1;
     }
     past[r.k] = list;
   }
   for (const key of Object.keys(past)) {
     if (!past[key].some(([t]) => t > now - KEEP_MS)) delete past[key];
   }
-  return past;
+  return added;
+}
+
+/** Whether the points of a device are where they were (nothing to write). */
+function samePoints(before, after) {
+  return (
+    Array.isArray(before) &&
+    before.length === after.length &&
+    after.every(
+      (p, i) => before[i]?.km === p.km && distKm(before[i], p) < POINTS_SAME_KM,
+    )
+  );
+}
+
+/**
+ * Write a value: 0 when written, else the status for NavIn (429 when the KV
+ * refuses, its limit of the day reached; the data stays on the device).
+ */
+async function stored(env, key, value, options) {
+  try {
+    await env.NAVIN.put(key, value, options);
+    return 0;
+  } catch (error) {
+    return /limit|429|quota/iu.test(String(error)) ? 429 : 503;
+  }
 }
 
 /** Two pasts of a station in one, oldest first, one point a minute. */
@@ -253,7 +295,7 @@ async function record(env) {
   );
   addReadings(past, readings, now);
   past[STATE_KEY] = state;
-  await env.NAVIN.put('past-relay', JSON.stringify(past));
+  await stored(env, 'past-relay', JSON.stringify(past));
 }
 
 /** The networks the relay reads itself, with the keys it was given. */
@@ -1777,8 +1819,36 @@ function json(body, origin) {
 }
 
 /**
+ * The devices of a space and when each sent: the index lists their names,
+ * and each pack keeps its time with it (metadata of the KV, read without the
+ * pack). A pack sent by an older relay has its time in the index only.
+ * @param {{ NAVIN: KVNamespace }} env - The KV of the relay.
+ * @param {string} space - The space.
+ * @returns {Promise<Record<string, { at: number, size?: number }>>} The index.
+ */
+async function syncIndex(env, space) {
+  const index = await readJson(env, `sync:${space}:index`, {});
+  const devices = await Promise.all(
+    Object.entries(index).map(async ([name, listed]) => {
+      const found = await env.NAVIN.getWithMetadata?.(
+        `sync:${space}:dev:${name}`,
+        { type: 'stream' },
+      );
+      // Only its time is read: the pack itself stays where it is.
+      await found?.value?.cancel?.().catch(() => undefined);
+      const kept = found?.metadata;
+      return [name, Number.isFinite(kept?.at) ? kept : listed];
+    }),
+  );
+  return Object.fromEntries(devices);
+}
+
+/**
  * The synchronisation: `index` lists the devices and when each sent; `dev`
  * and `ph` keep what a device or a photo sent, as text never read here.
+ * A pack sent is one write: its time goes with it, and the index is written
+ * only for a device it does not list yet (the free plan allows 1 000 writes
+ * a day).
  * @param {Request} request - The request.
  * @param {{ NAVIN?: KVNamespace }} env - The KV of the relay.
  * @param {{ space: string, kind: string, name?: string }} where - The path.
@@ -1795,7 +1865,7 @@ async function syncAnswer(request, env, where, origin) {
   const { space, kind, name } = where;
   const indexKey = `sync:${space}:index`;
   if (kind === 'index') {
-    return json(await readJson(env, indexKey, {}), origin);
+    return json(await syncIndex(env, space), origin);
   }
   if (!name) return new Response('Bad name', { status: 400 });
   const key = `sync:${space}:${kind}:${name}`;
@@ -1817,12 +1887,26 @@ async function syncAnswer(request, env, where, origin) {
       headers: permission(origin),
     });
   }
-  await env.NAVIN.put(key, text);
   // A device says when it sent: the others read it again only then.
+  const sent = { at: Date.now(), size: text.length };
+  const refused = await stored(
+    env,
+    key,
+    text,
+    kind === 'dev' ? { metadata: sent } : undefined,
+  );
+  if (refused) {
+    return new Response('Storage refused', {
+      status: refused,
+      headers: permission(origin),
+    });
+  }
   if (kind === 'dev') {
     const index = await readJson(env, indexKey, {});
-    index[name] = { at: Date.now(), size: text.length };
-    await env.NAVIN.put(indexKey, JSON.stringify(index));
+    if (!index[name]) {
+      index[name] = sent;
+      await stored(env, indexKey, JSON.stringify(index));
+    }
   }
   return json({ ok: true }, origin);
 }
@@ -1867,8 +1951,13 @@ export default {
           headers: permission(origin),
         });
       }
-      await env.NAVIN.put('menus', text);
-      return json({ ok: true }, origin);
+      const refused = await stored(env, 'menus', text);
+      return refused
+        ? new Response('Storage refused', {
+            status: refused,
+            headers: permission(origin),
+          })
+        : json({ ok: true }, origin);
     }
     const sync = SYNC_PATH.exec(url.pathname);
     if (sync?.groups) return syncAnswer(request, env, sync.groups, origin);
@@ -1880,30 +1969,41 @@ export default {
       }
       const body = await request.json().catch(() => ({}));
       const now = Date.now();
+      let refused = 0;
       if (typeof body.device === 'string' && Array.isArray(body.points)) {
         const devices = await readJson(env, 'points', {});
-        devices[body.device.slice(0, 40)] = {
-          at: now,
-          points: body.points
-            .slice(0, 8)
-            .filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon))
-            .map((p) => ({
-              lat: p.lat,
-              lon: p.lon,
-              km: Math.min(250, p.km ?? 60),
-            })),
-        };
-        await env.NAVIN.put('points', JSON.stringify(devices));
+        const device = body.device.slice(0, 40);
+        const points = body.points
+          .slice(0, 8)
+          .filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon))
+          .map((p) => ({
+            lat: p.lat,
+            lon: p.lon,
+            km: Math.min(250, p.km ?? 60),
+          }));
+        const before = devices[device];
+        // Written only when they moved, or to say the device is still there.
+        if (
+          !samePoints(before?.points, points) ||
+          !(now - (before?.at ?? 0) < POINTS_AGAIN_MS)
+        ) {
+          devices[device] = { at: now, points };
+          refused ||= await stored(env, 'points', JSON.stringify(devices));
+        }
       }
       if (Array.isArray(body.readings) && body.readings.length > 0) {
-        const past = addReadings(
-          await readJson(env, 'past', {}),
-          body.readings.slice(0, 2000),
-          now,
-        );
-        await env.NAVIN.put('past', JSON.stringify(past));
+        const past = await readJson(env, 'past', {});
+        // Nothing new (another device sent the same): nothing written.
+        if (addReadings(past, body.readings.slice(0, 2000), now) > 0) {
+          refused ||= await stored(env, 'past', JSON.stringify(past));
+        }
       }
-      return json({ recording: true }, origin);
+      return refused
+        ? new Response('Storage refused', {
+            status: refused,
+            headers: permission(origin),
+          })
+        : json({ recording: true }, origin);
     }
     // The past of stations: `?k=net:id` (several, comma-separated).
     if (url.pathname === '/history') {

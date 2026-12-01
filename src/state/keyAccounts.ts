@@ -143,6 +143,7 @@ export const KEY_GUIDES: Readonly<Record<string, Record<GuidePart, string>>> = {
       '4. La copier, la coller dans NavIn sous « Relais NavIn (Cloudflare) » et toucher Enregistrer.',
       '5. Relais refusé après une mise à jour de NavIn : « Modifier le code », recoller « 📋 Copier le code du relais », puis « Déployer ».',
       '6. L’offre gratuite permet 100 000 requêtes par jour, très au-delà de NavIn.',
+      '7. E-mail de Cloudflare « opérations KV » (le stockage gratuit permet 1 000 écritures par jour) : recoller « 📋 Copier le code du relais » puis « Déployer », pour le relais qui écrit le moins. Limite atteinte : la synchronisation et l’enregistrement reprennent seuls à minuit UTC, les données restent sur les appareils. Le plan payant n’est pas nécessaire.',
     ].join('\n'),
   },
 };
