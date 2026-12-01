@@ -9,18 +9,33 @@ import { syncDevice, syncRound, syncStatus } from '../syncEngine.ts';
 
 const RELAY = 'https://relay.test';
 const kv = new Map<string, string>();
+const meta = new Map<string, unknown>();
+/** The writes on the KV (the free plan allows 1 000 a day). */
+const writes: string[] = [];
 const key = newSyncKey();
+/** A KV as Cloudflare's, its values and their metadata in memory. */
+const env = {
+  NAVIN: {
+    get: async (name: string) => kv.get(name) ?? null,
+    getWithMetadata: async (name: string) => ({
+      value: kv.has(name) ? new ReadableStream() : null,
+      metadata: meta.get(name) ?? null,
+    }),
+    put: async (
+      name: string,
+      value: string,
+      options?: { metadata?: unknown },
+    ) => {
+      writes.push(name);
+      kv.set(name, value);
+      if (options?.metadata) meta.set(name, options.metadata);
+      else meta.delete(name);
+    },
+  },
+};
 
 beforeAll(() => {
   setStorageBackend(createMemoryStorage());
-  const env = {
-    NAVIN: {
-      get: async (name: string) => kv.get(name) ?? null,
-      put: async (name: string, value: string) => {
-        kv.set(name, value);
-      },
-    },
-  };
   globalThis.fetch = async (url, init) =>
     relay.fetch(
       new Request(url instanceof Request ? url.url : url.toString(), {
@@ -96,14 +111,7 @@ test('what another device sent comes in, what it deleted goes away', async () =>
       body: await seal(await aesKey(key), JSON.stringify(fromB)),
       headers: { Origin: 'http://localhost:11106' },
     }),
-    {
-      NAVIN: {
-        get: async (name: string) => kv.get(name) ?? null,
-        put: async (name: string, value: string) => {
-          kv.set(name, value);
-        },
-      },
-    },
+    env,
   );
   await syncRound(true);
 
