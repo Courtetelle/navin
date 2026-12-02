@@ -4,6 +4,15 @@ Une seule façon de faire chaque chose, avec le même aspect et les mêmes mots 
 
 État de chaque règle : **en place**, **lot n** (prévue dans ce lot) ou **à décider** (Corban n'a pas encore tranché).
 
+## Contrôle à chaque nouvelle fonction
+
+Consigne permanente de Corban (2/12/2026) : chaque nouvelle fonction, chaque PR, passe ce contrôle avant d'être proposée, pour garder la cohérence d'ensemble et une appli simple à utiliser.
+
+1. Relire ce guide et vérifier les écrans touchés : textes (A), boutons et menus (B), suppression (C), Poubelle (D), navigation (E), appui long et petits logos (G), mots du lexique.
+2. Si la fonction a besoin d'une façon de faire que ce guide ne couvre pas, ajouter la règle ici, dans la même PR, et la signaler à Corban.
+3. Lancer `npx vitest run src/styles` : aucun compte du garde-fou ne doit augmenter ; s'il baisse, baisser son plafond.
+4. Dire dans la description de la PR ce que le contrôle a vérifié et les règles ajoutées.
+
 ## Règles déjà acquises
 
 - Partager est toujours le dernier élément de la page ou de la carte, sous Supprimer. La procédure SOS en cours n'a pas de Partager et finit par « Fin du SOS ».
@@ -34,6 +43,8 @@ Une seule façon de faire chaque chose, avec le même aspect et les mêmes mots 
 - B8 · Un seul bouton de tri ; pour les personnes, A→Z au choix par nom ou par prénom (lot 4).
 - B9 · Icône en tête de toutes les entrées de menu ; sur les boutons d'action, seulement 🗑, 📤 et ＋ (lot 4).
 - H1 · Téléphone : tous les menus en haut, en défilement horizontal comme la colonne verticale de X ; la languette latérale droite disparaît (lot 3).
+- H5 · Flèche de retour : la même flèche que l'aller, pointée dans l'autre sens, en gris (lot 3).
+- H6 · La loupe des boutons latéraux reste ; les longues listes ont en plus leur propre loupe (F10). Idée de Corban : la loupe ne montre que la lune le jour et que le soleil la nuit, en exposant (lot 4).
 
 ## C. Supprimer
 
@@ -83,8 +94,10 @@ Une seule façon de faire chaque chose, avec le même aspect et les mêmes mots 
 
 ## G. Appui long des boutons principaux
 
-- G1 · Tout bouton principal qui a un appui long montre en petit, dans un coin, le logo de ce que fait l'appui long, de jour comme de nuit (`LongPressMark`). Bouton Bateau : petite aiguille rouge du Nord en haut à droite (en place).
-- G2 · Tout bouton principal dont l'appui long ouvre une liste (Marques, Traces…) porte le petit logo de liste (`ListSign`) en bas à droite, où qu'il soit : colonne de gauche, rangée du haut ou du bas (lot 4).
+- G1 · Tout bouton principal qui a un appui long montre en exposant (en haut à droite) un petit logo de ce que fera l'appui long, de jour comme de nuit (`LongPressMark`). Bouton Bateau : aiguille rouge du Nord ; cap en haut, la flèche bleue penchée du départ (en place).
+- G2 · Tout bouton principal dont l'appui long ouvre une liste (Marques, Traces…) porte le petit logo de liste (`ListSign`) en exposant, en haut à droite, où qu'il soit : colonne de gauche, rangée du haut ou du bas (en place sur l'épingle et START).
+- G7 · Un bouton qui déroule d'autres boutons d'un simple toucher (NavIn, Routes, languettes Données et Paramétrages, Bateau pour le zoom ＋ et −) porte en indice (en bas à droite) une petite flèche tournée vers l'endroit où ils apparaissent : vers la droite sur X couché, vers le bas sur T et sur X en vertical (lot 4).
+- En résumé : exposant = appui long, indice = toucher qui déroule.
 - G3 à G6 et les logos des autres boutons : à décider.
 
 ## Lexique

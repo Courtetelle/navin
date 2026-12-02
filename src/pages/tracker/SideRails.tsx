@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
 import {
+  BoatArrowSign,
   LongPressMark,
   NorthNeedle,
 } from '../../components/shared/LongPressMark.tsx';
@@ -368,8 +369,9 @@ const BOAT_SVG =
  * Under the clock: the arrow of the boat. A touch brings the map back on the
  * boat, always at the same zoom, close to it, and lights ＋ and − for 3 s; a
  * long press turns the map to the course of the boat, the arrow red, and
- * back to north up, blue: the small red needle of the north in its top right
- * corner says it (Corban 2/12/2026).
+ * back to north up, blue: its top right corner says what the long press
+ * does, the red needle of the north, or course up the blue arrow leaning
+ * right (Corban 2/12/2026).
  * @returns The button.
  */
 function BoatButton() {
@@ -400,7 +402,7 @@ function BoatButton() {
         {markupToReact(courseUp ? BOAT_UP_SVG : BOAT_SVG)}
       </span>
       <LongPressMark>
-        <NorthNeedle />
+        {courseUp ? <BoatArrowSign /> : <NorthNeedle />}
       </LongPressMark>
     </Button>
   );
