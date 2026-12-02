@@ -1,5 +1,5 @@
 /**
- * A small list in the corner of a button: its long press opens a list
+ * A small list in superscript, top right, of a button: its long press opens a list
  * (Marques on the pin, Traces on START).
  * @returns The sign.
  */

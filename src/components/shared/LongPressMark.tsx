@@ -39,3 +39,16 @@ export function NorthNeedle() {
     </svg>
   );
 }
+
+/**
+ * The blue arrow of the boat, leaning right as north up: the long press of
+ * the boat button, course up, brings it back (Corban 2/12/2026).
+ * @returns The arrow.
+ */
+export function BoatArrowSign() {
+  return (
+    <svg className="lp-boat" viewBox="0 0 24 24">
+      <path d="M21 3 3 10.5l7.5 3 3 7.5z" fill="currentColor" />
+    </svg>
+  );
+}

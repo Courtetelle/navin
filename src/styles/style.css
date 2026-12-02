@@ -1650,6 +1650,8 @@ dl.vocab dd {
   --r-card: var(--radius);
   /* The red of the north (small long-press sign of the boat button). */
   --north: #d40000;
+  /* The blue arrow of the boat (red at night, as all the rest). */
+  --boat: #1677ff;
 }
 :root[data-theme='night'] {
   --bg: #000000;
@@ -1670,6 +1672,7 @@ dl.vocab dd {
   --ok: #ff4040;
   --shadow: none;
   --north: #ff4040;
+  --boat: #ff4040;
 }
 @media screen {
   body {
@@ -10182,7 +10185,7 @@ body.nav-search:not(.trk-mode) #searchBtn {
   html body .rail-boat .rail-svg {
     width: 40px;
     height: 40px;
-    color: #1677ff;
+    color: var(--boat);
   }
   html body .rail-btn.rail-boat.course-up {
     border-color: #d40000;
@@ -12957,10 +12960,11 @@ html body .rail-btn.rail-pin.rail-idle .rail-icon {
   opacity: 0.35;
   filter: grayscale(1);
 }
+/* In superscript, top right, as every long-press sign (Corban 2/12/2026). */
 .rail-list-sign {
   position: absolute;
+  top: 4px;
   right: 5px;
-  bottom: 4px;
   width: 14px;
   height: 14px;
   color: var(--primary, #0b3d91);
@@ -16539,7 +16543,16 @@ html body #navtop .btn.title-close {
   stroke: currentColor;
   stroke-width: 1.2;
 }
-/* On the red button (course up), the needle turns to the text colour. */
-html body .rail-btn.rail-boat.course-up .lp-north {
+/* Course up, the sign is the blue arrow of north up, leaning right (Corban
+   2/12/2026): a white edge keeps it seen on the red button. */
+.lp-boat {
+  color: var(--boat);
+  stroke: var(--danger-fg);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+:root[data-theme='night'] .lp-boat {
   color: var(--danger-fg);
+  stroke: none;
 }
