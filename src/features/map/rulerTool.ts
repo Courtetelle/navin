@@ -89,14 +89,17 @@ function endIcon(onBoat: boolean, arrow: number | null) {
   });
 }
 
-/** A finger held this long on the label: the measure in several segments. */
-const LONG_MS = 600;
+/**
+ * A finger held this long on the label: the measure in several segments
+ * (the same as the long press of the buttons, `useLongPress`).
+ */
+const LONG_MS = 550;
 
 /**
  * A finger that moves this far (pixels) pans the map: no long press (the
- * tolerance of Leaflet's own long tap).
+ * same as the buttons).
  */
-const MOVE_PX = 15;
+const MOVE_PX = 10;
 
 /**
  * The small sign, in the top right corner of the label, of what its long
