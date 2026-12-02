@@ -185,6 +185,17 @@ export function dispatchInputs(
 
 /** A zone of the list serves a point closer than this (km). */
 export const SAME_PLACE_KM = 5;
+/**
+ * Followed under way, the boat is served from farther: about an hour at
+ * 6 knots, well inside the local map of its analysis.
+ */
+export const BOAT_SAME_KM = 10;
+/** The name of the boat's position, that the workflow follows alone. */
+export const BOAT_NAME = 'Position GPS';
+/** NavIn looks whether the boat needs an analysis this often. */
+export const FOLLOW_EVERY_MS = 15 * 60_000;
+/** NavIn asks for the boat at most this often, wherever it goes. */
+export const FOLLOW_GAP_MS = 3_600_000;
 /** Without a version this recent, NavIn asks for a new one by itself. */
 export const STALE_MS = 6 * 3_600_000;
 /** NavIn asks at most this often for the same point. */
@@ -198,24 +209,101 @@ function km(aLat: number, aLon: number, bLat: number, bLon: number): number {
 
 /**
  * The zone of the list that serves a point: the nearest one closer than
- * {@link SAME_PLACE_KM}.
+ * {@link SAME_PLACE_KM} ({@link BOAT_SAME_KM} for the boat).
  * @param index - The list of the versions.
  * @param lat - Latitude of the point (zone of NavIn or GPS).
  * @param lon - Longitude.
+ * @param within - How far a zone serves it (km).
  * @returns Its id, or null when no analysis was made there yet.
  */
 export function zoneForPoint(
   index: AnalysisIndex,
   lat: number,
   lon: number,
+  within = SAME_PLACE_KM,
 ): string | null {
   let best: { id: string; d: number } | null = null;
   for (const [id, zone] of Object.entries(index.zones)) {
     if (!Number.isFinite(zone.lat) || !Number.isFinite(zone.lon)) continue;
     const d = km(lat, lon, zone.lat, zone.lon);
-    if (d <= SAME_PLACE_KM && (!best || d < best.d)) best = { id, d };
+    if (d <= within && (!best || d < best.d)) best = { id, d };
   }
   return best?.id ?? null;
+}
+
+/** A point of the forecasts, as the analysis needs it. */
+export interface AnalysisPoint {
+  lat: number;
+  lon: number;
+  /** `gps` for the boat's position. */
+  kind: string;
+  /** Its place, or its position written as on charts. */
+  name: string;
+}
+
+/**
+ * How far an analysis serves a point: farther for the boat, which moves.
+ * @param point - The point.
+ * @returns Kilometres.
+ */
+export function servingKm(point: AnalysisPoint): number {
+  return point.kind === 'gps' ? BOAT_SAME_KM : SAME_PLACE_KM;
+}
+
+/**
+ * The workflow inputs for a point: the boat's position is named « Position
+ * GPS … », so that the workflow follows only its last one (Corban
+ * 2/12/2026).
+ * @param point - The point.
+ * @returns The workflow_dispatch inputs.
+ */
+export function pointInputs(point: AnalysisPoint): Record<string, string> {
+  return dispatchInputs({
+    lat: point.lat,
+    lon: point.lon,
+    nom: point.kind === 'gps' ? `${BOAT_NAME} ${point.name}` : point.name,
+  });
+}
+
+/**
+ * Whether the workflow can make an analysis there: the domain of ICON-EU
+ * and EWAM (as `analyse/zones.py`).
+ * @param lat - Latitude.
+ * @param lon - Longitude.
+ * @returns True inside.
+ */
+export function inAnalysisDomain(lat: number, lon: number): boolean {
+  return lat >= 30 && lat <= 66 && lon >= -10.5 && lon <= 30;
+}
+
+/**
+ * Whether NavIn should ask by itself, the page closed, for an analysis
+ * around the boat: forecasts on the GPS, a key kept, inside the domain, no
+ * recent version within {@link BOAT_SAME_KM}, not asked there in
+ * {@link ASK_EVERY_MS} nor for the boat in {@link FOLLOW_GAP_MS} (Corban
+ * 2/12/2026: the GPS position automatic too).
+ * @param input - What NavIn knows.
+ * @param input.point - The point of the forecasts.
+ * @param input.index - The list of the versions.
+ * @param input.askedHere - When it was last asked there (ms), or 0.
+ * @param input.askedBoat - When it was last asked for the boat (ms), or 0.
+ * @param input.now - Now (ms).
+ * @returns True when it should ask.
+ */
+export function shouldFollowBoat(input: {
+  point: AnalysisPoint;
+  index: AnalysisIndex;
+  askedHere: number;
+  askedBoat: number;
+  now: number;
+}): boolean {
+  const { point, index, askedHere, askedBoat, now } = input;
+  if (point.kind !== 'gps') return false;
+  if (!inAnalysisDomain(point.lat, point.lon)) return false;
+  if (now - askedBoat < FOLLOW_GAP_MS) return false;
+  const id = zoneForPoint(index, point.lat, point.lon, BOAT_SAME_KM);
+  const latest = id ? index.zones[id]?.versions[0] : undefined;
+  return shouldAsk(latest && !latest.claude ? latest.at : null, askedHere, now);
 }
 
 /**

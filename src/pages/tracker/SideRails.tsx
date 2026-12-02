@@ -372,7 +372,7 @@ const BOAT_SVG =
  * Under the clock: the arrow of the boat. A touch brings the map back on the
  * boat, always at the same zoom, close to it, and lights ＋ and − for 3 s; a
  * long press turns the map to the course of the boat, the arrow red, and
- * back to north up, blue: its top right corner says what the long press
+ * back to north up, blue: its bottom right corner says what the long press
  * does, the red needle of the north, or course up the blue arrow leaning
  * right (Corban 2/12/2026).
  * @returns The button.
@@ -546,7 +546,7 @@ function RulerButton() {
       <LongPressMark corner="top-left" blink={multi}>
         <SegmentsSign />
       </LongPressMark>
-      <LongPressMark corner="bottom-right">
+      <LongPressMark>
         <TurnSign />
       </LongPressMark>
     </Button>

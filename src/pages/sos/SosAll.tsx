@@ -6,6 +6,7 @@ import { HelpText } from '../../components/shared/HelpText.tsx';
 import { ContactButtons } from '../../features/safety/Contacts.tsx';
 import { SosEndButton } from '../../features/safety/SosEndButton.tsx';
 import { SosLogBanner } from '../../features/safety/SosLogBanner.tsx';
+import { SosShareButton } from '../../features/safety/SosShareButton.tsx';
 import { contactItems, crewCalls } from '../../features/safety/contacts.ts';
 import { openView } from '../../features/safety/openView.ts';
 import type { SosKind } from '../../features/safety/sosScripts.ts';
@@ -76,6 +77,7 @@ export function SosAll({ onScript, onRedraw, onEnded }: SosAllProps) {
       <ChannelsSection />
       <Vocabulary />
       <SosEndButton onEnded={onEnded} />
+      <SosShareButton />
     </>
   );
 }

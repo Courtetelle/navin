@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { ListPublishRow } from '../../features/publish/index.ts';
 import { SosEndButton } from '../../features/safety/SosEndButton.tsx';
+import { SosShareButton } from '../../features/safety/SosShareButton.tsx';
 import { useRedraw } from '../../features/safety/useRedraw.ts';
 import {
   inVoyage,
@@ -78,6 +79,7 @@ function SosLogsContent({ openLog, onRedraw }: SosLogsContentProps) {
           <ActiveHeading log={active} />
           <SosEvents log={active} />
           <SosEndButton onEnded={() => onRedraw()} />
+          <SosShareButton />
         </div>
       ) : null}
       {ended.map((log) => (

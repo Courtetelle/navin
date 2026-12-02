@@ -176,13 +176,20 @@ export async function planImage(content: PlanContent): Promise<string | null> {
     context.strokeStyle = '#fff';
     context.stroke();
     if (pin.label) {
-      const width = context.measureText(pin.label).width;
+      // One line each, the first in bold.
+      const lines = pin.label.split('\n');
+      const width = Math.max(
+        ...lines.map((one) => context.measureText(one).width),
+      );
       // At the right of the pin, or at its left when it would leave the plan.
       const left = x + 22 + width + 16 > WIDTH ? x - 22 - width - 16 : x + 22;
+      const top = Math.min(y - 20, HEIGHT - 8 - 34 * lines.length);
       context.fillStyle = 'rgba(255,255,255,.9)';
-      context.fillRect(left, y - 20, width + 16, 38);
+      context.fillRect(left, top, width + 16, 4 + 34 * lines.length);
       context.fillStyle = '#000';
-      context.fillText(pin.label, left + 8, y + 9);
+      for (const [rank, one] of lines.entries()) {
+        context.fillText(one, left + 8, top + 29 + 34 * rank);
+      }
     }
   }
   context.font =

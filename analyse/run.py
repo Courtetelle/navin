@@ -111,6 +111,11 @@ def build(store, zid, Z, L, auto):
     print(f'{zid} : version {vid} publiée ({len(files)} fichiers)', flush=True)
 
 
+def bateau(nom):
+    """Le point est la position du bateau, que NAVIn suit seul (nom « Position GPS … »)."""
+    return (nom or '').startswith('Position GPS')
+
+
 def prune(store):
     idx = jload(os.path.join(store, 'index.json'), {'zones': {}}); now = dt.datetime.now(PARIS)
     for zid, zz in list(idx['zones'].items()):
@@ -161,6 +166,10 @@ def main():
         else:
             zid = zones.slug_gps(a.lat, a.lon)
             todo = [(zid, zones.gps(a.lat, a.lon, a.nom), False)]
+        # La position du bateau (« Position GPS … », demandée seule par NAVIn quand il s'éloigne) : un seul
+        # point suivi, le dernier, pour que les positions d'une navigation ne s'accumulent pas (Corban, 2/12/2026).
+        if bateau(a.nom):
+            for k in [k for k, v in suivis.items() if bateau(v.get('nom', '')) and k != todo[0][0]]: del suivis[k]
         suivis[todo[0][0]] = dict(lat=a.lat, lon=a.lon, nom=a.nom, demande=now.isoformat(timespec='minutes'))
     elif a.zone and a.zone != 'auto':
         names = list(zones.ZONES) if a.zone == 'toutes' else [a.zone]

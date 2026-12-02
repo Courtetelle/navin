@@ -2,7 +2,7 @@
 
 Fabriquée sans Claude par le workflow GitHub « Analyse météo » (`.github/workflows/analyse.yml`) :
 
-- toutes les 30 minutes il regarde si ECMWF IFS ou DWD ICON-EU ont publié un nouveau run ; si oui, il refait l'analyse des zones automatiques (`auto=True` dans `zones.py`, aujourd'hui Saint-Quay-Portrieux) ;
+- toutes les 30 minutes il regarde si ECMWF IFS ou DWD ICON-EU ont publié un nouveau run ; si oui, il refait l'analyse des zones automatiques (`auto=True` dans `zones.py` : Saint-Quay-Portrieux, Porquerolles et Rolle depuis le 2/12/2026) et la position du bateau que NAVIn suit ;
 - le bouton « Run workflow » de GitHub, ou les boutons « Relancer » de NAVIn (Météo › Prévisions › Situation générale), refont une zone d'essai ou l'analyse autour d'un point GPS ;
 - chaque version complète (page, cartes en WebP) est gardée dans la branche `analyses`, publiée avec NAVIn sous `analyse/v/` ; le menu déroulant des versions lit `analyse/v/index.json`.
 
