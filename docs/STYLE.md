@@ -97,6 +97,7 @@ Consigne permanente de Corban (2/12/2026) : chaque nouvelle fonction, chaque PR,
 - G1 · Tout bouton principal qui a un appui long montre en exposant (en haut à droite) un petit logo de ce que fera l'appui long, de jour comme de nuit (`LongPressMark`). Bouton Bateau : aiguille rouge du Nord ; cap en haut, la flèche bleue penchée du départ (en place).
 - G2 · Tout bouton principal dont l'appui long ouvre une liste (Marques, Traces…) porte le petit logo de liste (`ListSign`) en exposant, en haut à droite, où qu'il soit : colonne de gauche, rangée du haut ou du bas (en place sur l'épingle et START).
 - G7 · Un bouton qui déroule d'autres boutons d'un simple toucher (NavIn, Routes, languettes Données et Paramétrages, Bateau pour le zoom ＋ et −) porte en indice (en bas à droite) une petite flèche tournée vers l'endroit où ils apparaissent : vers la droite sur X couché, vers le bas sur T et sur X en vertical (lot 4).
+- G8 · Une étiquette de la carte qui a un appui long porte elle aussi le petit logo en exposant, en haut à droite, et le même geste est offert par un bouton de la boîte qui s'ouvre au toucher de l'étiquette. Étiquette du compas : ligne brisée pour mesurer en plusieurs segments, trait droit pour revenir à deux points (en place, 2/12).
 - En résumé : exposant = appui long, indice = toucher qui déroule.
 - G3 à G6 et les logos des autres boutons : à décider.
 

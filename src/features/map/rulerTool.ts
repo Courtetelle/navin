@@ -93,6 +93,36 @@ function endIcon(onBoat: boolean, arrow: number | null) {
 const LONG_MS = 600;
 
 /**
+ * A finger that moves this far (pixels) pans the map: no long press (the
+ * tolerance of Leaflet's own long tap).
+ */
+const MOVE_PX = 15;
+
+/**
+ * The small sign, in the top right corner of the label, of what its long
+ * press does (docs/STYLE.md, rule G1, Corban 2/12/2026): a broken line, the
+ * measure in several segments, or one straight segment, back to two points.
+ * @param multi - The label measures several segments now.
+ * @returns The sign, HTML.
+ */
+export function rulerLongSign(multi: boolean): string {
+  const dots = multi
+    ? [
+        [2, 15],
+        [16, 3],
+      ]
+    : [
+        [2, 15],
+        [6.5, 7],
+        [11, 12],
+        [16, 3],
+      ];
+  const path = dots.map(([x, y], rank) => `${rank ? 'L' : 'M'}${x} ${y}`);
+  const circles = dots.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.7"/>`);
+  return `<i class="lp-mark ruler-lp" data-ruler-sign="${multi ? 'two' : 'multi'}" aria-hidden="true"><svg viewBox="0 0 18 18" fill="currentColor"><path d="${path.join(' ')}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>${circles.join('')}</svg></i>`;
+}
+
+/**
  * Where the label goes: the middle of the part of the line seen on the
  * screen (the whole line when it is all seen).
  * @param points - The line, screen pixels.
@@ -205,9 +235,10 @@ export const rulerMulti = signal(false);
  * moves with one finger. The point touched last is an arrow, and the label
  * gives the distance and the course from the other point towards it. A point
  * dropped near the boat sticks to it and follows it; while a track is
- * recorded, the dividers start on the boat. A long press on the label
- * measures several segments: each tap on the map adds a point, the label
- * gives each segment, the total and the course from the first to the last.
+ * recorded, the dividers start on the boat. A long press on the label (its
+ * small sign says so), or its box, measures several segments: each tap on
+ * the map adds a point, the label gives each segment, the total and the
+ * course from the first to the last.
  * @param map - Leaflet map.
  */
 export function addRulerControl(map: LeafletMap): void {
@@ -252,13 +283,24 @@ export function addRulerControl(map: LeafletMap): void {
           .map((one) => escapeHtml(one))
           .join('<br>')
       : rulerText(places[0] as LatLon, places[1] as LatLon);
-    label.setIcon(
-      L.divIcon({
-        className: multi ? 'ruler-label ruler-multi' : 'ruler-label',
-        html: `<span>${text}</span>`,
-        iconSize: [0, 0],
-      }),
-    );
+    const html = `${text}${rulerLongSign(multi)}`;
+    const element = label.getElement();
+    const span = element?.querySelector('span');
+    if (element && span) {
+      // In place: the finger held on the label keeps its target, so that its
+      // lift still reaches the page; otherwise Leaflet, after a long tap on
+      // the iPad, swallows the next tap on the map.
+      element.classList.toggle('ruler-multi', multi);
+      if (span.innerHTML !== html) span.innerHTML = html;
+    } else {
+      label.setIcon(
+        L.divIcon({
+          className: multi ? 'ruler-label ruler-multi' : 'ruler-label',
+          html: `<span>${html}</span>`,
+          iconSize: [0, 0],
+        }),
+      );
+    }
     bindLabel();
     placeLabel();
     const a = map.latLngToContainerPoint(at.at(-2) as LatLng);
@@ -279,21 +321,44 @@ export function addRulerControl(map: LeafletMap): void {
     if (!element || element.dataset.ruler === '1') return;
     element.dataset.ruler = '1';
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let downX = 0;
+    let downY = 0;
     const cancel = () => clearTimeout(timer);
-    element.addEventListener('pointerdown', () => {
+    /** Once per press, whichever comes first: the timer or the system. */
+    const fire = () => {
       cancel();
-      timer = setTimeout(() => {
-        longAt = Date.now();
-        toggleMulti();
-      }, LONG_MS);
+      if (longDone) return;
+      longDone = true;
+      toggleMulti();
+    };
+    element.addEventListener('pointerdown', (event) => {
+      cancel();
+      longDone = false;
+      downX = event.clientX;
+      downY = event.clientY;
+      timer = setTimeout(fire, LONG_MS);
+    });
+    // The long press of the system (tablet, phone, pen) comes as a context
+    // menu, often before the timer and then cancelling the finger: it
+    // measures several segments too, and no menu opens.
+    element.addEventListener('contextmenu', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      fire();
+    });
+    // A finger that slides pans the map: it is not a long press.
+    element.addEventListener('pointermove', (event) => {
+      if (Math.hypot(event.clientX - downX, event.clientY - downY) > MOVE_PX) {
+        cancel();
+      }
     });
     element.addEventListener('pointerup', cancel);
     element.addEventListener('pointercancel', cancel);
     element.addEventListener('pointerleave', cancel);
   };
 
-  /** When the last long press on the label ended (its click is not a tap). */
-  let longAt = 0;
+  /** The finger now lifted made a long press: its click is not a tap. */
+  let longDone = false;
 
   const toggleMulti = () => {
     if (!ends) return;
@@ -400,7 +465,10 @@ export function addRulerControl(map: LeafletMap): void {
 
   /** A touch on the label: type the course and the distance of the arrow. */
   const editCourse = () => {
-    if (Date.now() - longAt < 800) return;
+    if (longDone) {
+      longDone = false;
+      return;
+    }
     const shown = course();
     if (!shown) return;
     buzz();
@@ -422,6 +490,7 @@ export function addRulerControl(map: LeafletMap): void {
         }
       },
       () => flipLaid?.(),
+      { multi, onMulti: toggleMulti },
     );
   };
 
@@ -519,7 +588,8 @@ export function addRulerControl(map: LeafletMap): void {
     button = created;
     created.href = '#';
     created.setAttribute('role', 'button');
-    created.title = 'Compas : distance et cap';
+    created.title =
+      'Compas : distance et cap · appui long sur l’étiquette : plusieurs segments';
     created.innerHTML = DIVIDERS_ICON;
     L.DomEvent.on(created, 'click', (event) => {
       L.DomEvent.stop(event);

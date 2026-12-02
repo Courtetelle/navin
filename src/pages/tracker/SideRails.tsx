@@ -526,7 +526,7 @@ function RulerButton() {
       noUiEdit
       className={classes.join(' ')}
       aria-label={tr(
-        'Compas : distance et cap · appui long : inverser la flèche',
+        'Compas : distance et cap · appui long : inverser la flèche · appui long sur l’étiquette : plusieurs segments',
       )}
       aria-pressed={on}
       onClick={toggleRuler}

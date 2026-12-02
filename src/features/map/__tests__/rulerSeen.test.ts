@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { multiText, seenMiddle } from '../rulerTool.ts';
+import { multiText, rulerLongSign, seenMiddle } from '../rulerTool.ts';
 
 describe('seenMiddle', () => {
   it('is the middle of a line all seen', () => {
@@ -73,5 +73,20 @@ describe('multiText', () => {
     expect(lines[2]).toMatch(
       /^Total 12,0 NM · cap 04\d° du départ à l’arrivée$/u,
     );
+  });
+});
+
+describe('rulerLongSign', () => {
+  it('shows a broken line while the label measures two points', () => {
+    const sign = rulerLongSign(false);
+    expect(sign).toContain('lp-mark ruler-lp');
+    expect(sign).toContain('data-ruler-sign="multi"');
+    expect(sign.match(/<circle/g)).toHaveLength(4);
+  });
+
+  it('shows one straight segment while it measures several', () => {
+    const sign = rulerLongSign(true);
+    expect(sign).toContain('data-ruler-sign="two"');
+    expect(sign.match(/<circle/g)).toHaveLength(2);
   });
 });

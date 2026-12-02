@@ -50,6 +50,24 @@ export function kmText(nm: number | null): string {
   return `= ${km.toFixed(digits).replace('.', ',')} km`;
 }
 
+/** The measure in several segments, from the box of the label. */
+interface RulerSegments {
+  /** The dividers measure several segments now. */
+  multi: boolean;
+  /** Several segments, or back to two points. */
+  onMulti: () => void;
+}
+
+/**
+ * The text of the button that switches the measure in several segments,
+ * which a long press on the label does too (Corban 29/11 and 2/12/2026).
+ * @param multi - The dividers measure several segments now.
+ * @returns The text.
+ */
+export function segmentsText(multi: boolean): string {
+  return multi ? 'Revenir à deux points' : 'Mesure en plusieurs segments';
+}
+
 /**
  * A small box over the map to type the course and the distance of the
  * dividers' arrow; OK places it, ✖ or a touch outside closes the box.
@@ -57,12 +75,14 @@ export function kmText(nm: number | null): string {
  * @param nm - Distance shown, nautical miles.
  * @param onChosen - Gets the course and the distance typed.
  * @param onFlip - The arrow goes to the other point.
+ * @param segments - The button of the measure in several segments, if any.
  */
 export function openRulerEditor(
   course: number,
   nm: number,
   onChosen: (course: number, nm: number) => void,
   onFlip: () => void,
+  segments?: RulerSegments,
 ): void {
   document.querySelector('.ruler-edit')?.remove();
   const back = document.createElement('div');
@@ -74,6 +94,7 @@ export function openRulerEditor(
       <p class="ruler-edit-km" aria-live="polite"></p>
       <p class="ruler-edit-note">Depuis l’autre pointe, vers la flèche</p>
       <button type="button" class="btn ruler-flip" data-flip>⇄ Inverser le sens</button>
+      ${segments ? `<button type="button" class="btn ruler-segments" data-segments>${segmentsText(segments.multi)}</button>` : ''}
       <div class="row c2">
         <button type="button" class="btn" data-close>✖ Annuler</button>
         <button type="submit" class="btn primary">✔ Placer</button>
@@ -102,6 +123,10 @@ export function openRulerEditor(
     if (typed !== null) {
       courseInput.value = String(reverseCourse(typed)).padStart(3, '0');
     }
+  });
+  back.querySelector('[data-segments]')?.addEventListener('click', () => {
+    close();
+    segments?.onMulti();
   });
   form.addEventListener('submit', (event) => {
     event.preventDefault();
