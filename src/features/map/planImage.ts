@@ -18,6 +18,13 @@ export interface PlanContent {
   /** Pins: a mark, the start and the end of a track. */
   pins?: ReadonlyArray<PlanPoint & { color: string; label?: string }>;
   /**
+   * Colour of the lines; dashed for the dividers.
+   * @default red, solid
+   */
+  line?: { color: string; dashed?: boolean };
+  /** Texts centred on a place: the distance and course of a segment. */
+  tags?: ReadonlyArray<PlanPoint & { text: string }>;
+  /**
    * The closest zoom: a single point shows its surroundings.
    * @default 13
    */
@@ -94,7 +101,11 @@ async function drawTiles(
  * @returns PNG data URL, null with nothing to show.
  */
 export async function planImage(content: PlanContent): Promise<string | null> {
-  const points = [...(content.lines ?? []).flat(), ...(content.pins ?? [])];
+  const points = [
+    ...(content.lines ?? []).flat(),
+    ...(content.pins ?? []),
+    ...(content.tags ?? []),
+  ];
   if (points.length === 0) return null;
   let south = Infinity;
   let north = -Infinity;
@@ -131,10 +142,15 @@ export async function planImage(content: PlanContent): Promise<string | null> {
     : 0;
   context.lineJoin = 'round';
   context.lineCap = 'round';
-  for (const [width, color] of [
-    [11, '#fff'],
-    [6, '#d00000'],
-  ] as const) {
+  // A dashed line (the dividers) has no white edge: it would show in its gaps.
+  const strokes: ReadonlyArray<readonly [number, string]> = content.line?.dashed
+    ? [[6, content.line.color]]
+    : [
+        [11, '#fff'],
+        [6, content.line?.color ?? '#d00000'],
+      ];
+  context.setLineDash(content.line?.dashed ? [18, 12] : []);
+  for (const [width, color] of strokes) {
     context.lineWidth = width;
     context.strokeStyle = color;
     for (const line of content.lines ?? []) {
@@ -147,6 +163,7 @@ export async function planImage(content: PlanContent): Promise<string | null> {
       context.stroke();
     }
   }
+  context.setLineDash([]);
   context.font =
     '800 26px -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
   for (const pin of content.pins ?? []) {
@@ -160,11 +177,25 @@ export async function planImage(content: PlanContent): Promise<string | null> {
     context.stroke();
     if (pin.label) {
       const width = context.measureText(pin.label).width;
+      // At the right of the pin, or at its left when it would leave the plan.
+      const left = x + 22 + width + 16 > WIDTH ? x - 22 - width - 16 : x + 22;
       context.fillStyle = 'rgba(255,255,255,.9)';
-      context.fillRect(x + 22, y - 20, width + 16, 38);
+      context.fillRect(left, y - 20, width + 16, 38);
       context.fillStyle = '#000';
-      context.fillText(pin.label, x + 30, y + 9);
+      context.fillText(pin.label, left + 8, y + 9);
     }
+  }
+  context.font =
+    '700 22px -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+  for (const tag of content.tags ?? []) {
+    const [x, y] = at(tag);
+    const width = context.measureText(tag.text).width + 16;
+    const left = Math.min(Math.max(x - width / 2, 4), WIDTH - width - 4);
+    const top = Math.min(Math.max(y - 17, 4), HEIGHT - 38);
+    context.fillStyle = 'rgba(255,255,255,.92)';
+    context.fillRect(left, top, width, 34);
+    context.fillStyle = '#000';
+    context.fillText(tag.text, left + 8, top + 25);
   }
   if (tiles > 0) {
     context.font = '500 16px Arial, sans-serif';
