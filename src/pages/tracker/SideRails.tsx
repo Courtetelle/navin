@@ -546,7 +546,7 @@ function RulerButton() {
       <LongPressMark corner="top-left" blink={multi}>
         <SegmentsSign />
       </LongPressMark>
-      <LongPressMark corner="bottom-right">
+      <LongPressMark>
         <TurnSign />
       </LongPressMark>
     </Button>

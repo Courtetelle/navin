@@ -10,8 +10,9 @@ Consigne permanente de Corban (2/12/2026) : chaque nouvelle fonction, chaque PR,
 
 1. Relire ce guide et vérifier les écrans touchés : textes (A), boutons et menus (B), suppression (C), Poubelle (D), navigation (E), appui long et petits logos (G), mots du lexique.
 2. Si la fonction a besoin d'une façon de faire que ce guide ne couvre pas, ajouter la règle ici, dans la même PR, et la signaler à Corban.
-3. Lancer `npx vitest run src/styles` : aucun compte du garde-fou ne doit augmenter ; s'il baisse, baisser son plafond.
-4. Dire dans la description de la PR ce que le contrôle a vérifié et les règles ajoutées.
+3. Aucune exception à une règle sans l'accord de Corban, demandé avant la PR : il veut les réduire au strict minimum (consigne du 2/12/2026, 23 h). Une exception acceptée est écrite dans la règle, avec sa date.
+4. Lancer `npx vitest run src/styles` : aucun compte du garde-fou ne doit augmenter ; s'il baisse, baisser son plafond.
+5. Dire dans la description de la PR ce que le contrôle a vérifié, les règles ajoutées et les exceptions accordées.
 
 ## Règles déjà acquises
 
@@ -98,17 +99,17 @@ Consigne permanente de Corban (2/12/2026) : chaque nouvelle fonction, chaque PR,
 - G2 · Tout bouton principal dont l'appui long ouvre une liste (Marques, Traces…) porte le petit logo de liste (`ListSign`) en exposant, en haut à droite, où qu'il soit : colonne de gauche, rangée du haut ou du bas (en place sur l'épingle et START).
 - G7 · Un bouton qui déroule d'autres boutons d'un simple toucher (NavIn, Routes, languettes Données et Paramétrages, Bateau pour le zoom ＋ et −) porte en indice (en bas à droite) une petite flèche tournée vers l'endroit où ils apparaissent : vers la droite sur X couché, vers le bas sur T et sur X en vertical (lot 4).
 - G8 · Une étiquette de la carte qui a un appui long porte elle aussi le petit logo en exposant, en haut à droite, et le même geste est offert par un bouton de la boîte qui s'ouvre au toucher de l'étiquette. Étiquette du compas : ligne brisée pour mesurer en plusieurs segments (en place, 2/12).
-- G9 · Un bouton à deux modes les enchaîne par appuis courts successifs. Compas : un toucher pose le compas, le deuxième passe en plusieurs segments, le troisième le retire ; logo ligne brisée en exposant en haut à gauche pour le deuxième toucher. Son appui long inverse le sens de la mesure, en un ou plusieurs segments (ordre des points et caps retournés), avec le logo de deux flèches circulaires en indice, en bas à droite : exception voulue par Corban à « exposant = appui long » (2/12, 22 h 05 et 22 h 09) (en place).
+- G9 · Un bouton à deux modes les enchaîne par appuis courts successifs. Compas : un toucher pose le compas, le deuxième passe en plusieurs segments, le troisième le retire ; logo ligne brisée en exposant en haut à gauche pour le deuxième toucher. Son appui long inverse le sens de la mesure, en un ou plusieurs segments (ordre des points et caps retournés), avec le logo de deux flèches circulaires en exposant, en haut à droite, comme tout appui long (Corban, 2/12, 22 h 05, 22 h 09 et 22 h 59) (en place).
 - G10 · Pendant une saisie de points sur la carte, rien de grand ne couvre la carte : chaque élément porte une petite étiquette qui laisse passer le doigt, et le détail attend dans une barre fine en bas, dépliée d'un toucher, au-dessus des instruments ; Partager en dernier (compas en plusieurs segments, en place, 2/12).
 - G11 · Quand un bouton a un mode lancé par un deuxième toucher (son petit logo en haut à gauche), ce petit logo clignote tant que le mode est actif, et s'arrête quand il prend fin (Corban, 2/12, 22 h 20). Compas : la ligne brisée clignote pendant la mesure en plusieurs segments (en place) ; les autres boutons : à étendre (harmonisation).
-- G12 · Les quatre coins d'un bouton principal (Corban, 2/12, 22 h 55) : chaque coin a un seul rôle, partout dans l'appli.
+- G12 · Les quatre coins d'un bouton principal (Corban, 2/12, 22 h 55) : chaque coin a un seul rôle, partout dans l'appli, sans exception (22 h 59).
 
-  | Coin                            | Rôle du petit logo                                                                                                                                                                                         | Règles     |
-  | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-  | Exposant droit (haut à droite)  | ce que fait l'appui long ; logo de liste quand l'appui long ouvre une liste                                                                                                                                | G1, G2, G8 |
-  | Exposant gauche (haut à gauche) | le mode lancé par un deuxième toucher ; il clignote tant que ce mode est actif                                                                                                                             | G9, G11    |
-  | Indice droit (bas à droite)     | un toucher qui déroule d'autres boutons : petite flèche vers l'endroit où ils apparaissent ; seule exception, le Compas, dont l'appui long inverse la mesure (deux flèches circulaires), voulue par Corban | G7, G9     |
-  | Indice gauche (bas à gauche)    | libre : ne s'emploie pas sans l'accord de Corban                                                                                                                                                           | —          |
+  | Coin                            | Rôle du petit logo                                                                         | Règles         |
+  | ------------------------------- | ------------------------------------------------------------------------------------------ | -------------- |
+  | Exposant droit (haut à droite)  | ce que fait l'appui long ; logo de liste quand l'appui long ouvre une liste                | G1, G2, G8, G9 |
+  | Exposant gauche (haut à gauche) | le mode lancé par un deuxième toucher ; il clignote tant que ce mode est actif             | G9, G11        |
+  | Indice droit (bas à droite)     | un toucher qui déroule d'autres boutons : petite flèche vers l'endroit où ils apparaissent | G7             |
+  | Indice gauche (bas à gauche)    | libre : ne s'emploie pas sans l'accord de Corban                                           | —              |
 
   Pour les quatre : un seul logo par coin ; un coin sans geste reste vide ; le logo garde sa couleur, passe en blanc sur un bouton allumé de jour et en rouge la nuit ; jamais de texte ; il laisse passer le doigt (le geste est celui du bouton entier).
 
