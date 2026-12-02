@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { sunTimes } from '../../../lib/sun.ts';
 import {
   hourText,
   labelLines,
@@ -195,6 +196,38 @@ describe('labelLines', () => {
     expect(labelLines(shown, { ...best, key: 'other' })[2]).toBe(
       'Distance 30,0 NM · moyenne 6,0 nd',
     );
+  });
+
+  it('says « de nuit » when the arrival falls just after the sunset', () => {
+    // Rolle, 2/12/2026: ETA 2 min after the sunset, between two samples of
+    // the night count (smoke of 2/12/2026, a label with neither day nor night).
+    const place = { lat: 46.46, lon: 6.34 };
+    const sun = sunTimes(
+      new Date(2026, 11, 2, 12).getTime(),
+      place.lat,
+      place.lon,
+    );
+    const sunset = sun?.set ?? 0;
+    const late = {
+      ...shown,
+      departMs: sunset - 111 * 60_000,
+      arriveMs: sunset + 2 * 60_000,
+      marks: [
+        {
+          ...place,
+          ms: sunset - 111 * 60_000,
+          twd: 220,
+          tws: 10,
+          setDeg: 0,
+          driftKn: 0,
+          waveM: null,
+          nm: 0,
+        },
+      ],
+    };
+    expect(
+      labelLines(late, null).some((line) => line.startsWith('De nuit ')),
+    ).toBe(true);
   });
 
   it('reads the storm risk with the go/no-go thresholds', () => {
