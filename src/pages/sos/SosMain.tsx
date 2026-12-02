@@ -7,6 +7,7 @@ import { ContactButtons } from '../../features/safety/Contacts.tsx';
 import { SosEndButton } from '../../features/safety/SosEndButton.tsx';
 import { SosLogBanner } from '../../features/safety/SosLogBanner.tsx';
 import { SosPosBlock } from '../../features/safety/SosPosBlock.tsx';
+import { SosShareButton } from '../../features/safety/SosShareButton.tsx';
 import { contactItems, crewCalls } from '../../features/safety/contacts.ts';
 import { sosSimulation } from '../../features/safety/sosExercise.ts';
 import type { SosKind } from '../../features/safety/sosScripts.ts';
@@ -129,6 +130,7 @@ export function SosMain({ onScript, onRedraw }: SosMainProps) {
         {`${lake ? '🏞 Outils du lac' : '🌊 Outils de la mer'} (selon votre position). Appui long sur « SOS » : tous les outils, lac et mer.`}
       </HelpText>
       <SosEndButton onEnded={onRedraw} />
+      <SosShareButton />
     </>
   );
 }

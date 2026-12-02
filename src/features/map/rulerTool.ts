@@ -110,7 +110,7 @@ const LONG_MS = 550;
 const MOVE_PX = 10;
 
 /**
- * The small sign, in the top right corner of the label, of what its long
+ * The small sign, in the bottom right corner of the label, of what its long
  * press does (docs/STYLE.md, rule G1, Corban 2/12/2026): a broken line, the
  * measure in several segments, or one straight segment, back to two points.
  * @param multi - The label measures several segments now.

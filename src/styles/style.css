@@ -10147,7 +10147,7 @@ body.nav-search:not(.trk-mode) #searchBtn {
   background: rgba(20, 0, 0, 0.9);
   color: #ff4040;
 }
-/* The small sign of the long press of the label, in its top right corner
+/* The small sign of the long press of the label, in its bottom right corner
    (docs/STYLE.md, rule G1, Corban 2/12/2026): a broken line for several
    segments, a straight one to come back to two points. */
 .ruler-label span {
@@ -10155,7 +10155,7 @@ body.nav-search:not(.trk-mode) #searchBtn {
   -webkit-touch-callout: none;
 }
 .ruler-label .ruler-lp {
-  top: 3px;
+  bottom: 3px;
   right: 6px;
   width: 15px;
   height: 15px;
@@ -13077,10 +13077,11 @@ html body .rail-btn.rail-pin.rail-idle .rail-icon {
   opacity: 0.35;
   filter: grayscale(1);
 }
-/* In superscript, top right, as every long-press sign (Corban 2/12/2026). */
+/* In subscript, bottom right, as every long-press sign (Corban 2/12/2026,
+   rule G12). */
 .rail-list-sign {
   position: absolute;
-  top: 4px;
+  bottom: 4px;
   right: 5px;
   width: 14px;
   height: 14px;

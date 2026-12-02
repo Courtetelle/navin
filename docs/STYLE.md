@@ -16,7 +16,7 @@ Consigne permanente de Corban (2/12/2026) : chaque nouvelle fonction, chaque PR,
 
 ## Règles déjà acquises
 
-- Partager est toujours le dernier élément de la page ou de la carte, sous Supprimer. La procédure SOS en cours n'a pas de Partager et finit par « Fin du SOS ».
+- Partager est toujours le dernier élément de la page ou de la carte, sous Supprimer, sans exception : pendant un SOS, « 📤 Partager » (le journal SOS, actions, heures et positions) vient sous « Fin de procédure SOS », et reste une heure après la fin (Corban, 2/12/2026, 23 h 03).
 - Horloge en UTC (rouge) : toutes les heures passent en UTC et en rouge, par `src/lib/format.ts`.
 - Toute alerte qui s'allume ou s'éteint utilise `AlertSwitch`.
 - Au retour d'une tuile, la liste revient à la même position.
@@ -45,7 +45,7 @@ Consigne permanente de Corban (2/12/2026) : chaque nouvelle fonction, chaque PR,
 - B9 · Icône en tête de toutes les entrées de menu ; sur les boutons d'action, seulement 🗑, 📤 et ＋ (lot 4).
 - H1 · Téléphone : tous les menus en haut, en défilement horizontal comme la colonne verticale de X ; la languette latérale droite disparaît (lot 3).
 - H5 · Flèche de retour : la même flèche que l'aller, pointée dans l'autre sens, en gris (lot 3).
-- H6 · La loupe des boutons latéraux reste ; les longues listes ont en plus leur propre loupe (F10). Idée de Corban : la loupe ne montre que la lune le jour et que le soleil la nuit, en exposant (lot 4).
+- H6 · La loupe des boutons latéraux reste ; les longues listes ont en plus leur propre loupe (F10). Idée de Corban : la loupe ne montre que la lune le jour et que le soleil la nuit, en indice, en bas à droite comme tout appui long (G12) (lot 4).
 
 ## C. Supprimer
 
@@ -95,25 +95,25 @@ Consigne permanente de Corban (2/12/2026) : chaque nouvelle fonction, chaque PR,
 
 ## G. Appui long des boutons principaux
 
-- G1 · Tout bouton principal qui a un appui long montre en exposant (en haut à droite) un petit logo de ce que fera l'appui long, de jour comme de nuit (`LongPressMark`). Bouton Bateau : aiguille rouge du Nord ; cap en haut, la flèche bleue penchée du départ (en place).
-- G2 · Tout bouton principal dont l'appui long ouvre une liste (Marques, Traces…) porte le petit logo de liste (`ListSign`) en exposant, en haut à droite, où qu'il soit : colonne de gauche, rangée du haut ou du bas (en place sur l'épingle et START).
-- G7 · Un bouton qui déroule d'autres boutons d'un simple toucher (NavIn, Routes, languettes Données et Paramétrages, Bateau pour le zoom ＋ et −) porte en indice (en bas à droite) une petite flèche tournée vers l'endroit où ils apparaissent : vers la droite sur X couché, vers le bas sur T et sur X en vertical (lot 4).
-- G8 · Une étiquette de la carte qui a un appui long porte elle aussi le petit logo en exposant, en haut à droite, et le même geste est offert par un bouton de la boîte qui s'ouvre au toucher de l'étiquette. Étiquette du compas : ligne brisée pour mesurer en plusieurs segments (en place, 2/12).
-- G9 · Un bouton à deux modes les enchaîne par appuis courts successifs. Compas : un toucher pose le compas, le deuxième passe en plusieurs segments, le troisième le retire ; logo ligne brisée en exposant en haut à gauche pour le deuxième toucher. Son appui long inverse le sens de la mesure, en un ou plusieurs segments (ordre des points et caps retournés), avec le logo de deux flèches circulaires en exposant, en haut à droite, comme tout appui long (Corban, 2/12, 22 h 05, 22 h 09 et 22 h 59) (en place).
+- G1 · Tout bouton principal qui a un appui long montre en indice (en bas à droite) un petit logo de ce que fera l'appui long, de jour comme de nuit (`LongPressMark`) ; il était en haut à droite jusqu'au 2/12, 23 h 10 (Corban : les deux coins de droite inversés, voir G12). Bouton Bateau : aiguille rouge du Nord ; cap en haut, la flèche bleue penchée du départ (en place).
+- G2 · Tout bouton principal dont l'appui long ouvre une liste (Marques, Traces…) porte le petit logo de liste (`ListSign`) en indice, en bas à droite, où qu'il soit : colonne de gauche, rangée du haut ou du bas (en place sur l'épingle et START).
+- G7 · Un bouton qui déroule d'autres boutons d'un simple toucher (NavIn, Routes, languettes Données et Paramétrages, Bateau pour le zoom ＋ et −) porte en exposant (en haut à droite) une petite flèche tournée vers l'endroit où ils apparaissent : vers la droite sur X couché, vers le bas sur T et sur X en vertical (lot 4).
+- G8 · Une étiquette de la carte qui a un appui long porte elle aussi le petit logo en bas à droite, et le même geste est offert par un bouton de la boîte qui s'ouvre au toucher de l'étiquette. Étiquette du compas : ligne brisée pour mesurer en plusieurs segments (en place, 2/12).
+- G9 · Un bouton à deux modes les enchaîne par appuis courts successifs. Compas : un toucher pose le compas, le deuxième passe en plusieurs segments, le troisième le retire ; logo ligne brisée en exposant en haut à gauche pour le deuxième toucher. Son appui long inverse le sens de la mesure, en un ou plusieurs segments (ordre des points et caps retournés), avec le logo de deux flèches circulaires en indice, en bas à droite, comme tout appui long (Corban, 2/12, 22 h 05, 22 h 09, 22 h 59 et 23 h 10) (en place).
 - G10 · Pendant une saisie de points sur la carte, rien de grand ne couvre la carte : chaque élément porte une petite étiquette qui laisse passer le doigt, et le détail attend dans une barre fine en bas, dépliée d'un toucher, au-dessus des instruments ; Partager en dernier (compas en plusieurs segments, en place, 2/12).
 - G11 · Quand un bouton a un mode lancé par un deuxième toucher (son petit logo en haut à gauche), ce petit logo clignote tant que le mode est actif, et s'arrête quand il prend fin (Corban, 2/12, 22 h 20). Compas : la ligne brisée clignote pendant la mesure en plusieurs segments (en place) ; les autres boutons : à étendre (harmonisation).
-- G12 · Les quatre coins d'un bouton principal (Corban, 2/12, 22 h 55) : chaque coin a un seul rôle, partout dans l'appli, sans exception (22 h 59).
+- G12 · Les quatre coins d'un bouton principal (Corban, 2/12, 22 h 55 ; coins de droite inversés à 23 h 10) : chaque coin a un seul rôle, partout dans l'appli, sans exception (22 h 59).
 
-  | Coin                            | Rôle du petit logo                                                                         | Règles         |
-  | ------------------------------- | ------------------------------------------------------------------------------------------ | -------------- |
-  | Exposant droit (haut à droite)  | ce que fait l'appui long ; logo de liste quand l'appui long ouvre une liste                | G1, G2, G8, G9 |
-  | Exposant gauche (haut à gauche) | le mode lancé par un deuxième toucher ; il clignote tant que ce mode est actif             | G9, G11        |
-  | Indice droit (bas à droite)     | un toucher qui déroule d'autres boutons : petite flèche vers l'endroit où ils apparaissent | G7             |
-  | Indice gauche (bas à gauche)    | libre : ne s'emploie pas sans l'accord de Corban                                           | —              |
+  | Coin                            | Rôle du petit logo                                                                       | Règles         |
+  | ------------------------------- | ---------------------------------------------------------------------------------------- | -------------- |
+  | Exposant droit (haut à droite)  | des boutons se déroulent d'un toucher : petite flèche vers l'endroit où ils apparaissent | G7             |
+  | Exposant gauche (haut à gauche) | le mode lancé par un deuxième toucher ; il clignote tant que ce mode est actif           | G9, G11        |
+  | Indice droit (bas à droite)     | ce que fait l'appui long ; logo de liste quand l'appui long ouvre une liste              | G1, G2, G8, G9 |
+  | Indice gauche (bas à gauche)    | libre : ne s'emploie pas sans l'accord de Corban                                         | —              |
 
   Pour les quatre : un seul logo par coin ; un coin sans geste reste vide ; le logo garde sa couleur, passe en blanc sur un bouton allumé de jour et en rouge la nuit ; jamais de texte ; il laisse passer le doigt (le geste est celui du bouton entier).
 
-- En résumé : exposant droit = appui long, exposant gauche = deuxième toucher (clignote quand il est actif), indice droit = toucher qui déroule, indice gauche = libre.
+- En résumé : exposant droit = des boutons se déroulent, exposant gauche = deuxième toucher (clignote quand il est actif), indice droit = appui long, indice gauche = libre.
 - G3 à G6 et les logos des autres boutons : à décider.
 
 ## Lexique

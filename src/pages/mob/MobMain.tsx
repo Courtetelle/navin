@@ -6,6 +6,7 @@ import { HelpText } from '../../components/shared/HelpText.tsx';
 import { TzTime } from '../../components/shared/TzTime.tsx';
 import { EmergencyCalls } from '../../features/safety/EmergencyCalls.tsx';
 import { SosEndButton } from '../../features/safety/SosEndButton.tsx';
+import { SosShareButton } from '../../features/safety/SosShareButton.tsx';
 import type { MobKind } from '../../features/safety/mobDefaults.ts';
 import { MOB_KINDS } from '../../features/safety/mobDefaults.ts';
 import { mobActive, mobLog } from '../../features/safety/mobLog.ts';
@@ -131,6 +132,7 @@ export function MobMain({ note, onRedraw, onKind, onEdit }: MobMainProps) {
         </Button>
       </ButtonRow>
       <SosEndButton onEnded={() => onRedraw()} />
+      <SosShareButton />
     </>
   );
 }

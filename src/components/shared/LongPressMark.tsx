@@ -5,9 +5,10 @@ export type MarkCorner =
   'top-right' | 'top-left' | 'bottom-left' | 'bottom-right';
 
 /**
- * The small sign of what a long press on a main button does, in one of its
- * corners (docs/STYLE.md, rule G1, Corban 2/12/2026): a button with a long
- * press always shows one, a button without has none. The sign of a mode
+ * The small sign of what a long press on a main button does, bottom right
+ * (docs/STYLE.md, rules G1 and G12, Corban 2/12/2026), or of the mode of a
+ * second touch, top left: a button with a long press always shows one, a
+ * button without has none. The sign of a mode
  * that a second touch turns on blinks while that mode is on (rule G11).
  * @param props - The sign and its corner.
  * @param props.children - The sign, a small drawing.
@@ -17,7 +18,7 @@ export type MarkCorner =
  */
 export function LongPressMark({
   children,
-  corner = 'top-right',
+  corner = 'bottom-right',
   blink = false,
 }: {
   children: ReactNode;
