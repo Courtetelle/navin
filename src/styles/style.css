@@ -10047,9 +10047,26 @@ body.nav-search:not(.trk-mode) #searchBtn {
   transform: translate(-50%, 22px);
   font-weight: 800;
 }
+/* The couple straight from the first point to the last, on its own line in
+   the colour of the dividers, apart from the total (Corban 2/12/2026) */
+.ruler-total em {
+  display: block;
+  font-style: normal;
+  font-weight: 700;
+  color: #e6007e;
+}
 :root[data-theme='night'] .ruler-seg span {
   background: rgba(20, 0, 0, 0.9);
   color: #ff4040;
+}
+.ruler-bar-sum em {
+  display: block;
+  font-style: normal;
+  color: #e6007e;
+}
+:root[data-theme='night'] .ruler-total em,
+:root[data-theme='night'] .ruler-bar-sum em {
+  color: inherit;
 }
 .ruler-bar {
   position: absolute;

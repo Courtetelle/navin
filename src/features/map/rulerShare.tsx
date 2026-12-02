@@ -5,7 +5,13 @@ import { printInHolder } from '../publish/printHolder.tsx';
 import { RulerSheet } from './RulerSheet.tsx';
 import type { PlanContent } from './planImage.ts';
 import { planImage } from './planImage.ts';
-import { rulerText, totalText } from './rulerText.ts';
+import {
+  directText,
+  rulerText,
+  segmentLines,
+  totalLines,
+  totalText,
+} from './rulerText.ts';
 
 /** The colour of the dividers, on the map and on the plan. */
 const RULER_COLOR = '#e6007e';
@@ -36,7 +42,10 @@ export function rulerPlanContent(points: readonly LatLon[]): PlanContent {
     pins: points.map((point, rank) => ({
       ...point,
       color: rank === 0 ? '#00a040' : rank === last ? '#d00000' : RULER_COLOR,
-      label: several && rank === last ? totalText(points) : undefined,
+      label:
+        several && rank === last
+          ? `${totalText(points)}\n${directText(points)}`
+          : undefined,
     })),
     tags,
     maxZoom: 15,
@@ -63,19 +72,22 @@ export async function shareRulerImage(
 
 /**
  * Share a measure in several segments as a PDF: the plan on the first page,
- * the list of the segments and the total on the second.
+ * the list of the segments, the total and the couple straight from the
+ * first point to the last on the second.
  * @param points - The points, in order.
- * @param lines - The list, each segment then the total.
  */
-export async function shareRulerPdf(
-  points: readonly LatLon[],
-  lines: readonly string[],
-): Promise<void> {
+export async function shareRulerPdf(points: readonly LatLon[]): Promise<void> {
   toast('Plan en préparation…');
   const plan = await planImage(rulerPlanContent(points));
   printInHolder({
     className: 'print-only book lx-print ruler-print',
-    content: <RulerSheet plan={plan} lines={lines} />,
+    content: (
+      <RulerSheet
+        plan={plan}
+        segments={segmentLines(points)}
+        totals={totalLines(points)}
+      />
+    ),
     title: fileName('-compas', 'pdf').replace(/\.pdf$/, ''),
     delay: 80,
     removeStale: true,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { rulerPlanContent } from '../rulerShare.tsx';
-import { rulerText, totalText } from '../rulerText.ts';
+import { directText, rulerText, totalText } from '../rulerText.ts';
 
 describe('the plan of a measure', () => {
   const a = { lat: 48.65, lon: -2.83 };
@@ -18,7 +18,7 @@ describe('the plan of a measure', () => {
     expect(plan.pins?.map((pin) => pin.label)).toStrictEqual([
       undefined,
       undefined,
-      totalText(points),
+      `${totalText(points)}\n${directText(points)}`,
     ]);
     expect(plan.line).toStrictEqual({ color: '#e6007e', dashed: true });
   });

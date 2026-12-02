@@ -16,7 +16,14 @@ import { escapeHtml } from './escapeHtml.ts';
 import { leaflet } from './leaflet.ts';
 import { openRulerEditor } from './rulerEditor.ts';
 import { shareRulerImage, shareRulerPdf } from './rulerShare.tsx';
-import { rulerText, segmentsSummary, totalText } from './rulerText.ts';
+import {
+  directText,
+  rulerText,
+  segmentLines,
+  segmentsSummary,
+  totalLines,
+  totalText,
+} from './rulerText.ts';
 import { tracker } from './trackerState.ts';
 
 /** How often a point stuck to the boat looks where the boat is. */
@@ -204,21 +211,13 @@ function clip(
 
 /**
  * The text of a measure in several segments: each one, then the total and
- * the course from the first point to the last.
+ * the couple straight from the first point to the last.
  * @param points - The points, in order.
  * @returns The lines.
  */
 export function multiText(points: readonly LatLon[]): string[] {
-  const lines: string[] = [];
-  for (let rank = 1; rank < points.length; rank++) {
-    const a = points[rank - 1] as LatLon;
-    const b = points[rank] as LatLon;
-    lines.push(`${rank}. ${rulerText(a, b)}`);
-  }
-  if (points.length > 0) {
-    lines.push(`${totalText(points)} du départ à l’arrivée`);
-  }
-  return lines;
+  if (points.length === 0) return [];
+  return [...segmentLines(points), ...totalLines(points)];
 }
 
 /** The dividers measure several segments (a tap on the map adds a point). */
@@ -339,7 +338,13 @@ export function addRulerControl(map: LeafletMap): void {
       marker.setIcon(
         L.divIcon({
           className: kind,
-          html: `<span>${escapeHtml(text)}</span>`,
+          // A second line (the couple straight to the end) stands apart.
+          html: `<span>${text
+            .split('\n')
+            .map((one, rank) =>
+              rank ? `<em>${escapeHtml(one)}</em>` : escapeHtml(one),
+            )
+            .join('')}</span>`,
           iconSize: [0, 0],
         }),
       );
@@ -365,7 +370,7 @@ export function addRulerControl(map: LeafletMap): void {
     if (count > 1 && last) {
       total = tagAt(
         L.latLng(last.lat, last.lon),
-        totalText(places),
+        `${totalText(places)}\n${directText(places)}`,
         'ruler-seg ruler-total',
         total ?? undefined,
       );
@@ -385,11 +390,11 @@ export function addRulerControl(map: LeafletMap): void {
     }
     if (!bar) bar = makeBar();
     const summary = bar.querySelector('[data-sum]') as HTMLElement;
-    const text = segmentsSummary(places);
-    if (summary.textContent !== text) summary.textContent = text;
+    // The total, then the couple straight to the end on its own line.
+    const sum = `${escapeHtml(segmentsSummary(places))}<em>${escapeHtml(directText(places))}</em>`;
+    if (summary.innerHTML !== sum) summary.innerHTML = sum;
     const list = bar.querySelector('ol') as HTMLElement;
-    const html = multiText(places)
-      .slice(0, -1)
+    const html = segmentLines(places)
       .map((one) => `<li>${escapeHtml(one.replace(/^\d+\. /u, ''))}</li>`)
       .join('');
     if (list.innerHTML !== html) list.innerHTML = html;
@@ -455,7 +460,7 @@ export function addRulerControl(map: LeafletMap): void {
     made.querySelector('[data-pdf]')?.addEventListener('click', () => {
       buzz();
       const places = shownPlaces();
-      void shareRulerPdf(places, multiText(places));
+      void shareRulerPdf(places);
     });
     return made;
   };

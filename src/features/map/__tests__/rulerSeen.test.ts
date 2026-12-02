@@ -61,17 +61,18 @@ describe('seenMiddle', () => {
 });
 
 describe('multiText', () => {
-  it('gives each segment, the total and the course from start to end', () => {
+  it('gives each segment, the total, then the couple straight from start to end', () => {
     const lines = multiText([
       { lat: 48, lon: -3 },
       { lat: 48.1, lon: -3 },
       { lat: 48.1, lon: -2.85 },
     ]);
-    expect(lines).toHaveLength(3);
+    expect(lines).toHaveLength(4);
     expect(lines[0]).toBe('1. 6,00 NM · cap 000°');
     expect(lines[1]?.startsWith('2. 6,0')).toBe(true);
-    expect(lines[2]).toMatch(
-      /^Total 12,0 NM · cap 04\d° du départ à l’arrivée$/u,
+    expect(lines[2]).toBe('Total 12,0 NM (somme des segments)');
+    expect(lines[3]).toMatch(
+      /^Direct 8,\d\d NM · cap 04\d° du départ à l’arrivée$/u,
     );
   });
 });

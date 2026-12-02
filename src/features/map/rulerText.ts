@@ -22,32 +22,69 @@ export function rulerText(from: LatLon, to: LatLon): string {
 }
 
 /**
- * The total of a measure in several segments and the course from its first
- * point to its last.
+ * The total of a measure in several segments: the sum of its segments, the
+ * way followed.
  * @param points - The points, in order.
- * @returns For example « Total 21,8 NM · cap 198° ».
+ * @returns For example « Total 28,7 NM ».
  */
 export function totalText(points: readonly LatLon[]): string {
   let total = 0;
   for (let rank = 1; rank < points.length; rank++) {
     total += distNM(points[rank - 1] as LatLon, points[rank] as LatLon);
   }
+  return `Total ${total.toFixed(total < 10 ? 2 : 1).replace('.', ',')} NM`;
+}
+
+/**
+ * The couple straight from the first point to the last: the distance in a
+ * straight line and its course, apart from the total (Corban 2/12/2026).
+ * @param points - The points, in order.
+ * @returns For example « Direct 21,2 NM · cap 200° ».
+ */
+export function directText(points: readonly LatLon[]): string {
   const first = points[0];
   const last = points.at(-1);
-  const course =
-    first && last
-      ? String(Math.round(bearing(first, last)) % 360).padStart(3, '0')
-      : '000';
-  return `Total ${total.toFixed(total < 10 ? 2 : 1).replace('.', ',')} NM · cap ${course}°`;
+  return first && last
+    ? `Direct ${rulerText(first, last)}`
+    : 'Direct 0,00 NM · cap 000°';
 }
 
 /**
  * The thin bar of a measure in several segments (Corban 2/12/2026): how many
- * segments, the total and the course from the first point to the last.
+ * segments and their total; the couple straight to the end goes under it.
  * @param points - The points, in order.
- * @returns For example « 3 segments · Total 21,8 NM · cap 198° ».
+ * @returns For example « 3 segments · Total 28,7 NM ».
  */
 export function segmentsSummary(points: readonly LatLon[]): string {
   const count = Math.max(0, points.length - 1);
   return `${count} segment${count > 1 ? 's' : ''} · ${totalText(points)}`;
+}
+
+/**
+ * Each segment of a measure, numbered.
+ * @param points - The points, in order.
+ * @returns The lines.
+ */
+export function segmentLines(points: readonly LatLon[]): string[] {
+  const lines: string[] = [];
+  for (let rank = 1; rank < points.length; rank++) {
+    const a = points[rank - 1] as LatLon;
+    const b = points[rank] as LatLon;
+    lines.push(`${rank}. ${rulerText(a, b)}`);
+  }
+  return lines;
+}
+
+/**
+ * The end of a measure in several segments, two lines apart (Corban
+ * 2/12/2026): the total of the segments, then the couple distance and course
+ * straight from the first point to the last.
+ * @param points - The points, in order.
+ * @returns The two lines.
+ */
+export function totalLines(points: readonly LatLon[]): [string, string] {
+  return [
+    `${totalText(points)} (somme des segments)`,
+    `${directText(points)} du départ à l’arrivée`,
+  ];
 }

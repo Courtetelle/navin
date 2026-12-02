@@ -4,17 +4,19 @@ import { fmtDotDateTime } from '../../lib/format.ts';
  * The two pages of the PDF of a measure.
  * @param props - The plan and the list.
  * @param props.plan - PNG data URL of the plan, if drawn.
- * @param props.lines - Each segment, then the total.
+ * @param props.segments - Each segment.
+ * @param props.totals - The total, then the couple straight to the end.
  * @returns The pages.
  */
 export function RulerSheet({
   plan,
-  lines,
+  segments,
+  totals,
 }: {
   plan: string | null;
-  lines: readonly string[];
+  segments: readonly string[];
+  totals: readonly string[];
 }) {
-  const segments = lines.slice(0, -1);
   return (
     <>
       <section className="ruler-print-page">
@@ -33,9 +35,11 @@ export function RulerSheet({
             <li key={line}>{line}</li>
           ))}
         </ul>
-        <p style={{ fontSize: '14pt' }}>
-          <b>{lines.at(-1)}</b>
-        </p>
+        {totals.map((line) => (
+          <p key={line} style={{ fontSize: '14pt', margin: '4pt 0' }}>
+            <b>{line}</b>
+          </p>
+        ))}
       </section>
     </>
   );
