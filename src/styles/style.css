@@ -16634,20 +16634,37 @@ html body #navtop .btn.title-close {
   bottom: 4px;
   left: 5px;
 }
+.lp-mark-bottom-right {
+  bottom: 4px;
+  right: 5px;
+}
 /* The compass: its button has its long-press sign at the top left (Corban
    2/12/2026), in the colour of the dividers. */
 .rail-ruler {
   position: relative;
 }
-.lp-segments {
+.lp-segments,
+.lp-turn {
   color: #e6007e;
 }
-/* Lit, the button is magenta: the sign turns white to stay seen */
-:root:not([data-theme='night']) .rail-ruler.rail-on .lp-segments {
+/* Lit, the button is magenta: the signs turn white to stay seen */
+:root:not([data-theme='night']) .rail-ruler.rail-on .lp-segments,
+:root:not([data-theme='night']) .rail-ruler.rail-on .lp-turn {
   color: #fff;
 }
-:root[data-theme='night'] .lp-segments {
+:root[data-theme='night'] .lp-segments,
+:root[data-theme='night'] .lp-turn {
   color: #ff4040;
+}
+/* The sign of a mode that a second touch turns on blinks while that mode is
+   on (docs/STYLE.md, rule G11, Corban 2/12/2026). */
+.lp-blink {
+  animation: lpBlink 1.2s ease-in-out infinite;
+}
+@keyframes lpBlink {
+  50% {
+    opacity: 0.12;
+  }
 }
 /* The north needle: its red tip, its tail drawn only. */
 .lp-north {

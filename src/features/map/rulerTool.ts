@@ -31,20 +31,6 @@ export const rulerOn = signal(false);
 /** Turns about the arrow of the dividers laid, if any. */
 let flipLaid: (() => void) | null = null;
 
-/** Several segments, or back to two points, on the dividers laid, if any. */
-let segmentsLaid: (() => void) | null = null;
-
-/**
- * The dividers laid measure several segments, or come back to two points:
- * the long press of the compass button (Corban 2/12/2026).
- * @returns Whether dividers were laid.
- */
-export function toggleRulerSegments(): boolean {
-  if (!segmentsLaid) return false;
-  segmentsLaid();
-  return true;
-}
-
 /**
  * The arrow of the dividers laid goes to the other point.
  * @returns Whether dividers were laid to turn.
@@ -243,12 +229,13 @@ export const rulerMulti = signal(false);
  * moves with one finger. The point touched last is an arrow, and the label
  * gives the distance and the course from the other point towards it. A point
  * dropped near the boat sticks to it and follows it; while a track is
- * recorded, the dividers start on the boat. A second short tap on the
- * button, its long press, a long press on the label (its small sign says
- * so) or its box measure several segments: each tap on the map adds a
- * point; each segment carries its distance and course, the last point the
- * total, and a thin bar at the bottom unfolds the list and the shares, so
- * that nothing big covers the points being laid (Corban 2/12/2026).
+ * recorded, the dividers start on the boat; a long press on the button
+ * turns the measure about, in one segment or several. A second short tap
+ * on the button, a long press on the label (its small sign says so) or its
+ * box measure several segments: each tap on the map adds a point; each
+ * segment carries its distance and course, the last point the total, and a
+ * thin bar at the bottom unfolds the list and the shares, so that nothing
+ * big covers the points being laid (Corban 2/12/2026).
  * @param map - Leaflet map.
  */
 export function addRulerControl(map: LeafletMap): void {
@@ -662,7 +649,6 @@ export function addRulerControl(map: LeafletMap): void {
       else target = 1 - target;
       redraw();
     };
-    segmentsLaid = toggleMulti;
     const boat = boatLatLng();
     // While a track is recorded, from the boat (Corban 29/11); towards a
     // point, from the boat wherever it is; otherwise from the boat when it
@@ -726,7 +712,6 @@ export function addRulerControl(map: LeafletMap): void {
     if (ends) {
       rulerOn.value = false;
       flipLaid = null;
-      segmentsLaid = null;
     }
     stopFollow?.();
     stopFollow = null;

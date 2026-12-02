@@ -7,6 +7,7 @@ import {
   LongPressMark,
   NorthNeedle,
   SegmentsSign,
+  TurnSign,
 } from '../../components/shared/LongPressMark.tsx';
 import { markupToReact } from '../../components/shared/markupToReact.ts';
 import { useLongPress } from '../../components/shared/useLongPress.ts';
@@ -18,8 +19,9 @@ import {
 } from '../../features/map/navinScale.ts';
 import {
   DIVIDERS_ICON,
+  flipRuler,
+  rulerMulti,
   rulerOn,
-  toggleRulerSegments,
 } from '../../features/map/rulerTool.ts';
 import {
   chooseExtend,
@@ -496,21 +498,16 @@ function rulerButton(): HTMLElement | null {
 /**
  * The dividers on the map shown, or on the map of the boat: one touch lays
  * them, the second measures several segments, the third takes them away.
- * @param then - What to do once the touch is given, if anything.
  */
-function toggleRuler(then?: () => void): void {
+function toggleRuler(): void {
   const button = rulerButton();
   if (button) {
     button.click();
-    then?.();
     return;
   }
   buzz();
   go('tracker');
-  setTimeout(() => {
-    rulerButton()?.click();
-    then?.();
-  }, MAP_OPEN_MS);
+  setTimeout(() => rulerButton()?.click(), MAP_OPEN_MS);
 }
 
 /**
@@ -522,10 +519,13 @@ function RulerButton() {
   useSignals();
   const tr = useTr();
   const on = rulerOn.value;
-  // A long press measures several segments at once, or comes back to two
-  // points (Corban 2/12/2026); the arrow turns about in the box of the label.
+  // While several segments are measured, their sign blinks (Corban
+  // 2/12/2026, rule G11).
+  const multi = rulerMulti.value;
+  // A long press turns the measure about (Corban 2/12/2026); the second
+  // touch measures several segments.
   const press = useLongPress(() => {
-    if (!toggleRulerSegments()) toggleRuler(() => toggleRulerSegments());
+    if (!flipRuler()) toast('Touchez le compas pour le poser sur la carte.');
   });
   const classes = ['rail-btn', 'rail-bare', 'rail-ruler'];
   if (on) classes.push('rail-on');
@@ -536,15 +536,18 @@ function RulerButton() {
       noUiEdit
       className={classes.join(' ')}
       aria-label={tr(
-        'Compas : distance et cap · touchez encore ou appui long : plusieurs segments',
+        'Compas : distance et cap · touchez encore : plusieurs segments · appui long : inverser le sens',
       )}
       aria-pressed={on}
-      onClick={() => toggleRuler()}
+      onClick={toggleRuler}
       {...press.handlers}
     >
       <span className="rail-icon">{markupToReact(DIVIDERS_ICON)}</span>
-      <LongPressMark corner="top-left">
+      <LongPressMark corner="top-left" blink={multi}>
         <SegmentsSign />
+      </LongPressMark>
+      <LongPressMark corner="bottom-right">
+        <TurnSign />
       </LongPressMark>
     </Button>
   );
