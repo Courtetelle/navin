@@ -21,6 +21,7 @@ Consigne permanente de Corban (2/12/2026) : chaque nouvelle fonction, chaque PR,
 - Au retour d'une tuile, la liste revient à la même position.
 - Passage d'un menu à l'autre par la grande flèche bleue (`ExitIcon`) ; fermeture d'un mode par le ✕ de la barre du titre.
 - Jour et nuit au choix manuel ; la nuit reste entièrement rouge.
+- iPhone : iOS floute lui-même le haut de l'écran, sous l'heure et un peu plus bas, quand NavIn est installée sur l'écran d'accueil, et rien dans l'appli ne peut l'enlever. Aucun bouton ni texte utile dans cette bande : la rangée du haut se place juste dessous (`--ios-blur`), et tout ce qui pend sous la rangée suit.
 
 ## A. Textes
 

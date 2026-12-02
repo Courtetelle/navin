@@ -11492,7 +11492,9 @@ html:root body header.topbar nav.topnav .top-tab.tab-sos.active .tb-sos text {
        buttons to every edge */
     /* Under the camera the same gap as between a button and the side of
        the screen (the safe area ends about 11 px below the camera) */
-    --rb-top: calc(14px - min(14px, env(safe-area-inset-top)));
+    --rb-top: calc(
+      14px - min(14px, env(safe-area-inset-top)) + var(--ios-blur, 0px)
+    );
     --rb-side: calc(
       max(env(safe-area-inset-left), env(safe-area-inset-right)) + 14px
     );
@@ -15972,7 +15974,9 @@ body.utc-times .rtg-rail .rtg-hr {
 /* Upright: under the row of buttons at the top. */
 @media (orientation: portrait) {
   .rtg-rail {
-    top: calc(env(safe-area-inset-top) + var(--rb-h, 52px) + 28px);
+    top: calc(
+      env(safe-area-inset-top) + var(--ios-blur, 0px) + var(--rb-h, 52px) + 28px
+    );
   }
   .rtg-rail .rtg-arrow small,
   .rtg-rail .rtg-head {
@@ -16072,7 +16076,10 @@ html body .rtg-rail .rail-btn.rail-btn.on {
 }
 @media (orientation: portrait) {
   .rtg-label {
-    top: calc(env(safe-area-inset-top) + 2 * var(--rb-h, 52px) + 40px);
+    top: calc(
+      env(safe-area-inset-top) + var(--ios-blur, 0px) + 2 * var(--rb-h, 52px) +
+        40px
+    );
     right: calc(var(--rb-side-r, 8px) + var(--rb-w, 96px) + 10px);
     font-size: 12px;
   }
@@ -16670,4 +16677,16 @@ html body #navtop .btn.title-close {
 :root[data-theme='night'] .lp-boat {
   color: var(--danger-fg);
   stroke: none;
+}
+
+/* iOS draws its own blur under the clock of an app put on the home screen,
+   over the page, down to about 30 px below the safe area (WebKit bug
+   301994); nothing in the page can turn it off. The iPhone held upright puts
+   its top row just below it, and what hangs under the row follows. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) and (orientation: portrait) and (max-width: 559px) {
+    :root {
+      --ios-blur: 34px;
+    }
+  }
 }
