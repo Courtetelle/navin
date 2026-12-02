@@ -76,6 +76,7 @@ export function segmentsText(multi: boolean): string {
  * @param onChosen - Gets the course and the distance typed.
  * @param onFlip - The arrow goes to the other point.
  * @param segments - The button of the measure in several segments, if any.
+ * @param onShare - Share the plan of the measure, if it can be.
  */
 export function openRulerEditor(
   course: number,
@@ -83,6 +84,7 @@ export function openRulerEditor(
   onChosen: (course: number, nm: number) => void,
   onFlip: () => void,
   segments?: RulerSegments,
+  onShare?: () => void,
 ): void {
   document.querySelector('.ruler-edit')?.remove();
   const back = document.createElement('div');
@@ -99,6 +101,7 @@ export function openRulerEditor(
         <button type="button" class="btn" data-close>✖ Annuler</button>
         <button type="submit" class="btn primary">✔ Placer</button>
       </div>
+      ${onShare ? '<button type="button" class="btn" data-share>📤 Partager le plan</button>' : ''}
     </form>`;
   const form = back.querySelector('form') as HTMLFormElement;
   const courseInput = form.elements.namedItem('course') as HTMLInputElement;
@@ -123,6 +126,11 @@ export function openRulerEditor(
     if (typed !== null) {
       courseInput.value = String(reverseCourse(typed)).padStart(3, '0');
     }
+  });
+  back.querySelector('[data-share]')?.addEventListener('click', () => {
+    buzz();
+    close();
+    onShare?.();
   });
   back.querySelector('[data-segments]')?.addEventListener('click', () => {
     close();

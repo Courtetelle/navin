@@ -52,3 +52,27 @@ export function BoatArrowSign() {
     </svg>
   );
 }
+
+/**
+ * A broken line, its points marked: the long press of the compass measures
+ * several segments (Corban 2/12/2026), as the sign of its label.
+ * @returns The sign.
+ */
+export function SegmentsSign() {
+  return (
+    <svg className="lp-segments" viewBox="0 0 18 18" fill="currentColor">
+      <path
+        d="M2 15 L6.5 7 L11 12 L16 3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="2" cy="15" r="1.7" />
+      <circle cx="6.5" cy="7" r="1.7" />
+      <circle cx="11" cy="12" r="1.7" />
+      <circle cx="16" cy="3" r="1.7" />
+    </svg>
+  );
+}

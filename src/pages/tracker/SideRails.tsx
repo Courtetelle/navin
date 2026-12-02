@@ -6,6 +6,7 @@ import {
   BoatArrowSign,
   LongPressMark,
   NorthNeedle,
+  SegmentsSign,
 } from '../../components/shared/LongPressMark.tsx';
 import { markupToReact } from '../../components/shared/markupToReact.ts';
 import { useLongPress } from '../../components/shared/useLongPress.ts';
@@ -17,8 +18,8 @@ import {
 } from '../../features/map/navinScale.ts';
 import {
   DIVIDERS_ICON,
-  flipRuler,
   rulerOn,
+  toggleRulerSegments,
 } from '../../features/map/rulerTool.ts';
 import {
   chooseExtend,
@@ -492,16 +493,24 @@ function rulerButton(): HTMLElement | null {
     : null;
 }
 
-/** The dividers on the map shown, or on the map of the boat. */
-function toggleRuler(): void {
+/**
+ * The dividers on the map shown, or on the map of the boat: one touch lays
+ * them, the second measures several segments, the third takes them away.
+ * @param then - What to do once the touch is given, if anything.
+ */
+function toggleRuler(then?: () => void): void {
   const button = rulerButton();
   if (button) {
     button.click();
+    then?.();
     return;
   }
   buzz();
   go('tracker');
-  setTimeout(() => rulerButton()?.click(), MAP_OPEN_MS);
+  setTimeout(() => {
+    rulerButton()?.click();
+    then?.();
+  }, MAP_OPEN_MS);
 }
 
 /**
@@ -513,9 +522,10 @@ function RulerButton() {
   useSignals();
   const tr = useTr();
   const on = rulerOn.value;
-  // A long press turns the arrow about.
+  // A long press measures several segments at once, or comes back to two
+  // points (Corban 2/12/2026); the arrow turns about in the box of the label.
   const press = useLongPress(() => {
-    if (!flipRuler()) toast('Touchez le compas pour le poser sur la carte.');
+    if (!toggleRulerSegments()) toggleRuler(() => toggleRulerSegments());
   });
   const classes = ['rail-btn', 'rail-bare', 'rail-ruler'];
   if (on) classes.push('rail-on');
@@ -526,13 +536,16 @@ function RulerButton() {
       noUiEdit
       className={classes.join(' ')}
       aria-label={tr(
-        'Compas : distance et cap · appui long : inverser la flèche · appui long sur l’étiquette : plusieurs segments',
+        'Compas : distance et cap · touchez encore ou appui long : plusieurs segments',
       )}
       aria-pressed={on}
-      onClick={toggleRuler}
+      onClick={() => toggleRuler()}
       {...press.handlers}
     >
       <span className="rail-icon">{markupToReact(DIVIDERS_ICON)}</span>
+      <LongPressMark corner="top-left">
+        <SegmentsSign />
+      </LongPressMark>
     </Button>
   );
 }

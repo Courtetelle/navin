@@ -15,7 +15,8 @@ import { state, toast } from '../../state/index.ts';
 import { escapeHtml } from './escapeHtml.ts';
 import { leaflet } from './leaflet.ts';
 import { openRulerEditor } from './rulerEditor.ts';
-import { rulerText } from './rulerText.ts';
+import { shareRulerImage, shareRulerPdf } from './rulerShare.tsx';
+import { rulerText, segmentsSummary, totalText } from './rulerText.ts';
 import { tracker } from './trackerState.ts';
 
 /** How often a point stuck to the boat looks where the boat is. */
@@ -29,6 +30,20 @@ export const rulerOn = signal(false);
 
 /** Turns about the arrow of the dividers laid, if any. */
 let flipLaid: (() => void) | null = null;
+
+/** Several segments, or back to two points, on the dividers laid, if any. */
+let segmentsLaid: (() => void) | null = null;
+
+/**
+ * The dividers laid measure several segments, or come back to two points:
+ * the long press of the compass button (Corban 2/12/2026).
+ * @returns Whether dividers were laid.
+ */
+export function toggleRulerSegments(): boolean {
+  if (!segmentsLaid) return false;
+  segmentsLaid();
+  return true;
+}
 
 /**
  * The arrow of the dividers laid goes to the other point.
@@ -209,23 +224,13 @@ function clip(
  */
 export function multiText(points: readonly LatLon[]): string[] {
   const lines: string[] = [];
-  let total = 0;
   for (let rank = 1; rank < points.length; rank++) {
     const a = points[rank - 1] as LatLon;
     const b = points[rank] as LatLon;
-    total += distNM(a, b);
     lines.push(`${rank}. ${rulerText(a, b)}`);
   }
-  const first = points[0];
-  const last = points.at(-1);
-  if (first && last) {
-    const course = String(Math.round(bearing(first, last)) % 360).padStart(
-      3,
-      '0',
-    );
-    lines.push(
-      `Total ${total.toFixed(total < 10 ? 2 : 1).replace('.', ',')} NM · cap ${course}° du départ à l’arrivée`,
-    );
+  if (points.length > 0) {
+    lines.push(`${totalText(points)} du départ à l’arrivée`);
   }
   return lines;
 }
@@ -238,10 +243,12 @@ export const rulerMulti = signal(false);
  * moves with one finger. The point touched last is an arrow, and the label
  * gives the distance and the course from the other point towards it. A point
  * dropped near the boat sticks to it and follows it; while a track is
- * recorded, the dividers start on the boat. A long press on the label (its
- * small sign says so), or its box, measures several segments: each tap on
- * the map adds a point, the label gives each segment, the total and the
- * course from the first to the last.
+ * recorded, the dividers start on the boat. A second short tap on the
+ * button, its long press, a long press on the label (its small sign says
+ * so) or its box measure several segments: each tap on the map adds a
+ * point; each segment carries its distance and course, the last point the
+ * total, and a thin bar at the bottom unfolds the list and the shares, so
+ * that nothing big covers the points being laid (Corban 2/12/2026).
  * @param map - Leaflet map.
  */
 export function addRulerControl(map: LeafletMap): void {
@@ -253,6 +260,12 @@ export function addRulerControl(map: LeafletMap): void {
   let line: Polyline | null = null;
   let label: Marker | null = null;
   let stopFollow: (() => void) | null = null;
+  /** Several segments: the label of each one, and the total at the end. */
+  const segments: Array<{ marker: Marker; text: string }> = [];
+  let total: { marker: Marker; text: string } | null = null;
+  /** Several segments: the thin bar at the bottom, and whether unfolded. */
+  let bar: HTMLElement | null = null;
+  let barOpen = false;
 
   /** The points in the order of the course, the arrow last. */
   const ordered = (): End[] => {
@@ -306,6 +319,8 @@ export function addRulerControl(map: LeafletMap): void {
     }
     bindLabel();
     placeLabel();
+    drawSegments(places);
+    drawBar(places);
     const a = map.latLngToContainerPoint(at.at(-2) as LatLng);
     const b = map.latLngToContainerPoint(at.at(-1) as LatLng);
     const screenAngle = (Math.atan2(b.x - a.x, a.y - b.y) * 180) / Math.PI;
@@ -316,6 +331,146 @@ export function addRulerControl(map: LeafletMap): void {
       );
       bindDrag(end, rank);
     }
+  };
+
+  /** A small text on the map that never catches a finger. */
+  const tagAt = (
+    at: LatLng,
+    text: string,
+    kind: string,
+    shown: { marker: Marker; text: string } | undefined,
+  ): { marker: Marker; text: string } => {
+    const marker =
+      shown?.marker ??
+      L.marker(at, {
+        interactive: false,
+        keyboard: false,
+        zIndexOffset: 1900,
+      }).addTo(map);
+    marker.setLatLng(at);
+    if (shown?.text !== text) {
+      marker.setIcon(
+        L.divIcon({
+          className: kind,
+          html: `<span>${escapeHtml(text)}</span>`,
+          iconSize: [0, 0],
+        }),
+      );
+    }
+    return { marker, text };
+  };
+
+  /** Several segments: each one labelled at its middle, the total at the end. */
+  const drawSegments = (places: LatLon[]) => {
+    const count = multi ? places.length - 1 : 0;
+    while (segments.length > count) segments.pop()?.marker.remove();
+    for (let rank = 1; rank <= count; rank++) {
+      const a = places[rank - 1] as LatLon;
+      const b = places[rank] as LatLon;
+      segments[rank - 1] = tagAt(
+        L.latLng((a.lat + b.lat) / 2, (a.lon + b.lon) / 2),
+        `${count > 1 ? `${rank}. ` : ''}${rulerText(a, b)}`,
+        'ruler-seg',
+        segments[rank - 1],
+      );
+    }
+    const last = places.at(-1);
+    if (count > 1 && last) {
+      total = tagAt(
+        L.latLng(last.lat, last.lon),
+        totalText(places),
+        'ruler-seg ruler-total',
+        total ?? undefined,
+      );
+    } else {
+      total?.marker.remove();
+      total = null;
+    }
+  };
+
+  /** Several segments: the thin bar at the bottom, folded or unfolded. */
+  const drawBar = (places: LatLon[]) => {
+    if (!multi) {
+      bar?.remove();
+      bar = null;
+      barOpen = false;
+      return;
+    }
+    if (!bar) bar = makeBar();
+    const summary = bar.querySelector('[data-sum]') as HTMLElement;
+    const text = segmentsSummary(places);
+    if (summary.textContent !== text) summary.textContent = text;
+    const list = bar.querySelector('ol') as HTMLElement;
+    const html = multiText(places)
+      .slice(0, -1)
+      .map((one) => `<li>${escapeHtml(one.replace(/^\d+\. /u, ''))}</li>`)
+      .join('');
+    if (list.innerHTML !== html) list.innerHTML = html;
+    bar.classList.toggle('open', barOpen);
+    placeBar();
+    bar
+      .querySelector('.ruler-bar-sum')
+      ?.setAttribute('aria-expanded', String(barOpen));
+  };
+
+  /**
+   * The bar stands above the strip of the instruments when it is up, so as
+   * never to hide the speed or the depth.
+   */
+  const placeBar = () => {
+    if (!bar) return;
+    const box = map.getContainer().getBoundingClientRect();
+    const dash = document.querySelector('.trk-dash')?.getBoundingClientRect();
+    const up =
+      dash && dash.height > 0 && dash.top < box.bottom && dash.bottom > box.top;
+    bar.style.bottom = up ? `${Math.round(box.bottom - dash.top + 8)}px` : '';
+  };
+
+  const onMove = () => {
+    placeLabel();
+    placeBar();
+  };
+
+  /** The places of the points, in order. */
+  const shownPlaces = (): LatLon[] =>
+    ordered().map((end) => {
+      const at = end.marker.getLatLng();
+      return { lat: at.lat, lon: at.lng };
+    });
+
+  const makeBar = (): HTMLElement => {
+    const made = L.DomUtil.create('div', 'ruler-bar', map.getContainer());
+    made.innerHTML = `
+      <button type="button" class="ruler-bar-sum" aria-expanded="false">
+        <span data-sum></span><span class="ruler-bar-fold" aria-hidden="true">▴</span>
+      </button>
+      <div class="ruler-bar-more">
+        <ol></ol>
+        <button type="button" class="btn" data-two>Revenir à deux points</button>
+        <button type="button" class="btn" data-image>📤 Partager le plan</button>
+        <button type="button" class="btn" data-pdf>📤 Partager en PDF</button>
+      </div>`;
+    // Its touches stay in the bar: no point added, no map moved.
+    L.DomEvent.disableClickPropagation(made);
+    L.DomEvent.disableScrollPropagation(made);
+    made.querySelector('.ruler-bar-sum')?.addEventListener('click', () => {
+      buzz();
+      barOpen = !barOpen;
+      redraw();
+    });
+    made.querySelector('[data-two]')?.addEventListener('click', () => {
+      toggleMulti();
+    });
+    made.querySelector('[data-image]')?.addEventListener('click', () => {
+      buzz();
+      void shareRulerImage(shownPlaces());
+    });
+    made.querySelector('[data-pdf]')?.addEventListener('click', () => {
+      buzz();
+      const places = shownPlaces();
+      void shareRulerPdf(places, multiText(places));
+    });
+    return made;
   };
 
   /** A finger held on the label: one measure in several segments, or back. */
@@ -379,9 +534,7 @@ export function addRulerControl(map: LeafletMap): void {
       ends = ordered();
       multi = true;
       rulerMulti.value = true;
-      toast(
-        'Mesure en plusieurs segments : touchez la carte pour ajouter un point · appui long sur l’étiquette : revenir à deux points',
-      );
+      toast('Plusieurs segments : touchez la carte pour ajouter un point');
     }
     redraw();
   };
@@ -494,6 +647,9 @@ export function addRulerControl(map: LeafletMap): void {
       },
       () => flipLaid?.(),
       { multi, onMulti: toggleMulti },
+      () => {
+        void shareRulerImage(shownPlaces());
+      },
     );
   };
 
@@ -506,6 +662,7 @@ export function addRulerControl(map: LeafletMap): void {
       else target = 1 - target;
       redraw();
     };
+    segmentsLaid = toggleMulti;
     const boat = boatLatLng();
     // While a track is recorded, from the boat (Corban 29/11); towards a
     // point, from the boat wherever it is; otherwise from the boat when it
@@ -546,7 +703,7 @@ export function addRulerControl(map: LeafletMap): void {
     ends = [makeEnd(first, boatSeen), makeEnd(second, false)];
     redraw();
     map.on('rotate zoomend', redraw);
-    map.on('move', placeLabel);
+    map.on('move', onMove);
     map.on('click', addPoint);
     // The boat marker moves with every GPS position, recorded or not.
     const timer = setInterval(() => {
@@ -569,15 +726,22 @@ export function addRulerControl(map: LeafletMap): void {
     if (ends) {
       rulerOn.value = false;
       flipLaid = null;
+      segmentsLaid = null;
     }
     stopFollow?.();
     stopFollow = null;
     map.off('rotate zoomend', redraw);
-    map.off('move', placeLabel);
+    map.off('move', onMove);
     map.off('click', addPoint);
     for (const end of ends ?? []) end.marker.remove();
     line?.remove();
     label?.remove();
+    for (const one of segments.splice(0)) one.marker.remove();
+    total?.marker.remove();
+    total = null;
+    bar?.remove();
+    bar = null;
+    barOpen = false;
     ends = null;
     line = null;
     label = null;
@@ -592,13 +756,21 @@ export function addRulerControl(map: LeafletMap): void {
     created.href = '#';
     created.setAttribute('role', 'button');
     created.title =
-      'Compas : distance et cap · appui long sur l’étiquette : plusieurs segments';
+      'Compas : distance et cap · touchez encore : plusieurs segments · encore : fermer';
     created.innerHTML = DIVIDERS_ICON;
+    // One touch lays the dividers, the second measures several segments,
+    // the third takes them away (Corban 2/12/2026).
     L.DomEvent.on(created, 'click', (event) => {
       L.DomEvent.stop(event);
-      buzz();
-      if (ends) hide();
-      else show();
+      if (!ends) {
+        buzz();
+        show();
+      } else if (multi) {
+        buzz();
+        hide();
+      } else {
+        toggleMulti();
+      }
     });
     L.DomEvent.disableClickPropagation(created);
     return created;
