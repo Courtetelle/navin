@@ -207,6 +207,12 @@ export function labelLines(
         lines.push(
           `De jour : arrivée ${minutesText((sun.set - arriveMs) / 60_000)} avant le coucher (${hourText(sun.set)})`,
         );
+      } else if (sun) {
+        // Arrived a few minutes after the sunset, between two samples of the
+        // night count: still said, never a label without day nor night.
+        lines.push(
+          `De nuit ${minutesText(Math.max(1, (arriveMs - sun.set) / 60_000))} (coucher ${hourText(sun.set)})`,
+        );
       }
     }
   }

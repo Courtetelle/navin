@@ -1635,6 +1635,21 @@ dl.vocab dd {
   --ok: #0a7a3d;
   --radius: 18px;
   --shadow: 0 1px 2px rgba(11, 18, 32, 0.06), 0 6px 20px rgba(11, 18, 32, 0.06);
+  /* Harmonisation (docs/STYLE.md, Corban 2/12/2026): the six text sizes, the
+     three weights and the two radii every screen moves to, lot by lot. */
+  --fs-title: 24px;
+  --fs-section: 20px;
+  --fs-sub: 18px;
+  --fs-text: 16px;
+  --fs-small: 14px;
+  --fs-digits: 34px;
+  --fw-normal: 500;
+  --fw-bold: 700;
+  --fw-heavy: 900;
+  --r-btn: 14px;
+  --r-card: var(--radius);
+  /* The red of the north (small long-press sign of the boat button). */
+  --north: #d40000;
 }
 :root[data-theme='night'] {
   --bg: #000000;
@@ -1654,6 +1669,7 @@ dl.vocab dd {
   --danger-fg: #000000;
   --ok: #ff4040;
   --shadow: none;
+  --north: #ff4040;
 }
 @media screen {
   body {
@@ -16484,4 +16500,46 @@ html body #navtop .btn.title-close {
     max-width: none !important;
     margin-inline: 0;
   }
+}
+
+/* The small sign of what a long press does, in a corner of a main button
+   (docs/STYLE.md, rule G1, Corban 2/12/2026). */
+.rail-boat {
+  position: relative;
+}
+.lp-mark {
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  line-height: 0;
+  pointer-events: none;
+}
+.lp-mark svg {
+  width: 100%;
+  height: 100%;
+}
+.lp-mark-top-right {
+  top: 4px;
+  right: 5px;
+}
+.lp-mark-top-left {
+  top: 4px;
+  left: 5px;
+}
+.lp-mark-bottom-left {
+  bottom: 4px;
+  left: 5px;
+}
+/* The north needle: its red tip, its tail drawn only. */
+.lp-north {
+  color: var(--north);
+}
+.lp-north .lp-north-tail {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+/* On the red button (course up), the needle turns to the text colour. */
+html body .rail-btn.rail-boat.course-up .lp-north {
+  color: var(--danger-fg);
 }

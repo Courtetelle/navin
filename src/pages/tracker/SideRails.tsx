@@ -2,6 +2,10 @@ import { useSignals } from '@preact/signals-react/runtime';
 import { useEffect, useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
+import {
+  LongPressMark,
+  NorthNeedle,
+} from '../../components/shared/LongPressMark.tsx';
 import { markupToReact } from '../../components/shared/markupToReact.ts';
 import { useLongPress } from '../../components/shared/useLongPress.ts';
 import { shownMap } from '../../features/map/mapFull.ts';
@@ -364,7 +368,8 @@ const BOAT_SVG =
  * Under the clock: the arrow of the boat. A touch brings the map back on the
  * boat, always at the same zoom, close to it, and lights ＋ and − for 3 s; a
  * long press turns the map to the course of the boat, the arrow red, and
- * back to north up, blue.
+ * back to north up, blue: the small red needle of the north in its top right
+ * corner says it (Corban 2/12/2026).
  * @returns The button.
  */
 function BoatButton() {
@@ -394,6 +399,9 @@ function BoatButton() {
       <span className="rail-icon">
         {markupToReact(courseUp ? BOAT_UP_SVG : BOAT_SVG)}
       </span>
+      <LongPressMark>
+        <NorthNeedle />
+      </LongPressMark>
     </Button>
   );
 }
