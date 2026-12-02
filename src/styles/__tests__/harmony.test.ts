@@ -1,0 +1,87 @@
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { describe, expect, it } from 'vitest';
+
+/*
+ * Guard rails of the harmonisation (docs/STYLE.md, rule F1, Corban 2/12/2026):
+ * each count below may only go down. When a change lowers one, lower its
+ * ceiling here too, so that it cannot grow back.
+ */
+
+/** Ceilings counted on main after #89 (2/12/2026). */
+const HEX = 265;
+const BACK_LABELS = 35;
+const EFFACER = 19;
+
+const SRC = fileURLToPath(new URL('../..', import.meta.url));
+const css = readFileSync(join(SRC, 'styles/style.css'), 'utf8');
+
+function distinctCss(pattern: RegExp): number {
+  const values = new Set<string>();
+  for (const match of css.matchAll(pattern)) {
+    values.add((match.groups?.v ?? '').trim().toLowerCase());
+  }
+  return values.size;
+}
+
+function sourceFiles(directory: string, found: string[] = []): string[] {
+  for (const name of readdirSync(directory)) {
+    const path = join(directory, name);
+    if (statSync(path).isDirectory()) {
+      if (name !== '__tests__' && name !== 'data') sourceFiles(path, found);
+    } else if (/\.tsx?$/.test(name)) {
+      found.push(path);
+    }
+  }
+  return found;
+}
+
+const sources = sourceFiles(SRC).map((path) => readFileSync(path, 'utf8'));
+
+function countInSources(pattern: RegExp): number {
+  let count = 0;
+  for (const text of sources) count += [...text.matchAll(pattern)].length;
+  return count;
+}
+
+describe('harmonisation: what may only go down', () => {
+  it('keeps the colours written in the stylesheet (rule B3)', () => {
+    expect(distinctCss(/(?<v>#[\da-f]{3,8})\b/gi)).toBeLessThanOrEqual(HEX);
+  });
+
+  it('keeps the text sizes (rule A1)', () => {
+    expect(distinctCss(/font-size:\s*(?<v>[^;}]+)/g)).toBeLessThanOrEqual(71);
+  });
+
+  it('keeps the font weights (rule A4)', () => {
+    expect(distinctCss(/font-weight:\s*(?<v>[^;}]+)/g)).toBeLessThanOrEqual(9);
+  });
+
+  it('keeps the corner radii (rule B3)', () => {
+    expect(distinctCss(/border-radius:\s*(?<v>[^;}]+)/g)).toBeLessThanOrEqual(
+      39,
+    );
+  });
+
+  it('keeps the texts of the back buttons (rule E2)', () => {
+    const labels = new Set<string>();
+    for (const text of sources) {
+      for (const match of text.matchAll(/['"`](?<v>◀ [^'"`]+)['"`]/g)) {
+        labels.add(match.groups?.v ?? '');
+      }
+    }
+    expect(labels.size).toBeLessThanOrEqual(BACK_LABELS);
+  });
+
+  it('keeps the word « Effacer » in the screens (rule C4)', () => {
+    expect(countInSources(/['"`>][^'"`<\n]*\bEffacer\b/g)).toBeLessThanOrEqual(
+      EFFACER,
+    );
+  });
+
+  it('keeps the home-made double taps that delete (rule C1)', () => {
+    expect(countInSources(/🗑 Confirmer/g)).toBeLessThanOrEqual(3);
+  });
+});
