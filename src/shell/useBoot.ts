@@ -2,6 +2,7 @@ import { effect } from '@preact/signals-react';
 import { useLayoutEffect } from 'react';
 
 import { installDecimalComma } from '../components/shared/decimalComma.ts';
+import { followBoatAnalysis } from '../features/onwater/analysisFollow.ts';
 import {
   applyKeyLink,
   applySkipperMenus,
@@ -104,6 +105,8 @@ function start(): void {
   registerServiceWorker();
   navigator.storage?.persist?.().catch(() => undefined);
   preloadPages();
+  // The weather analysis follows the boat by itself (Corban 2/12/2026).
+  followBoatAnalysis();
 }
 
 function registerServiceWorker(): void {

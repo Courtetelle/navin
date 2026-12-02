@@ -5,9 +5,13 @@ import {
   dispatchAnalysis,
   dispatchInputs,
   formatPosition,
+  inAnalysisDomain,
   isOld,
   parseIndex,
+  pointInputs,
+  servingKm,
   shouldAsk,
+  shouldFollowBoat,
   zoneForPoint,
   zoneIds,
 } from '../analysis.ts';
@@ -114,6 +118,85 @@ describe('analysis of the place of the zone or of the GPS', () => {
     expect(shouldAsk('2026-11-21T17:00+01:00', 0, now)).toBe(false);
     expect(shouldAsk('2026-11-21T13:00+01:00', 0, now)).toBe(true);
     expect(shouldAsk(null, now - 3_600_000, now)).toBe(false);
+  });
+});
+
+describe('analysis that follows the boat (Corban 2/12/2026)', () => {
+  const boat = {
+    lat: 48.72,
+    lon: -2.75,
+    kind: 'gps',
+    name: "48°43,2' N 002°45,0' W",
+  };
+  const index = {
+    zones: {
+      'gps-48p720_m2p750': {
+        nom: `Position GPS ${boat.name}`,
+        court: 'Point GPS',
+        lat: 48.72,
+        lon: -2.75,
+        versions: [version('1', '2026-12-02T18:00+01:00')],
+      },
+    },
+  };
+  const now = Date.parse('2026-12-02T22:00+01:00');
+
+  it('serves the boat from 10 km, a place from 5 km', () => {
+    expect(servingKm(boat)).toBe(10);
+    expect(servingKm({ ...boat, kind: 'zone-sea' })).toBe(5);
+    // 8 km further on: still the analysis of the boat.
+    expect(zoneForPoint(index, 48.79, -2.75, servingKm(boat))).toBe(
+      'gps-48p720_m2p750',
+    );
+    expect(zoneForPoint(index, 48.79, -2.75)).toBeNull();
+  });
+
+  it('names the boat « Position GPS », so the workflow follows its last one', () => {
+    expect(pointInputs(boat)).toEqual({
+      zone: '',
+      lat: '48.7200',
+      lon: '-2.7500',
+      nom: "Position GPS 48°43,2' N 002°45,0' W",
+    });
+    expect(pointInputs({ ...boat, kind: 'zone-lake', name: 'Rolle' }).nom).toBe(
+      'Rolle',
+    );
+  });
+
+  it('stays inside the domain of ICON-EU and EWAM', () => {
+    expect(inAnalysisDomain(48.72, -2.75)).toBe(true);
+    expect(inAnalysisDomain(28.1, -15.4)).toBe(false);
+    expect(inAnalysisDomain(43, 31)).toBe(false);
+  });
+
+  it('asks for the boat when it left its analysis, at most once an hour', () => {
+    const far = { ...boat, lat: 48.9 };
+    const base = { index, askedHere: 0, askedBoat: 0, now };
+    // Within reach and recent: nothing to ask.
+    expect(shouldFollowBoat({ ...base, point: boat })).toBe(false);
+    // 20 km further: a new analysis.
+    expect(shouldFollowBoat({ ...base, point: far })).toBe(true);
+    // Asked for the boat 30 min ago: wait.
+    expect(
+      shouldFollowBoat({ ...base, point: far, askedBoat: now - 1_800_000 }),
+    ).toBe(false);
+    // Its analysis older than 6 h: asked again.
+    const old = { ...base, now: Date.parse('2026-12-03T01:00+01:00') };
+    expect(shouldFollowBoat({ ...old, point: boat })).toBe(true);
+  });
+
+  it('asks nothing for a zone, a place of the map or outside the domain', () => {
+    const base = { index, askedHere: 0, askedBoat: 0, now };
+    const far = { ...boat, lat: 48.9 };
+    expect(
+      shouldFollowBoat({ ...base, point: { ...far, kind: 'zone-sea' } }),
+    ).toBe(false);
+    expect(shouldFollowBoat({ ...base, point: { ...far, kind: 'map' } })).toBe(
+      false,
+    );
+    expect(
+      shouldFollowBoat({ ...base, point: { ...far, lat: 28.1, lon: -15.4 } }),
+    ).toBe(false);
   });
 });
 

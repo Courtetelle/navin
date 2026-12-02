@@ -2,6 +2,12 @@ import { useSignals } from '@preact/signals-react/runtime';
 import { useEffect, useState } from 'react';
 
 import { RefreshButton } from '../../components/shared/RefreshButton.tsx';
+import {
+  askedAt,
+  markAsked,
+  readKey,
+  writeKey,
+} from '../../features/onwater/analysisFollow.ts';
 import { githubKey } from '../../features/onwater/githubKey.ts';
 import type { ScalePoint } from '../../features/onwater/pointSea.ts';
 import { scalePoint } from '../../features/onwater/pointSea.ts';
@@ -13,35 +19,18 @@ import {
   GITHUB_KEY_SETTING,
   VERSIONS_DIR,
   dispatchAnalysis,
-  dispatchInputs,
   formatPosition,
   isOld,
+  pointInputs,
   readIndex,
+  servingKm,
   shouldAsk,
   zoneForPoint,
 } from '../../model/analysis.ts';
 import { go } from '../../shell/router.ts';
 import { state } from '../../state/index.ts';
 
-const ASKED_KEY = 'navin-analyse-asked';
 const KEPT_KEY = 'navin-analyse-kept';
-
-function readKey(key: string): string {
-  try {
-    return localStorage.getItem(key) ?? '';
-  } catch {
-    return '';
-  }
-}
-
-function writeKey(key: string, value: string): void {
-  try {
-    if (value) localStorage.setItem(key, value);
-    else localStorage.removeItem(key);
-  } catch {
-    // Private window: the choice is not kept, NavIn still works.
-  }
-}
 
 const base = (): string => import.meta.env.BASE_URL;
 
@@ -64,30 +53,6 @@ async function keepOffline(path: string): Promise<void> {
   }
   const kept = [path, ...readKey(KEPT_KEY).split('|').filter(Boolean)];
   writeKey(KEPT_KEY, kept.slice(0, 6).join('|'));
-}
-
-/** When NavIn last asked for a point, keyed by the point to 0,01°. */
-function askedAt(point: ScalePoint): number {
-  try {
-    const all = JSON.parse(readKey(ASKED_KEY) || '{}') as Record<
-      string,
-      number
-    >;
-    return all[`${point.lat.toFixed(2)},${point.lon.toFixed(2)}`] ?? 0;
-  } catch {
-    return 0;
-  }
-}
-
-function markAsked(point: ScalePoint, at: number): void {
-  let all: Record<string, number> = {};
-  try {
-    all = JSON.parse(readKey(ASKED_KEY) || '{}') as Record<string, number>;
-  } catch {
-    all = {};
-  }
-  all[`${point.lat.toFixed(2)},${point.lon.toFixed(2)}`] = at;
-  writeKey(ASKED_KEY, JSON.stringify(all));
 }
 
 const KIND_TEXT: Readonly<Record<ScalePoint['kind'], string>> = {
@@ -120,16 +85,12 @@ export function AnalysisLinks() {
   const [now, setNow] = useState(() => Date.now());
 
   async function ask(here: ScalePoint, key: string, auto: boolean) {
-    const inputs = dispatchInputs({
-      lat: here.lat,
-      lon: here.lon,
-      nom: here.name,
-    });
+    const inputs = pointInputs(here);
     if (!key) {
       if (auto) return;
       globalThis.open(ANALYSIS_WORKFLOW_PAGE, '_blank', 'noopener');
       setStatus(
-        `Sur GitHub : « Run workflow », latitude ${inputs.lat}, longitude ${inputs.lon}, nom « ${here.name} », puis « Run workflow ». Nouvelle version dans 15 à 25 min ; touchez ensuite Actualiser.`,
+        `Sur GitHub : « Run workflow », latitude ${inputs.lat}, longitude ${inputs.lon}, nom « ${inputs.nom} », puis « Run workflow ». Nouvelle version dans 15 à 25 min ; touchez ensuite Actualiser.`,
       );
       return;
     }
@@ -143,7 +104,7 @@ export function AnalysisLinks() {
     setStatus(
       error
         ? `Relance impossible : ${error}.`
-        : `Analyse demandée pour ${here.name} : prête dans 15 à 25 min, touchez alors Actualiser. Elle sera ensuite refaite seule à chaque nouveau run pendant 7 jours.`,
+        : `Analyse demandée pour ${here.name} : prête dans 15 à 25 min, touchez alors Actualiser. ${here.kind === 'gps' ? 'Elle suivra ensuite le bateau seule, à chaque nouveau run.' : 'Elle sera ensuite refaite seule à chaque nouveau run pendant 7 jours.'}`,
     );
   }
 
@@ -152,7 +113,7 @@ export function AnalysisLinks() {
     setVersionId('');
     const at = Date.now();
     setNow(at);
-    const id = zoneForPoint(found, here.lat, here.lon);
+    const id = zoneForPoint(found, here.lat, here.lon, servingKm(here));
     const latest = id ? found.zones[id]?.versions[0] : undefined;
     if (latest && !latest.claude) {
       void keepOffline(latest.path).catch(() => null);
@@ -195,7 +156,7 @@ export function AnalysisLinks() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the section opens
   }, []);
 
-  const zoneId = zoneForPoint(index, point.lat, point.lon);
+  const zoneId = zoneForPoint(index, point.lat, point.lon, servingKm(point));
   const versions = (zoneId ? index.zones[zoneId]?.versions : undefined) ?? [];
   const version =
     versions.find((item) => item.id === versionId) ?? versions[0] ?? null;

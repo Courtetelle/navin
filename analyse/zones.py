@@ -1,7 +1,8 @@
 """Zones de l'analyse « de l'hémisphère au local » (zones d'essai de Corban du 20/11/2026, et tout point GPS).
 Chaque zone : cadre régional (IFS) et local (ICON-EU, EWAM, Copernicus IBI), point de référence en mer pour les chiffres,
 points à marquer. Le type dit ce qui a du sens : « maree » (vent, vagues, courants), « mer » (vent, vagues), « lac » (vent),
-« auto » (point GPS : décidé d'après les données). `auto: True` = relancée automatiquement à chaque nouveau run."""
+« auto » (point GPS : décidé d'après les données). `auto: True` = relancée automatiquement à chaque nouveau run :
+les trois zones d'essai depuis le 2/12/2026 (Corban : Rolle et Porquerolles comme Saint-Quay)."""
 
 ZONES = {
     'saint-quay': dict(
@@ -13,14 +14,14 @@ ZONES = {
         parc=(48.86, -2.52, 8.0)),
     'porquerolles': dict(
         nom='Porquerolles, Hyères et Toulon', court='Porquerolles', bassin='rade d\'Hyères et îles d\'Or', eyebrow='Zone Méditerranée',
-        lat=43.00025, lon=6.20230, type='mer', auto=False,
+        lat=43.00025, lon=6.20230, type='mer', auto=True,
         reg=(-1, 13, 38.5, 46.5), reg_nom='golfe du Lion et mer Ligure', loc=(5.75, 6.75, 42.82, 43.22),
         ref=('Sud de Porquerolles', 42.96, 6.20),
         points=[('Porquerolles', 43.000, 6.202, 'port'), ('Toulon', 43.10, 5.93, 'amer'), ('Hyères', 43.12, 6.13, 'amer')],
         parc=None),
     'rolle': dict(
         nom='Rolle, Léman', court='Rolle', bassin='Léman', eyebrow='Zone Lacs',
-        lat=46.46015, lon=6.33805, type='lac', auto=False,
+        lat=46.46015, lon=6.33805, type='lac', auto=True,
         reg=(1, 13, 42.5, 50), reg_nom='Alpes, Jura et Plateau', loc=(6.05, 6.95, 46.17, 46.62),
         ref=('Large de Rolle', 46.43, 6.36),
         points=[('Rolle', 46.460, 6.338, 'port'), ('Morges', 46.51, 6.50, 'amer'), ('Genève', 46.20, 6.15, 'amer')],
