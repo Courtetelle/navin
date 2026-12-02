@@ -10047,6 +10047,23 @@ body.nav-search:not(.trk-mode) #searchBtn {
   background: rgba(20, 0, 0, 0.9);
   color: #ff4040;
 }
+/* The small sign of the long press of the label, in its top right corner
+   (docs/STYLE.md, rule G1, Corban 2/12/2026): a broken line for several
+   segments, a straight one to come back to two points. */
+.ruler-label span {
+  padding-right: 28px;
+  -webkit-touch-callout: none;
+}
+.ruler-label .ruler-lp {
+  top: 3px;
+  right: 6px;
+  width: 15px;
+  height: 15px;
+  color: #e6007e;
+}
+:root[data-theme='night'] .ruler-label .ruler-lp {
+  color: #ff4040;
+}
 :root[data-theme='night'] .ruler-end {
   border-color: #ff4040;
   background: rgba(40, 0, 0, 0.5);

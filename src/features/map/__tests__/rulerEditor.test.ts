@@ -4,6 +4,7 @@ import {
   kmText,
   readNumber,
   reverseCourse,
+  segmentsText,
   validCourse,
 } from '../rulerEditor.ts';
 
@@ -32,4 +33,9 @@ test('the arrow turned about reads the reciprocal course', () => {
   expect(reverseCourse(63)).toBe(243);
   expect(reverseCourse(300)).toBe(120);
   expect(reverseCourse(180)).toBe(0);
+});
+
+test('the box of the label offers the measure in several segments, and back', () => {
+  expect(segmentsText(false)).toBe('Mesure en plusieurs segments');
+  expect(segmentsText(true)).toBe('Revenir à deux points');
 });
