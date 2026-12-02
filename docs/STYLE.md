@@ -101,7 +101,18 @@ Consigne permanente de Corban (2/12/2026) : chaque nouvelle fonction, chaque PR,
 - G9 · Un bouton à deux modes les enchaîne par appuis courts successifs. Compas : un toucher pose le compas, le deuxième passe en plusieurs segments, le troisième le retire ; logo ligne brisée en exposant en haut à gauche pour le deuxième toucher. Son appui long inverse le sens de la mesure, en un ou plusieurs segments (ordre des points et caps retournés), avec le logo de deux flèches circulaires en indice, en bas à droite : exception voulue par Corban à « exposant = appui long » (2/12, 22 h 05 et 22 h 09) (en place).
 - G10 · Pendant une saisie de points sur la carte, rien de grand ne couvre la carte : chaque élément porte une petite étiquette qui laisse passer le doigt, et le détail attend dans une barre fine en bas, dépliée d'un toucher, au-dessus des instruments ; Partager en dernier (compas en plusieurs segments, en place, 2/12).
 - G11 · Quand un bouton a un mode lancé par un deuxième toucher (son petit logo en haut à gauche), ce petit logo clignote tant que le mode est actif, et s'arrête quand il prend fin (Corban, 2/12, 22 h 20). Compas : la ligne brisée clignote pendant la mesure en plusieurs segments (en place) ; les autres boutons : à étendre (harmonisation).
-- En résumé : exposant = appui long, indice = toucher qui déroule.
+- G12 · Les quatre coins d'un bouton principal (Corban, 2/12, 22 h 55) : chaque coin a un seul rôle, partout dans l'appli.
+
+  | Coin                            | Rôle du petit logo                                                                                                                                                                                         | Règles     |
+  | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+  | Exposant droit (haut à droite)  | ce que fait l'appui long ; logo de liste quand l'appui long ouvre une liste                                                                                                                                | G1, G2, G8 |
+  | Exposant gauche (haut à gauche) | le mode lancé par un deuxième toucher ; il clignote tant que ce mode est actif                                                                                                                             | G9, G11    |
+  | Indice droit (bas à droite)     | un toucher qui déroule d'autres boutons : petite flèche vers l'endroit où ils apparaissent ; seule exception, le Compas, dont l'appui long inverse la mesure (deux flèches circulaires), voulue par Corban | G7, G9     |
+  | Indice gauche (bas à gauche)    | libre : ne s'emploie pas sans l'accord de Corban                                                                                                                                                           | —          |
+
+  Pour les quatre : un seul logo par coin ; un coin sans geste reste vide ; le logo garde sa couleur, passe en blanc sur un bouton allumé de jour et en rouge la nuit ; jamais de texte ; il laisse passer le doigt (le geste est celui du bouton entier).
+
+- En résumé : exposant droit = appui long, exposant gauche = deuxième toucher (clignote quand il est actif), indice droit = toucher qui déroule, indice gauche = libre.
 - G3 à G6 et les logos des autres boutons : à décider.
 
 ## Lexique
