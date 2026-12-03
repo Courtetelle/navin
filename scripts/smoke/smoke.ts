@@ -42,6 +42,23 @@ const FAKE_GPS = `
 const PHONE = { width: 390, height: 844 };
 
 /**
+ * Reload, on the map: NavIn opens again on the screen it was on (rule E3),
+ * so the way there is forgotten first.
+ * @param page - The page.
+ * @param options - As for `page.reload`.
+ * @param options.waitUntil - When the reload is done.
+ */
+async function reloadOnMap(
+  page: Page,
+  options?: { waitUntil: 'load' },
+): Promise<void> {
+  await page.evaluate(() => {
+    localStorage.removeItem('ldb.navPath');
+  });
+  await page.reload(options);
+}
+
+/**
  * The buttons around the map come in packets that a swipe turns (upright
  * left and right, sideways up and down): before a touch on one of them, the
  * swipes that bring its packet on the screen, as a finger would.
@@ -332,6 +349,32 @@ async function openData(page: Page): Promise<void> {
     await page.waitForTimeout(300);
   }
   /* eslint-enable no-await-in-loop */
+}
+
+// The way through the screens survives a reload (E3), and the back of
+// Android steps back as the back button (E4).
+async function pathKept(page: Page, theme: string): Promise<void> {
+  await openData(page);
+  await page.locator('[data-tile="sites"]').click();
+  await page.locator('.sites-list').waitFor({ state: 'attached' });
+  await page.reload({ waitUntil: 'load' });
+  await page.locator('.sites-list').waitFor({ state: 'attached' });
+  check(
+    theme,
+    'a reload opens the last screen again, its back named after data',
+    (await page.locator('#navBack .nav-back-name').textContent()) === 'Données',
+  );
+  await page.goBack();
+  await page.waitForTimeout(500);
+  check(
+    theme,
+    'the back of Android goes back one step, to the tiles of data',
+    (await page.locator('[data-tile="sites"]').count()) === 1 &&
+      (await page.locator('.sites-list').count()) === 0,
+  );
+  await reloadOnMap(page, { waitUntil: 'load' });
+  await page.locator('.map-locate-btn').waitFor({ state: 'attached' });
+  await page.waitForTimeout(800);
 }
 
 async function bars(page: Page, theme: string): Promise<void> {
@@ -888,7 +931,7 @@ async function follow(page: Page, theme: string): Promise<void> {
     localStorage.setItem('ldb.mapOrientation', 'north');
   });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.reload({ waitUntil: 'load' });
+  await reloadOnMap(page, { waitUntil: 'load' });
   await page.locator('.map-locate-btn').waitFor({ state: 'attached' });
   await page.waitForTimeout(1000);
   await page.addStyleTag({
@@ -1203,7 +1246,7 @@ async function marksShare(page: Page, theme: string): Promise<void> {
       ]),
     );
   });
-  await page.reload();
+  await reloadOnMap(page);
   await page.waitForTimeout(1500);
   // « Marques » opens from a long press on the pin of the rail.
   await longPress(page, '.rail-pin');
@@ -1361,7 +1404,7 @@ async function scalesSteady(page: Page, theme: string): Promise<void> {
         .join('|'),
     );
   // A clean start, on the map.
-  await page.reload();
+  await reloadOnMap(page);
   await page.waitForTimeout(1500);
   await page.locator('.rail-weather').click();
   await page.waitForTimeout(400);
@@ -2448,7 +2491,7 @@ async function routeAround(page: Page, theme: string): Promise<void> {
       ]),
     );
   });
-  await page.reload({ waitUntil: 'load' });
+  await reloadOnMap(page, { waitUntil: 'load' });
   await page.locator('.map-locate-btn').waitFor({ state: 'attached' });
   await page.waitForTimeout(800);
   // Routes has its own button, between data and the settings.
@@ -2517,7 +2560,7 @@ async function offlineFiles(page: Page, theme: string): Promise<void> {
     'two map files are imported',
     (await page.locator('[data-offline-map]').count()) === 2,
   );
-  await page.reload({ waitUntil: 'load' });
+  await reloadOnMap(page, { waitUntil: 'load' });
   await page.locator('.map-locate-btn').waitFor({ state: 'attached' });
   await page.evaluate(
     (shown) => {
@@ -2799,11 +2842,17 @@ async function routingWeather(page: Page, theme: string): Promise<void> {
       !(await page.locator('#navBack').isVisible()) &&
       (await page.locator('#rtNavGo[data-to="routings"]').count()) === 1,
   );
-  await page.locator('#rtNavExit').click();
+  // Routes is a menu, not a mode: no ✕ in its title (E6), NavIn leaves it.
+  check(
+    theme,
+    'no ✕ in the title of Routes, a menu (E6)',
+    (await page.locator('.title-close').count()) === 0,
+  );
+  await page.locator(NAVIN).click();
   await page.waitForTimeout(500);
   check(
     theme,
-    'the ✕ of the title line leaves Routes for the map',
+    'NavIn leaves Routes for the map',
     (await page.locator('#rtList').count()) === 0 &&
       (await page.locator('.trk-map').isVisible()),
   );
@@ -3310,6 +3359,7 @@ for (const theme of ['day', 'night']) {
     await scalesSteady(page, theme);
     await alertsInTurn(page, theme);
     await layoutGaps(page, theme);
+    await pathKept(page, theme);
     await routeByHand(page, theme);
     await routingWeather(page, theme);
     await shomSection(page, theme);

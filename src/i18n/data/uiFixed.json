@@ -52,6 +52,7 @@
     "🗑 Eliminar este barco"
   ],
   "🗑 Poubelle": ["🗑 Trash", "🗑 Cestino", "🗑 Papelera"],
+  "Chemin": ["Path", "Percorso", "Ruta"],
   "↩ Récupérer": ["↩ Restore", "↩ Ripristina", "↩ Recuperar"],
   "↩ Tout récupérer": [
     "↩ Restore all",

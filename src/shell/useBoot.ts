@@ -18,12 +18,14 @@ import { installChromeLinks } from './chromeLinks.ts';
 import { loadDomains } from './domainInit.ts';
 import { errorContext } from './errorContext.ts';
 import { installFrameLinks } from './frameLinks.ts';
+import { keepNavPath, reopenNavPath } from './navPath.ts';
 import { preloadPages } from './pageRegistry.ts';
 import { installParityHook, parityStarted } from './parityHook.ts';
 import { installPressFeedback } from './pressFeedback.ts';
 import { addNavigationListener, go } from './router.ts';
 import { followScreenGap } from './screenGap.ts';
 import { installTapScrollHold } from './scrollAnchor.ts';
+import { followSystemBack } from './systemBack.ts';
 import { installTextMarquee } from './textMarquee.ts';
 import { followTheme } from './theme.ts';
 import { scheduleBootTip } from './tips.ts';
@@ -99,7 +101,11 @@ function boot(): void {
 function start(): void {
   runBootHook('applyIcon');
   runBootHook('autoResumeTrip');
-  go('tracker');
+  // The last screen again, unless a track is recording (rule E3).
+  if (!reopenNavPath()) go('tracker');
+  keepNavPath();
+  // The back of Android and the gesture of the iPad (rule E4).
+  followSystemBack();
   setTimeout(followTabEdits, 0);
   parityStarted();
   registerServiceWorker();

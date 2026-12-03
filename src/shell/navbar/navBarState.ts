@@ -136,10 +136,32 @@ export function navBackLabel(
 
 /** Names the back button gives, where the screen titles say otherwise (A3). */
 const BACK_NAMES: Readonly<Record<string, string>> = {
+  aboard: 'À bord',
+  beaufort: 'Beaufort',
+  ckbases: 'Mes check-lists',
+  dossier: 'Dossier du bateau',
+  douglas: 'Douglas',
+  export: 'Échanges de fichiers',
+  lists: 'Listes',
+  meteo: 'LiveMétéo',
   more: 'Données',
+  nmea: 'Instruments du bateau',
   settings: 'Paramétrages',
+  sites: 'Sites internet',
+  stats: 'NM effectués',
+  tasktpl: 'Modèle des tâches',
   tracker: 'NavIn',
+  weather: 'Météo',
 };
+
+/**
+ * The name of a screen, as the back button says it.
+ * @param view - The screen.
+ * @returns Its name.
+ */
+export function screenName(view: string): string {
+  return BACK_NAMES[view] ?? VIEW_LABELS[view] ?? 'Retour';
+}
 
 /**
  * The name after the blue sign of the back button (rule H5, Corban 3/12):
@@ -158,8 +180,7 @@ export function backName(
   if (text === 'data' || text === 'Plus') return 'Données';
   if (text && !/^(?:Retour|Revenir)$|^✔/u.test(text)) return text;
   const view = go && go !== 'back' ? go : from;
-  if (!view) return 'Retour';
-  return BACK_NAMES[view] ?? VIEW_LABELS[view] ?? 'Retour';
+  return view ? screenName(view) : 'Retour';
 }
 
 /**
