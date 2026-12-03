@@ -40,7 +40,6 @@ import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
 import { useRails, useTabletSideways } from '../../lib/useWide.ts';
 import { inMenu, menuButtonPress } from '../../shell/menuOwner.ts';
-import { menusOpen, openMenus } from '../../shell/menusRoll.ts';
 import { navBack } from '../../shell/navbar/navActions.ts';
 import { navinRowChosen, navinRowOpen } from '../../shell/navinRow.ts';
 import { go } from '../../shell/router.ts';
@@ -141,11 +140,11 @@ function run(key: string): void {
 }
 
 /**
- * The buttons around the map. Upright, one row of five at a time: a swipe
- * left shows the five that follow (the magnifier, NavIn, the photo, Météo,
- * SOS), right the first five again. On the phone sideways, one column on
- * the left that a swipe up or down turns as many as fit at a time, SOS
- * fixed at its foot. On X sideways, all of them in one column.
+ * The buttons around the map, all of them on every screen (rule H1).
+ * Upright, one row of five at a time: a swipe left shows the five that
+ * follow, right the five before. On the phone sideways, one column on the
+ * left that a swipe up or down turns as many as fit at a time, SOS fixed at
+ * its foot. On X sideways, all of them in one column.
  *
  * The column of the landscape tablet, on the left of the map, top to bottom:
  * the clock, the arrow of the boat with ＋ and − at its right (3 s after
@@ -157,8 +156,7 @@ function run(key: string): void {
  */
 export function SideRails() {
   const rails = useRails();
-  // The tablet sideways: Routes under START, its two buttons at its right;
-  // no tab of the menus then (data and Paramétrages stand under Météo).
+  // The tablet sideways: the phone under Météo, NavIn unrolls nothing.
   const column = useTabletSideways();
   useRailSwipe();
   if (!rails) return null;
@@ -171,12 +169,12 @@ export function SideRails() {
         </div>
         <div className="rail-navin-place" aria-hidden="true" />
         <StartLine />
-        {column ? (
-          <div className="rail-line rail-routes-line">
-            <RoutesButton rail />
-            <RoutesUnroll rail />
-          </div>
-        ) : null}
+        {/* Routes under START, its two buttons at its right (under it
+            upright), on every screen (rule H1). */}
+        <div className="rail-line rail-routes-line">
+          <RoutesButton rail />
+          <RoutesUnroll />
+        </div>
         <PinButton />
         <RulerButton />
         <PhotoButton />
@@ -186,43 +184,7 @@ export function SideRails() {
         {column ? <CommButton /> : null}
       </div>
       {column ? null : <NavinRow />}
-      {column ? null : <MenusTab />}
     </>
-  );
-}
-
-/**
- * The tab at the top in the middle sideways, at the right edge in the middle
- * upright. A touch unrolls Routes, Nouvelle route and Routage météo, and
- * upright data and Paramétrages too (sideways they stand under Météo,
- * Corban 24/11/2026); left alone, they fade out as the other buttons that
- * roll back.
- * @returns The tab.
- */
-function MenusTab() {
-  useSignals();
-  return (
-    <button
-      type="button"
-      className={menusOpen.value ? 'menus-tab open' : 'menus-tab'}
-      aria-label="Routes, data et Paramétrages"
-      aria-expanded={menusOpen.value}
-      onClick={() => {
-        buzz();
-        openMenus();
-      }}
-    >
-      <svg className="menus-tab-ico" viewBox="0 0 24 24" aria-hidden="true">
-        <path
-          d="M6 9l6 6 6-6"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    </button>
   );
 }
 
@@ -247,7 +209,7 @@ function WeatherButton() {
 
 /**
  * The row NavIn unrolls at its right: the phone or the VHF
- * (data and Paramétrages: under Météo sideways, their tab upright). Leaving one of their menus
+ * (data and Paramétrages stand with the other buttons). Leaving one of their menus
  * rolls it back. Météo has its own button.
  * @returns The row, or nothing while rolled.
  */

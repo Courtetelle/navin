@@ -7,7 +7,8 @@ import { buzz } from '../../lib/dom.ts';
  * The buttons around the map, in their order: the five of the top row, then
  * the five that stood in the bottom row, data and Paramétrages under Météo
  * in the columns of landscape (Corban, 24/11/2026), SOS last. Upright they
- * stay behind their tab.
+ * all stand in the top row too, turned by a swipe (rule H1, lot 3): no tab
+ * any more.
  */
 export const RAIL_ORDER = [
   'clock',
@@ -94,21 +95,16 @@ export function railPacket(): number {
 }
 
 /**
- * The buttons that turn, in their order: SOS stays out of them sideways (its
- * own place), data and Paramétrages upright (their tab).
+ * The buttons that turn, in their order: all of them (rule H1), but SOS
+ * sideways (its own place at the foot) and the phone away from X (NavIn
+ * unrolls it).
  * @returns Their keys.
  */
 export function railKeys(): RailKey[] {
   const tablet = matches(TABLET_SIDEWAYS_QUERY);
   const sideways = tablet || matches(PHONE_SIDEWAYS_QUERY);
-  const upright = matches(PORTRAIT_QUERY);
-  // Routes stands in the column on X only; SOS stays at the foot sideways.
   return RAIL_ORDER.filter(
-    (key) =>
-      !(sideways && key === 'sos') &&
-      !(!tablet && key === 'routes') &&
-      !(!tablet && key === 'phone') &&
-      !(upright && (key === 'data' || key === 'gear')),
+    (key) => !(sideways && key === 'sos') && !(!tablet && key === 'phone'),
   );
 }
 

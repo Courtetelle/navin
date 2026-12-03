@@ -11429,26 +11429,6 @@ html:root body header.topbar nav.topnav .top-tab.tab-sos.active .tb-sos text {
     left: auto !important;
     right: var(--rb-side-r) !important;
   }
-  /* data and the settings: in the row of NavIn, only while it is unrolled */
-  html body header.topbar nav.topnav .top-tab.top-tab.tab-data,
-  html body header.topbar nav.topnav .top-tab.top-tab.tab-data.tab-data {
-    top: calc(
-      var(--rb-top) + 2 * var(--rb-step) + env(safe-area-inset-top)
-    ) !important;
-    left: calc(var(--rb-side) + 2 * var(--rb-x)) !important;
-    right: auto !important;
-  }
-  html body header.topbar #gearBtn {
-    top: calc(
-      var(--rb-top) + 2 * var(--rb-step) + env(safe-area-inset-top)
-    ) !important;
-    left: calc(var(--rb-side) + 3 * var(--rb-x)) !important;
-    right: auto !important;
-  }
-  html body:not(.menus-open) header.topbar nav.topnav .top-tab.top-tab.tab-data,
-  html body:not(.menus-open) header.topbar.topbar #gearBtn.theme-btn {
-    display: none !important;
-  }
   html body .navin-row {
     position: fixed;
     top: calc(var(--rb-top) + 2 * var(--rb-step) + env(safe-area-inset-top));
@@ -13176,9 +13156,7 @@ html body .rail-btn.rail-pin.rail-idle .rail-icon {
 
 /* Buttons that roll back on their own: 2 s fully shown, then 3 s fading */
 html body .rail-btn.fading,
-html body.navin-fading .navin-row,
-html body.menus-fading header.topbar nav.topnav .top-tab.tab-data,
-html body.menus-fading header.topbar #gearBtn.theme-btn {
+html body.navin-fading .navin-row {
   opacity: 0 !important;
   transition: opacity 3s linear !important;
 }
@@ -13313,103 +13291,6 @@ html body.menus-fading header.topbar #gearBtn.theme-btn {
 }
 .site-band-text small {
   opacity: 0.75;
-}
-
-/* The tab of data and Paramétrages: sideways at the top in the middle (˅),
-   the two unrolled under it, data at the left, Paramétrages at the right;
-   upright at the right edge in the middle (‹), data above, Paramétrages
-   below. No tab on a phone without the side buttons. */
-.menus-tab {
-  display: none;
-}
-@media (orientation: landscape) and (min-width: 560px),
-  (orientation: portrait) {
-  html body .menus-tab {
-    position: fixed;
-    z-index: 1500;
-    display: grid;
-    place-items: center;
-    padding: 0;
-    color: var(--fg, #0b1220);
-    background: color-mix(in srgb, var(--surface, #fff) 88%, transparent);
-    border: 2px solid rgba(11, 18, 32, 0.8);
-    box-sizing: border-box;
-    cursor: pointer;
-  }
-  /* A larger touch area, but never over the title line (its ⓘ) */
-  html body .menus-tab::after {
-    content: '';
-    position: absolute;
-    inset: 0 -12px -4px;
-  }
-  .menus-tab-ico {
-    width: 22px;
-    height: 22px;
-  }
-  :root[data-theme='night'] html body .menus-tab,
-  :root[data-theme='night'] body .menus-tab {
-    background: #200000;
-    border-color: #ff4040;
-    color: #ff4040;
-  }
-}
-@media (orientation: landscape) and (min-width: 560px) {
-  html body .menus-tab {
-    top: env(safe-area-inset-top);
-    left: 50%;
-    width: 68px;
-    height: 26px;
-    margin-left: -34px;
-    border-top: 0;
-    border-radius: 0 0 12px 12px;
-  }
-  html body header.topbar nav.topnav .top-tab.top-tab.tab-data,
-  html body header.topbar nav.topnav .top-tab.top-tab.tab-data.tab-data {
-    top: calc(34px + env(safe-area-inset-top)) !important;
-    bottom: auto !important;
-    left: calc(50% - var(--rb-w) - var(--rb-gap) / 2) !important;
-    right: auto !important;
-    height: var(--rb-h) !important;
-  }
-  html body header.topbar #gearBtn {
-    top: calc(34px + env(safe-area-inset-top)) !important;
-    bottom: auto !important;
-    left: calc(50% + var(--rb-gap) / 2) !important;
-    right: auto !important;
-    height: var(--rb-h) !important;
-  }
-}
-@media (orientation: portrait) {
-  html body .menus-tab {
-    top: 50%;
-    right: env(safe-area-inset-right);
-    width: 26px;
-    height: 68px;
-    margin-top: -34px;
-    border-right: 0;
-    border-radius: 12px 0 0 12px;
-  }
-  html body .menus-tab::after {
-    inset: -12px 0 -12px -6px;
-  }
-  html body .menus-tab-ico {
-    transform: rotate(90deg);
-  }
-  html body header.topbar nav.topnav .top-tab.top-tab.tab-data,
-  html body header.topbar nav.topnav .top-tab.top-tab.tab-data.tab-data {
-    top: calc(50% - var(--rb-h) - var(--rb-gap) / 2) !important;
-    bottom: auto !important;
-    left: auto !important;
-    right: calc(34px + env(safe-area-inset-right)) !important;
-    height: var(--rb-h) !important;
-  }
-  html body header.topbar #gearBtn {
-    top: calc(50% + var(--rb-gap) / 2) !important;
-    bottom: auto !important;
-    left: auto !important;
-    right: calc(34px + env(safe-area-inset-right)) !important;
-    height: var(--rb-h) !important;
-  }
 }
 
 /* « Paramétrages » in the Météo menu: the sliders of its button */
@@ -14563,7 +14444,7 @@ body.route-on .slide-handle.sh-bot {
   min-height: 40px;
 }
 
-/* Routes: its own button between data and the settings, unrolled with them */
+/* Routes at the top, on a screen without the buttons around the map */
 .topbar #routesBtn {
   display: flex;
   align-items: center;
@@ -14575,113 +14456,10 @@ body.route-on .slide-handle.sh-bot {
   width: 34px;
   height: 34px;
 }
-@media (orientation: landscape) and (min-width: 560px),
-  (orientation: portrait) {
-  html body header.topbar #routesBtn {
-    position: fixed !important;
-    width: var(--rb-w) !important;
-    height: var(--rb-h) !important;
-    min-width: 0 !important;
-    max-width: none !important;
-    flex: none !important;
-    margin: 0 !important;
-    box-sizing: border-box;
-  }
-  html body:not(.menus-open) header.topbar.topbar #routesBtn.theme-btn {
-    display: none !important;
-  }
-}
-html body.menus-fading header.topbar #routesBtn.theme-btn {
-  opacity: 0 !important;
-  transition: opacity 3s linear !important;
-}
-/* Sideways: data, Routes, settings side by side at the top in the middle */
-@media (orientation: landscape) and (min-width: 560px) {
-  html body header.topbar nav.topnav .top-tab.top-tab.tab-data,
-  html body header.topbar nav.topnav .top-tab.top-tab.tab-data.tab-data {
-    left: calc(50% - 1.5 * var(--rb-w) - var(--rb-gap)) !important;
-  }
-  html body header.topbar #routesBtn {
-    top: calc(34px + env(safe-area-inset-top)) !important;
-    bottom: auto !important;
-    left: calc(50% - var(--rb-w) / 2) !important;
-    right: auto !important;
-  }
-  html body header.topbar #gearBtn {
-    left: calc(50% + var(--rb-w) / 2 + var(--rb-gap)) !important;
-  }
-}
-/* Upright: one above the other at the right edge in the middle */
-@media (orientation: portrait) {
-  html body header.topbar nav.topnav .top-tab.top-tab.tab-data,
-  html body header.topbar nav.topnav .top-tab.top-tab.tab-data.tab-data {
-    top: calc(50% - 1.5 * var(--rb-h) - var(--rb-gap)) !important;
-  }
-  html body header.topbar #routesBtn {
-    top: calc(50% - var(--rb-h) / 2) !important;
-    bottom: auto !important;
-    left: auto !important;
-    right: calc(34px + env(safe-area-inset-right)) !important;
-  }
-  html body header.topbar #gearBtn {
-    top: calc(50% + var(--rb-h) / 2 + var(--rb-gap)) !important;
-  }
-}
 :root[data-theme='night'] .topbar #routesBtn {
   color: #ff4040;
 }
 :root[data-theme='night'] .topbar #routesBtn .routes-ico circle[fill='#fff'] {
-  fill: #200000;
-}
-/* Under Routes, unrolled and faded with it: Nouvelle route, Routage météo
-   (at its left upright, where the settings stand under it) */
-html body .rail-btn.routes-sub {
-  position: fixed;
-  z-index: 1500;
-  width: var(--rb-w, 84px);
-  height: var(--rb-h, 70px);
-  margin: 0;
-  box-sizing: border-box;
-}
-.routes-sub .rail-icon svg {
-  display: block;
-  width: 34px;
-  height: 34px;
-}
-html body .rail-btn.routes-sub {
-  top: calc(
-    34px + var(--rb-h, 70px) + var(--rb-gap, 8px) + env(safe-area-inset-top)
-  );
-  left: calc(50% - var(--rb-w, 84px) / 2);
-}
-html body .rail-btn.routes-sub-wx {
-  top: calc(
-    34px + 2 * var(--rb-h, 70px) + 2 * var(--rb-gap, 8px) +
-      env(safe-area-inset-top)
-  );
-}
-@media (orientation: portrait) {
-  html body .rail-btn.routes-sub {
-    top: calc(50% - var(--rb-h) / 2);
-    left: auto;
-    right: calc(
-      34px + var(--rb-w) + var(--rb-gap) + env(safe-area-inset-right)
-    );
-  }
-  html body .rail-btn.routes-sub-wx {
-    right: calc(
-      34px + 2 * var(--rb-w) + 2 * var(--rb-gap) + env(safe-area-inset-right)
-    );
-  }
-}
-html body.menus-fading .rail-btn.routes-sub {
-  opacity: 0;
-  transition: opacity 3s linear;
-}
-:root[data-theme='night'] .routes-sub {
-  color: #ff4040;
-}
-:root[data-theme='night'] .routes-sub circle[fill='#fff'] {
   fill: #200000;
 }
 /* Prévisions › Situation générale: the copy kept offline, greyed when old */
@@ -16162,20 +15940,8 @@ html body .rtg-rail .rail-btn.rail-btn.on {
   fill: #200000;
 }
 
-/* A routing on the map: Routes stays shown, a red cross blinks on it (a
-   touch leaves the routing). */
-@media (orientation: landscape) and (min-width: 560px),
-  (orientation: portrait) {
-  html
-    body:not(.menus-open)
-    header.topbar.topbar
-    #routesBtn.theme-btn.routing-on {
-    display: flex !important;
-  }
-}
-html body.menus-fading header.topbar #routesBtn.theme-btn.routing-on {
-  opacity: 1 !important;
-}
+/* A routing on the map: a red cross blinks on Routes (a touch leaves the
+   routing). */
 #routesBtn.routing-on {
   position: relative;
 }
@@ -16768,4 +16534,41 @@ button.trash-line {
   min-height: 48px;
   padding: 0 16px;
   font-weight: 700;
+}
+
+/* T upright: Routes, data and Paramétrages stand in the row of buttons and
+   turn with the others under a swipe, no tab any more (rule H1, lot 3);
+   what Routes unrolls comes under it, in a column. */
+@media (orientation: portrait) {
+  html:root body .side-rail-left .rail-routes-line {
+    position: fixed !important;
+    top: var(--rb-row-top) !important;
+    bottom: auto !important;
+    left: calc(var(--rb-side) + var(--ri-routes, 0) * var(--rb-x)) !important;
+    right: auto !important;
+    flex-direction: column;
+    translate: calc(var(--rp-routes, 0) * 100vw) 0;
+  }
+  html:root
+    body
+    header.topbar.topbar
+    nav.topnav
+    .top-tab.top-tab.tab-data.tab-data {
+    position: fixed !important;
+    top: var(--rb-row-top) !important;
+    bottom: auto !important;
+    left: calc(var(--rb-side) + var(--ri-data, 0) * var(--rb-x)) !important;
+    right: auto !important;
+    height: var(--rb-h) !important;
+    translate: calc(var(--rp-data, 0) * 100vw) 0;
+  }
+  html:root body header.topbar.topbar #gearBtn.theme-btn.theme-btn {
+    position: fixed !important;
+    top: var(--rb-row-top) !important;
+    bottom: auto !important;
+    left: calc(var(--rb-side) + var(--ri-gear, 0) * var(--rb-x)) !important;
+    right: auto !important;
+    height: var(--rb-h) !important;
+    translate: calc(var(--rp-gear, 0) * 100vw) 0;
+  }
 }
