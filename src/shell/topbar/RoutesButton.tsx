@@ -13,7 +13,6 @@ import { shownRouting } from '../../features/map/routingState.ts';
 import { buzz } from '../../lib/dom.ts';
 import { state, toast } from '../../state/index.ts';
 import { inMenu, menuButtonPress } from '../menuOwner.ts';
-import { closeMenus, menusOpen } from '../menusRoll.ts';
 import { navBack } from '../navbar/navActions.ts';
 import { navinRowChosen } from '../navinRow.ts';
 import { go } from '../router.ts';
@@ -27,14 +26,14 @@ function leaveRouting(): void {
 }
 
 /**
- * Routes: the routes drawn on the map (screen Routes). At
- * the top (unrolled by the tab of the menus), or on the tablet sideways in
- * the column under START, where a touch only unrolls Nouvelle route and
- * Routages météo at its right (no page opens). It blinks while its page shows; with a
+ * Routes: the routes drawn on the map (screen Routes). With the buttons
+ * around the map, under START in the column (in the row upright), where a
+ * touch only unrolls Nouvelle route and Routages météo (no page opens); at
+ * the top elsewhere, where it opens the screen Routes. It blinks while its page shows; with a
  * routing on the map, a red cross blinks on it and a touch leaves the
  * routing.
  * @param props - Where it stands.
- * @param props.rail - In the column of the tablet.
+ * @param props.rail - With the buttons around the map.
  * @returns The button.
  */
 export function RoutesButton({ rail = false }: { rail?: boolean }) {
@@ -99,20 +98,17 @@ export function RoutesButton({ rail = false }: { rail?: boolean }) {
 
 /**
  * « Nouvelle route », drawn at once on the map of NavIn, and « Routages
- * météo » (its own screen): under Routes at the top (at its left upright), unrolled and
- * faded with it; at its right in the column of the tablet.
- * @param props - Where they stand.
- * @param props.rail - In the column of the tablet.
+ * météo » (its own screen), unrolled by Routes: at its right in the column
+ * sideways, under it in the row upright (rule H1).
  * @returns The two buttons, or nothing while rolled.
  */
-export function RoutesUnroll({ rail = false }: { rail?: boolean }) {
+export function RoutesUnroll() {
   useSignals();
-  if (rail ? !routesRowOpen.value : !menusOpen.value) return null;
+  if (!routesRowOpen.value) return null;
   const done = () => {
-    if (rail) routesRowOpen.value = false;
-    else closeMenus();
+    routesRowOpen.value = false;
   };
-  const sub = rail ? 'rail-btn routes-rail-sub' : 'rail-btn routes-sub';
+  const sub = 'rail-btn routes-rail-sub';
   return (
     <>
       <Button

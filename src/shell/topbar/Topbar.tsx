@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Button } from '../../components/shared/Button.tsx';
 import { SettingsIcon } from '../../components/shared/SettingsIcon.tsx';
 import { buzz } from '../../lib/dom.ts';
-import { railsScreen, useTabletSideways } from '../../lib/useWide.ts';
+import { railsScreen, useRails } from '../../lib/useWide.ts';
 import { state } from '../../state/index.ts';
 import { BarChevron } from '../BarChevron.tsx';
 import { hasBodyClass } from '../bodyClass.ts';
@@ -16,7 +16,7 @@ import { toggleTheme, toggleThemeFromGear } from '../theme.ts';
 import { tipFocus } from '../tips.ts';
 
 import { Clock } from './Clock.tsx';
-import { RoutesButton, RoutesUnroll } from './RoutesButton.tsx';
+import { RoutesButton } from './RoutesButton.tsx';
 import { TopTabs } from './TopTabs.tsx';
 
 /**
@@ -29,8 +29,8 @@ export function Topbar() {
   useSignals();
   const reference = useRef<HTMLElement>(null);
   const night = state.preferences.settings.value.theme === 'night';
-  // The tablet sideways: Routes stands in the column, under START.
-  const column = useTabletSideways();
+  // With the buttons around the map, Routes stands among them (rule H1).
+  const rails = useRails();
   useLayoutEffect(() => {
     const fix = () => {
       if (reference.current) setTopbarVariables(reference.current);
@@ -60,12 +60,7 @@ export function Topbar() {
       <nav className="topnav">
         <TopTabs />
       </nav>
-      {column ? null : (
-        <>
-          <RoutesButton />
-          <RoutesUnroll />
-        </>
-      )}
+      {rails ? null : <RoutesButton />}
       <GearButton focused={tipFocus.value === 'gear'} />
       <Button
         className="theme-btn"

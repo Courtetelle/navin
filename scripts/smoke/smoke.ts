@@ -76,7 +76,7 @@ async function bringRailOf(page: Page, selector: string): Promise<void> {
         return false;
       }
       const rail = element?.closest(
-        '#clock, #searchBtn, .top-tab, .side-rail-left > *, .rail-btn',
+        '#clock, #searchBtn, #gearBtn, .top-tab, .side-rail-left > *, .rail-btn',
       );
       if (!element || !rail) return false;
       const box = element.getBoundingClientRect();
@@ -299,9 +299,10 @@ async function plainRefresh(page: Page): Promise<string[]> {
 }
 
 // data and the settings: under Météo sideways (the phone turns its column
-// until they show), behind their tab upright (it is touched until they show).
+// until they show), in the row upright (it is swiped until they show).
 async function showRow(page: Page): Promise<void> {
   const height = page.viewportSize()?.height ?? 0;
+  const width = page.viewportSize()?.width ?? 0;
   /* eslint-disable no-await-in-loop -- one touch after the other */
   for (let touch = 0; touch < 3; touch++) {
     const gear = await page.locator('#gearBtn').boundingBox();
@@ -309,7 +310,9 @@ async function showRow(page: Page): Promise<void> {
       gear &&
       (await page.locator('#gearBtn').isVisible()) &&
       gear.y >= 0 &&
-      gear.y + gear.height <= height
+      gear.y + gear.height <= height &&
+      gear.x >= 0 &&
+      gear.x + gear.width <= width
     ) {
       return;
     }
@@ -327,8 +330,8 @@ async function showRow(page: Page): Promise<void> {
       await page.waitForTimeout(450);
       continue;
     }
-    await page.locator('.menus-tab').click();
-    await page.waitForTimeout(400);
+    // Upright: in the row, a swipe brings its packet (rule H1).
+    await bringRailOf(page, '#gearBtn');
   }
   /* eslint-enable no-await-in-loop */
 }
@@ -2003,31 +2006,12 @@ async function tablet(page: Page, theme: string): Promise<void> {
     await page.locator(NAVIN).click();
     await page.waitForTimeout(400);
   } else {
+    // No tab any more (rule H1): Routes in the column with the others.
     check(
       theme,
-      'phone sideways: Routes behind the tab',
-      !(await page.locator('#routesBtn').isVisible()),
-    );
-    await page.locator('.menus-tab').click();
-    await page.waitForTimeout(400);
-    const tab = await page.locator('.menus-tab').boundingBox();
-    const routes = await page.locator('#routesBtn').boundingBox();
-    check(
-      theme,
-      'phone sideways: the tab at the top in the middle unrolls Routes under it',
-      tab !== null &&
-        routes !== null &&
-        tab.y < 2 &&
-        routes.y >= tab.y + tab.height &&
-        routes.x < tab.x + tab.width / 2 &&
-        routes.x + routes.width > tab.x + tab.width / 2,
-    );
-    await page.waitForTimeout(5300);
-    check(
-      theme,
-      'phone sideways: left alone, Routes fades and goes after 5 s; data and the settings stay',
-      !(await page.locator('#routesBtn').isVisible()) &&
-        (await page.locator('#gearBtn').isVisible()),
+      'phone sideways: no tab of the menus, Routes in the column',
+      (await page.locator('.menus-tab').count()) === 0 &&
+        (await page.locator('.side-rail-left #routesBtn').count()) === 1,
     );
   }
   await page.locator(NAVIN).click();
@@ -2404,12 +2388,14 @@ async function liveButtons(page: Page, theme: string): Promise<void> {
     'LiveMétéo: the zone button takes it away',
     (await page.locator('.live-btns').count()) === 0,
   );
-  // The tablet sideways: Routes in the column, its two buttons at its
-  // right; elsewhere behind the tab, under it.
-  const inColumn = (await page.locator('.menus-tab').count()) === 0;
-  await page.locator(inColumn ? '#routesBtn' : '.menus-tab').click();
+  // Sideways: Routes in the column, its two buttons at its right; upright
+  // in the row, its two buttons under it (rule H1).
+  const inColumn = await page.evaluate(
+    () => !globalThis.matchMedia('(orientation: portrait)').matches,
+  );
+  await page.locator('#routesBtn').click();
   // The button touched sinks in a moment (pressFeedback): wait it is back.
-  await page.waitForTimeout(inColumn ? 1100 : 400);
+  await page.waitForTimeout(1100);
   const unrolled = await page.evaluate((side) => {
     const routes = document
       .querySelector('#routesBtn')
@@ -2444,14 +2430,8 @@ async function liveButtons(page: Page, theme: string): Promise<void> {
   );
   await page.locator(NAVIN).click();
   await page.waitForTimeout(600);
-  await page
-    .locator(
-      (await page.locator('.menus-tab').count()) === 0
-        ? '#routesBtn'
-        : '.menus-tab',
-    )
-    .click();
-  await page.waitForTimeout(400);
+  await page.locator('#routesBtn').click();
+  await page.waitForTimeout(1100);
   await page.locator('#routeNewBtn').click();
   await page.waitForTimeout(800);
   check(
@@ -2494,14 +2474,15 @@ async function routeAround(page: Page, theme: string): Promise<void> {
   await reloadOnMap(page, { waitUntil: 'load' });
   await page.locator('.map-locate-btn').waitFor({ state: 'attached' });
   await page.waitForTimeout(800);
-  // Routes has its own button, between data and the settings.
-  await showRow(page);
+  // Routes has its own button with the others; its list is reached from
+  // Routages météo, by the blue sign.
   check(
     theme,
     'Routes is not a tile of data',
     (await page.locator('[data-tile="routes"]').count()) === 0,
   );
-  await page.locator('#routesBtn').click();
+  await openRoutings(page);
+  await page.locator('#rtNavGo[data-to="routes"]').click();
   await page.waitForTimeout(500);
   await page.locator('#rtList .mark-head').first().click();
   await page.waitForTimeout(1500);
@@ -2766,16 +2747,15 @@ async function shomSection(page: Page, theme: string): Promise<void> {
 }
 
 /**
- * Open Routages météo: Routes unrolls it (in the column of the tablet, or
- * behind the tab of the menus).
+ * Open Routages météo: Routes unrolls it (in the column sideways, in the
+ * row upright).
  * @param page - The page.
  */
 async function openRoutings(page: Page): Promise<void> {
   await page.locator(NAVIN).click();
   await page.waitForTimeout(600);
-  const inColumn = (await page.locator('.menus-tab').count()) === 0;
-  await page.locator(inColumn ? '#routesBtn' : '.menus-tab').click();
-  await page.waitForTimeout(inColumn ? 1100 : 400);
+  await page.locator('#routesBtn').click();
+  await page.waitForTimeout(1100);
   await page.locator('#routeWxBtn').click();
   await page.waitForTimeout(500);
 }
@@ -3257,7 +3237,9 @@ async function routeByHand(page: Page, theme: string): Promise<void> {
           .length,
     );
   const before = await kept();
-  await showRow(page);
+  // Routes unrolls Nouvelle route (in the row upright, rule H1).
+  await page.locator('#routesBtn').click();
+  await page.waitForTimeout(1100);
   await page.locator('#routeNewBtn').click();
   await page.waitForTimeout(400);
   check(
