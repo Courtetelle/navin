@@ -13885,10 +13885,12 @@ h1.menu-title {
 }
 @media (orientation: landscape) and (min-width: 560px),
   (orientation: portrait) {
+  /* With ✔ at the right, the back keeps its sign and its name (H5), the
+     name ending with « … » when the line is short */
   html body.nav-plain #navtop.has-ok #navBack {
-    flex: 0 0 auto;
-    width: var(--rb-h, 52px);
-    max-width: var(--rb-h, 52px);
+    flex: 0 1 auto;
+    width: auto;
+    max-width: 45%;
   }
   html body.nav-plain #navTitle:empty::before {
     content: attr(data-fallback);
