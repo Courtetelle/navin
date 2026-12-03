@@ -52,7 +52,7 @@ Règle d'architecture de Corban (3/12/2026, 17 h 30) : une appli simple n'offre 
 - B8 · Un seul bouton de tri ; pour les personnes, A→Z au choix par nom ou par prénom (lot 4).
 - B9 · Icône en tête de toutes les entrées de menu ; sur les boutons d'action, seulement 🗑, 📤 et ＋ (lot 4).
 - H1 · Téléphone : tous les menus en haut, en défilement horizontal comme la colonne verticale de X ; la languette latérale droite disparaît (lot 3).
-- H5 · Retour : l'icône bleue de retour (`ExitIcon` back, la boîte et la flèche qui rentre), sans le mot « Revenir », ni gris ni rouge (Corban, 2/12 ; lot 3). Icône seule ou suivie du nom de l'écran : à décider.
+- H5 · Retour : un seul bouton, en haut à gauche, l'icône bleue de retour (`ExitIcon` back, la boîte et la flèche qui rentre) suivie du nom de l'écran où il ramène, sans ◀, sans « Retour » ni « Revenir », ni gris ni rouge ; un nom trop long finit par « … » (Corban, 2/12 et 3/12, 18 h 13) (aspect en place, 3/12 ; le pas en arrière E1 au lot 3).
 - H6 · La loupe des boutons latéraux reste ; les longues listes ont en plus leur propre loupe (F10). Idée de Corban : la loupe ne montre que la lune le jour et que le soleil la nuit, en indice, en bas à droite comme tout appui long (G12) (lot 4).
 
 ## C. Supprimer
@@ -80,12 +80,12 @@ Règle d'architecture de Corban (3/12/2026, 17 h 30) : une appli simple n'offre 
 
 ## E. Navigation
 
-- E1 · ◀ ramène à l'écran d'où l'on vient, à la même section, au même endroit, avec les mêmes volets ouverts (lot 3).
-- E2 · « ◀ » suivi du nom de l'écran précédent ; plus de « Retour », « Revenir » ni « Fermer » (lot 3).
+- E1 · Le retour ramène à l'écran d'où l'on vient, à la même section, au même endroit, avec les mêmes volets ouverts (lot 3).
+- E2 · Le retour porte le nom de l'écran où il ramène (H5) ; plus de ◀, de « Retour », de « Revenir » ni de « Fermer » (en place dans la barre du titre, 3/12 ; les boutons des pages au lot 3).
 - E3 · Le chemin survit à un rechargement et à la mise en veille ; après un rechargement, l'appli rouvre la carte si une trace s'enregistre, sinon le dernier écran (lot 3).
-- E4 · Le retour d'Android et le geste de l'iPad font comme ◀ (lot 3).
-- E5 · Le bouton de droite remonte d'un coup au menu de l'onglet, même icône partout (lot 3).
-- E6 · Le ✕ du titre quitte un mode et ramène là où on était avant (lot 3).
+- E4 · Le retour d'Android et le geste de l'iPad font comme le bouton de retour (lot 3).
+- E5 · À droite du titre, un bouton remonte d'un coup au menu de l'onglet, même icône partout ; il n'apparaît qu'à partir de deux pas de profondeur, sinon il ferait comme le retour (Concision ; Corban, 3/12) (lot 3).
+- E6 · Le ✕ du titre ne sert qu'à quitter un mode (route, compas, homme à la mer) et ramène là où on était avant ; jamais à sortir d'un menu (Corban, 3/12) (lot 3).
 - E7 · Tout s'enregistre au fil de la saisie ; le ✔ vert ferme la modification (lot 3).
 - E8 · Le chemin affiché sous la barre, chaque étape touchable (lot 3).
 
