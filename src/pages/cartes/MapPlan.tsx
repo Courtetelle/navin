@@ -3,6 +3,7 @@ import type { LayerGroup, Map as LeafletMap, MapOptions } from 'leaflet';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
+import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import type { GeoBox } from '../../features/map/constants.ts';
 import { OSM_TILES } from '../../features/map/constants.ts';
 import {
@@ -542,7 +543,6 @@ function DeviceMapRow({
   onDeleted: () => void;
 }) {
   useSignals();
-  const [asking, setAsking] = useState(false);
   const entry = `${OFFLINE_PREFIX}${map.name}`;
   const shown = layerPrefs.value.on[entry] ?? true;
   return (
@@ -579,23 +579,21 @@ function DeviceMapRow({
         >
           🗺 Voir
         </Button>
-        <Button
-          className={asking ? 'btn danger' : 'btn'}
+        <HoldDeleteButton
+          className="btn danger"
           data-plan-delete={map.id}
-          onClick={() => {
-            buzz();
-            if (!asking) {
-              setAsking(true);
-              return;
-            }
+          aria-label={`Supprimer la carte ${map.name}`}
+          compact
+          onClick={buzz}
+          onDelete={() => {
             void deleteOfflineMap(map.id).then(() => {
               toast(`Carte ${map.name} supprimée`);
               onDeleted();
             });
           }}
         >
-          {asking ? '🗑 Confirmer' : '🗑'}
-        </Button>
+          🗑
+        </HoldDeleteButton>
       </div>
     </div>
   );

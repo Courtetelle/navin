@@ -24,6 +24,11 @@
     "Pressione lunga per confermare l’eliminazione",
     "Pulsación larga para confirmar la eliminación"
   ],
+  "Appui long pour confirmer": [
+    "Long press to confirm",
+    "Pressione lunga per confermare",
+    "Pulsación larga para confirmar"
+  ],
   "Fiche supprimée": ["Sheet deleted", "Scheda eliminata", "Ficha eliminada"],
   "Signature enregistrée": [
     "Signature saved",

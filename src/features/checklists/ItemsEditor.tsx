@@ -1,5 +1,5 @@
-import { ArmedButton } from '../../components/shared/ArmedButton.tsx';
 import { Button } from '../../components/shared/Button.tsx';
+import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
 import { keyedItems } from '../../lib/keyedItems.ts';
@@ -97,21 +97,21 @@ export function ItemsEditor({ items, onUpdate, onRedraw }: ItemsEditorProps) {
           >
             ▲
           </Button>
-          <ArmedButton
+          <HoldDeleteButton
             className="btn danger"
             data-del={index}
             aria-label="Supprimer"
-            armedLabel={tr('Sûr ?')}
+            compact
             onClick={() => buzz()}
-            onConfirm={() => {
+            onDelete={() => {
               onUpdate((stored) => {
                 stored.splice(index, 1);
               });
               onRedraw();
             }}
           >
-            ✕
-          </ArmedButton>
+            🗑
+          </HoldDeleteButton>
         </div>
       </div>,
     );

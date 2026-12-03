@@ -1,9 +1,9 @@
 import { useSignals } from '@preact/signals-react/runtime';
-import { useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
+import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
 import { fmtShortDate } from '../../lib/format.ts';
@@ -14,7 +14,6 @@ import { addQuestion, patchQuestion, removeQuestion } from './voyageNotes.ts';
 
 function QuestionLine({ item }: { item: VoyageQuestion }) {
   const tr = useTr();
-  const [sure, setSure] = useState(false);
   const when = item.at ? fmtShortDate(new Date(item.at)) : '';
   return (
     <div className="voy-question" data-voyq={item.id}>
@@ -48,21 +47,14 @@ function QuestionLine({ item }: { item: VoyageQuestion }) {
         </div>
       </div>
       <ButtonRow>
-        <Button
-          className={`btn ${sure ? 'danger' : ''}`}
+        <HoldDeleteButton
+          className="btn danger"
           data-voyqdel={item.id}
-          onClick={() => {
-            buzz();
-            if (!sure) {
-              setSure(true);
-              setTimeout(() => setSure(false), 4000);
-              return;
-            }
-            removeQuestion(item.id);
-          }}
+          onClick={buzz}
+          onDelete={() => removeQuestion(item.id)}
         >
-          {tr(sure ? '🗑 Confirmer' : '🗑 Effacer la question et sa réponse')}
-        </Button>
+          {tr('🗑 Supprimer la question et sa réponse')}
+        </HoldDeleteButton>
       </ButtonRow>
     </div>
   );

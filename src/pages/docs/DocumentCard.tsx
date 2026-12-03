@@ -1,11 +1,11 @@
 import { useState } from 'react';
 
-import { ArmedButton } from '../../components/shared/ArmedButton.tsx';
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { LinkButton } from '../../components/shared/EditableLinks.tsx';
 import { FoldSection } from '../../components/shared/FoldSection.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
+import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import type { StoredDocument } from '../../features/onwater/docStore.ts';
 import {
   delDoc,
@@ -114,18 +114,17 @@ export function DocumentCard({
         >
           {tr(keepText)}
         </Button>
-        <ArmedButton
+        <HoldDeleteButton
           className="btn"
           data-del={id}
           hidden={!record}
-          armedLabel="Confirmer ?"
           onClick={buzz}
-          onConfirm={() => {
+          onDelete={() => {
             void delDoc(id).then(onChanged);
           }}
         >
-          {tr('🗑 Retirer')}
-        </ArmedButton>
+          {tr('🗑 Supprimer')}
+        </HoldDeleteButton>
       </ButtonRow>
     </FoldSection>
   );

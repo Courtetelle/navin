@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react';
 
-import { ArmedButton } from '../../components/shared/ArmedButton.tsx';
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { FoldSection } from '../../components/shared/FoldSection.tsx';
+import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import { CategoryPicker } from '../../features/checklists/CategoryPicker.tsx';
 import { ChecklistInput } from '../../features/checklists/ChecklistInput.tsx';
 import { ItemsEditor } from '../../features/checklists/ItemsEditor.tsx';
@@ -138,22 +138,21 @@ export function BaseEditScreen({
             {tr('✅ Ajouter aux check-lists de la sortie')}
           </Button>
         ) : null}
-        <ArmedButton
+        <HoldDeleteButton
           className="btn danger"
           id="beDel"
-          armedLabel={tr('Toucher encore : effacer')}
           onClick={() => buzz()}
-          onConfirm={() => {
+          onDelete={() => {
             updateCkLib((library) => {
               const position = library.findIndex((item) => item.id === id);
               if (position !== -1) library.splice(position, 1);
             });
-            toast('Base effacée');
+            toast('Base supprimée');
             onBack();
           }}
         >
-          {tr('🗑 Effacer cette base')}
-        </ArmedButton>
+          {tr('🗑 Supprimer cette base')}
+        </HoldDeleteButton>
       </ButtonRow>
     </>
   );

@@ -48,7 +48,7 @@ export function TraceList() {
 /**
  * One trace, a band as a mark: a touch shows it on the map, a long press
  * changes its text in place; swiped, Partager (Texte or GPX)
- * and Effacer.
+ * and Supprimer.
  * @param props - The trace.
  * @param props.track - The trace.
  * @returns The band.

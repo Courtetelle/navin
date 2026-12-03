@@ -1,6 +1,6 @@
-import { ArmedButton } from '../../components/shared/ArmedButton.tsx';
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
+import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import { useCaptionLight } from '../../components/shared/useCaptionLight.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
@@ -101,19 +101,19 @@ function DocumentFigure({
         onLoad={figure.onLoad}
       />
       <figcaption>{fmtShortDate(new Date(document.t))}</figcaption>
-      <ArmedButton
+      <HoldDeleteButton
         className="btn danger photo-del"
         data-ddel={document.id}
         aria-label="Supprimer"
-        armedLabel="✕ ?"
+        compact
         onClick={buzz}
-        onConfirm={() => {
+        onDelete={() => {
           removeBoatDoc(document.id);
           onRefresh();
         }}
       >
-        ✕
-      </ArmedButton>
+        🗑
+      </HoldDeleteButton>
     </figure>
   );
 }

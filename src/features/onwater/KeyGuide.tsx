@@ -70,7 +70,7 @@ function GuidePartBlock({
             onChange={(event) => setDraft(event.target.value)}
           />
           <p className="help">
-            Une étape par ligne. Tout effacer redonne les étapes de NavIn.
+            Une étape par ligne. Un champ vide redonne les étapes de NavIn.
           </p>
           <div className="row c2">
             <Button

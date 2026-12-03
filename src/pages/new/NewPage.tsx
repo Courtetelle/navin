@@ -102,13 +102,13 @@ export function NewPage() {
             key={generation}
             className="btn"
             id="resetBtn"
-            armedLabel="Toucher encore pour confirmer"
+            armedLabel="Toucher encore : tout recommencer"
             onConfirm={() => {
               setDraft({ t: new Date().toISOString(), v: {} });
               setGeneration((value) => value + 1);
             }}
           >
-            Tout effacer et recommencer
+            ↺ Tout recommencer
           </ArmedButton>
         </div>
       )}

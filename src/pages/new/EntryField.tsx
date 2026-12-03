@@ -22,7 +22,7 @@ interface EntryFieldProps {
 
 /**
  * One big card of the hourly form (legacy `renderField` and `bindField`): the
- * title, its « Effacer » button and the editor of the field type.
+ * title, its « ↺ Recommencer » button and the editor of the field type.
  * @param props - Field and visibility.
  * @returns The `section.field`.
  */
@@ -56,7 +56,7 @@ export function EntryField({ field, hidden }: EntryFieldProps) {
                 setTextGeneration((value) => value + 1);
               }}
             >
-              Effacer
+              ↺ Recommencer
             </Button>
           ) : null}
         </h2>

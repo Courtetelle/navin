@@ -1,5 +1,5 @@
-import { ArmedButton } from '../../../components/shared/ArmedButton.tsx';
 import { Button } from '../../../components/shared/Button.tsx';
+import { HoldDeleteButton } from '../../../components/shared/HoldDeleteButton.tsx';
 import { useTr } from '../../../i18n/useTr.ts';
 import { buzz } from '../../../lib/dom.ts';
 import type { Task } from '../../../model/types.ts';
@@ -92,21 +92,21 @@ export function TaskLine({ task, index, onRebuilt }: TaskLineProps) {
         >
           ▲
         </Button>
-        <ArmedButton
+        <HoldDeleteButton
           className="btn danger"
           data-del={index}
           aria-label="Supprimer"
-          armedLabel="Sûr ?"
+          compact
           onClick={buzz}
-          onConfirm={() => {
+          onDelete={() => {
             updateTaskTpl((draft) => {
               draft.tasks.splice(index, 1);
             });
             onRebuilt();
           }}
         >
-          ✕
-        </ArmedButton>
+          🗑
+        </HoldDeleteButton>
       </div>
     </div>
   );

@@ -1,10 +1,10 @@
 import { useSignals } from '@preact/signals-react/runtime';
 import { useState } from 'react';
 
-import { ArmedButton } from '../../components/shared/ArmedButton.tsx';
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
+import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
 import { fmtShortDate } from '../../lib/format.ts';
@@ -117,12 +117,13 @@ export function RealPolars({ boat }: RealPolarsProps) {
           {extra.map((sail) => (
             <li key={sail}>
               {sail}{' '}
-              <button
+              <HoldDeleteButton
                 type="button"
                 className="btn rp-x"
                 aria-label={`Retirer ${sail}`}
-                onClick={() => {
-                  buzz();
+                compact
+                onClick={buzz}
+                onDelete={() => {
                   updateBoat(boat.id, (draft) => {
                     draft.sails = boatSails(draft).filter(
                       (item) => item !== sail,
@@ -130,8 +131,8 @@ export function RealPolars({ boat }: RealPolarsProps) {
                   });
                 }}
               >
-                ✕
-              </button>
+                🗑
+              </HoldDeleteButton>
             </li>
           ))}
         </ul>
@@ -228,21 +229,20 @@ function RealCard({ boatId, real }: RealCardProps) {
         </table>
       </div>
       <ButtonRow>
-        <ArmedButton
+        <HoldDeleteButton
           className="btn danger"
-          armedLabel="Toucher encore : effacer"
           onClick={buzz}
-          onConfirm={() => {
+          onDelete={() => {
             updateBoat(boatId, (draft) => {
               draft.realPolars = realPolarsOf(draft).filter(
                 (item) => item.sails !== real.sails,
               );
             });
-            toast('Polaire réelle effacée');
+            toast('Polaire réelle supprimée');
           }}
         >
-          {tr('🗑 Effacer cette polaire réelle')}
-        </ArmedButton>
+          {tr('🗑 Supprimer cette polaire réelle')}
+        </HoldDeleteButton>
       </ButtonRow>
     </details>
   );

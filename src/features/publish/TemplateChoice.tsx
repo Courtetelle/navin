@@ -81,7 +81,7 @@ export function TemplateChoice({ kind }: { kind: ListKind }): ReactElement {
         data-lxtname="1"
         type="text"
         defaultValue={name}
-        placeholder="Nom du modèle (effacer = supprimer le modèle)"
+        placeholder="Nom du modèle (vide = supprimer le modèle)"
       />
     </>
   );

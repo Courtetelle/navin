@@ -2,11 +2,11 @@ import { useSignals } from '@preact/signals-react/runtime';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 
-import { ArmedButton } from '../../../components/shared/ArmedButton.tsx';
 import { Button } from '../../../components/shared/Button.tsx';
 import { ButtonRow } from '../../../components/shared/ButtonRow.tsx';
 import { FoldSection } from '../../../components/shared/FoldSection.tsx';
 import { HelpText } from '../../../components/shared/HelpText.tsx';
+import { HoldDeleteButton } from '../../../components/shared/HoldDeleteButton.tsx';
 import { PageTitle } from '../../../components/shared/PageTitle.tsx';
 import { useTr } from '../../../i18n/useTr.ts';
 import { buzz } from '../../../lib/dom.ts';
@@ -204,21 +204,22 @@ function PlanContent({
         >
           {tr('✎ Modifier le modèle')}
         </Button>
-        <ArmedButton
+        <HoldDeleteButton
           className="btn"
           data-reset="1"
           disabled={!swapped}
-          armedLabel="Sûr ?"
+          armedLabel={tr('↺ Appui long pour annuler les échanges')}
+          doneLabel="✓ Fait"
           onClick={buzz}
-          onConfirm={() => {
+          onDelete={() => {
             updateCruise((draft) => {
               delete draft.taskOv;
             });
             onChanged();
           }}
         >
-          {tr('↺ Effacer les échanges')}
-        </ArmedButton>
+          {tr('↺ Annuler les échanges')}
+        </HoldDeleteButton>
       </ButtonRow>
     </>
   );

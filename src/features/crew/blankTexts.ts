@@ -89,7 +89,7 @@ export const BLANK_RULES: readonly string[] = [
   '1️⃣ Appuie longuement sur ce message, « Copier », colle-le dans ta réponse, puis complète-le.',
   '2️⃣ Écris chaque réponse juste APRÈS les deux-points « : », sur la même ligne.',
   '3️⃣ Ne change RIEN avant les « : » et n’efface AUCUNE ligne : ni le titre « NavIn · Fiche équipier·ère », ni les intitulés, ni les lignes « — … — ». C’est grâce à eux que NavIn reprend ta fiche telle quelle et l’enregistre.',
-  '4️⃣ Ce que tu n’as pas (par exemple pas de certificat VHF) : laisse vide après les « : », sans effacer la ligne.',
+  '4️⃣ Ce que tu n’as pas (par exemple pas de certificat VHF) : laisse vide après les « : », sans supprimer la ligne.',
   '5️⃣ Les dates s’écrivent JJ.MM.AAAA, par exemple 14.11.1985.',
   '6️⃣ Les téléphones s’écrivent avec l’indicatif du pays, par exemple +41 79 123 45 67 (Suisse) ou +33 6 12 34 56 78 (France).',
   '7️⃣ Renvoie-moi le message en entier, du titre jusqu’à « Fin de la fiche ».',

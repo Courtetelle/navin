@@ -13,7 +13,9 @@ import { describe, expect, it } from 'vitest';
 /** Ceilings counted on main after #89 (2/12/2026). */
 const HEX = 265;
 const BACK_LABELS = 35;
-const EFFACER = 19;
+const EFFACER = 0;
+/** Double taps left, all for actions that destroy nothing (rule C7). */
+const ARMED = 8;
 
 const SRC = fileURLToPath(new URL('../..', import.meta.url));
 const css = readFileSync(join(SRC, 'styles/style.css'), 'utf8');
@@ -75,13 +77,17 @@ describe('harmonisation: what may only go down', () => {
     expect(labels.size).toBeLessThanOrEqual(BACK_LABELS);
   });
 
-  it('keeps the word « Effacer » in the screens (rule C4)', () => {
+  it('has no « Effacer » in the screens (rule C4)', () => {
     expect(countInSources(/['"`>][^'"`<\n]*\bEffacer\b/g)).toBeLessThanOrEqual(
       EFFACER,
     );
   });
 
-  it('keeps the home-made double taps that delete (rule C1)', () => {
-    expect(countInSources(/🗑 Confirmer/g)).toBeLessThanOrEqual(3);
+  it('has no home-made double tap that deletes (rule C1)', () => {
+    expect(countInSources(/🗑 Confirmer/g)).toBe(0);
+  });
+
+  it('keeps the double tap for what destroys nothing (rule C7)', () => {
+    expect(countInSources(/<ArmedButton\b/g)).toBeLessThanOrEqual(ARMED);
   });
 });

@@ -3,6 +3,7 @@ import { Fragment, useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
+import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { NoVoyage } from '../../features/voyages/NoVoyage.tsx';
 import type {
@@ -37,7 +38,7 @@ interface Elsewhere {
 
 /**
  * One record being changed: its name, « ↪ Déplacer » to another cruise or
- * outing, « Retirer » and « 🗑 Effacer » (touched twice).
+ * outing, « Retirer » and « 🗑 Supprimer » (button, then long press).
  * @param props - The record and where it can go.
  * @param props.kind - Its kind.
  * @param props.line - The record.
@@ -56,7 +57,6 @@ function EditLine({
   const tr = useTr();
   const [name, setName] = useState(line.name);
   const [moving, setMoving] = useState(false);
-  const [sure, setSure] = useState(false);
   return (
     <Fragment>
       <div className="voy-record" data-voyrec={`${kind}:${line.id}`}>
@@ -101,23 +101,19 @@ function EditLine({
         >
           {tr('Retirer')}
         </Button>
-        <Button
-          className={`btn ${sure ? 'danger' : ''}`}
+        <HoldDeleteButton
+          className="btn danger"
           data-voyrecdel={`${kind}:${line.id}`}
-          onClick={() => {
-            buzz();
-            if (!sure) {
-              setSure(true);
-              return;
-            }
+          onClick={buzz}
+          onDelete={() => {
             deleteRecord(kind, line.id);
             toast(
-              `« ${line.name} » ${tr(kind === 'nav' ? 'effacée' : 'mis à la Poubelle (30 jours)')}`,
+              `« ${line.name} » ${tr(kind === 'nav' ? 'supprimée' : 'mis à la Poubelle (30 jours)')}`,
             );
           }}
         >
-          {tr(sure ? '🗑 Confirmer' : '🗑 Effacer')}
-        </Button>
+          {tr('🗑 Supprimer')}
+        </HoldDeleteButton>
       </div>
       {moving ? (
         <div className="voy-record-to">
@@ -193,7 +189,7 @@ export function VoyageRecordListPage() {
       {validate}
       <PageTitle
         helps={[
-          `Les ${info.title.toLowerCase()} de la ${word}. Toucher : l’ouvrir. Le crayon en haut permet de les déplacer dans une autre croisière ou sortie, de les renommer, de les effacer (elles restent 30 jours dans Paramètres › Poubelle) ou d’y ajouter celles d’avant ; la coche verte termine.`,
+          `Les ${info.title.toLowerCase()} de la ${word}. Toucher : l’ouvrir. Le crayon en haut permet de les déplacer dans une autre croisière ou sortie, de les renommer, de les supprimer (elles restent 30 jours dans Paramétrages › Poubelle) ou d’y ajouter celles d’avant ; la coche verte termine.`,
         ]}
       >
         {`${info.icon} ${info.title} · ${mine.length}`}

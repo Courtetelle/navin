@@ -1,10 +1,10 @@
 import { useSignals } from '@preact/signals-react/runtime';
 import { useRef, useState } from 'react';
 
-import { ArmedButton } from '../../../components/shared/ArmedButton.tsx';
 import { Button } from '../../../components/shared/Button.tsx';
 import { ButtonRow } from '../../../components/shared/ButtonRow.tsx';
 import { FoldSection } from '../../../components/shared/FoldSection.tsx';
+import { HoldDeleteButton } from '../../../components/shared/HoldDeleteButton.tsx';
 import { PageTitle } from '../../../components/shared/PageTitle.tsx';
 import { useTr } from '../../../i18n/useTr.ts';
 import { buzz } from '../../../lib/dom.ts';
@@ -195,18 +195,19 @@ function EditContent({
         >
           {tr('✔ Terminé')}
         </PageDone>
-        <ArmedButton
+        <HoldDeleteButton
           className="btn"
           id="ttDefault"
-          armedLabel="Toucher encore : modèle d’origine"
+          armedLabel={tr('↺ Appui long : modèle d’origine')}
+          doneLabel="✓ Fait"
           onClick={buzz}
-          onConfirm={() => {
+          onDelete={() => {
             resetTaskTpl();
             onRebuilt();
           }}
         >
           {tr('↺ Revenir au modèle d’origine')}
-        </ArmedButton>
+        </HoldDeleteButton>
       </ButtonRow>
     </>
   );

@@ -319,7 +319,7 @@ function CvEditor({ cv, save }: EditProps) {
                 })
               }
             >
-              {tr('Effacer cette navigation')}
+              {tr('🗑 Supprimer cette navigation')}
             </HoldDeleteButton>
           </ButtonRow>
         </div>
@@ -352,7 +352,7 @@ function CvEditor({ cv, save }: EditProps) {
                 })
               }
             >
-              {tr('Effacer')}
+              {tr('🗑 Supprimer')}
             </HoldDeleteButton>
           </ButtonRow>
         </div>

@@ -25,7 +25,7 @@ import {
  * Screen `sites` (data › Sites internet): every site NavIn links to, one
  * band each with the text of its button, its full address and where it
  * stands. Swiped to the left: ✏️ Modifier (the text and the address) or
- * 🗑 Effacer (its button goes; « Rétablir » brings it back). The only place
+ * 🗑 Supprimer (its button goes; « Rétablir » brings it back). The only place
  * the addresses show and change.
  * @returns The screen content.
  */
@@ -56,7 +56,7 @@ export function SitesPage() {
       <PageTitle
         sort="sites"
         helps={[
-          'Glisser une bande vers la gauche : ✏️ Modifier le texte du bouton ou l’adresse, 🗑 Effacer (appui long). Toucher une bande ouvre le site.',
+          'Glisser une bande vers la gauche : ✏️ Modifier le texte du bouton ou l’adresse, 🗑 Supprimer (appui long). Toucher une bande ouvre le site.',
         ]}
       >
         🌐 Sites internet

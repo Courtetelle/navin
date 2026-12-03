@@ -38,7 +38,7 @@ import {
 /**
  * Screen `alerts` (data › Journal des alertes): every alert given, the latest
  * first; a touch shows it whole; swiped left, 📤 Partager and
- * 🗑 Effacer; a period erased at once; the whole journal shared by kind and
+ * 🗑 Supprimer; a period deleted at once; the whole journal shared by kind and
  * period.
  * @returns The screen.
  */
@@ -64,7 +64,7 @@ export function AlertsPage() {
       </PageBack>
       <PageTitle
         helps={[
-          'Toutes les alertes données par NavIn, avec ou sans croisière ouverte : vent, orage, feux d’avis des lacs, profondeur. Toucher une alerte la montre en entier ; la glisser vers la gauche : 📤 Partager, 🗑 Effacer (appui long).',
+          'Toutes les alertes données par NavIn, avec ou sans croisière ouverte : vent, orage, feux d’avis des lacs, profondeur. Toucher une alerte la montre en entier ; la glisser vers la gauche : 🗑 Supprimer (appui long), 📤 Partager.',
         ]}
       >
         {mine ? '🔔 Journal des alertes' : '🔔 Tous les journaux des alertes'}
@@ -160,7 +160,7 @@ function EraseBetween() {
             setShown(true);
           }}
         >
-          {tr('🗑 Effacer les alertes d’une période')}
+          {tr('🗑 Supprimer les alertes d’une période')}
         </Button>
       </ButtonRow>
     );
@@ -199,14 +199,14 @@ function EraseBetween() {
           onDelete={() => {
             const gone = eraseAlertsBetween(from, to);
             toast(
-              `${gone} alerte${gone > 1 ? 's' : ''} effacée${gone > 1 ? 's' : ''}`,
+              `${gone} alerte${gone > 1 ? 's' : ''} supprimée${gone > 1 ? 's' : ''}`,
             );
             setShown(false);
           }}
         >
           {tr(
             count
-              ? `Effacer ${count} alerte${count > 1 ? 's' : ''} (appui long)`
+              ? `🗑 Supprimer ${count} alerte${count > 1 ? 's' : ''}`
               : 'Choisir les deux dates',
           )}
         </HoldDeleteButton>

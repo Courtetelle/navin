@@ -63,7 +63,7 @@ function FileCopy() {
         vous le choisissez. Pour garder une copie (mail, Fichiers, Drive), pour
         changer d’appareil, ou pour passer les données à un autre appareil sans
         Internet, par AirDrop. Récupérer un fichier ajoute ce qui manque ici,
-        sans rien effacer.
+        sans rien supprimer.
       </HelpText>
       <ButtonRow>
         <Button
