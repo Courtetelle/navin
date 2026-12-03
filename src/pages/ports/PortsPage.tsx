@@ -126,7 +126,7 @@ function PortEdit({ port }: { port: HomePort }) {
           onClick={buzz}
           onDelete={() => removeHomePort(port.id)}
         >
-          {tr('🗑 Effacer ce port')}
+          {tr('🗑 Supprimer ce port')}
         </HoldDeleteButton>
       </ButtonRow>
     </section>

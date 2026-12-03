@@ -1,9 +1,9 @@
 import type { MouseEvent } from 'react';
 import { useState } from 'react';
 
-import { ArmedButton } from '../../../components/shared/ArmedButton.tsx';
 import { Button } from '../../../components/shared/Button.tsx';
 import { ButtonRow } from '../../../components/shared/ButtonRow.tsx';
+import { HoldDeleteButton } from '../../../components/shared/HoldDeleteButton.tsx';
 import { useTr } from '../../../i18n/useTr.ts';
 import { buzz } from '../../../lib/dom.ts';
 import { textOf } from '../../../lib/format.ts';
@@ -60,21 +60,22 @@ export function SignatureField({ field }: { field: FieldDefinition }) {
           >
             {tr('✍ Signer à nouveau')}
           </Button>
-          <ArmedButton
+          <HoldDeleteButton
             className="btn"
             data-sigclear={key}
-            armedLabel="Confirmer ?"
+            armedLabel={tr('↺ Appui long pour refaire la signature')}
+            doneLabel="✓ Fait"
             onClick={(event) => {
               event.preventDefault();
               buzz();
             }}
-            onConfirm={() => {
+            onDelete={() => {
               form.set(key, null);
               setRedrawnId(newFieldId(key));
             }}
           >
-            {tr('Effacer')}
-          </ArmedButton>
+            {tr('↺ Refaire la signature')}
+          </HoldDeleteButton>
         </ButtonRow>
       ) : null}
       {signing ? (

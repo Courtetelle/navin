@@ -7,6 +7,7 @@ import { toast } from '../../state/index.ts';
 
 import type { ButtonProps } from './Button.tsx';
 import { Button } from './Button.tsx';
+import { HOLD_ASK } from './holdAsk.ts';
 
 /** Props of {@link HoldDeleteButton}. */
 interface HoldDeleteButtonProps extends Omit<ButtonProps, 'onClick'> {
@@ -18,6 +19,18 @@ interface HoldDeleteButtonProps extends Omit<ButtonProps, 'onClick'> {
    */
   armedLabel?: ReactNode;
   /**
+   * Shown once the long press is confirmed: « ✓ Supprimé », or the word of a
+   * reset (« ✓ Fait »).
+   * @default '✓ Supprimé'
+   */
+  doneLabel?: ReactNode;
+  /**
+   * A small button in a row (🗑 alone): armed, it only turns orange, and the
+   * message says the rest.
+   * @default false
+   */
+  compact?: boolean;
+  /**
    * Runs on every tap, before the hold logic (legacy handlers often `buzz()` and
    * `stopPropagation()` first).
    * @default undefined
@@ -28,16 +41,19 @@ interface HoldDeleteButtonProps extends Omit<ButtonProps, 'onClick'> {
 type Phase = 'idle' | 'asking' | 'done';
 
 /**
- * Delete confirmed by a long press (legacy `holdDel`, app.js:567-582): the
- * first tap turns the button orange (`hold-ask`) with « appui long pour
- * confirmer · sinon rien dans 5 s »; a 650 ms press shows `✓ Supprimé`
- * (`lp-ok`) and deletes 300 ms later; 5 s without a press restores it.
- * @param props - Button props, the delete action and the armed label.
+ * The one way to delete, or to undo what was entered (rule C1 of
+ * docs/STYLE.md): the first tap turns the button orange (`hold-ask`) with
+ * « appui long pour confirmer · sinon rien dans 5 s »; a 650 ms press shows
+ * `✓ Supprimé` (`lp-ok`) and acts 300 ms later; 5 s without a press
+ * restores it.
+ * @param props - Button props, the action, the armed and done labels.
  * @returns The button.
  */
 export function HoldDeleteButton({
   onDelete,
   armedLabel = '🗑 Appui long pour supprimer',
+  doneLabel = '✓ Supprimé',
+  compact = false,
   onClick,
   className = 'btn',
   children,
@@ -62,14 +78,16 @@ export function HoldDeleteButton({
   if (phase === 'done') classes.push('lp-ok');
   let content: ReactNode = children;
   if (phase === 'asking') {
-    content = (
+    content = compact ? (
+      children
+    ) : (
       <>
         {armedLabel}
         <small>appui long pour confirmer · sinon rien dans 5 s</small>
       </>
     );
   } else if (phase === 'done') {
-    content = '✓ Supprimé';
+    content = compact ? '✓' : doneLabel;
   }
   return (
     <Button
@@ -80,9 +98,10 @@ export function HoldDeleteButton({
         if (phase === 'done') return;
         if (phase === 'asking') {
           buzz();
-          toast('Appui long pour confirmer la suppression');
+          toast(HOLD_ASK);
           return;
         }
+        if (compact) toast(`${HOLD_ASK} · sinon rien dans 5 s`);
         setPhase('asking');
       }}
       onPointerDown={() => {

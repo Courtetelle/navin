@@ -1,5 +1,5 @@
-import { ArmedButton } from '../../components/shared/ArmedButton.tsx';
 import { Button } from '../../components/shared/Button.tsx';
+import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import { MarqueeInput } from '../../features/logbook/index.ts';
 import type { MobSection, MobStep } from '../../features/safety/mobDefaults.ts';
 import { useTr } from '../../i18n/useTr.ts';
@@ -75,21 +75,21 @@ export function MobStepEditor({
         >
           ▲
         </Button>
-        <ArmedButton
+        <HoldDeleteButton
           className="btn danger"
           data-del={step}
           aria-label="Supprimer"
-          armedLabel={tr('Sûr ?')}
+          compact
           onClick={buzz}
-          onConfirm={() => {
+          onDelete={() => {
             onEdit((section) => {
               section.steps.splice(step, 1);
             });
             onRedraw();
           }}
         >
-          ✕
-        </ArmedButton>
+          🗑
+        </HoldDeleteButton>
       </div>
     </div>
   );

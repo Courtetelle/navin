@@ -1,10 +1,10 @@
 import { useSignals } from '@preact/signals-react/runtime';
 import { useState } from 'react';
 
-import { ArmedButton } from '../../components/shared/ArmedButton.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { FoldSection } from '../../components/shared/FoldSection.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
+import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import type { MenuChange } from '../../features/data/menusChanges.ts';
 import {
   menusChanges,
@@ -79,20 +79,21 @@ export function MenusForNavIn() {
         </div>
       )}
       <ButtonRow>
-        <ArmedButton
+        <HoldDeleteButton
           className="btn"
           data-menus="reset"
-          armedLabel={tr('Toucher encore : repartir de zéro')}
-          onConfirm={() => {
+          armedLabel={tr('↺ Appui long pour repartir de zéro')}
+          doneLabel="✓ Fait"
+          onDelete={() => {
             buzz();
             resetMenusChanges();
             setTurn((turn) => turn + 1);
             toast('Liste des changements remise à zéro');
           }}
         >
-          {tr('✓ Repartir de zéro')}
+          {tr('↺ Repartir de zéro')}
           <small>{tr('quand les changements sont intégrés à NavIn')}</small>
-        </ArmedButton>
+        </HoldDeleteButton>
       </ButtonRow>
     </FoldSection>
   );

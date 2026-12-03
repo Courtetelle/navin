@@ -83,7 +83,7 @@ function PhotoFigure({
           armedLabel="🗑"
           onDelete={() => onRemove(photo.id)}
         >
-          ✕
+          🗑
         </HoldDeleteButton>
       ) : null}
     </figure>

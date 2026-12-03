@@ -66,7 +66,7 @@ export function RemarkList({ onClose }: { onClose: () => void }) {
             setList([]);
           }}
         >
-          🗑 Vider
+          🗑 Tout supprimer ({list.length})
         </HoldDeleteButton>
       </div>
       <div className="row">

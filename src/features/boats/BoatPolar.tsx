@@ -1,10 +1,10 @@
 import { useSignals } from '@preact/signals-react/runtime';
 import { useRef, useState } from 'react';
 
-import { ArmedButton } from '../../components/shared/ArmedButton.tsx';
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
+import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
@@ -207,18 +207,19 @@ export function BoatPolarScreen({ boatId, onBack }: BoatPolarScreenProps) {
       {kept ? (
         <>
           <ButtonRow>
-            <ArmedButton
+            <HoldDeleteButton
               className="btn danger"
               id="polDrop"
-              armedLabel="Toucher encore : retirer"
+              armedLabel="🗑 Appui long pour retirer"
+              doneLabel="✓ Retirée"
               onClick={buzz}
-              onConfirm={() => {
+              onDelete={() => {
                 setBoatPolar(boatId, null);
                 toast('Polaire retirée');
               }}
             >
               {tr('🗑 Retirer la polaire')}
-            </ArmedButton>
+            </HoldDeleteButton>
           </ButtonRow>
           <ButtonRow>
             <Button

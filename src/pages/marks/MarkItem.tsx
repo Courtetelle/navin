@@ -35,7 +35,7 @@ function markLabel(mark: Mark): string {
 
 /**
  * One mark of the directory, a band: a touch shows it on the map, a long
- * press changes its text in place; swiped, 🎯 Go to, Partager, Effacer.
+ * press changes its text in place; swiped, 🎯 Go to, Supprimer, Partager.
  * @param props - The mark.
  * @returns The band.
  */

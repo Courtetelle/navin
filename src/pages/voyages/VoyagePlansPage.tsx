@@ -88,7 +88,7 @@ function PlanEdit({ plan }: { plan: VoyagePlan }) {
           onClick={buzz}
           onDelete={() => removePlan(plan.id)}
         >
-          {tr('🗑 Effacer ce projet')}
+          {tr('🗑 Supprimer ce projet')}
         </HoldDeleteButton>
       </ButtonRow>
     </section>
@@ -134,7 +134,7 @@ export function VoyagePlansPage() {
       {validate}
       <PageTitle
         helps={[
-          `Les itinéraires envisagés pour la ${voyageWord()} : spécifications, distances, durées, planning des journées, commentaires et points d’attention. Le crayon en haut permet d’en ajouter, de les changer ou de les effacer.`,
+          `Les itinéraires envisagés pour la ${voyageWord()} : spécifications, distances, durées, planning des journées, commentaires et points d’attention. Le crayon en haut permet d’en ajouter, de les changer ou de les supprimer.`,
         ]}
       >
         {`🗺 Projets d’itinéraires · ${plans.length}`}

@@ -1,8 +1,8 @@
 import { useSignals } from '@preact/signals-react/runtime';
 
-import { ArmedButton } from '../../components/shared/ArmedButton.tsx';
 import { Button } from '../../components/shared/Button.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
+import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import { TzTime } from '../../components/shared/TzTime.tsx';
 import { deleteEntry, editEntry } from '../../features/logbook/entryActions.ts';
 import type { CruisePhoto } from '../../features/onwater/index.ts';
@@ -70,15 +70,14 @@ export function EntryCard({ entry }: { entry: Entry }) {
         >
           {tr(entry.auto ? 'Compléter' : 'Modifier')}
         </Button>
-        <ArmedButton
+        <HoldDeleteButton
           className="btn danger"
           data-act="del"
-          armedLabel="Confirmer ?"
           onClick={buzz}
-          onConfirm={() => deleteEntry(entry.id)}
+          onDelete={() => deleteEntry(entry.id)}
         >
           {tr('Supprimer')}
-        </ArmedButton>
+        </HoldDeleteButton>
       </div>
     </article>
   );

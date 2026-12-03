@@ -281,7 +281,7 @@ function CombineTool({ english }: { english: boolean }) {
           hint=""
           origin={periodText === '' ? '' : from(period, auto.seaFrom)}
           onChange={setPeriod}
-          clearLabel={english ? 'Clear' : 'Effacer'}
+          clearLabel={english ? 'Clear' : 'Recommencer'}
         />
       </div>
       {typed ? (

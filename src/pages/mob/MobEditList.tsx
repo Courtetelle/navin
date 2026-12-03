@@ -1,10 +1,10 @@
 import { untracked } from '@preact/signals-react';
 import { useRef } from 'react';
 
-import { ArmedButton } from '../../components/shared/ArmedButton.tsx';
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { FoldSection } from '../../components/shared/FoldSection.tsx';
+import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { MarqueeInput } from '../../features/logbook/index.ts';
 import { MOB_KINDS } from '../../features/safety/mobDefaults.ts';
@@ -160,18 +160,19 @@ export function MobEditList({
         >
           {tr('✔ Terminé')}
         </PageDone>
-        <ArmedButton
+        <HoldDeleteButton
           className="btn"
           id="meReset"
-          armedLabel={tr('Toucher encore : version d’origine')}
+          armedLabel={tr('↺ Appui long : version d’origine')}
+          doneLabel="✓ Fait"
           onClick={buzz}
-          onConfirm={() => {
+          onDelete={() => {
             resetMobSections();
             onRedraw();
           }}
         >
           {tr('↺ Version d’origine')}
-        </ArmedButton>
+        </HoldDeleteButton>
       </ButtonRow>
     </>
   );

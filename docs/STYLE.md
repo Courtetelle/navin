@@ -44,31 +44,31 @@ Consigne permanente de Corban (2/12/2026) : chaque nouvelle fonction, chaque PR,
 - B8 · Un seul bouton de tri ; pour les personnes, A→Z au choix par nom ou par prénom (lot 4).
 - B9 · Icône en tête de toutes les entrées de menu ; sur les boutons d'action, seulement 🗑, 📤 et ＋ (lot 4).
 - H1 · Téléphone : tous les menus en haut, en défilement horizontal comme la colonne verticale de X ; la languette latérale droite disparaît (lot 3).
-- H5 · Flèche de retour : la même flèche que l'aller, pointée dans l'autre sens, en gris (lot 3).
+- H5 · Retour : l'icône bleue de retour (`ExitIcon` back, la boîte et la flèche qui rentre), sans le mot « Revenir », ni gris ni rouge (Corban, 2/12 ; lot 3). Icône seule ou suivie du nom de l'écran : à décider.
 - H6 · La loupe des boutons latéraux reste ; les longues listes ont en plus leur propre loupe (F10). Idée de Corban : la loupe ne montre que la lune le jour et que le soleil la nuit, en indice, en bas à droite comme tout appui long (G12) (lot 4).
 
 ## C. Supprimer
 
-- C1 · Une seule façon : bouton 🗑 rouge, puis appui long pour confirmer (`HoldDeleteButton`), même texte, mêmes délais (lot 2).
-- C2 · Dans une liste, glisser vers la gauche ouvre le menu de la ligne, dans l'ordre 👁, 🗑, 📤 (Partager en dernier) ; son 🗑 suit C1 (lot 2).
-- C3 · Aucune suppression sans confirmation (lot 2).
-- C4 · Supprimer = va à la Poubelle ; Retirer = enlève d'une croisière ou d'une liste, l'original reste ; Masquer = cache, « Réafficher » le ramène ; Supprimer définitivement = seulement dans la Poubelle. Plus de « Effacer » ni de « Vider » (lot 2).
-- C5 · Après une suppression : « « Nom » est dans la Poubelle », avec Annuler pendant 8 s (lot 2).
-- C6 · Le bouton Supprimer d'une fiche en bas, pleine largeur, juste au-dessus de Partager (lot 2).
-- C7 · Le double toucher reste pour les actions qui ne détruisent rien (amarré, arrivée, recommencer).
-- C8 · Supprimer plusieurs éléments : même geste, avec le nombre dans le texte (lot 2).
+- C1 · Une seule façon : bouton 🗑 rouge, puis appui long pour confirmer (`HoldDeleteButton`), même texte, mêmes délais : le premier toucher le rend orange (« appui long pour confirmer · sinon rien dans 5 s »), 650 ms d'appui long font « ✓ Supprimé ». Petit bouton dans une ligne : 🗑 seul (`compact`), il devient orange et le message dit le reste. Le même geste sert à tout ce qui détruit ce qui est enregistré sans aller à la Poubelle : « ↺ Version d'origine », « ↺ Repartir de zéro », « ↺ Refaire la signature », « ↺ Annuler les échanges », qui finissent par « ✓ Fait » (en place, 3/12).
+- C2 · Dans une liste, glisser vers la gauche ouvre le menu de la ligne, dans l'ordre 👁, 🗑, 📤 (Partager en dernier) ; son 🗑 suit C1 : un toucher donne le message, l'appui long supprime (en place, 3/12).
+- C3 · Aucune suppression sans confirmation (en place, 3/12 : les ✕ des voiles et des points Météo passent par C1).
+- C4 · Supprimer = va à la Poubelle ; Retirer = enlève d'une croisière ou d'une liste, l'original reste ; Masquer = cache, « Réafficher » le ramène ; Supprimer définitivement = seulement dans la Poubelle ; ↺ Recommencer = reprendre de zéro ce qu'on est en train de remplir (une saisie, une check-list, une signature qu'on trace). Plus de « Effacer » ni de « Vider » (en place, 3/12 ; le garde-fou les compte à zéro).
+- C5 · Après une suppression : « « Nom » est dans la Poubelle », avec Annuler pendant 8 s (lot 2b).
+- C6 · Le bouton Supprimer d'une fiche en bas, pleine largeur, juste au-dessus de Partager (lot 2b).
+- C7 · Le double toucher (`ArmedButton`, « Toucher encore : … ») reste pour les actions qui ne détruisent rien : amarré, arrivée, recommencer une check-list ou une nouvelle entrée, vidange notée, personne récupérée (MOB). Le garde-fou en compte 8 au plus.
+- C8 · Supprimer plusieurs éléments : même geste, avec le nombre dans le texte (« 🗑 Supprimer 12 alertes », « 🗑 Tout supprimer (5) ») (en place, 3/12).
 
 ## D. Poubelle
 
-- D1 · Tout ce qui se supprime va à la Poubelle 30 jours et se synchronise entre T, P et X. Seule exception : les cartes hors ligne téléchargées, supprimées directement après la confirmation C1 (lot 2).
-- D2 · Photos et documents dans la Poubelle, avec leur vignette (lot 2).
-- D3 · Aucune écriture de plus par élément au relais (quota de 1 000 par jour) (lot 2).
-- D4 · Récupérer ramène aussi ce qui allait avec (lot 2).
-- D5 · Chaque ligne : type, nom, origine, date et heure, jours restants ; les plus récents en haut (lot 2).
-- D6 · Toucher une ligne propose « Récupérer » ; « Supprimer définitivement » suit C1 (lot 2).
-- D7 · La Poubelle s'ouvre aussi depuis Données et depuis le message Annuler (lot 2).
-- D8 · Filtre par type au-delà de 20 lignes (lot 2).
-- D9 · « Rétablir » et « Réafficher » : même bouton, même place, même texte (lot 2).
+- D1 · Tout ce qui se supprime va à la Poubelle 30 jours et se synchronise entre T, P et X. Seule exception : les cartes hors ligne téléchargées, supprimées directement après la confirmation C1 (lot 2b).
+- D2 · Photos et documents dans la Poubelle, avec leur vignette (lot 2b).
+- D3 · Aucune écriture de plus par élément au relais (quota de 1 000 par jour) (lot 2b).
+- D4 · Récupérer ramène aussi ce qui allait avec (lot 2b).
+- D5 · Chaque ligne : type, nom, origine, date et heure, jours restants ; les plus récents en haut (lot 2b).
+- D6 · Toucher une ligne propose « Récupérer » ; « Supprimer définitivement » suit C1 (lot 2b).
+- D7 · La Poubelle s'ouvre aussi depuis Données et depuis le message Annuler (lot 2b).
+- D8 · Filtre par type au-delà de 20 lignes (lot 2b).
+- D9 · « Rétablir » et « Réafficher » : même bouton, même place, même texte (lot 2b).
 
 ## E. Navigation
 
@@ -86,7 +86,7 @@ Consigne permanente de Corban (2/12/2026) : chaque nouvelle fonction, chaque PR,
 - F1 · Ce guide et le test garde-fou (en place).
 - F2 · Zones de toucher d'au moins 48 px (lot 4).
 - F3 · Dates et heures au format jj.mm.aa · hh:mm, par les fonctions communes (lot 4).
-- F4 · Appui long : sur une ligne de liste, renommer ; il ne supprime jamais seul (lot 2).
+- F4 · Appui long : sur une ligne de liste, renommer ; il ne supprime jamais seul (lot 2b).
 - F5 · Messages courts : le nom, puis ce qui s'est passé ; jamais sur les boutons du bas (lot 5).
 - F6 · Les mots du lexique ci-dessous (lot 4).
 - F7 · Tous les textes passent par la traduction (lot 5).
@@ -131,3 +131,4 @@ Consigne permanente de Corban (2/12/2026) : chaque nouvelle fonction, chaque PR,
 | Supprimer    | envoyer à la Poubelle, récupérable 30 jours                     |
 | Retirer      | enlever d'une croisière ou d'une liste, l'original reste        |
 | Masquer      | cacher, « Réafficher » le ramène                                |
+| Recommencer  | reprendre de zéro ce qu'on est en train de remplir              |

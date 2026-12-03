@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 
 import { Button } from '../../../components/shared/Button.tsx';
 import { ShareButton } from '../../../components/shared/ShareButton.tsx';
+import { HOLD_ASK } from '../../../components/shared/holdAsk.ts';
 import type { ShareFormat } from '../../../components/shared/shareFormat.ts';
 import { buzz } from '../../../lib/dom.ts';
 import { toast } from '../../../state/index.ts';
@@ -70,8 +71,9 @@ const SWIPE_START_PX = 10;
 
 /**
  * A band of data: swiped to the left, it opens its menu right under it,
- * the first button when given, 📤 Partager (💬 image or 🖨 PDF) and 🗑 Effacer, which deletes
- * on a long press only. The menu closes after 8 s or at a touch elsewhere.
+ * in the order of rule C2: the first button when given (👁), 🗑 Supprimer,
+ * which deletes on a long press only, and 📤 Partager last (💬 image or
+ * 🖨 PDF). The menu closes after 8 s or at a touch elsewhere.
  * @param props - Item, its actions and the band.
  * @returns The band and its menu.
  */
@@ -269,23 +271,15 @@ function SwipeMenu({
           <small>{viewAs.label}</small>
         </Button>
       ) : null}
-      {onShare ? (
-        <ShareButton
-          small
-          className="sw-share"
-          onShare={onShare}
-          onGpx={onGpx}
-        />
-      ) : null}
       <Button
         type="button"
         noUiEdit
         className={done ? 'btn danger sw-del lp-ok' : 'btn danger sw-del'}
         data-swdel="1"
-        aria-label={`Effacer « ${name.slice(0, 60)} » : appui long`}
+        aria-label={`Supprimer « ${name.slice(0, 60)} » : appui long`}
         onClick={(event) => {
           event.preventDefault();
-          if (!done) toast('Appui long sur 🗑 pour effacer');
+          if (!done) toast(HOLD_ASK);
         }}
         onPointerDown={() => {
           clearTimeout(hold.current);
@@ -301,8 +295,17 @@ function SwipeMenu({
         onContextMenu={(event) => event.preventDefault()}
       >
         {done ? '✓' : '🗑'}
-        <small>{done ? 'Effacé' : 'appui long'}</small>
+        <small>{done ? 'Supprimé' : 'appui long'}</small>
       </Button>
+      {/* Partager last, under Supprimer (C2) */}
+      {onShare ? (
+        <ShareButton
+          small
+          className="sw-share"
+          onShare={onShare}
+          onGpx={onGpx}
+        />
+      ) : null}
     </div>
   );
 }

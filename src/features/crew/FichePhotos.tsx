@@ -83,7 +83,7 @@ function PhotoFigure({ photo, record }: PhotoFigureProps) {
         onClick={buzz}
         onDelete={() => removeFichePhoto(record, photo.id)}
       >
-        ✕
+        🗑
       </HoldDeleteButton>
     </figure>
   );

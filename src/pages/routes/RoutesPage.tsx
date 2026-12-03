@@ -37,7 +37,7 @@ export function RoutesPage() {
         close={ROUTES_CLOSE}
         helps={[
           'Une route se trace sur la carte de NavIn : touchez la carte pour poser les points dans l’ordre, déplacez-les au doigt, le ＋ au milieu d’un segment le plie, un appui long sur un point le supprime. Chaque segment donne son cap et sa distance ; « ✓ Terminer » contourne la terre si c’est réglé dans Paramétrages › Routages.',
-          'Toucher une route : l’ouvrir sur la carte. Appui long : changer son nom. Glisser vers la gauche : 🗺 Sur la carte, 📤 Partager (texte ou GPX), 🗑 Effacer. Sur la carte, 🎯 Go to mène au prochain point.',
+          'Toucher une route : l’ouvrir sur la carte. Appui long : changer son nom. Glisser vers la gauche : 🗺 Sur la carte, 🗑 Supprimer (appui long), 📤 Partager (texte ou GPX). Sur la carte, 🎯 Go to mène au prochain point.',
         ]}
       >
         {tr('✏️ Routes')}
@@ -85,7 +85,7 @@ function slug(name: string): string {
 /**
  * One route, a band as a trace: a touch opens it on the map, a long press
  * changes its name in place; swiped, Go to its first point, Partager
- * (texte or GPX) and Effacer.
+ * (texte or GPX) and Supprimer.
  * @param props - The route.
  * @param props.route - The route.
  * @returns The band.

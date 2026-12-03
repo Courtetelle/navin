@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { ExitIcon } from '../../components/shared/ExitIcon.tsx';
+import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import { MenuSortButton } from '../../components/shared/MenuSortButton.tsx';
 import { PageLink } from '../../components/shared/PageLink.tsx';
 import { SettingsIcon } from '../../components/shared/SettingsIcon.tsx';
@@ -681,16 +682,15 @@ function WxChecksEditor({ lake }: { lake: boolean }) {
           >
             ▲
           </Button>
-          <Button
+          <HoldDeleteButton
             className="btn danger"
             aria-label={tr('Supprimer')}
-            onClick={() => {
-              buzz();
-              save(checks.filter((one) => one.id !== check.id));
-            }}
+            compact
+            onClick={buzz}
+            onDelete={() => save(checks.filter((one) => one.id !== check.id))}
           >
-            ✕
-          </Button>
+            🗑
+          </HoldDeleteButton>
         </div>
       ))}
       <div className="wx-edit-row">

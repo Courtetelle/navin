@@ -320,7 +320,7 @@ const turning = new WeakSet<LeafletMap>();
 function routingPopup(shown: ShownRouting): HTMLElement {
   const box = document.createElement('div');
   box.className = 'lp-menu';
-  box.innerHTML = `<b>⛵ ${escapeHtml(shown.name)}</b><div class="lp-btns"><button class="btn primary">🎯 Go to le long du routage</button><button class="btn">✕ Effacer le routage</button></div>`;
+  box.innerHTML = `<b>⛵ ${escapeHtml(shown.name)}</b><div class="lp-btns"><button class="btn primary">🎯 Go to le long du routage</button><button class="btn">Retirer le routage de la carte</button></div>`;
   const [gotoButton, eraseButton] = box.querySelectorAll('button');
   gotoButton?.addEventListener('click', gotoRouting);
   eraseButton?.addEventListener('click', clearRouting);
