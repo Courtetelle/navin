@@ -26,6 +26,7 @@ export * from './siteLinks.ts';
 export * from './skipperMenus.ts';
 export * from './templates.ts';
 export * from './toast.ts';
+export * from './deleteIntent.ts';
 export * from './traceParts.ts';
 export * from './traceVoyages.ts';
 export * from './tracking.ts';

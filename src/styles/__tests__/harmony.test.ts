@@ -16,6 +16,8 @@ const BACK_LABELS = 35;
 const EFFACER = 0;
 /** Double taps left, all for actions that destroy nothing (rule C7). */
 const ARMED = 8;
+/** Swiped menus with 👁 (rule C2: only when nothing else shows the line). */
+const SWIPE_EYES = 0;
 
 const SRC = fileURLToPath(new URL('../..', import.meta.url));
 const css = readFileSync(join(SRC, 'styles/style.css'), 'utf8');
@@ -45,6 +47,23 @@ const sources = sourceFiles(SRC).map((path) => readFileSync(path, 'utf8'));
 function countInSources(pattern: RegExp): number {
   let count = 0;
   for (const text of sources) count += [...text.matchAll(pattern)].length;
+  return count;
+}
+
+/**
+ * Swiped bands whose first button is the default 👁 Visualiser: an `onView`
+ * without its own `viewAs`.
+ * @returns How many.
+ */
+function swipeEyes(): number {
+  let count = 0;
+  for (const text of sources) {
+    for (const part of text.split('<SwipeRow').slice(1)) {
+      const end = part.search(/\n\s*>\n/);
+      const props = end === -1 ? part : part.slice(0, end);
+      if (props.includes('onView=') && !props.includes('viewAs=')) count += 1;
+    }
+  }
   return count;
 }
 
@@ -89,5 +108,13 @@ describe('harmonisation: what may only go down', () => {
 
   it('keeps the double tap for what destroys nothing (rule C7)', () => {
     expect(countInSources(/<ArmedButton\b/g)).toBeLessThanOrEqual(ARMED);
+  });
+
+  it('has 👁 in a swiped menu only where nothing else shows the line (rule C2)', () => {
+    expect(swipeEyes()).toBeLessThanOrEqual(SWIPE_EYES);
+  });
+
+  it('brings back what is hidden with « Réafficher » only (rule D9)', () => {
+    expect(countInSources(/\bRétablir\b/g)).toBe(0);
   });
 });

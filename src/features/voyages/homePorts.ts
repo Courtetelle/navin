@@ -10,6 +10,7 @@ import { signal } from '@preact/signals-react';
 import { uid } from '../../lib/format.ts';
 import { patchVoyage } from '../../state/index.ts';
 import { store } from '../../storage/store.ts';
+import { throwAway } from '../trash/trash.ts';
 
 /** One home port of the list. */
 export interface HomePort {
@@ -139,10 +140,28 @@ export function patchHomePort(
  */
 export function removeHomePort(id: string): void {
   const now = homePorts.peek();
+  const port = now.list.find((item) => item.id === id);
+  if (port) throwAway('ports', id, port.name, port);
   save({
     list: now.list.filter((port) => port.id !== id),
     gone: [...new Set([...now.gone, id])],
   });
+}
+
+/**
+ * A port back from the Poubelle (rule D1).
+ * @param port - The port.
+ * @returns Always true.
+ */
+export function restoreHomePort(port: HomePort): true {
+  const now = homePorts.peek();
+  save({
+    list: now.list.some((item) => item.id === port.id)
+      ? now.list
+      : [...now.list, port],
+    gone: now.gone.filter((item) => item !== port.id),
+  });
+  return true;
 }
 
 /**

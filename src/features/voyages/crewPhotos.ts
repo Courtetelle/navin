@@ -1,6 +1,7 @@
 import { uid } from '../../lib/format.ts';
 import { toast, updateCrewSets } from '../../state/index.ts';
 import { delPhoto, putPhoto, shrinkPhoto } from '../../storage/photos.ts';
+import { throwAway } from '../trash/trash.ts';
 
 /** Where a crew keeps a photo: its medallion or its group photo. */
 type CrewPhotoKey = 'medal' | 'photo';
@@ -63,6 +64,19 @@ export function removeCrewPicture(
 ): void {
   const photo = photoOf(sets, setId, key);
   if (!photo) return;
+  const set = sets.find((item) => item.id === setId);
+  throwAway(
+    'photos',
+    photo,
+    key === 'photo' ? 'Photo de groupe' : 'Médaillon d’équipage',
+    {
+      owner: 'crewSet',
+      ownerId: setId,
+      item: photo,
+      key,
+      cap: set?.photoCap,
+    },
+  );
   void delPhoto(photo);
   updateCrewSets((list) => {
     const set = list.find((item) => item.id === setId);
@@ -74,5 +88,5 @@ export function removeCrewPicture(
       delete set.medal;
     }
   });
-  toast(key === 'photo' ? 'Photo de groupe retirée' : 'Médaillon retiré');
+  toast(key === 'photo' ? 'Photo de groupe supprimée' : 'Médaillon supprimé');
 }

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { buzz } from '../../lib/dom.ts';
 import { holdScrollAnchoring } from '../../shell/scrollAnchor.ts';
-import { toast } from '../../state/index.ts';
+import { noteDeleteIntent, toast } from '../../state/index.ts';
 
 import type { ButtonProps } from './Button.tsx';
 import { Button } from './Button.tsx';
@@ -112,6 +112,7 @@ export function HoldDeleteButton({
           setPhase('done');
           setTimeout(() => {
             holdScrollAnchoring();
+            noteDeleteIntent();
             action.current();
           }, 300);
         }, 650);

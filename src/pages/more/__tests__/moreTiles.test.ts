@@ -42,6 +42,7 @@ test('without a cruise, the menu lists the records of the phone', () => {
     'nmea',
     'lists',
     'sites',
+    'trash',
   ]);
   expect(tiles[6]?.sub).toBe('5 bateaux, données et check-lists du lac');
   expect(tiles[9]?.sub).toBe('3 groupes de navigants, avec les rôles');
@@ -74,6 +75,7 @@ test('a lake outing shows its day, its rules and the lake totals', () => {
     'cartes',
     'nmea',
     'sites',
+    'trash',
     'export',
   ]);
   expect(tiles[0]?.sub).toBe('fiche de la sortie');

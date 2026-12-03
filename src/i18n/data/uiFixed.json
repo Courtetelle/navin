@@ -39,5 +39,52 @@
     "Sign on the screen with your finger",
     "Firma sullo schermo con il dito",
     "Firma en la pantalla con el dedo"
+  ],
+  "🗑 Supprimer": ["🗑 Delete", "🗑 Elimina", "🗑 Eliminar"],
+  "🗑 Supprimer la fiche": [
+    "🗑 Delete the sheet",
+    "🗑 Elimina la scheda",
+    "🗑 Eliminar la ficha"
+  ],
+  "🗑 Supprimer ce bateau": [
+    "🗑 Delete this boat",
+    "🗑 Elimina questa barca",
+    "🗑 Eliminar este barco"
+  ],
+  "🗑 Poubelle": ["🗑 Trash", "🗑 Cestino", "🗑 Papelera"],
+  "↩ Récupérer": ["↩ Restore", "↩ Ripristina", "↩ Recuperar"],
+  "↩ Tout récupérer": [
+    "↩ Restore all",
+    "↩ Ripristina tutto",
+    "↩ Recuperar todo"
+  ],
+  "🗑 Supprimer définitivement": [
+    "🗑 Delete for good",
+    "🗑 Elimina definitivamente",
+    "🗑 Eliminar definitivamente"
+  ],
+  "supprimé le": ["deleted on", "eliminato il", "eliminado el"],
+  "encore": ["still", "ancora", "aún"],
+  "jours": ["days", "giorni", "días"],
+  "jour": ["day", "giorno", "día"],
+  "La Poubelle est vide.": [
+    "The Trash is empty.",
+    "Il Cestino è vuoto.",
+    "La Papelera está vacía."
+  ],
+  "↺ Texte et adresse d’origine": [
+    "↺ Original text and address",
+    "↺ Testo e indirizzo originali",
+    "↺ Texto y dirección originales"
+  ],
+  "🗑 Supprimer le médaillon": [
+    "🗑 Delete the medallion",
+    "🗑 Elimina il medaglione",
+    "🗑 Eliminar el medallón"
+  ],
+  "🗑 Supprimer l’équipage": [
+    "🗑 Delete the crew",
+    "🗑 Elimina l’equipaggio",
+    "🗑 Eliminar la tripulación"
   ]
 }

@@ -201,7 +201,7 @@ export function Fiche({ id }: FicheProps) {
               onClick={buzz}
               onDelete={() => deleteFiche(record.latestId())}
             >
-              {tr('Supprimer la fiche')}
+              {tr('🗑 Supprimer la fiche')}
             </HoldDeleteButton>
           </ButtonRow>
         )}

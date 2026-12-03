@@ -5,7 +5,11 @@ import { HelpText } from '../../components/shared/HelpText.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { SiteLink } from '../../components/shared/SiteLink.tsx';
 import type { StoredDocument } from '../../features/onwater/docStore.ts';
-import { getDoc, putDoc } from '../../features/onwater/docStore.ts';
+import {
+  docsVersion,
+  getDoc,
+  putDoc,
+} from '../../features/onwater/docStore.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { PageBack } from '../../shell/navbar/PageBack.tsx';
 import { go } from '../../shell/router.ts';
@@ -49,6 +53,8 @@ export function DocsBody() {
     setRecords((known) => ({ ...known, [id]: record }));
   };
   const refresh = () => readRecords(keepRecord);
+  // Read again when a document goes to the Poubelle or comes back.
+  const version = docsVersion.value;
   useEffect(() => {
     let current = true;
     void readRecords((id, record) => {
@@ -57,7 +63,7 @@ export function DocsBody() {
     return () => {
       current = false;
     };
-  }, []);
+  }, [version]);
   const chooseFile = (id: string) => {
     target.current = id;
     fileInput.current?.click();

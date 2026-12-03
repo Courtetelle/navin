@@ -1,14 +1,16 @@
+import { signal } from '@preact/signals-react';
 import { produce } from 'immer';
 
 import { uid } from '../../lib/format.ts';
 import type { FieldData } from '../../model/field.ts';
-import { state, toast } from '../../state/index.ts';
+import { state, toast, updateMembers } from '../../state/index.ts';
 import {
   delPhoto,
   getPhoto,
   putPhoto,
   shrinkPhoto,
 } from '../../storage/photos.ts';
+import { throwAway } from '../trash/trash.ts';
 
 import type { FaceFraming, MemberPhoto } from './avatar.ts';
 import { faceAuto } from './avatar.ts';
@@ -31,12 +33,53 @@ export function addFichePhotos(record: FicheRecord): void {
   input.click();
 }
 
+/** A photo of a card back from the Poubelle, for the card being edited. */
+export const fichePhotoBack = signal<{
+  memberId: string;
+  photo: MemberPhoto;
+} | null>(null);
+
+/**
+ * A photo of a card back from the Poubelle (rule D1): on the card, and on the
+ * screen of the card when it is open.
+ * @param memberId - The card.
+ * @param photo - The photo.
+ * @returns True, or why it cannot come back.
+ */
+export function restoreFichePhoto(
+  memberId: string,
+  photo: MemberPhoto,
+): true | string {
+  if (!state.data.members.peek().some((member) => member.id === memberId)) {
+    return 'Sa fiche n’est plus là : la récupérer d’abord';
+  }
+  updateMembers((members) => {
+    const card = members.find((member) => member.id === memberId);
+    if (!card) return;
+    const photos = (card.photos ?? []) as MemberPhoto[];
+    if (!photos.some((item) => item.id === photo.id)) {
+      card.photos = [...photos, photo];
+    }
+  });
+  fichePhotoBack.value = { memberId, photo };
+  return true;
+}
+
 /**
  * Remove a photo from the card and from the phone (lake.js:2293).
  * @param record - The card.
  * @param id - Photo id.
  */
 export function removeFichePhoto(record: FicheRecord, id: string): void {
+  const memberId = record.latestId();
+  const photo = photosOf(record.latest()).find((item) => item.id === id);
+  if (memberId && photo) {
+    throwAway('photos', id, photo.cap || 'Photo de fiche', {
+      owner: 'member',
+      ownerId: memberId,
+      item: photo,
+    });
+  }
   const next: FieldData = { ...record.latest() };
   const photos = photosOf(next).filter((photo) => photo.id !== id);
   if (photos.length > 0) next.photos = photos;

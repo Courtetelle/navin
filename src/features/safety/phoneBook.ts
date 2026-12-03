@@ -2,6 +2,7 @@ import { PHONE_RE, PROCHES } from '../../lib/phone.ts';
 import type { Member } from '../../model/recordTypes.ts';
 import { memberName, state } from '../../state/index.ts';
 import { store } from '../../storage/store.ts';
+import { throwAway } from '../trash/trash.ts';
 
 import { contactItems } from './contacts.ts';
 
@@ -161,10 +162,24 @@ export function addPhone(
  * @param id - Its id.
  */
 export function deletePhone(id: string): void {
+  const phone = savedPhones().find((item) => item.id === id);
+  if (phone) throwAway('phones', id, phone.name || phone.number, phone);
   store.set(
     KEY,
     savedPhones().filter((phone) => phone.id !== id),
   );
+}
+
+/**
+ * A number back from the Poubelle (rule D1).
+ * @param phone - The number.
+ * @returns Always true.
+ */
+export function restorePhone(phone: SavedPhone): true {
+  if (!savedPhones().some((item) => item.id === phone.id)) {
+    store.set(KEY, [...savedPhones(), phone]);
+  }
+  return true;
 }
 
 const EMAIL_RE = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/gu;

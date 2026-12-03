@@ -217,7 +217,7 @@ export function VoyagePage() {
                   onClick={buzz}
                   onDelete={() => removeVoyagePhoto(voyage.id)}
                 >
-                  {tr('🗑 Retirer la photo')}
+                  {tr('🗑 Supprimer la photo')}
                 </HoldDeleteButton>
               ) : null}
             </ButtonRow>

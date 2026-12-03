@@ -1,6 +1,7 @@
 import { uid } from '../../lib/format.ts';
 import { patchVoyage, state, toast } from '../../state/index.ts';
 import { delPhoto, putPhoto, shrinkPhoto } from '../../storage/photos.ts';
+import { throwAway } from '../trash/trash.ts';
 
 async function store(id: string, file: File) {
   try {
@@ -43,9 +44,14 @@ export function removeVoyagePhoto(id: string): void {
     .peek()
     .list.find((item) => item.id === id)?.photo;
   if (!photo) return;
+  throwAway('photos', photo, 'Médaillon de croisière', {
+    owner: 'voyage',
+    ownerId: id,
+    item: photo,
+  });
   void delPhoto(photo);
   patchVoyage(id, (draft) => {
     delete draft.photo;
   });
-  toast('Photo retirée');
+  toast('Photo supprimée');
 }

@@ -1,6 +1,20 @@
 import { uid } from '../../lib/format.ts';
-import type { VoyagePlan, VoyageQuestion } from '../../model/voyages.ts';
-import { updateVoyages } from '../../state/index.ts';
+import type {
+  Voyage,
+  VoyagePlan,
+  VoyageQuestion,
+} from '../../model/voyages.ts';
+import { state, updateVoyages } from '../../state/index.ts';
+import { throwAway } from '../trash/trash.ts';
+
+/**
+ * The cruise or outing opened (where the notes are written).
+ * @returns It, if any.
+ */
+function openedVoyage(): Voyage | undefined {
+  const id = state.data.voyageOpen.peek();
+  return state.data.voyageStore.peek().list.find((item) => item.id === id);
+}
 
 /**
  * A new question of the cruise opened, dated now.
@@ -41,6 +55,14 @@ export function patchQuestion(
  * @param id - The question.
  */
 export function removeQuestion(id: string): void {
+  const voyage = openedVoyage();
+  const question = voyage?.questions?.find((item) => item.id === id);
+  if (voyage && question) {
+    throwAway('questions', id, question.question.slice(0, 60) || 'Question', {
+      voyageId: voyage.id,
+      item: question,
+    });
+  }
   updateVoyages((voyages) => {
     voyages.questions = (voyages.questions ?? []).filter(
       (item) => item.id !== id,
@@ -92,6 +114,14 @@ export function patchPlan(
  * @param id - The project.
  */
 export function removePlan(id: string): void {
+  const voyage = openedVoyage();
+  const plan = voyage?.plans?.find((item) => item.id === id);
+  if (voyage && plan) {
+    throwAway('plans', id, plan.name || 'Projet', {
+      voyageId: voyage.id,
+      item: plan,
+    });
+  }
   updateVoyages((voyages) => {
     voyages.plans = (voyages.plans ?? []).filter((item) => item.id !== id);
   });

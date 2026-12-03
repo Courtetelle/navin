@@ -198,7 +198,7 @@ export function CrewsEditor() {
             </div>
           )}
           <HelpText>Enregistrement automatique.</HelpText>
-          <ButtonRow className="row c2" style={{ marginTop: 12 }}>
+          <ButtonRow style={{ marginTop: 12 }}>
             <Button
               className="btn big"
               id="ceNewP"
@@ -216,17 +216,20 @@ export function CrewsEditor() {
             >
               {tr('＋ Nouvel·le équipier·ère')}
             </Button>
-            {base ? (
+          </ButtonRow>
+          {base ? (
+            // At the bottom, alone, full width (rule C6).
+            <ButtonRow>
               <HoldDeleteButton
                 className="btn big danger"
                 id="ceDel"
                 onClick={buzz}
                 onDelete={removeEditedCrewSet}
               >
-                {tr('🗑 Supprimer')}
+                {tr('🗑 Supprimer l’équipage')}
               </HoldDeleteButton>
-            ) : null}
-          </ButtonRow>
+            </ButtonRow>
+          ) : null}
         </>
       )}
     </>

@@ -7,7 +7,7 @@ import { ShareButton } from '../../../components/shared/ShareButton.tsx';
 import { HOLD_ASK } from '../../../components/shared/holdAsk.ts';
 import type { ShareFormat } from '../../../components/shared/shareFormat.ts';
 import { buzz } from '../../../lib/dom.ts';
-import { toast } from '../../../state/index.ts';
+import { noteDeleteIntent, toast } from '../../../state/index.ts';
 
 import { closeSwipeRow, openRowToken, openSwipeRow } from './swipeState.ts';
 
@@ -203,6 +203,7 @@ export function SwipeRow({
               return;
             }
             closeSwipeRow();
+            noteDeleteIntent();
             if (onDelete(id) !== false && !silent) toast('Supprimé');
           }}
         />

@@ -8,6 +8,7 @@ import {
   updateCruise,
 } from '../../state/index.ts';
 import { delPhoto, putPhoto, shrinkPhoto } from '../../storage/photos.ts';
+import { throwAway } from '../trash/trash.ts';
 
 import { lakeFix } from './lakeFix.ts';
 
@@ -75,6 +76,15 @@ export function takePhoto(
  * @param id - Photo id.
  */
 export function removePhoto(id: string): void {
+  const cruise = state.data.cruise.peek();
+  const photo = cruise?.photos?.find((item) => item.id === id);
+  if (cruise && photo) {
+    throwAway('photos', id, 'Photo de navigation', {
+      owner: 'cruise',
+      ownerId: cruise.id,
+      item: photo,
+    });
+  }
   updateCruise((cruise) => {
     cruise.photos = (cruise.photos ?? []).filter((photo) => photo.id !== id);
   });
