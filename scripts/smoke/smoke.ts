@@ -2474,14 +2474,15 @@ async function routeAround(page: Page, theme: string): Promise<void> {
   await reloadOnMap(page, { waitUntil: 'load' });
   await page.locator('.map-locate-btn').waitFor({ state: 'attached' });
   await page.waitForTimeout(800);
-  // Routes has its own button, between data and the settings.
-  await showRow(page);
+  // Routes has its own button with the others; its list is reached from
+  // Routages météo, by the blue sign.
   check(
     theme,
     'Routes is not a tile of data',
     (await page.locator('[data-tile="routes"]').count()) === 0,
   );
-  await page.locator('#routesBtn').click();
+  await openRoutings(page);
+  await page.locator('#rtNavGo[data-to="routes"]').click();
   await page.waitForTimeout(500);
   await page.locator('#rtList .mark-head').first().click();
   await page.waitForTimeout(1500);
@@ -3236,7 +3237,9 @@ async function routeByHand(page: Page, theme: string): Promise<void> {
           .length,
     );
   const before = await kept();
-  await showRow(page);
+  // Routes unrolls Nouvelle route (in the row upright, rule H1).
+  await page.locator('#routesBtn').click();
+  await page.waitForTimeout(1100);
   await page.locator('#routeNewBtn').click();
   await page.waitForTimeout(400);
   check(

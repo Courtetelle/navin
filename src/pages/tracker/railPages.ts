@@ -94,18 +94,27 @@ export function railPacket(): number {
   return tablet ? Math.min(fit, railKeys().length) : fit;
 }
 
+/** Upright, the menus come after SOS: the two packets of T stay as they were. */
+const MENUS_LAST = new Set<RailKey>(['routes', 'data', 'gear']);
+
 /**
  * The buttons that turn, in their order: all of them (rule H1), but SOS
  * sideways (its own place at the foot) and the phone away from X (NavIn
- * unrolls it).
+ * unrolls it). Upright, Routes, data and Paramétrages make a third packet,
+ * so that SOS stays one swipe away, at the end of the second.
  * @returns Their keys.
  */
 export function railKeys(): RailKey[] {
   const tablet = matches(TABLET_SIDEWAYS_QUERY);
   const sideways = tablet || matches(PHONE_SIDEWAYS_QUERY);
-  return RAIL_ORDER.filter(
+  const keys = RAIL_ORDER.filter(
     (key) => !(sideways && key === 'sos') && !(!tablet && key === 'phone'),
   );
+  if (!matches(PORTRAIT_QUERY)) return keys;
+  return [
+    ...keys.filter((key) => !MENUS_LAST.has(key)),
+    ...keys.filter((key) => MENUS_LAST.has(key)),
+  ];
 }
 
 /**
