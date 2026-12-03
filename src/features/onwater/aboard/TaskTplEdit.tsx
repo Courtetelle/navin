@@ -89,10 +89,18 @@ function EditContent({
       {tr(task.name)}
     </option>
   ));
+  // Without a cruise it goes back to data: the back says so (E2).
+  const aboard = state.data.cruise.value !== null;
+  const backLabel = aboard ? '◀ À bord' : '◀ data';
   return (
     <>
-      <PageBack label="◀ À bord" id="ttBack" onClick={exit}>
-        {tr('◀ À bord')}
+      <PageBack
+        label={backLabel}
+        id="ttBack"
+        data-go={aboard ? undefined : 'more'}
+        onClick={exit}
+      >
+        {tr(backLabel)}
       </PageBack>
       <PageTitle
         helps={['Sert à toutes les croisières. Enregistrement automatique.']}
