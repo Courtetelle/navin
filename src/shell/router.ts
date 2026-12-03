@@ -108,6 +108,18 @@ export function goBackInHistory(): void {
 }
 
 /**
+ * Several steps back at once (the way under the title line, rule E8): to a
+ * screen of the history, which keeps the screens before it.
+ * @param index - Its place in {@link historySnapshot}.
+ */
+export function goBackTo(index: number): void {
+  if (!Number.isInteger(index) || index < 0 || index >= history.length) return;
+  history.length = index + 1;
+  historyArgs.length = index + 1;
+  goBackInHistory();
+}
+
+/**
  * The screen the nav bar back button goes to without a page back button.
  * @returns Its view name.
  */
@@ -162,6 +174,47 @@ export function refreshVoyageName(): void {
  */
 export function historySnapshot(): string[] {
   return [...history];
+}
+
+/** Where the skipper is: the screen, its part and the way there (rule E3). */
+export interface NavPath {
+  view: string;
+  arg: unknown;
+  history: string[];
+  args: unknown[];
+}
+
+/**
+ * The screen shown and the screens before it, to be found again after a
+ * reload.
+ * @returns A copy.
+ */
+export function navPath(): NavPath {
+  return {
+    view: state.view.currentView.peek(),
+    arg: state.view.viewArg.peek(),
+    history: [...history],
+    args: [...historyArgs],
+  };
+}
+
+/**
+ * Open a screen again with the way that led there (rule E3): the back
+ * button then steps back through it as before the reload.
+ * @param path - What {@link navPath} gave.
+ */
+export function reopenPath(path: NavPath): void {
+  go(path.view, path.arg);
+  if (ROOTS.includes(path.view)) return;
+  const kept = path.history
+    .map((view, index) => ({ view, arg: path.args[index] ?? null }))
+    .filter((step) => isView(step.view));
+  history.length = 0;
+  historyArgs.length = 0;
+  for (const step of kept) {
+    history.push(step.view);
+    historyArgs.push(step.arg);
+  }
 }
 
 /** The screens gone through, each with where its list was scrolled. */

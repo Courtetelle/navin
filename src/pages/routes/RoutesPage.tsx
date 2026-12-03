@@ -18,7 +18,6 @@ import { routeToGpx } from '../../model/routes.ts';
 import { deliver, removeRoute, renameRoute, state } from '../../state/index.ts';
 
 import { RoutesNav } from './RoutesNav.tsx';
-import { ROUTES_CLOSE } from './routesClose.ts';
 
 /**
  * Screen `routes` (Routes): the routes drawn on the map, a new one, and
@@ -34,7 +33,6 @@ export function RoutesPage() {
   return (
     <>
       <PageTitle
-        close={ROUTES_CLOSE}
         helps={[
           'Une route se trace sur la carte de NavIn : touchez la carte pour poser les points dans l’ordre, déplacez-les au doigt, le ＋ au milieu d’un segment le plie, un appui long sur un point le supprime. Chaque segment donne son cap et sa distance ; « ✓ Terminer » contourne la terre si c’est réglé dans Paramétrages › Routages.',
           'Toucher une route : l’ouvrir sur la carte. Appui long : changer son nom. Glisser vers la gauche : 🗺 Sur la carte, 🗑 Supprimer (appui long), 📤 Partager (texte ou GPX). Sur la carte, 🎯 Go to mène au prochain point.',

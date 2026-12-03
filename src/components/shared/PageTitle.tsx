@@ -45,12 +45,6 @@ interface PageTitleProps {
    * @default undefined
    */
   sort?: SortedMenu;
-  /**
-   * A ✕ at the right of the title line that leaves the menu and its
-   * function (Routes, Routages météo).
-   * @default undefined
-   */
-  close?: { label: string; id: string; onClose: () => void };
 }
 
 /**
@@ -67,7 +61,6 @@ export function PageTitle({
   helps = [],
   atTop = true,
   sort,
-  close,
 }: PageTitleProps) {
   useSignals();
   const tr = useTr();
@@ -89,28 +82,11 @@ export function PageTitle({
       {sort ? <MenuSortButton menu={sort} /> : null}
     </h1>
   );
-  const head = close ? (
-    <div className="title-line">
-      {title}
-      <button
-        type="button"
-        className="btn title-close"
-        id={close.id}
-        aria-label={tr(close.label)}
-        title={tr(close.label)}
-        onClick={close.onClose}
-      >
-        ✕
-      </button>
-    </div>
-  ) : (
-    title
-  );
   // The fixed title line of the nav bar holds it, when it is there.
   const slot = atTop ? navTitleSlot.value : null;
   return (
     <>
-      {slot ? createPortal(head, slot) : head}
+      {slot ? createPortal(title, slot) : title}
       {paragraphs.map((paragraph) => (
         <Fragment key={paragraph.key}>
           <p className={paragraphClass(paragraph, lead)}>

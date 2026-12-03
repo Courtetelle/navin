@@ -12,16 +12,13 @@ import { useRails } from '../../lib/useWide.ts';
 import { VIEW_LABELS } from '../../model/views.ts';
 import { state } from '../../state/index.ts';
 import { hasBodyClass, setBodyClass } from '../bodyClass.ts';
-import {
-  backDestination,
-  goBackInHistory,
-  navigation,
-  previousView,
-} from '../router.ts';
+import { backDestination, navigation, previousView } from '../router.ts';
 import { MagnifierButton } from '../search/SearchButton.tsx';
 
+import { PathLine } from './PathLine.tsx';
 import { PrepLine } from './PrepLine.tsx';
 import {
+  backInHistory,
   navBack,
   navExit,
   navExitLabel,
@@ -29,6 +26,8 @@ import {
   navNext,
   navOk,
   navPillClick,
+  pathSteps,
+  stepBack,
 } from './navActions.ts';
 import {
   backName,
@@ -40,6 +39,7 @@ import {
   navSteps,
   pageBackTarget,
   prepLineContent,
+  screenName,
   validateTargets,
 } from './navBarState.ts';
 import { useExitHold } from './useExitHold.ts';
@@ -138,7 +138,12 @@ export function NavTop() {
   const pageStep = pageBackTarget() !== null && pageGo !== 'tracker';
   // The blue sign of coming back and the name of the screen it goes back to
   // (rule H5, Corban 3/12): no ◀, no « Retour » nor « Revenir ».
-  const name = backName(nav.backLabel, pageGo, navigation.peek().from);
+  // One step back (E1): the screen it was opened from, named as such.
+  const throughHistory = plain && backInHistory();
+  const name =
+    throughHistory && before !== null && before !== pageGo
+      ? screenName(before)
+      : backName(nav.backLabel, pageGo, navigation.peek().from);
   const historyStep = before !== null && before !== 'tracker';
   const backHidden = plain && !pageStep && !historyStep;
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
@@ -166,7 +171,13 @@ export function NavTop() {
   });
   useNavHeight(reference, shown);
 
-  const classes = [nav.hasSteps && 'has-steps', okShown && 'has-ok']
+  // The way there, from two steps deep (E8).
+  const pathShown = plain && pathSteps().length >= 2;
+  const classes = [
+    nav.hasSteps && 'has-steps',
+    okShown && 'has-ok',
+    pathShown && 'has-path',
+  ]
     .filter(Boolean)
     .join(' ');
   const lineContent = prepLineContent.value;
@@ -193,8 +204,8 @@ export function NavTop() {
           navBack();
         }}
         onClick={() => {
-          // The page's own step back, else the menu it was opened from.
-          if (plain && !pageStep) goBackInHistory();
+          // One step back, to the screen it was opened from (E1).
+          if (plain) stepBack();
           else navBack();
         }}
       >
@@ -260,6 +271,7 @@ export function NavTop() {
       {lineContent === null ? null : (
         <PrepLine hidden={nav.lineHidden}>{lineContent}</PrepLine>
       )}
+      {pathShown ? <PathLine /> : null}
     </div>
   );
 }

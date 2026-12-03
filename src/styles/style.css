@@ -12212,6 +12212,42 @@ html body .dn-night > .dn-moon {
   html body.nav-plain #searchBtn {
     display: flex !important;
   }
+  /* The way there, under the title line, from two steps deep (rule E8,
+     Corban 3/12/2026): each step goes back to it; the line scrolls with the
+     finger when it is too long, never cut. */
+  html body.nav-plain #navtop.has-path {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  html body.nav-plain #navPath {
+    flex: 0 0 100%;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+  }
+  /* A step is touched on 48 px (F2), in the blue of the back sign */
+  html body.nav-plain #navPath .nav-path-step {
+    flex: 0 0 auto;
+    min-height: 48px;
+    padding: 0 10px;
+    border: 0;
+    background: none;
+    color: var(--primary, #0b3d91);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  :root[data-theme='night'] body.nav-plain #navPath .nav-path-step {
+    color: var(--fg);
+  }
+  html body.nav-plain #navPath .nav-path-sep {
+    flex: 0 0 auto;
+    color: #8a93a0;
+    font-size: 15px;
+  }
 }
 /* Upright: nothing of the page shows behind the bottom row either */
 @media (orientation: portrait) {
@@ -13849,10 +13885,12 @@ h1.menu-title {
 }
 @media (orientation: landscape) and (min-width: 560px),
   (orientation: portrait) {
+  /* With ✔ at the right, the back keeps its sign and its name (H5), the
+     name ending with « … » when the line is short */
   html body.nav-plain #navtop.has-ok #navBack {
-    flex: 0 0 auto;
-    width: var(--rb-h, 52px);
-    max-width: var(--rb-h, 52px);
+    flex: 0 1 auto;
+    width: auto;
+    max-width: 45%;
   }
   html body.nav-plain #navTitle:empty::before {
     content: attr(data-fallback);
@@ -16602,30 +16640,6 @@ button.trash-line {
   vertical-align: middle;
 }
 /* Paramétrages › Routages: the hours of the port, two by two (Corban 29/11). */
-/* Routes, Routages météo: the ✕ at the right of the title line */
-.title-line {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.title-line h1 {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-html body .btn.title-close,
-html body #navtop .btn.title-close {
-  flex: 0 0 auto;
-  width: 52px;
-  min-width: 52px;
-  height: 52px;
-  min-height: 52px;
-  padding: 0;
-  font-size: 26px;
-  font-weight: 800;
-  line-height: 1;
-}
 .btn.rt-nav-go {
   margin-bottom: 12px;
 }
