@@ -111,7 +111,7 @@ function PhotoShown({ photo, caption }: PhotoShownProps) {
           onClick={buzz}
           onDelete={removeCrewPhoto}
         >
-          {tr('🗑 Retirer la photo')}
+          {tr('🗑 Supprimer la photo')}
         </HoldDeleteButton>
       </ButtonRow>
     </>

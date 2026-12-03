@@ -135,7 +135,7 @@ export function VoyageCrewPage() {
               onClick={buzz}
               onDelete={() => removeCrewPicture(sets, chosen.id, 'medal')}
             >
-              {tr('🗑 Retirer le médaillon')}
+              {tr('🗑 Supprimer le médaillon')}
             </HoldDeleteButton>
           ) : null}
         </ButtonRow>

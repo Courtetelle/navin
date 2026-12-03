@@ -1,4 +1,4 @@
-import { fmtTime2, uid } from '../../lib/format.ts';
+import { fmtDateTime, fmtTime2, uid } from '../../lib/format.ts';
 import type { Entry } from '../../model/types.ts';
 import { go } from '../../shell/router.ts';
 import {
@@ -9,6 +9,7 @@ import {
   updateCruise,
   updateDraft,
 } from '../../state/index.ts';
+import { throwAway } from '../trash/trash.ts';
 
 /**
  * Set or clear a value of the hourly form (legacy `setVal`).
@@ -72,6 +73,14 @@ export function editEntry(entry: Entry): void {
  * @param id - Entry id.
  */
 export function deleteEntry(id: string): void {
+  const cruise = state.data.cruise.peek();
+  const entry = cruise?.entries.find((item) => item.id === id);
+  if (cruise && entry) {
+    throwAway('entries', id, fmtDateTime(new Date(entry.t)), {
+      cruiseId: cruise.id,
+      entry,
+    });
+  }
   updateCruise((cruise) => {
     cruise.entries = cruise.entries.filter((entry) => entry.id !== id);
     cruise.deleted = [...((cruise.deleted ?? []) as string[]), id];

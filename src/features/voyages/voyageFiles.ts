@@ -3,6 +3,7 @@ import type { VoyageDoc } from '../../model/voyages.ts';
 import { docCategoryOf } from '../../model/voyages.ts';
 import { deliver, state, toast, updateVoyages } from '../../state/index.ts';
 import { delPhoto, getPhoto, putPhoto } from '../../storage/photos.ts';
+import { throwAway } from '../trash/trash.ts';
 
 import { fileStem } from './voyageShare.ts';
 
@@ -210,6 +211,18 @@ export async function shareVoyageDocs(
  * @param id - Document id.
  */
 export function removeVoyageDoc(id: string): void {
+  const voyageId = state.data.voyageOpen.peek();
+  const doc = state.data.voyageStore
+    .peek()
+    .list.find((item) => item.id === voyageId)
+    ?.docs.find((item) => item.id === id);
+  if (voyageId && doc) {
+    throwAway('docs', id, doc.title || doc.name, {
+      owner: 'voyage',
+      ownerId: voyageId,
+      item: doc,
+    });
+  }
   updateVoyages((voyages) => {
     voyages.docs = voyages.docs.filter((doc) => doc.id !== id);
     voyages.docsGone = [

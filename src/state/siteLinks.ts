@@ -67,7 +67,7 @@ export function sitesShown(): Array<
 }
 
 /**
- * Take a site away: its button no longer shows (« Rétablir » brings it back).
+ * Hide a site: its button no longer shows (« ↺ Réafficher » brings it back).
  * @param id - Its key.
  */
 export function hideSiteLink(id: string): void {

@@ -8,7 +8,7 @@ Une seule façon de faire chaque chose, avec le même aspect et les mêmes mots 
 
 Consigne permanente de Corban (2/12/2026) : chaque nouvelle fonction, chaque PR, passe ce contrôle avant d'être proposée, pour garder la cohérence d'ensemble et une appli simple à utiliser.
 
-1. Relire ce guide et vérifier les écrans touchés : textes (A), boutons et menus (B), suppression (C), Poubelle (D), navigation (E), appui long et petits logos (G), mots du lexique.
+1. Relire ce guide et vérifier les écrans touchés : concision (rien en double), textes (A), boutons et menus (B), suppression (C), Poubelle (D), navigation (E), appui long et petits logos (G), mots du lexique.
 2. Si la fonction a besoin d'une façon de faire que ce guide ne couvre pas, ajouter la règle ici, dans la même PR, et la signaler à Corban.
 3. Aucune exception à une règle sans l'accord de Corban, demandé avant la PR : il veut les réduire au strict minimum (consigne du 2/12/2026, 23 h). Une exception acceptée est écrite dans la règle, avec sa date.
 4. Lancer `npx vitest run src/styles` : aucun compte du garde-fou ne doit augmenter ; s'il baisse, baisser son plafond.
@@ -22,6 +22,14 @@ Consigne permanente de Corban (2/12/2026) : chaque nouvelle fonction, chaque PR,
 - Au retour d'une tuile, la liste revient à la même position.
 - Passage d'un menu à l'autre par la grande flèche bleue (`ExitIcon`) ; fermeture d'un mode par le ✕ de la barre du titre.
 - Jour et nuit au choix manuel ; la nuit reste entièrement rouge.
+
+## Concision : rien en double
+
+Règle d'architecture de Corban (3/12/2026, 17 h 30) : une appli simple n'offre qu'un moyen pour chaque chose.
+
+- Un bouton, un geste, un menu ou un écran n'est ajouté que si rien d'autre ne fait déjà la même chose au même endroit.
+- 👁 (Visualiser) n'apparaît dans le menu d'une ligne glissée que si rien d'autre ne montre son contenu. Une ligne qu'un toucher ouvre déjà (marques, traces, croisières), ou qui a déjà son bouton 🗺 ou « Ouvrir », n'a pas de 👁. Le garde-fou compte ces 👁 (plafond 0).
+- Le premier bouton du menu glissé reste quand il fait autre chose que montrer : 🎯 Go to, 🗺 Sur la carte, ✏️ Modifier, ⭐ Dans la croisière en cours.
 
 ## A. Textes
 
@@ -50,25 +58,25 @@ Consigne permanente de Corban (2/12/2026) : chaque nouvelle fonction, chaque PR,
 ## C. Supprimer
 
 - C1 · Une seule façon : bouton 🗑 rouge, puis appui long pour confirmer (`HoldDeleteButton`), même texte, mêmes délais : le premier toucher le rend orange (« appui long pour confirmer · sinon rien dans 5 s »), 650 ms d'appui long font « ✓ Supprimé ». Petit bouton dans une ligne : 🗑 seul (`compact`), il devient orange et le message dit le reste. Le même geste sert à tout ce qui détruit ce qui est enregistré sans aller à la Poubelle : « ↺ Version d'origine », « ↺ Repartir de zéro », « ↺ Refaire la signature », « ↺ Annuler les échanges », qui finissent par « ✓ Fait » (en place, 3/12).
-- C2 · Dans une liste, glisser vers la gauche ouvre le menu de la ligne, dans l'ordre 👁, 🗑, 📤 (Partager en dernier) ; son 🗑 suit C1 : un toucher donne le message, l'appui long supprime (en place, 3/12).
+- C2 · Dans une liste, glisser vers la gauche ouvre le menu de la ligne, dans l'ordre : le bouton qui fait autre chose que le toucher (🎯, 🗺, ✏️…), 🗑, 📤 (Partager en dernier) ; son 🗑 suit C1 : un toucher donne le message, l'appui long supprime. 👁 seulement si rien d'autre ne montre la ligne (Concision, Corban 3/12, 17 h 30 : retiré des zones de cartes, des cartes hors ligne et des croisières) (en place, 3/12).
 - C3 · Aucune suppression sans confirmation (en place, 3/12 : les ✕ des voiles et des points Météo passent par C1).
 - C4 · Supprimer = va à la Poubelle ; Retirer = enlève d'une croisière ou d'une liste, l'original reste ; Masquer = cache, « Réafficher » le ramène ; Supprimer définitivement = seulement dans la Poubelle ; ↺ Recommencer = reprendre de zéro ce qu'on est en train de remplir (une saisie, une check-list, une signature qu'on trace). Plus de « Effacer » ni de « Vider » (en place, 3/12 ; le garde-fou les compte à zéro).
-- C5 · Après une suppression : « « Nom » est dans la Poubelle », avec Annuler pendant 8 s (lot 2b).
-- C6 · Le bouton Supprimer d'une fiche en bas, pleine largeur, juste au-dessus de Partager (lot 2b).
+- C5 · Après une suppression faite au doigt : la bulle « « Nom » est dans la Poubelle », avec « Annuler » et « 🗑 Poubelle » pendant 8 s ; plusieurs à la fois : « 12 éléments sont dans la Poubelle ». Ce qu'un autre appareil supprime n'a pas de bulle (en place, 3/12).
+- C6 · Le bouton « 🗑 Supprimer … » d'une fiche en bas, seul sur sa ligne, pleine largeur, juste au-dessus de Partager (en place, 3/12 : fiche, bateau, croisière, port, équipage, entrée du journal).
 - C7 · Le double toucher (`ArmedButton`, « Toucher encore : … ») reste pour les actions qui ne détruisent rien : amarré, arrivée, recommencer une check-list ou une nouvelle entrée, vidange notée, personne récupérée (MOB). Le garde-fou en compte 8 au plus.
 - C8 · Supprimer plusieurs éléments : même geste, avec le nombre dans le texte (« 🗑 Supprimer 12 alertes », « 🗑 Tout supprimer (5) ») (en place, 3/12).
 
 ## D. Poubelle
 
-- D1 · Tout ce qui se supprime va à la Poubelle 30 jours et se synchronise entre T, P et X. Seule exception : les cartes hors ligne téléchargées, supprimées directement après la confirmation C1 (lot 2b).
-- D2 · Photos et documents dans la Poubelle, avec leur vignette (lot 2b).
-- D3 · Aucune écriture de plus par élément au relais (quota de 1 000 par jour) (lot 2b).
-- D4 · Récupérer ramène aussi ce qui allait avec (lot 2b).
-- D5 · Chaque ligne : type, nom, origine, date et heure, jours restants ; les plus récents en haut (lot 2b).
-- D6 · Toucher une ligne propose « Récupérer » ; « Supprimer définitivement » suit C1 (lot 2b).
-- D7 · La Poubelle s'ouvre aussi depuis Données et depuis le message Annuler (lot 2b).
-- D8 · Filtre par type au-delà de 20 lignes (lot 2b).
-- D9 · « Rétablir » et « Réafficher » : même bouton, même place, même texte (lot 2b).
+- D1 · Tout ce qui se supprime va à la Poubelle 30 jours : navigations, croisières, bateaux, fiches, équipages, marques, routes, routages, journaux SOS, alertes, ports, check-lists, contacts du répertoire, entrées du journal, projets, questions, documents, photos, documents obligatoires à bord. Ce qui se synchronise entre T, P et X y arrive aussi des autres appareils. Exceptions accordées par Corban : les cartes hors ligne téléchargées, supprimées directement après la confirmation C1 ; les lignes retirées en modifiant une fiche (ligne de check-list, étape MOB, voile, point Météo…), protégées par C1 mais hors Poubelle (3/12, 17 h 28) (en place, 3/12).
+- D2 · Photos et documents dans la Poubelle, avec leur vignette (en place, 3/12).
+- D3 · Aucune écriture de plus par élément au relais (quota de 1 000 par jour) : la Poubelle reste sur l'appareil, seule la récupération passe par la synchronisation habituelle (en place, 3/12).
+- D4 · Récupérer ramène aussi ce qui allait avec : ses photos, ses documents, sa place dans la croisière ou la navigation ; si sa fiche, son bateau ou sa croisière n'est plus là, le message demande de la récupérer d'abord (en place, 3/12).
+- D5 · Chaque ligne : type, nom, origine, date et heure, jours restants ; les plus récents en haut (en place, 3/12).
+- D6 · Toucher une ligne propose « ↩ Récupérer » ; son 🗑 (ligne glissée, C2) la supprime définitivement, avec l'appui long de C1 ; en bas, « ↩ Tout récupérer » et « 🗑 Supprimer définitivement », avec le nombre (C8) (en place, 3/12).
+- D7 · La Poubelle (Paramétrages › 🗑 Poubelle) s'ouvre aussi depuis la tuile « 🗑 Poubelle » de Données et depuis le bouton « 🗑 Poubelle » de la bulle C5 (en place, 3/12).
+- D8 · Filtre par type au-delà de 20 lignes, avec le nombre de chaque type (en place, 3/12).
+- D9 · Ce qui est masqué revient par un seul bouton, « ↺ Réafficher … », en bas de sa liste (alertes fixes, sites internet) ; plus de « Rétablir » (en place, 3/12 ; le garde-fou le compte à zéro).
 
 ## E. Navigation
 
@@ -86,7 +94,7 @@ Consigne permanente de Corban (2/12/2026) : chaque nouvelle fonction, chaque PR,
 - F1 · Ce guide et le test garde-fou (en place).
 - F2 · Zones de toucher d'au moins 48 px (lot 4).
 - F3 · Dates et heures au format jj.mm.aa · hh:mm, par les fonctions communes (lot 4).
-- F4 · Appui long : sur une ligne de liste, renommer ; il ne supprime jamais seul (lot 2b).
+- F4 · Appui long : sur une ligne de liste, renommer (traces, marques, routes, routages) ; il ne supprime jamais seul (en place, 3/12).
 - F5 · Messages courts : le nom, puis ce qui s'est passé ; jamais sur les boutons du bas (lot 5).
 - F6 · Les mots du lexique ci-dessous (lot 4).
 - F7 · Tous les textes passent par la traduction (lot 5).
@@ -132,3 +140,5 @@ Consigne permanente de Corban (2/12/2026) : chaque nouvelle fonction, chaque PR,
 | Retirer      | enlever d'une croisière ou d'une liste, l'original reste        |
 | Masquer      | cacher, « Réafficher » le ramène                                |
 | Recommencer  | reprendre de zéro ce qu'on est en train de remplir              |
+| Récupérer    | ramener de la Poubelle à sa liste                               |
+| Réafficher   | faire revenir ce qui a été masqué                               |

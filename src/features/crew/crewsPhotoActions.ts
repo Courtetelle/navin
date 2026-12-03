@@ -1,6 +1,7 @@
 import { uid } from '../../lib/format.ts';
 import { state, toast, updateCrewSets } from '../../state/index.ts';
 import { delPhoto, putPhoto, shrinkPhoto } from '../../storage/photos.ts';
+import { throwAway } from '../trash/trash.ts';
 
 import { crewSetById } from './crewsEdit.ts';
 import { showCrews, showCrewsEdit } from './screen.ts';
@@ -26,7 +27,14 @@ export function pickCrewPhoto(): void {
 export function removeCrewPhoto(): void {
   const id = state.view.crewsEdit.value?.id ?? null;
   const photo = crewSetById(id)?.photo as string | undefined;
-  if (!photo) return;
+  if (!photo || !id) return;
+  throwAway('photos', photo, 'Photo de groupe', {
+    owner: 'crewSet',
+    ownerId: id,
+    item: photo,
+    key: 'photo',
+    cap: crewSetById(id)?.photoCap,
+  });
   void delPhoto(photo);
   updateCrewSets((sets) => {
     const set = sets.find((item) => item.id === id);
@@ -34,7 +42,7 @@ export function removeCrewPhoto(): void {
     delete set.photo;
     delete set.photoCap;
   });
-  toast('Photo retirée');
+  toast('Photo supprimée');
   showCrewsEdit();
 }
 

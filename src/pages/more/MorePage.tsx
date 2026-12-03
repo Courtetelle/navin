@@ -4,6 +4,7 @@ import { Button } from '../../components/shared/Button.tsx';
 import { MenuSortButton } from '../../components/shared/MenuSortButton.tsx';
 import { TitleInNav } from '../../components/shared/TitleInNav.tsx';
 import { bumpTile, inMenuOrder } from '../../features/data/dataOrder.ts';
+import { openTrash } from '../../features/trash/trash.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
 import { go } from '../../shell/router.ts';
@@ -50,7 +51,9 @@ export function MorePage() {
             onClick={() => {
               bumpTile(shown, tile.key);
               buzz();
-              go(tile.key);
+              // The Poubelle lives in Paramétrages (rule D7).
+              if (tile.key === 'trash') openTrash();
+              else go(tile.key);
             }}
           >
             {tr(tile.title)}

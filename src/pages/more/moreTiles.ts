@@ -1,4 +1,5 @@
 import { checklistSub } from '../../features/checklists/index.ts';
+import { trashLines } from '../../features/trash/trash.ts';
 import { homePorts } from '../../features/voyages/homePorts.ts';
 import {
   alertLog,
@@ -131,6 +132,7 @@ export function tilesWithoutCruise(): MoreTile[] {
     NMEA,
     LISTS,
     SITES,
+    trashTile(),
   ];
   if (hasLakeCruise()) tiles.push(STATS);
   return tiles;
@@ -197,6 +199,7 @@ export function tilesWithCruise(): MoreTile[] {
     chartsTile(),
     NMEA,
     SITES,
+    trashTile(),
     {
       key: 'export',
       title: '⇪ Échanges de fichiers',
@@ -204,6 +207,22 @@ export function tilesWithCruise(): MoreTile[] {
     },
   );
   return tiles;
+}
+
+/**
+ * The Poubelle, opened from Données too (rule D7 of docs/STYLE.md).
+ * @returns Its tile.
+ */
+function trashTile(): MoreTile {
+  const count = trashLines.value.length;
+  return {
+    key: 'trash',
+    title: '🗑 Poubelle',
+    sub:
+      count === 0
+        ? 'vide · ce qui est supprimé y reste 30 jours'
+        : `${count} élément${count > 1 ? 's' : ''} · récupérable${count > 1 ? 's' : ''} 30 jours`,
+  };
 }
 
 function navigationInVoyage(): boolean {

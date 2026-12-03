@@ -8,11 +8,12 @@ import { HelpText } from '../../components/shared/HelpText.tsx';
 import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import type { StoredDocument } from '../../features/onwater/docStore.ts';
 import {
-  delDoc,
+  binDoc,
   getDoc,
   openDocBlob,
   putDoc,
 } from '../../features/onwater/docStore.ts';
+import { throwAway } from '../../features/trash/trash.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
 import { fmtShortDate } from '../../lib/format.ts';
@@ -120,7 +121,8 @@ export function DocumentCard({
           hidden={!record}
           onClick={buzz}
           onDelete={() => {
-            void delDoc(id).then(onChanged);
+            throwAway('files', id, document.title, { id });
+            void binDoc(id).then(onChanged);
           }}
         >
           {tr('🗑 Supprimer')}

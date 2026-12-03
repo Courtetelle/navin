@@ -64,7 +64,7 @@ export function BoatCard({
   // Legacy wrote these once; only the boat name followed the typing.
   const [drawn] = useState(() => ({
     sub: boatSub(boat.info),
-    deleteLabel: `Supprimer ce bateau${
+    deleteLabel: `🗑 Supprimer ce bateau${
       state.data.boats.value.length > 1
         ? ` : ${boat.info.boat || 'sans nom'}`
         : ''

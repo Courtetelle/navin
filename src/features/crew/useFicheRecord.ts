@@ -1,3 +1,4 @@
+import { useSignalEffect } from '@preact/signals-react';
 import type { RefObject } from 'react';
 import { useRef, useState } from 'react';
 
@@ -12,7 +13,8 @@ import {
 } from '../../state/index.ts';
 
 import { syncCrewFromMember } from './crewActions.ts';
-import { cardFromForm } from './ficheRecord.ts';
+import { fichePhotoBack } from './fichePhotoActions.ts';
+import { cardFromForm, photosOf } from './ficheRecord.ts';
 
 /** The card being edited, saved at each change. */
 export interface FicheRecord {
@@ -62,6 +64,14 @@ export function useFicheRecord(id: string): FicheRecord {
     dataRef.current = next;
     setData(next);
   };
+  // A photo taken back from the Poubelle while the card is open (rule D1).
+  useSignalEffect(() => {
+    const back = fichePhotoBack.value;
+    if (back?.memberId !== idRef.current || !back) return;
+    const now = dataRef.current;
+    if (photosOf(now).some((photo) => photo.id === back.photo.id)) return;
+    change({ ...now, photos: [...photosOf(now), back.photo] });
+  });
   const persist = () => {
     const prenom = prenomInput.current?.value.trim() ?? '';
     const nom = nomInput.current?.value.trim() ?? '';

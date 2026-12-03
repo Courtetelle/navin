@@ -14,6 +14,7 @@ import {
 } from '../../state/index.ts';
 import { delPhoto } from '../../storage/photos.ts';
 import { store } from '../../storage/store.ts';
+import { throwAway } from '../trash/trash.ts';
 
 import type { BoatDocument } from './boatDocs.ts';
 import { boatDocs, docKindName } from './boatDocs.ts';
@@ -128,6 +129,15 @@ export function docCaption(document: BoatDocument): string {
 export function removeBoatDoc(documentId: string): void {
   const owner = docOwner(documentId);
   if (!owner) return;
+  const document = boatDocs(owner).find((item) => item.id === documentId);
+  if (document) {
+    throwAway(
+      document.kind === 'photo' ? 'photos' : 'docs',
+      documentId,
+      docCaption(document),
+      { owner: 'boat', ownerId: owner.id, item: document },
+    );
+  }
   updateBoat(owner.id, (boat) => {
     boat.docs = (boat.docs as BoatDocument[]).filter(
       (item) => item.id !== documentId,

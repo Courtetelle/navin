@@ -9,6 +9,16 @@ export interface ToastMessage {
   message: string;
   force: boolean;
   id: number;
+  /** Buttons under the text (« Annuler » after a deletion, rule C5). */
+  actions?: readonly ToastAction[];
+  /** How long it shows, instead of the reading time (ms). */
+  duration?: number;
+}
+
+/** A button of the bubble. */
+export interface ToastAction {
+  label: string;
+  run: () => void;
 }
 
 /** A position with its time (`at`, ISO), as kept by the SOS and VHF pages. */

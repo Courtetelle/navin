@@ -9,6 +9,7 @@ import { effect, signal } from '@preact/signals-react';
 
 import { fmtShortDate } from '../../lib/format.ts';
 import type { AlertRecord } from '../../model/alertLog.ts';
+import type { ChecklistBase } from '../../model/logTypes.ts';
 import type { NavRoute } from '../../model/routes.ts';
 import type {
   Boat,
@@ -22,6 +23,7 @@ import type { Voyage } from '../../model/voyages.ts';
 import {
   ALERT_MOST,
   alertLog,
+  deleteIntended,
   hooks,
   mergeAlerts,
   mergeBoats,
@@ -29,6 +31,9 @@ import {
   mergeMembers,
   mergeRoutes,
   state,
+  toast,
+  toastActions,
+  updateCkLib,
   updateCrewSets,
   updateSosLogs,
   updateVoyageStore,
@@ -57,7 +62,16 @@ export type TrashKind =
   | 'routes'
   | 'routings'
   | 'sosLogs'
-  | 'alerts';
+  | 'alerts'
+  | 'ports'
+  | 'ckBases'
+  | 'phones'
+  | 'entries'
+  | 'plans'
+  | 'questions'
+  | 'docs'
+  | 'files'
+  | 'photos';
 
 /** One record of the Poubelle. */
 export interface TrashLine {
@@ -87,7 +101,78 @@ export const TRASH_PLACES: Readonly<Record<TrashKind, string>> = {
   routings: 'Routages',
   sosLogs: 'Journal SOS',
   alerts: 'Journal des alertes',
+  ports: 'data › Ports d’attache',
+  ckBases: 'data › Mes check-lists',
+  phones: 'Téléphone › Répertoire',
+  entries: 'Journal de bord',
+  plans: 'Croisière › Projets d’itinéraire',
+  questions: 'Croisière › Questions',
+  docs: 'Documents',
+  files: 'Documents obligatoires à bord',
+  photos: 'Photos',
 };
+
+/** What each line is, first word of its line in the Poubelle (rule D5). */
+export const TRASH_KIND_NAMES: Readonly<Record<TrashKind, string>> = {
+  cruises: 'Navigation',
+  voyages: 'Croisière',
+  boats: 'Bateau',
+  members: 'Fiche',
+  crewSets: 'Équipage',
+  marks: 'Marque',
+  routes: 'Route',
+  routings: 'Routage',
+  sosLogs: 'Journal SOS',
+  alerts: 'Alerte',
+  ports: 'Port',
+  ckBases: 'Check-list',
+  phones: 'Contact',
+  entries: 'Entrée du journal',
+  plans: 'Projet',
+  questions: 'Question',
+  docs: 'Document',
+  files: 'Document',
+  photos: 'Photo',
+};
+
+/**
+ * How a kind kept by its own feature comes back: `true`, or why it cannot
+ * (« Ouvrir la navigation … »); and what to free when it is deleted for good.
+ */
+interface TrashHandler {
+  putBack: (content: unknown) => true | string | Promise<true | string>;
+  purge?: (id: string) => Promise<void>;
+}
+
+const handlers = new Map<TrashKind, TrashHandler>();
+
+/**
+ * Tell the Poubelle how a kind comes back (the features that delete it).
+ * @param kind - The kind.
+ * @param handler - Its way back.
+ */
+export function registerTrashKind(
+  kind: TrashKind,
+  handler: TrashHandler,
+): void {
+  handlers.set(kind, handler);
+}
+
+/** Opens the Poubelle (Paramétrages › 🗑 Poubelle), given by the shell. */
+let openPoubelle: (() => void) | null = null;
+
+/**
+ * Who opens the Poubelle, from the message of a deletion or from Données.
+ * @param open - Opens it.
+ */
+export function whenOpenTrash(open: () => void): void {
+  openPoubelle = open;
+}
+
+/** Open the Poubelle (rule D7). */
+export function openTrash(): void {
+  openPoubelle?.();
+}
 
 /** The records of the Poubelle, newest first. */
 export const trashLines = signal<readonly TrashLine[]>(
@@ -137,29 +222,94 @@ export function throwAway(
   void putPhoto(`${TRASH_PREFIX}${key}`, JSON.stringify(content)).catch(
     () => undefined,
   );
+  if (deleteIntended()) announce(line);
 }
+
+let announced: TrashLine[] = [];
+
+/**
+ * What a finger just deleted: « « Nom » est dans la Poubelle », with Annuler
+ * for 8 s and the way to the Poubelle (rules C5 and D7); several at once
+ * make one message.
+ * @param line - The record thrown away.
+ */
+function announce(line: TrashLine): void {
+  announced.push(line);
+  if (announced.length > 1) return;
+  // After the deleting code, so it covers its own « Supprimé » bubble.
+  queueMicrotask(() => {
+    const lines = announced;
+    announced = [];
+    const [first] = lines;
+    if (!first) return;
+    toastActions(
+      lines.length === 1
+        ? `« ${first.label} » est dans la Poubelle`
+        : `${lines.length} éléments sont dans la Poubelle`,
+      [
+        {
+          label: 'Annuler',
+          run: () => {
+            void restoreLines(lines);
+          },
+        },
+        { label: '🗑 Poubelle', run: openTrash },
+      ],
+    );
+  });
+}
+
+async function restoreLines(lines: readonly TrashLine[]): Promise<void> {
+  let back = 0;
+  let why = '';
+  /* eslint-disable no-await-in-loop -- one after the other, as one by one */
+  for (const line of lines) {
+    const answer = await restoreTrash(line.key);
+    if (answer === null) back += 1;
+    else why = answer;
+  }
+  /* eslint-enable no-await-in-loop */
+  if (lines.length === 1 && back === 1) {
+    toast(`« ${lines[0]?.label ?? ''} » est de retour`);
+  } else if (back === lines.length) {
+    toast(`${back} éléments sont de retour`);
+  } else {
+    toast(why || `${back} sur ${lines.length} de retour`);
+  }
+}
+
+/** Said when a record cannot come back on this device. */
+const NOT_HERE = 'Impossible de le récupérer sur cet appareil';
 
 /**
  * Take a record back from the Poubelle, to its list.
  * @param key - `kind:id`.
- * @returns Whether it came back.
+ * @returns `null` when it came back, else why not.
  */
-export async function restoreTrash(key: string): Promise<boolean> {
+export async function restoreTrash(key: string): Promise<string | null> {
   const line = trashLines.peek().find((item) => item.key === key);
-  if (!line) return false;
+  if (!line) return NOT_HERE;
   const raw = await getPhoto(`${TRASH_PREFIX}${key}`);
-  if (typeof raw !== 'string') return false;
+  if (typeof raw !== 'string') return NOT_HERE;
   const content = JSON.parse(raw) as unknown;
+  const before = trashLines.peek();
   // Its own line goes first, so the watch does not think it new.
-  save(trashLines.peek().filter((item) => item.key !== key));
-  putBack(line.kind, content);
+  save(before.filter((item) => item.key !== key));
+  const handler = handlers.get(line.kind);
+  const answer = handler
+    ? await handler.putBack(content)
+    : putBack(line.kind, content);
+  if (answer !== true) {
+    save([line, ...trashLines.peek().filter((item) => item.key !== key)]);
+    return answer;
+  }
   keepPhotos(binnedPhotos().filter((id) => raw.includes(id)));
   await dropPhoto(`${TRASH_PREFIX}${key}`);
   onRestored?.(line.kind, line.id);
-  return true;
+  return null;
 }
 
-function putBack(kind: TrashKind, content: unknown): void {
+function putBack(kind: TrashKind, content: unknown): true | string {
   switch (kind) {
     case 'cruises': {
       const { meta, keys } = content as {
@@ -172,7 +322,7 @@ function putBack(kind: TrashKind, content: unknown): void {
         data.index.value = [...data.index.peek(), meta];
         store.set('ldb.index', data.index.value);
       }
-      return;
+      return true;
     }
     case 'voyages': {
       const voyage = content as Voyage;
@@ -181,47 +331,66 @@ function putBack(kind: TrashKind, content: unknown): void {
           draft.list.push(voyage);
         }
       });
-      return;
+      return true;
     }
     case 'boats': {
       mergeBoats([content as Boat]);
-      return;
+      return true;
     }
     case 'members': {
       mergeMembers([content as Member]);
-      return;
+      return true;
     }
     case 'crewSets': {
       const set = content as CrewSet;
       updateCrewSets((sets) => {
         if (!sets.some((item) => item.id === set.id)) sets.push(set);
       });
-      return;
+      return true;
     }
     case 'marks': {
       mergeMarks([content as Mark]);
-      return;
+      return true;
     }
     case 'routes': {
       mergeRoutes([content as NavRoute]);
-      return;
+      return true;
     }
     case 'routings': {
       mergeRoutings([content as SavedRouting]);
-      return;
+      return true;
     }
     case 'sosLogs': {
       const log = content as SosLog;
       updateSosLogs((logs) => {
         if (!logs.some((item) => item.id === log.id)) logs.push(log);
       });
-      return;
+      return true;
     }
     case 'alerts': {
       mergeAlerts([content as AlertRecord]);
-      break;
+      return true;
+    }
+    case 'ckBases': {
+      const base = content as ChecklistBase;
+      updateCkLib((bases) => {
+        if (!bases.some((item) => item.id === base.id)) bases.push(base);
+      });
+      return true;
+    }
+    // Kept by their own features (registerTrashKind).
+    case 'ports':
+    case 'phones':
+    case 'entries':
+    case 'plans':
+    case 'questions':
+    case 'docs':
+    case 'files':
+    case 'photos': {
+      return NOT_HERE;
     }
     default:
+      return NOT_HERE;
   }
 }
 
@@ -232,9 +401,11 @@ function putBack(kind: TrashKind, content: unknown): void {
  */
 export async function purgeTrash(keys: readonly string[]): Promise<void> {
   const gone = new Set(keys);
+  const lines = trashLines.peek().filter((line) => gone.has(line.key));
   save(trashLines.peek().filter((line) => !gone.has(line.key)));
   /* eslint-disable no-await-in-loop -- one IndexedDB delete at a time */
   for (const key of keys) await dropPhoto(`${TRASH_PREFIX}${key}`);
+  for (const line of lines) await handlers.get(line.kind)?.purge?.(line.id);
   /* eslint-enable no-await-in-loop */
 }
 
@@ -248,7 +419,10 @@ export async function emptyOldTrash(now = Date.now()): Promise<void> {
   if (old.length > 0) {
     save(trashLines.peek().filter((line) => now - line.at <= TRASH_MS));
     /* eslint-disable no-await-in-loop -- one IndexedDB delete at a time */
-    for (const line of old) await dropPhoto(`${TRASH_PREFIX}${line.key}`);
+    for (const line of old) {
+      await dropPhoto(`${TRASH_PREFIX}${line.key}`);
+      await handlers.get(line.kind)?.purge?.(line.id);
+    }
     /* eslint-enable no-await-in-loop */
   }
   await emptyPhotoBin(now);
@@ -321,6 +495,12 @@ function watched(): Array<Watched<never>> {
       idOf: (log: SosLog) => log.id,
       labelOf: (log: SosLog) =>
         `SOS ${log.start ? fmtShortDate(new Date(log.start)) : ''}`.trim(),
+    },
+    {
+      kind: 'ckBases',
+      items: () => data.ckLib.value,
+      idOf: (base: ChecklistBase) => base.id,
+      labelOf: (base: ChecklistBase) => base.name,
     },
     {
       kind: 'alerts',

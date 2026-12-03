@@ -5,6 +5,7 @@ import { language, translatable } from '../../i18n/langState.ts';
 import { translateMessage } from '../../i18n/translate.ts';
 import { state } from '../../state/index.ts';
 import {
+  hideToast,
   setToastTop,
   showToastText,
   toastDisplay,
@@ -33,10 +34,12 @@ export function Toast() {
   useLayoutEffect(() => {
     if (!request || request.id === shownId.current) return;
     shownId.current = request.id;
-    const message = translatable.peek()
-      ? translateMessage(request.message, language.peek())
-      : request.message;
-    showToastText(toastLines(message), toastDuration(message), false);
+    const message = translate(request.message);
+    showToastText(
+      toastLines(message),
+      request.duration ?? toastDuration(message),
+      false,
+    );
   }, [request]);
 
   useLayoutEffect(() => {
@@ -60,8 +63,31 @@ export function Toast() {
       {...drag.handlers}
     >
       {display.text}
+      {display.shown && request?.actions?.length ? (
+        <span className="toast-acts">
+          {request.actions.map((action) => (
+            <button
+              key={action.label}
+              type="button"
+              className="btn toast-act"
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={(event) => {
+                event.stopPropagation();
+                hideToast();
+                action.run();
+              }}
+            >
+              {translate(action.label)}
+            </button>
+          ))}
+        </span>
+      ) : null}
     </div>
   );
+}
+
+function translate(text: string): string {
+  return translatable.peek() ? translateMessage(text, language.peek()) : text;
 }
 
 function coversLastTouch(element: HTMLElement): boolean {

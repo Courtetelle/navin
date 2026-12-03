@@ -76,7 +76,7 @@ export function EntryCard({ entry }: { entry: Entry }) {
           onClick={buzz}
           onDelete={() => deleteEntry(entry.id)}
         >
-          {tr('Supprimer')}
+          {tr('🗑 Supprimer')}
         </HoldDeleteButton>
       </div>
     </article>

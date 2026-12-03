@@ -2,6 +2,7 @@ import { useSignals } from '@preact/signals-react/runtime';
 import { useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
+import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
 import type { ShareFormat } from '../../components/shared/shareFormat.ts';
 import { bumpIn, inMenuOrder } from '../../features/data/dataOrder.ts';
@@ -182,19 +183,25 @@ export function FixedAlerts() {
         );
       })}
       {hidden.length > 0 ? (
-        <Button
-          className="btn fx-unhide"
-          data-fixed="unhide"
-          onClick={() => {
-            buzz();
-            store.set(HIDDEN_KEY, []);
-            setHidden([]);
-          }}
-        >
-          {tr(
-            `↺ Réafficher ${hidden.length === 1 ? 'l’alerte masquée' : `les ${hidden.length} alertes masquées`}`,
-          )}
-        </Button>
+        // Same button, same place, same words as the sites (rule D9).
+        <ButtonRow>
+          <Button
+            className="btn"
+            data-fixed="unhide"
+            onClick={() => {
+              buzz();
+              store.set(HIDDEN_KEY, []);
+              setHidden([]);
+              toast(
+                hidden.length > 1 ? 'Alertes réaffichées' : 'Alerte réaffichée',
+              );
+            }}
+          >
+            {tr(
+              `↺ Réafficher ${hidden.length === 1 ? 'l’alerte masquée' : `les ${hidden.length} alertes masquées`}`,
+            )}
+          </Button>
+        </ButtonRow>
       ) : null}
       <HelpText>
         Les alertes fixes sont les dangers qui reviennent toujours au même

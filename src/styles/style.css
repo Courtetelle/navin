@@ -14139,9 +14139,6 @@ h1.menu-title {
   opacity: 0.8;
   overflow-wrap: anywhere;
 }
-.fixed-alerts .fx-unhide {
-  margin-top: 1em;
-}
 .leaflet-tooltip.fixed-zone-tip {
   max-width: 14em;
   white-space: normal;
@@ -16490,6 +16487,36 @@ div.doc-viewer-body {
   width: auto;
   min-width: 180px;
 }
+/* 3/12/2026 : a line is touched to offer « ↩ Récupérer » (rule D6), with
+   the thumbnail of a photo or a document (D2) */
+button.trash-line {
+  width: 100%;
+  min-height: 48px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.trash-line.on {
+  border-color: var(--primary);
+}
+.trash-thumb {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  object-fit: cover;
+  font-size: 28px;
+}
+.trash-back {
+  margin: -4px 0 4px;
+}
+.trash-types {
+  margin-bottom: 10px;
+}
 
 /* 27/11/2026 : Enregistrements d’une croisière ou d’une sortie. */
 .voy-records {
@@ -16705,4 +16732,19 @@ html body #navtop .btn.title-close {
 :root[data-theme='night'] .lp-boat {
   color: var(--danger-fg);
   stroke: none;
+}
+
+/* Buttons of a bubble: « Annuler » and « 🗑 Poubelle » after a deletion
+   (rule C5 of docs/STYLE.md), big enough for a finger (F2) */
+.toast-acts {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+  white-space: normal;
+}
+.toast-act {
+  min-height: 48px;
+  padding: 0 16px;
+  font-weight: 700;
 }

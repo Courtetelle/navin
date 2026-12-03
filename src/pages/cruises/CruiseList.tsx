@@ -75,16 +75,7 @@ export function CruiseList({ mode, lines }: CruiseListProps) {
         const { id, name } = line.meta;
         const current = openId === id;
         return (
-          <SwipeRow
-            key={id}
-            id={id}
-            name={name}
-            onDelete={removeCruise}
-            onView={() => {
-              if (current) openActiveVoyage();
-              else open(id);
-            }}
-          >
+          <SwipeRow key={id} id={id} name={name} onDelete={removeCruise}>
             <article
               className={current ? 'entry current' : 'entry'}
               data-id={id}
