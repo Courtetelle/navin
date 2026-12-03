@@ -1,6 +1,7 @@
 import { computed, signal } from '@preact/signals-react';
 import type { ReactNode } from 'react';
 
+import { VIEW_LABELS } from '../../model/views.ts';
 import { state } from '../../state/index.ts';
 import { bodyClasses } from '../bodyClass.ts';
 import { ROOTS } from '../routing.ts';
@@ -131,6 +132,34 @@ export function navBackLabel(
       : text.replace(/^◀ Plus$/, '◀ data').replace(/^◀ Traceur$/, '◀ NavIn');
   }
   return label.replace(/^◀\s*/, '');
+}
+
+/** Names the back button gives, where the screen titles say otherwise (A3). */
+const BACK_NAMES: Readonly<Record<string, string>> = {
+  more: 'Données',
+  settings: 'Paramétrages',
+  tracker: 'NavIn',
+};
+
+/**
+ * The name after the blue sign of the back button (rule H5, Corban 3/12):
+ * the screen it goes back to, never « Retour » nor « Revenir ».
+ * @param label - What {@link navBackLabel} reads.
+ * @param go - Where the page's own back button goes (`data-go`), if known.
+ * @param from - The screen this one was opened from.
+ * @returns The name.
+ */
+export function backName(
+  label: string,
+  go: string | undefined,
+  from: string | null,
+): string {
+  const text = label.trim();
+  if (text === 'data' || text === 'Plus') return 'Données';
+  if (text && !/^(?:Retour|Revenir)$|^✔/u.test(text)) return text;
+  const view = go && go !== 'back' ? go : from;
+  if (!view) return 'Retour';
+  return BACK_NAMES[view] ?? VIEW_LABELS[view] ?? 'Retour';
 }
 
 /**

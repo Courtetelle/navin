@@ -12,7 +12,12 @@ import { useRails } from '../../lib/useWide.ts';
 import { VIEW_LABELS } from '../../model/views.ts';
 import { state } from '../../state/index.ts';
 import { hasBodyClass, setBodyClass } from '../bodyClass.ts';
-import { backDestination, goBackInHistory, previousView } from '../router.ts';
+import {
+  backDestination,
+  goBackInHistory,
+  navigation,
+  previousView,
+} from '../router.ts';
 import { MagnifierButton } from '../search/SearchButton.tsx';
 
 import { PrepLine } from './PrepLine.tsx';
@@ -26,6 +31,7 @@ import {
   navPillClick,
 } from './navActions.ts';
 import {
+  backName,
   fieldOwners,
   firstInDocument,
   navBackLabel,
@@ -130,9 +136,9 @@ export function NavTop() {
   const pageGo = pageBackTarget()?.element()?.dataset.go;
   const before = previousView();
   const pageStep = pageBackTarget() !== null && pageGo !== 'tracker';
-  // Back to where a « sortir vers… » link was touched: « Revenir » written,
-  // with the blue sign of coming back.
-  const revenir = pageBackTarget()?.element()?.dataset.revenir === '1';
+  // The blue sign of coming back and the name of the screen it goes back to
+  // (rule H5, Corban 3/12): no ◀, no « Retour » nor « Revenir ».
+  const name = backName(nav.backLabel, pageGo, navigation.peek().from);
   const historyStep = before !== null && before !== 'tracker';
   const backHidden = plain && !pageStep && !historyStep;
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
@@ -154,10 +160,9 @@ export function NavTop() {
       'nav-search',
       shown && !nav.hasSteps && !okShown && !nav.nextShown,
     );
-    if (shown && !sameSticky(live, sticky.peek())) sticky.value = live;
+    if (shown) keepSticky(live);
     setBodyClass('nav-plain', plain);
-    const target = plain ? slot : null;
-    if (navTitleSlot.peek() !== target) navTitleSlot.value = target;
+    placeTitle(plain ? slot : null);
   });
   useNavHeight(reference, shown);
 
@@ -173,17 +178,12 @@ export function NavTop() {
       ref={reference}
     >
       <Button
-        className={[
-          'btn',
-          backRoll.className,
-          plain && revenir ? 'nav-revenir' : '',
-        ]
+        className={['btn', backRoll.className, plain ? 'nav-revenir' : '']
           .filter(Boolean)
           .join(' ')}
         id="navBack"
         ref={backReference}
         hidden={backHidden}
-        aria-label={plain ? tr(revenir ? 'Revenir' : 'Retour') : undefined}
         onPointerDown={() => {
           // A page whose ◀ must answer a mere touch (data-instant): it goes
           // at once, and the click that follows is swallowed so it does not
@@ -198,10 +198,10 @@ export function NavTop() {
           else navBack();
         }}
       >
-        {plain && revenir ? (
+        {plain ? (
           <>
             <ExitIcon back />
-            <span>{tr('Revenir')}</span>
+            <span className="nav-back-name">{tr(name)}</span>
           </>
         ) : null}
         {plain ? null : backRoll.content}
@@ -262,6 +262,22 @@ export function NavTop() {
       )}
     </div>
   );
+}
+
+/**
+ * Keep what the nav bar showed last, for the moment it is hidden.
+ * @param live - What it shows now.
+ */
+function keepSticky(live: StickyNav): void {
+  if (!sameSticky(live, sticky.peek())) sticky.value = live;
+}
+
+/**
+ * Where the page puts its title: the fixed title line, or nowhere.
+ * @param target - The slot, or null.
+ */
+function placeTitle(target: HTMLDivElement | null): void {
+  if (navTitleSlot.peek() !== target) navTitleSlot.value = target;
 }
 
 function sameSticky(first: StickyNav, second: StickyNav): boolean {
