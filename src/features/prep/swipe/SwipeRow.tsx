@@ -6,7 +6,8 @@ import { Button } from '../../../components/shared/Button.tsx';
 import { ShareButton } from '../../../components/shared/ShareButton.tsx';
 import { HOLD_ASK } from '../../../components/shared/holdAsk.ts';
 import type { ShareFormat } from '../../../components/shared/shareFormat.ts';
-import { buzz } from '../../../lib/dom.ts';
+import { useTr } from '../../../i18n/useTr.ts';
+import { buzz, buzzDeleted } from '../../../lib/dom.ts';
 import { noteDeleteIntent, toast } from '../../../state/index.ts';
 
 import { closeSwipeRow, openRowToken, openSwipeRow } from './swipeState.ts';
@@ -204,7 +205,9 @@ export function SwipeRow({
             }
             closeSwipeRow();
             noteDeleteIntent();
-            if (onDelete(id) !== false && !silent) toast('Supprimé');
+            if (onDelete(id) !== false && !silent) {
+              toast(`« ${name} » supprimé`);
+            }
           }}
         />
       ) : null}
@@ -232,6 +235,7 @@ function SwipeMenu({
   onGpx,
   onDelete,
 }: SwipeMenuProps) {
+  const tr = useTr();
   const box = useRef<HTMLDivElement>(null);
   const hold = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [done, setDone] = useState(false);
@@ -261,7 +265,7 @@ function SwipeMenu({
           noUiEdit
           className="btn sw-view"
           data-swview="1"
-          aria-label={`${viewAs.label} « ${name.slice(0, 60)} »`}
+          aria-label={`${tr(viewAs.label)} « ${name.slice(0, 60)} »`}
           onClick={(event) => {
             event.preventDefault();
             buzz();
@@ -269,7 +273,7 @@ function SwipeMenu({
           }}
         >
           {viewAs.icon}
-          <small>{viewAs.label}</small>
+          <small>{tr(viewAs.label)}</small>
         </Button>
       ) : null}
       <Button
@@ -277,7 +281,7 @@ function SwipeMenu({
         noUiEdit
         className={done ? 'btn danger sw-del lp-ok' : 'btn danger sw-del'}
         data-swdel="1"
-        aria-label={`Supprimer « ${name.slice(0, 60)} » : appui long`}
+        aria-label={`${tr('Supprimer')} « ${name.slice(0, 60)} » : ${tr('appui long')}`}
         onClick={(event) => {
           event.preventDefault();
           if (!done) toast(HOLD_ASK);
@@ -285,7 +289,7 @@ function SwipeMenu({
         onPointerDown={() => {
           clearTimeout(hold.current);
           hold.current = setTimeout(() => {
-            buzz();
+            buzzDeleted();
             setDone(true);
             setTimeout(onDelete, 300);
           }, HOLD_MS);
@@ -296,7 +300,7 @@ function SwipeMenu({
         onContextMenu={(event) => event.preventDefault()}
       >
         {done ? '✓' : '🗑'}
-        <small>{done ? 'Supprimé' : 'appui long'}</small>
+        <small>{tr(done ? 'Supprimé' : 'appui long')}</small>
       </Button>
       {/* Partager last, under Supprimer (C2) */}
       {onShare ? (

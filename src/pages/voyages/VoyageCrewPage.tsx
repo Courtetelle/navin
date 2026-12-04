@@ -3,8 +3,8 @@ import { useEffect } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { FoldSection } from '../../components/shared/FoldSection.tsx';
-import { HelpText } from '../../components/shared/HelpText.tsx';
 import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { ShareButton } from '../../components/shared/ShareButton.tsx';
@@ -282,7 +282,7 @@ export function VoyageCrewPage() {
               })}
             </ButtonRow>
           ) : (
-            <HelpText>Aucun équipage enregistré pour l’instant.</HelpText>
+            <EmptyList>Aucun équipage pour l’instant.</EmptyList>
           )}
         </>
       )}

@@ -50,7 +50,7 @@ export function CrewsChoice({ base, flashed }: CrewsChoiceProps) {
             buzz();
             patchCrewsEdit({ mode: 'over' });
             saveCrewsEdit();
-            toast(`✓ ${ident} écrasé, même numéro`);
+            toast(`${ident} écrasé, même numéro`);
             showCrewsEdit();
           }}
         >
@@ -62,7 +62,7 @@ export function CrewsChoice({ base, flashed }: CrewsChoiceProps) {
           id="ceAsNew"
           onClick={() => {
             buzz();
-            toast(`✓ Nouvel équipage ${saveCrewsEditAsNew(base)}`);
+            toast(`Équipage ${saveCrewsEditAsNew(base)} créé`);
             showCrewsEdit();
           }}
         >

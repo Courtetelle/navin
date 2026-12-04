@@ -92,7 +92,7 @@ function PlanContent({
       <FoldSection title="Personnes à bord">
         {named ? (
           <>
-            <div className="value" style={{ fontSize: '40px' }}>
+            <div className="value" style={{ fontSize: 'var(--fs-digits)' }}>
               {crew.length}
             </div>
             <HelpText nextIsRow>
@@ -105,16 +105,18 @@ function PlanContent({
               <Button
                 className="btn step"
                 data-n="-1"
+                aria-label="Une personne de moins"
                 onClick={() => setCount(-1)}
               >
                 −1
               </Button>
-              <div className="value" style={{ fontSize: '40px' }}>
+              <div className="value" style={{ fontSize: 'var(--fs-digits)' }}>
                 {crew.length}
               </div>
               <Button
                 className="btn step"
                 data-n="1"
+                aria-label="Une personne de plus"
                 onClick={() => setCount(1)}
               >
                 +1

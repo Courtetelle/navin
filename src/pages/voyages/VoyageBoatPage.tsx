@@ -2,8 +2,8 @@ import { useSignals } from '@preact/signals-react/runtime';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { FoldSection } from '../../components/shared/FoldSection.tsx';
-import { HelpText } from '../../components/shared/HelpText.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { ShareButton } from '../../components/shared/ShareButton.tsx';
 import { boatInfoRows, boatsByNav } from '../../features/boats/index.ts';
@@ -156,7 +156,7 @@ export function VoyageBoatPage() {
               })}
             </ButtonRow>
           ) : (
-            <HelpText>Aucun bateau pour l’instant.</HelpText>
+            <EmptyList>Aucun bateau pour l’instant.</EmptyList>
           )}
         </>
       )}

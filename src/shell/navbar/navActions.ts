@@ -160,7 +160,7 @@ export function navOk(): void {
     else steps.onBrowseNext();
     return;
   }
-  toast('✔ Fiche validée · enregistrée');
+  toast('Fiche validée et enregistrée');
   setTimeout(navBack, 60);
 }
 

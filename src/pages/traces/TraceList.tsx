@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import type { ShareFormat } from '../../components/shared/shareFormat.ts';
 import { useLongPress } from '../../components/shared/useLongPress.ts';
 import { inMenuOrder } from '../../features/data/dataOrder.ts';
@@ -31,7 +32,6 @@ function deleteAndRefresh(id: string): boolean {
  * @returns `#trkList`.
  */
 export function TraceList() {
-  const tr = useTr();
   const tracks = inMenuOrder(
     'traces',
     allLakeTracks(),
@@ -43,9 +43,9 @@ export function TraceList() {
       {tracks.length > 0 ? (
         tracks.map((track) => <TraceItem key={track.id} track={track} />)
       ) : (
-        <p className="help">
-          {tr('Aucune trace enregistrée pour l’instant.', { help: true })}
-        </p>
+        <EmptyList>
+          Aucune trace pour l’instant : START en enregistre une.
+        </EmptyList>
       )}
     </div>
   );

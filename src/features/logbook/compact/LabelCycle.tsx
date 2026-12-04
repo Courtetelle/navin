@@ -38,7 +38,7 @@ export function LabelCycle({ field, cycle }: LabelCycleProps) {
     buzz();
     form.set(key, value);
     restore();
-    toast(`✓ Modifié : ${wording(value)}`);
+    toast(`« ${wording(value)} » noté`);
   });
   const current = textOf(form.shown[key]) || first;
   return (

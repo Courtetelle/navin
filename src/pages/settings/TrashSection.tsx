@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
 import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import { usePhotoUrl } from '../../features/onwater/usePhotoUrl.ts';
@@ -79,7 +80,9 @@ export function TrashSection() {
         ligne : « Récupérer » la remet dans sa liste. Glisser vers la gauche :
         🗑, appui long, la supprime définitivement.
       </HelpText>
-      {lines.length === 0 ? <HelpText>La Poubelle est vide.</HelpText> : null}
+      {lines.length === 0 ? (
+        <EmptyList>Aucune ligne dans la Poubelle pour l’instant.</EmptyList>
+      ) : null}
       {filtering ? (
         <div className="chips trash-types">
           <Button

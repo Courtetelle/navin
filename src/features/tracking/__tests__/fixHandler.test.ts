@@ -35,7 +35,7 @@ test('the first fix writes the departure, the next ones the track', async () => 
   onFix(fix(0));
   await Promise.resolve();
   expect(entryKinds()).toStrictEqual(['Départ']);
-  expect(state.view.toast.value?.message).toBe('🛰 Départ enregistré');
+  expect(state.view.toast.value?.message).toBe('Départ enregistré');
   expect(trip().dep?.kind).toBe('Départ');
   expect(state.view.lastFix.value).toStrictEqual({
     cog: 222,
@@ -113,7 +113,7 @@ test('a hole of more than 3 minutes is noted and joined by a straight line', () 
     /^Trace interrompue de \d\d:\d\d à \d\d:\d\d \(appli fermée ou en arrière-plan\) : 0,2 NM complétés en ligne droite\.$/,
   );
   expect(state.view.toast.value?.message).toBe(
-    '🛰 Trace complétée : 0 h 04 sans GPS, 0,2 NM en ligne droite',
+    'Trace complétée : 0 h 04 sans GPS, 0,2 NM en ligne droite',
   );
 });
 

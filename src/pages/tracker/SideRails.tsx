@@ -100,17 +100,17 @@ function pinHere(): void {
     markAt(fix.lat, fix.lon);
     return;
   }
-  toast('📌 Lecture de la position GPS…');
+  toast('Lecture de la position GPS…');
   navigator.geolocation.getCurrentPosition(
     ({ coords }) => markAt(coords.latitude, coords.longitude),
-    () => toast('📌 Pas de position GPS : la marque n’est pas enregistrée.'),
+    () => toast('Pas de position GPS : la marque n’est pas enregistrée.'),
     { enableHighAccuracy: true, timeout: 15_000, maximumAge: 10_000 },
   );
 }
 
 function markAt(lat: number, lon: number): void {
   const mark = addMark(lat, lon);
-  toast(`📌 ${mark.name} enregistrée à la position du bateau`);
+  toast(`${mark.name} enregistrée à la position du bateau`);
 }
 
 function run(key: string): void {

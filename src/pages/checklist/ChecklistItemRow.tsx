@@ -1,6 +1,7 @@
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
+import { WithUnit } from '../../components/shared/NumberField.tsx';
 import { ChecklistInput } from '../../features/checklists/ChecklistInput.tsx';
 import { PhotoStrip } from '../../features/checklists/neighbours.ts';
 import { useTr } from '../../i18n/useTr.ts';
@@ -134,7 +135,7 @@ function ItemPanel({
       {item.unit ? (
         <label className="rel">
           <span>{tr('Valeur')}</span>
-          <span className="rel-in">
+          <WithUnit unit={item.unit === 'nb' ? '' : item.unit}>
             <ChecklistInput
               className="text"
               type="text"
@@ -144,8 +145,7 @@ function ItemPanel({
               onChange={(event) => onValue(row, event.target.value.trim())}
               onCommit={remindLongPress}
             />
-            <em>{item.unit === 'nb' ? '' : tr(item.unit)}</em>
-          </span>
+          </WithUnit>
         </label>
       ) : null}
       {item.action === 'releves' ? (
@@ -153,7 +153,7 @@ function ItemPanel({
           {RELEVES.map(([key, label, unit]) => (
             <label className="rel" key={key}>
               <span>{tr(label)}</span>
-              <span className="rel-in">
+              <WithUnit unit={unit}>
                 <ChecklistInput
                   className="text"
                   type="text"
@@ -165,8 +165,7 @@ function ItemPanel({
                   }
                   onCommit={remindLongPress}
                 />
-                <em>{tr(unit)}</em>
-              </span>
+              </WithUnit>
             </label>
           ))}
         </div>

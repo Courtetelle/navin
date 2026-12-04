@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { LinkButton } from '../../components/shared/EditableLinks.tsx';
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { FoldSection } from '../../components/shared/FoldSection.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
 import { TitleInNav } from '../../components/shared/TitleInNav.tsx';
@@ -178,11 +179,11 @@ export function PhoneBook() {
       >
         {list(shown)}
         {shown.length === 0 ? (
-          <HelpText>
+          <EmptyList>
             {all.length === 0
               ? 'Aucun numéro pour l’instant : ajoutez les ports et vos contacts ci-dessous ; les téléphones des fiches équipiers·ères et de leurs proches viennent d’eux-mêmes.'
               : 'Aucun numéro ne correspond à la recherche.'}
-          </HelpText>
+          </EmptyList>
         ) : null}
       </FoldSection>
       <AddPhone voyage={voyage} onAdded={refresh} />
@@ -406,7 +407,7 @@ function AddPhone({
                 : {},
             );
             setSections([]);
-            toast(`📞 ${name.trim()} ajouté`);
+            toast(`${name.trim()} ajouté`);
             setName('');
             setNumber('');
             onAdded();

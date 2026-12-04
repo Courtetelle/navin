@@ -23,6 +23,6 @@ export async function moorNow(): Promise<void> {
   dockDone.value = {};
   if (state.view.tracking.value) await stopTracking(true);
   trkReset();
-  toast('🔒 Amarré : trace terminée');
+  toast('Trace terminée : amarré');
   go('checklist', 'quit');
 }

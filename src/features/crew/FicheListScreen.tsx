@@ -2,7 +2,7 @@ import { useSignals } from '@preact/signals-react/runtime';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
-import { HelpText } from '../../components/shared/HelpText.tsx';
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
@@ -82,7 +82,7 @@ export function FicheListScreen({ lead }: FicheListScreenProps) {
             <CardButton key={member.id} member={member} family={family} />
           ))
         ) : (
-          <HelpText>Aucune fiche.</HelpText>
+          <EmptyList>Aucune fiche pour l’instant.</EmptyList>
         )}
       </div>
       {state.view.currentView.value === 'people' ? <CrewSends /> : null}

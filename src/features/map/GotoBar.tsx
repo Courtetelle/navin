@@ -46,6 +46,7 @@ export function GotoBar() {
       <Button
         className="btn"
         id="gotoStop"
+        aria-label="Arrêter le Go to"
         onClick={() => {
           buzz();
           setGoto(null);

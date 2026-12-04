@@ -32,6 +32,7 @@ function RulesGrid() {
     <label className="rtg-port-hour">
       {tr(text)}
       <input
+        className="text"
         type="time"
         data-utc=""
         data-rule-hour={key}

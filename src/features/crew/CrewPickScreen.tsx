@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { ShareButton } from '../../components/shared/ShareButton.tsx';
@@ -88,7 +89,7 @@ export function CrewPickScreen({ lead }: CrewPickScreenProps) {
           ))}
         </ButtonRow>
       ) : (
-        <HelpText>Aucune fiche pour l’instant.</HelpText>
+        <EmptyList>Aucune fiche pour l’instant.</EmptyList>
       )}
       {extra.length > 0 ? (
         <HelpText>

@@ -46,7 +46,7 @@ export function nmeaConnect(): void {
     nmeaLink.error = '';
     nmeaLink.messages = 0;
     nmeaRedraw();
-    toast('📡 Instruments connectés');
+    toast('Instruments connectés');
   });
   socket.addEventListener('message', (event: MessageEvent<unknown>) => {
     receive(event.data);
