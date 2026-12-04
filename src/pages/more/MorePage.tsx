@@ -1,6 +1,6 @@
 import { useSignals } from '@preact/signals-react/runtime';
 
-import { Button } from '../../components/shared/Button.tsx';
+import { MenuEntry } from '../../components/shared/MenuEntry.tsx';
 import { MenuSortButton } from '../../components/shared/MenuSortButton.tsx';
 import { TitleInNav } from '../../components/shared/TitleInNav.tsx';
 import { bumpTile, inMenuOrder } from '../../features/data/dataOrder.ts';
@@ -41,11 +41,12 @@ export function MorePage() {
           <MenuSortButton menu="data" />
         </h1>
       </TitleInNav>
-      <div className="row more-grid data-tiles">
+      <div className="row more-grid data-tiles menu-list">
         {tiles.map((tile) => (
-          <Button
+          <MenuEntry
             key={tile.key}
-            className="btn big"
+            title={tile.title}
+            sub={tile.sub}
             data-go={tile.key}
             data-tile={tile.key}
             onClick={() => {
@@ -55,10 +56,7 @@ export function MorePage() {
               if (tile.key === 'trash') openTrash();
               else go(tile.key);
             }}
-          >
-            {tr(tile.title)}
-            <small>{tr(tile.sub)}</small>
-          </Button>
+          />
         ))}
       </div>
     </>

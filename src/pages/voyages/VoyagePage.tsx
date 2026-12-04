@@ -5,6 +5,7 @@ import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
 import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
+import { MenuEntry } from '../../components/shared/MenuEntry.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { bumpIn, inMenuOrder } from '../../features/data/dataOrder.ts';
 import { NoVoyage } from '../../features/voyages/NoVoyage.tsx';
@@ -114,13 +115,31 @@ export function VoyagePage() {
           )}
         </span>
       </PageTitle>
-      <div className="row more-grid data-tiles">
+      <div className="row more-grid data-tiles menu-list">
         {tiles.map((tile) => (
-          <Button
+          <MenuEntry
             key={tile.key}
-            className={`btn big${tile.on ? '' : ' voy-tile-off'}`}
+            className={tile.on ? undefined : 'voy-tile-off'}
+            title={tile.title}
+            sub={tile.sub}
             data-go={tile.view ?? tile.key}
             data-tile={tile.key}
+            lead={
+              editing ? (
+                <span
+                  className="voy-tile-box"
+                  data-voyfreeze={tile.key}
+                  aria-hidden="true"
+                >
+                  {tile.on ? '☑' : '☐'}
+                </span>
+              ) : null
+            }
+            extra={
+              tile.when ? (
+                <span className="voy-tile-when">{tile.when}</span>
+              ) : null
+            }
             onClick={() => {
               if (editing) {
                 buzz();
@@ -132,22 +151,7 @@ export function VoyagePage() {
               if (tile.key === 'brief') openBrief();
               else go(tile.view ?? tile.key, tile.arg);
             }}
-          >
-            {editing ? (
-              <span
-                className="voy-tile-box"
-                data-voyfreeze={tile.key}
-                aria-hidden="true"
-              >
-                {tile.on ? '☑' : '☐'}
-              </span>
-            ) : null}
-            {tr(tile.title)}
-            {tile.when ? (
-              <span className="voy-tile-when">{tile.when}</span>
-            ) : null}
-            <small>{tr(tile.sub)}</small>
-          </Button>
+          />
         ))}
       </div>
       <ButtonRow>

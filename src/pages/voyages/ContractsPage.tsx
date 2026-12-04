@@ -4,6 +4,7 @@ import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
 import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
+import { MenuEntry } from '../../components/shared/MenuEntry.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { ShareButton } from '../../components/shared/ShareButton.tsx';
 import { NoVoyage } from '../../features/voyages/NoVoyage.tsx';
@@ -494,7 +495,10 @@ export function ContractsPage({ arg }: PageProps) {
       >
         📑 Contrats
       </PageTitle>
-      <div className="row more-grid data-tiles" style={{ marginBottom: 12 }}>
+      <div
+        className="row more-grid data-tiles menu-list"
+        style={{ marginBottom: 12 }}
+      >
         {kinds.map((kind) => {
           const card = contractCard(voyages, kind.id);
           const filled = card ? contractFilled(card) : false;
@@ -502,20 +506,17 @@ export function ContractsPage({ arg }: PageProps) {
             .filter(Boolean)
             .join(' · ');
           return (
-            <Button
+            <MenuEntry
               key={kind.id}
-              className="btn big"
+              title={kind.name}
+              icon={kind.icon}
+              sub={filled ? summary || 'renseigné' : 'à compléter'}
               data-voycontract={kind.id}
               onClick={() => {
                 buzz();
                 go('vcontracts', kind.id);
               }}
-            >
-              {`${kind.icon} ${tr(kind.name)}`}
-              <small>
-                {filled ? summary || tr('renseigné') : tr('à compléter')}
-              </small>
-            </Button>
+            />
           );
         })}
       </div>

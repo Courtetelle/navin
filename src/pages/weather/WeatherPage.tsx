@@ -5,6 +5,7 @@ import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { ExitIcon } from '../../components/shared/ExitIcon.tsx';
 import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
+import { MenuEntry } from '../../components/shared/MenuEntry.tsx';
 import { MenuSortButton } from '../../components/shared/MenuSortButton.tsx';
 import { PageLink } from '../../components/shared/PageLink.tsx';
 import { SettingsIcon } from '../../components/shared/SettingsIcon.tsx';
@@ -383,21 +384,18 @@ function WeatherMenu() {
       </TitleInNav>
       <div className="wx-menu">
         {entries.map((entry) => (
-          <Button
+          <MenuEntry
             key={entry.key}
-            className="btn big wx-entry"
+            className="wx-entry"
+            title={entry.title}
+            sub={entry.sub}
+            icon={entry.ico}
             data-wx={entry.key}
             onClick={() => {
               bumpIn('weather', shown, entry.key);
               entry.open();
             }}
-          >
-            <span className="wx-entry-ico">{entry.ico}</span>
-            <span>
-              <b>{tr(entry.title)}</b>
-              <small>{tr(entry.sub)}</small>
-            </span>
-          </Button>
+          />
         ))}
         <Button
           className="btn big wx-entry wx-keys-link"

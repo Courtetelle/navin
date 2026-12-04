@@ -1,6 +1,6 @@
 import { useSignals } from '@preact/signals-react/runtime';
 
-import { Button } from '../../components/shared/Button.tsx';
+import { MenuEntry } from '../../components/shared/MenuEntry.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { NoVoyage } from '../../features/voyages/NoVoyage.tsx';
 import {
@@ -71,21 +71,19 @@ export function VoyageRecordsPage() {
       >
         📓 Journaux
       </PageTitle>
-      <div className="row more-grid data-tiles">
+      <div className="row more-grid data-tiles menu-list">
         {tiles.map((tile) => (
-          <Button
+          <MenuEntry
             key={tile.key}
-            className="btn big"
+            title={tile.title}
+            sub={tile.sub}
             data-go={tile.key}
             data-tile={`journal-${tile.key}`}
             onClick={() => {
               buzz();
               go(tile.key, voyage.id);
             }}
-          >
-            {tr(tile.title)}
-            <small>{tr(tile.sub)}</small>
-          </Button>
+          />
         ))}
       </div>
     </>
