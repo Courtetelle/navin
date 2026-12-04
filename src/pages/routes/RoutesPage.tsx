@@ -5,6 +5,7 @@ import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { useLongPress } from '../../components/shared/useLongPress.ts';
+import { inMenuOrder } from '../../features/data/dataOrder.ts';
 import { editRoute, routeSummary } from '../../features/map/routeEditor.ts';
 import { SwipeRow } from '../../features/prep/index.ts';
 import {
@@ -27,12 +28,18 @@ import { RoutesNav } from './RoutesNav.tsx';
 export function RoutesPage() {
   useSignals();
   const tr = useTr();
-  const routes = state.data.routes.value.toSorted((a, b) =>
-    (b.mod || '').localeCompare(a.mod || ''),
+  const routes = inMenuOrder(
+    'routes',
+    state.data.routes.value.toSorted((a, b) =>
+      (b.mod || '').localeCompare(a.mod || ''),
+    ),
+    (route) => route.id,
+    (route) => route.name,
   );
   return (
     <>
       <PageTitle
+        sort="routes"
         helps={[
           'Une route se trace sur la carte de NavIn : touchez la carte pour poser les points dans l’ordre, déplacez-les au doigt, le ＋ au milieu d’un segment le plie, un appui long sur un point le supprime. Chaque segment donne son cap et sa distance ; « ✓ Terminer » contourne la terre si c’est réglé dans Paramétrages › Routages.',
           'Toucher une route : l’ouvrir sur la carte. Appui long : changer son nom. Glisser vers la gauche : 🗺 Sur la carte, 🗑 Supprimer (appui long), 📤 Partager (texte ou GPX). Sur la carte, 🎯 Go to mène au prochain point.',

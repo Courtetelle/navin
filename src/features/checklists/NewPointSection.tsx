@@ -48,7 +48,7 @@ export function NewPointSection({
     (item) => item.action === 'releves' || item.key,
   );
   return (
-    <FoldSection title={`Nouveau point · ${name}`}>
+    <FoldSection title={`＋ Nouveau point · ${name}`}>
       <textarea
         ref={field}
         className="text"

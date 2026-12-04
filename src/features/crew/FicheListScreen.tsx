@@ -10,13 +10,13 @@ import type { Member } from '../../model/types.ts';
 import { PageBack } from '../../shell/navbar/PageBack.tsx';
 import { go } from '../../shell/router.ts';
 import { memberLockMsg, memberName, state } from '../../state/index.ts';
-import { membersByNav } from '../boats/index.ts';
-import { inMenuOrder, sortOf } from '../data/dataOrder.ts';
+import { sortOf } from '../data/dataOrder.ts';
 import { SwipeRow } from '../prep/index.ts';
 import { ListPublishRow, openListPublish } from '../publish/index.ts';
 
 import { CrewSends } from './CrewSends.tsx';
 import { deleteMemberCard, openFiche } from './ficheNavigation.ts';
+import { familyName, membersInOrder } from './peopleOrder.ts';
 import { showCrewPick, showFiche } from './screen.ts';
 
 /** Props of {@link FicheListScreen}. */
@@ -37,12 +37,7 @@ export function FicheListScreen({ lead }: FicheListScreenProps) {
   // A→Z, or the most often aboard first: the button at the right of the title.
   // By last name: the last name first, in the list too.
   const family = sortOf('people') === 'family';
-  const sorted = inMenuOrder(
-    'people',
-    membersByNav(),
-    (member) => member.id,
-    (member) => (family ? familyName(member) : memberName(member)),
-  );
+  const sorted = membersInOrder();
   const toData = !state.data.cruise.value || state.view.ficheFromData.value;
   const backLabel = `◀ ${toData ? 'data' : 'Équipage'}`;
   return (
@@ -67,16 +62,7 @@ export function FicheListScreen({ lead }: FicheListScreenProps) {
       >
         Équipiers·ères
       </PageTitle>
-      <div className="checks">
-        {sorted.length > 0 ? (
-          sorted.map((member) => (
-            <CardButton key={member.id} member={member} family={family} />
-          ))
-        ) : (
-          <HelpText>Aucune fiche.</HelpText>
-        )}
-      </div>
-      <ButtonRow style={{ marginTop: 12 }}>
+      <ButtonRow>
         <Button
           className="btn big primary"
           id="mNew"
@@ -90,21 +76,21 @@ export function FicheListScreen({ lead }: FicheListScreenProps) {
           {tr('＋ Nouvelle fiche')}
         </Button>
       </ButtonRow>
+      <div className="checks">
+        {sorted.length > 0 ? (
+          sorted.map((member) => (
+            <CardButton key={member.id} member={member} family={family} />
+          ))
+        ) : (
+          <HelpText>Aucune fiche.</HelpText>
+        )}
+      </div>
       {state.view.currentView.value === 'people' ? <CrewSends /> : null}
       {state.view.currentView.value === 'people' && sorted.length > 0 ? (
         <ListPublishRow kind="people" />
       ) : null}
     </>
   );
-}
-
-/**
- * A name with the last name first.
- * @param member - The card.
- * @returns « Nom Prénom ».
- */
-function familyName(member: Pick<Member, 'prenom' | 'nom'>): string {
-  return [member.nom, member.prenom].filter(Boolean).join(' ');
 }
 
 function CardButton({ member, family }: { member: Member; family: boolean }) {

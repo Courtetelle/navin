@@ -45,7 +45,7 @@ export function CrewsPhoto({ base }: CrewsPhotoProps) {
               pickCrewPhoto();
             }}
           >
-            {tr('📷 + photo')}
+            {tr('＋ Photo')}
             <small>
               {tr('photo de groupe : photothèque, fichier ou appareil photo')}
             </small>
@@ -103,7 +103,7 @@ function PhotoShown({ photo, caption }: PhotoShownProps) {
             pickCrewPhoto();
           }}
         >
-          {tr('📷 Changer la photo')}
+          {tr('Changer la photo')}
         </Button>
         <HoldDeleteButton
           className="btn danger"

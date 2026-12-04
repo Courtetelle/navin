@@ -54,7 +54,7 @@ function SosLogSends(): ReactElement {
         data-lxx="sostxt"
         onClick={sendLogTexts}
       >
-        💬 Texte des logs cochés<small>WhatsApp, Messages, e-mail…</small>
+        Texte des logs cochés<small>WhatsApp, Messages, e-mail…</small>
       </Button>
     </div>
   );
@@ -80,7 +80,7 @@ function BoatSends(): ReactElement {
             data-lxx="dos"
             onClick={printCheckedDossier}
           >
-            📎 Dossier avec les scans PDF
+            Dossier avec les scans PDF
             <small>fiche et documents du bateau coché</small>
           </Button>
         </div>

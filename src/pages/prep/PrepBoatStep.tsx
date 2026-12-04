@@ -45,7 +45,7 @@ function BoatList({ prep }: PrepStepProps) {
             go('boats');
           }}
         >
-          ➕ Ajouter ou modifier un bateau
+          ＋ Ajouter ou modifier un bateau
         </Button>
       </div>
       <PrepNav />

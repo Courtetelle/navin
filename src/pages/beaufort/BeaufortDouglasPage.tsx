@@ -296,7 +296,7 @@ function CombineTool({ english }: { english: boolean }) {
             setPeriod(null);
           }}
         >
-          {tr(english ? '↺ Data of the point' : '↺ Données du point')}
+          {tr(english ? 'Data of the point' : 'Données du point')}
         </Button>
       ) : null}
       {combined ? (

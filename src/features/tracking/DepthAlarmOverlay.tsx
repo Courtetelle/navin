@@ -42,7 +42,7 @@ export function DepthAlarmOverlay() {
               depthMute();
             }}
           >
-            🔇 Couper le son 1 min
+            Couper le son 1 min
           </Button>
           <Button
             className="btn danger"

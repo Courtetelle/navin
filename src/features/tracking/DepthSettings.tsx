@@ -77,7 +77,7 @@ export function DepthDev({ inAlerts = false }: DepthDevProps) {
             depthTestStart('lent');
           }}
         >
-          {tr(`▶ ${DEPTH_SCENARIOS.lent.name}`)}
+          {tr(DEPTH_SCENARIOS.lent.name)}
           <small>{tr('40 s')}</small>
         </Button>
         <Button
@@ -88,7 +88,7 @@ export function DepthDev({ inAlerts = false }: DepthDevProps) {
             depthTestStart('vite');
           }}
         >
-          {tr(`▶ ${DEPTH_SCENARIOS.vite.name}`)}
+          {tr(DEPTH_SCENARIOS.vite.name)}
           <small>{tr('20 s')}</small>
         </Button>
       </ButtonRow>

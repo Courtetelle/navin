@@ -71,7 +71,7 @@ export function DocumentKind({
             addBoatDoc(boat.id, kind, onRefresh);
           }}
         >
-          {tr('📷 + photo')}
+          {tr('＋ Photo')}
           <small>{tr('photothèque, fichier, appareil photo ou PDF')}</small>
         </Button>
       </ButtonRow>

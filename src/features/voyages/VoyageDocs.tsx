@@ -303,7 +303,7 @@ function DocRow({ doc, editing }: { doc: VoyageDoc; editing: boolean }) {
                 setChanging(true);
               }}
             >
-              {tr('✏️ Modifier')}
+              {tr('✎ Modifier')}
             </Button>
           ) : null}
           {editing ? (

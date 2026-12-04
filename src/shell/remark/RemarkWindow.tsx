@@ -209,7 +209,7 @@ function RemarkForm({
               '✓ Posée'
             ) : (
               <>
-                📨 Envoyer à Claude<small>avec la page et l’endroit visé</small>
+                Envoyer à Claude<small>avec la page et l’endroit visé</small>
               </>
             )}
           </Button>
@@ -223,7 +223,7 @@ function RemarkForm({
               data-rem="keep"
               onClick={keep}
             >
-              💾 Garder pour plus tard
+              Garder pour plus tard
             </Button>
           </div>
           <div className="row">
@@ -233,7 +233,7 @@ function RemarkForm({
               data-rem="copy"
               onClick={() => void copy()}
             >
-              📋 Copier pour Claude
+              Copier pour Claude
               <small>toutes les remarques en attente</small>
             </Button>
           </div>

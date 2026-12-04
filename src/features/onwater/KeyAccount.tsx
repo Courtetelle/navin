@@ -122,7 +122,7 @@ export function KeyAccount({
             disabled={!account.user}
             onClick={() => copy(account.user, 'Nom d’utilisateur copié')}
           >
-            📋 Copier l’utilisateur
+            Copier l’utilisateur
           </Button>
           <Button
             type="button"
@@ -130,7 +130,7 @@ export function KeyAccount({
             disabled={!account.password}
             onClick={() => copy(account.password, 'Mot de passe copié')}
           >
-            📋 Copier le mot de passe
+            Copier le mot de passe
           </Button>
         </div>
       ) : null}

@@ -325,7 +325,7 @@ function AddPhone({
   const [kind, setKind] = useState<'port' | 'contact'>('port');
   const [sections, setSections] = useState<PhoneSection[]>([]);
   return (
-    <FoldSection title="＋ Ajouter un numéro">
+    <FoldSection title="＋ Nouveau numéro">
       <label className="cf wide">
         <span>{tr('Nom')}</span>
         <input

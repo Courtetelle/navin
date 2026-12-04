@@ -12,7 +12,7 @@ interface ObservationsBoxProps {
   onToggle: () => void;
   /** Text typed. */
   onInput: (value: string) => void;
-  /** The `📷 + photo` button. */
+  /** The `＋ Photo` button. */
   onAddPhoto: () => void;
   /** A photo is deleted. */
   onRemovePhoto: (id: string) => void;
@@ -72,7 +72,7 @@ export function ObservationsBox({
             <PhotoStrip photos={observationPhotos} onRemove={onRemovePhoto} />
             <ButtonRow>
               <Button className="btn" data-photo-add="1" onClick={onAddPhoto}>
-                {tr('📷 + photo')}
+                {tr('＋ Photo')}
                 <small>{tr('photothèque, fichier ou appareil photo')}</small>
               </Button>
             </ButtonRow>

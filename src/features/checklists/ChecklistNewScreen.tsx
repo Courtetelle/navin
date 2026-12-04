@@ -129,7 +129,7 @@ export function ChecklistNewScreen({
               create(name, categories, []);
             }}
           >
-            {tr('＋ Créer la liste')}
+            {tr('✔ Terminé')}
           </Button>
         </ButtonRow>
       </FoldSection>

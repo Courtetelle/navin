@@ -323,7 +323,7 @@ function TestsSection() {
             windAlertClick('test');
           }}
         >
-          {tr('▶ Test des alertes de vent')}
+          {tr('Test des alertes de vent')}
         </Button>
       </ButtonRow>
       <h3>{tr('⚡ Test de l’alerte orage')}</h3>
@@ -341,7 +341,7 @@ function TestsSection() {
             lightningTest();
           }}
         >
-          {tr('▶ Test de l’alerte orage')}
+          {tr('Test de l’alerte orage')}
         </Button>
       </ButtonRow>
       <h3>{tr('🚨 Test des feux d’avis des lacs')}</h3>
@@ -359,7 +359,7 @@ function TestsSection() {
             lakeWarnTest(2);
           }}
         >
-          {tr('▶ 40 éclats/min · vent fort')}
+          {tr('40 éclats/min · vent fort')}
         </Button>
         <Button
           className="btn"
@@ -369,7 +369,7 @@ function TestsSection() {
             lakeWarnTest(3);
           }}
         >
-          {tr('▶ 90 éclats/min · tempête')}
+          {tr('90 éclats/min · tempête')}
         </Button>
       </ButtonRow>
       <h3>{tr('🔔 Test de plusieurs alertes à la suite')}</h3>
@@ -387,7 +387,7 @@ function TestsSection() {
             alertsInTurnTest();
           }}
         >
-          {tr('▶ Test de plusieurs alertes à la suite')}
+          {tr('Test de plusieurs alertes à la suite')}
         </Button>
       </ButtonRow>
       <DepthDev key={settingsRedraws.value} inAlerts />

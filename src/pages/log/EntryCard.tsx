@@ -68,7 +68,7 @@ export function EntryCard({ entry }: { entry: Entry }) {
             editEntry(entry);
           }}
         >
-          {tr(entry.auto ? 'Compléter' : 'Modifier')}
+          {tr(entry.auto ? '✎ Compléter' : '✎ Modifier')}
         </Button>
         <HoldDeleteButton
           className="btn danger"

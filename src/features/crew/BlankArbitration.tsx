@@ -141,7 +141,7 @@ export function BlankArbitration({ received, clones }: BlankArbitrationProps) {
             sheetDone();
           }}
         >
-          {tr('＋ Créer une fiche à part')}
+          {tr('＋ Nouvelle fiche à part')}
         </Button>
         <Button
           className="btn"

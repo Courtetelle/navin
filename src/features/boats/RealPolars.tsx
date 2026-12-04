@@ -266,7 +266,7 @@ function TracesToPolar({ boat }: RealPolarsProps) {
   if (traces.length === 0) return null;
   return (
     <details className="section rp-traces" id="rpTraces">
-      <summary>{tr('📈 Ajouter une trace (vent du modèle)')}</summary>
+      <summary>{tr('＋ Ajouter une trace (vent du modèle)')}</summary>
       <ul className="pol-found">
         {traces.map((trace) => (
           <li key={trace.id}>

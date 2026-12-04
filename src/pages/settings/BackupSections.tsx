@@ -88,14 +88,14 @@ function FileCopy() {
             void make();
           }}
         >
-          {tr('⬇ Exporter toutes les données')}
+          {tr('Exporter toutes les données')}
         </Button>
         <Button
           className="btn big"
           id="allIn"
           onClick={() => file.current?.click()}
         >
-          {tr('⬆ Récupérer des données')}
+          {tr('Récupérer des données')}
         </Button>
       </ButtonRow>
       <RestoreReportCard />

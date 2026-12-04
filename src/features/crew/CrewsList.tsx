@@ -102,6 +102,24 @@ export function CrewsList() {
         </HelpText>
       ) : null}
       <h2 className="sub-h">{tr('Équipages enregistrés')}</h2>
+      <ButtonRow>
+        <Button
+          className="btn big primary"
+          id="csNew"
+          onClick={() => {
+            buzz();
+            state.view.crewsEdit.value = {
+              id: null,
+              name: '',
+              crew: [],
+              editing: true,
+            };
+            showCrewsEdit();
+          }}
+        >
+          {tr('＋ Nouvel équipage')}
+        </Button>
+      </ButtonRow>
       {sets.length > 0 ? (
         <ButtonRow className="row prep-col">
           {sets.map((set) => (
@@ -129,24 +147,6 @@ export function CrewsList() {
           <HelpText>Aucun équipage pour l’instant.</HelpText>
         </div>
       )}
-      <ButtonRow style={{ marginTop: 12 }}>
-        <Button
-          className="btn big primary"
-          id="csNew"
-          onClick={() => {
-            buzz();
-            state.view.crewsEdit.value = {
-              id: null,
-              name: '',
-              crew: [],
-              editing: true,
-            };
-            showCrewsEdit();
-          }}
-        >
-          {tr('＋ Nouvel équipage')}
-        </Button>
-      </ButtonRow>
       {sets.length > 0 ? <ListPublishRow kind="crews" /> : null}
     </>
   );

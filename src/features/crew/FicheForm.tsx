@@ -72,7 +72,7 @@ export function FicheForm({ record, reading }: FicheFormProps) {
             show(count);
           }}
         >
-          {tr('＋ Ajouter un proche')}
+          {tr('＋ Nouveau proche')}
         </Button>
       </div>
     );

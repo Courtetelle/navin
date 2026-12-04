@@ -82,7 +82,7 @@ export function MenusForNavIn() {
         <HoldDeleteButton
           className="btn"
           data-menus="reset"
-          armedLabel={tr('↺ Appui long pour repartir de zéro')}
+          armedLabel={tr('Appui long pour repartir de zéro')}
           doneLabel="✓ Fait"
           onDelete={() => {
             buzz();
@@ -91,7 +91,7 @@ export function MenusForNavIn() {
             toast('Liste des changements remise à zéro');
           }}
         >
-          {tr('↺ Repartir de zéro')}
+          {tr('Repartir de zéro')}
           <small>{tr('quand les changements sont intégrés à NavIn')}</small>
         </HoldDeleteButton>
       </ButtonRow>

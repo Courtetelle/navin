@@ -104,7 +104,7 @@ export function VoyageCrewPage() {
       {validate}
       <PageTitle
         helps={[
-          `L’équipage de la ${voyageWord()} est un des équipages de data › Équipages : touchez-le dans la liste. Une fois choisi, la liste disparaît ; le crayon en haut permet d’en changer, de le modifier d’ici ou d’en créer un nouveau.`,
+          `L’équipage de la ${voyageWord()} est un des équipages de Données › Équipages : touchez-le dans la liste. Une fois choisi, la liste disparaît ; le crayon en haut permet d’en changer, de le modifier d’ici ou d’en créer un nouveau.`,
         ]}
       >
         {`👥 Équipage · ${lines.length}`}
@@ -125,7 +125,7 @@ export function VoyageCrewPage() {
               pickCrewMedal(chosen.id, medal);
             }}
           >
-            {tr(medal ? '📷 Changer le médaillon' : '📷 + médaillon')}
+            {tr(medal ? 'Changer le médaillon' : '＋ Médaillon')}
             <small>{tr('une photo ronde, comme pour les croisières')}</small>
           </Button>
           {medal ? (
@@ -209,10 +209,10 @@ export function VoyageCrewPage() {
                   editVoyageCrewSet(chosen.id);
                 }}
               >
-                {tr('✏️ Modifier cet équipage')}
+                {tr('✎ Modifier cet équipage')}
                 <small>
                   {tr(
-                    'personnes, rôles, photo de groupe · aussi dans data › Équipages',
+                    'personnes, rôles, photo de groupe · aussi dans Données › Équipages',
                   )}
                 </small>
               </Button>
@@ -228,19 +228,34 @@ export function VoyageCrewPage() {
                   const name = saveVoyageCrewSet();
                   if (name) {
                     toast(
-                      `Équipage enregistré dans data › Équipages : ${name}`,
+                      `Équipage enregistré dans Données › Équipages : ${name}`,
                     );
                   }
                 }}
               >
-                {tr('💾 Enregistrer comme équipage')}
+                {tr('Enregistrer comme équipage')}
                 <small>
-                  {tr('dans data › Équipages, puis le modifier d’ici')}
+                  {tr('dans Données › Équipages, puis le modifier d’ici')}
                 </small>
               </Button>
             </ButtonRow>
           ) : null}
           <h2 className="sub-h">{tr('Choisir un équipage')}</h2>
+          <ButtonRow>
+            <Button
+              className="btn big act-add"
+              data-voycrew-new
+              onClick={() => {
+                buzz();
+                newVoyageCrewSet();
+              }}
+            >
+              {tr('＋ Nouvel équipage')}
+              <small>
+                {tr('créé dans Données › Équipages, puis choisi ici')}
+              </small>
+            </Button>
+          </ButtonRow>
           {sets.length > 0 ? (
             <ButtonRow className="row c2 crew-pick">
               {sets.map((set) => {
@@ -269,19 +284,6 @@ export function VoyageCrewPage() {
           ) : (
             <HelpText>Aucun équipage enregistré pour l’instant.</HelpText>
           )}
-          <ButtonRow>
-            <Button
-              className="btn big act-add"
-              data-voycrew-new
-              onClick={() => {
-                buzz();
-                newVoyageCrewSet();
-              }}
-            >
-              {tr('＋ Nouvel équipage')}
-              <small>{tr('créé dans data › Équipages, puis choisi ici')}</small>
-            </Button>
-          </ButtonRow>
         </>
       )}
       <FoldSection title="📎 Documents de l’équipage" titleText="voy-crew-docs">

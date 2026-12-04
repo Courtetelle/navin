@@ -1,6 +1,7 @@
 import { useSignals } from '@preact/signals-react/runtime';
 
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
+import { sortOf } from '../../features/data/dataOrder.ts';
 import { traceListVersion } from '../../features/map/traceList.ts';
 import { ListPublishRow } from '../../features/publish/index.ts';
 
@@ -15,6 +16,7 @@ export function TracesPage() {
   return (
     <>
       <PageTitle
+        sort="traces"
         helps={[
           'Toutes les traces enregistrées. Toucher : l’afficher en violet sur la carte. Appui long : changer son texte. Glisser vers la gauche : 🗑 Supprimer (appui long), 📤 Partager (texte ou GPX).',
         ]}
@@ -22,7 +24,7 @@ export function TracesPage() {
         🛰 Traces
       </PageTitle>
       <section className="field">
-        <TraceList key={traceListVersion.value} />
+        <TraceList key={`${traceListVersion.value}-${sortOf('traces')}`} />
       </section>
       <ListPublishRow kind="traces" />
     </>

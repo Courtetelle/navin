@@ -27,8 +27,8 @@ export function PrepCloseButton() {
       >
         {tr(
           reached === 'ok'
-            ? '✅ Prép terminée, prêt au départ'
-            : '🔒 Clore la Prép en cours',
+            ? '✔ Prép terminée, prêt au départ'
+            : 'Clore la Prép en cours',
         )}
       </Button>
     </ButtonRow>

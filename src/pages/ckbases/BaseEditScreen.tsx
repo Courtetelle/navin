@@ -135,7 +135,7 @@ export function BaseEditScreen({
               if (current) go('checklist', addBaseToOuting(current));
             }}
           >
-            {tr('✅ Ajouter aux check-lists de la sortie')}
+            {tr('＋ Ajouter aux check-lists de la sortie')}
           </Button>
         ) : null}
         <HoldDeleteButton

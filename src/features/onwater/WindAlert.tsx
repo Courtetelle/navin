@@ -158,7 +158,7 @@ function TestRow({ keep }: { keep: boolean }) {
         data-walert="test"
         onClick={click('test')}
       >
-        {tr(running ? '⏹ Arrêter le test' : '▶ Test des alertes de vent')}
+        {tr(running ? 'Arrêter le test' : 'Test des alertes de vent')}
       </Button>
     </ButtonRow>
   );

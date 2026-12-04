@@ -54,7 +54,7 @@ export function LemanTools() {
             void fetchLemanVec();
           }}
         >
-          {tr('⬇ Données du Léman (OpenStreetMap)')}
+          {tr('Données du Léman (OpenStreetMap)')}
           <small>
             {tr(
               'balises, ports, débarcadères, rives : zones 150 / 300 m et baignade',

@@ -20,7 +20,7 @@ export function SafetyOverlay() {
     <div id="exRibbon" className="no-print">
       <span>🧪 EXERCICE SOS · aucun appel réel</span>
       <Button type="button" className="btn" data-sosex="end">
-        ⏹ Terminer l’exercice
+        Terminer l’exercice
       </Button>
     </div>,
     document.body,

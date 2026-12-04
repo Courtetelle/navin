@@ -81,7 +81,7 @@ export function CrewsChoice({ base, flashed }: CrewsChoiceProps) {
             showCrewsEdit();
           }}
         >
-          {tr('↺ Annuler les modifications')}
+          {tr('Annuler les modifications')}
         </Button>
       </ButtonRow>
     </div>

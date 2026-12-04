@@ -50,6 +50,24 @@ const OTHER_ORDER: Partial<Record<SortedMenu, OtherOrder>> = {
     said: 'Les plus récentes d’abord',
     toast: 'Les plus récentes d’abord',
   },
+  voyages: {
+    icon: 'clock',
+    name: 'les plus récentes d’abord',
+    said: 'Les plus récentes d’abord',
+    toast: 'Les plus récentes d’abord',
+  },
+  traces: {
+    icon: 'clock',
+    name: 'les plus récentes d’abord',
+    said: 'Les plus récentes d’abord',
+    toast: 'Les plus récentes d’abord',
+  },
+  routes: {
+    icon: 'clock',
+    name: 'les plus récentes d’abord',
+    said: 'Les plus récentes d’abord',
+    toast: 'Les plus récentes d’abord',
+  },
 };
 
 /**

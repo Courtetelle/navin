@@ -111,7 +111,7 @@ function NoTarif({ name }: { name: string }) {
             go('boats');
           }}
         >
-          ➕ Ajouter les tarifs du bateau
+          ＋ Ajouter les tarifs du bateau
         </Button>
       </div>
     </>

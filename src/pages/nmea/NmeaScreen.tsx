@@ -119,7 +119,7 @@ export function NmeaScreen() {
               else nmeaConnect();
             }}
           >
-            {tr(on ? '⏹ Déconnecter' : '📡 Se connecter')}
+            {tr(on ? 'Déconnecter' : 'Se connecter')}
           </Button>
         </ButtonRow>
         <div className="nm-live" id="nmLive">
@@ -153,7 +153,7 @@ export function NmeaScreen() {
           id="nmFileBtn"
           onClick={() => fileInput.current?.click()}
         >
-          {tr('📂 Importer un fichier NMEA')}
+          {tr('Importer un fichier NMEA')}
           <small>
             {tr(
               cruise

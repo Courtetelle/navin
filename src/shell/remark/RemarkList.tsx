@@ -54,7 +54,7 @@ export function RemarkList({ onClose }: { onClose: () => void }) {
           data-rl="copy"
           onClick={() => void copy()}
         >
-          📋 Tout copier
+          Tout copier
         </Button>
         <HoldDeleteButton
           key={list.length}

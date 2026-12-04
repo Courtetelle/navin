@@ -30,7 +30,7 @@ export function CrewSends() {
             void blankSend();
           }}
         >
-          {tr('✉️ Fiche à remplir')}
+          {tr('Fiche à remplir')}
           <small>{tr('texte WhatsApp, Messages, mail')}</small>
         </Button>
         <Button
@@ -41,7 +41,7 @@ export function CrewSends() {
             blankPdf();
           }}
         >
-          {tr('📄 Fiche vide')}
+          {tr('Fiche vide')}
           <small>{tr('PDF à imprimer')}</small>
         </Button>
       </ButtonRow>
@@ -54,7 +54,7 @@ export function CrewSends() {
             void blankSend(cvBlankText());
           }}
         >
-          {tr('✉️ CV nautique à remplir')}
+          {tr('CV nautique à remplir')}
           <small>{tr('texte pour un mail, relu ici au retour')}</small>
         </Button>
       </ButtonRow>
@@ -79,7 +79,7 @@ export function CrewSends() {
             if (received.current) received.current.value = '';
           }}
         >
-          {tr('📥 Charger la fiche ou le CV')}
+          {tr('Charger la fiche ou le CV')}
         </Button>
       </ButtonRow>
       <HelpText>

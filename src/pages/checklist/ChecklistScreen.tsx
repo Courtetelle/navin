@@ -143,7 +143,7 @@ export function ChecklistScreen({
                 redraw();
               }}
             >
-              {tr('↺ Recommencer cette liste')}
+              {tr('Recommencer cette liste')}
             </ArmedButton>
           </ButtonRow>
           <ButtonRow className="row c2">

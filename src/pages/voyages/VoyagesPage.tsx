@@ -5,6 +5,7 @@ import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
+import { inMenuOrder } from '../../features/data/dataOrder.ts';
 import { VoyageMedal } from '../../features/voyages/VoyageMedal.tsx';
 import { cruiseSpan } from '../../features/voyages/voyageDates.ts';
 import { useTr } from '../../i18n/useTr.ts';
@@ -100,7 +101,7 @@ function NewVoyage({ onClose, lake }: { onClose: () => void; lake: boolean }) {
             go('voyage');
           }}
         >
-          {tr('✔ Créer')}
+          {tr('✔ Terminé')}
         </Button>
         <Button
           className="btn big"
@@ -141,11 +142,16 @@ function VoyageList({ lake }: { lake: boolean }) {
   const [creating, setCreating] = useState(false);
   const { list: all, active } = state.data.voyageStore.value;
   const list = all.filter((voyage) => Boolean(voyage.lake) === lake);
-  const shown = list.toSorted(
-    (first, second) =>
-      Number(second.id === active) - Number(first.id === active) ||
-      second.num - first.num ||
-      second.created.localeCompare(first.created),
+  const shown = inMenuOrder(
+    'voyages',
+    list.toSorted(
+      (first, second) =>
+        Number(second.id === active) - Number(first.id === active) ||
+        second.num - first.num ||
+        second.created.localeCompare(first.created),
+    ),
+    (voyage) => voyage.id,
+    (voyage) => voyage.name,
   );
   return (
     <>
@@ -160,6 +166,7 @@ function VoyageList({ lake }: { lake: boolean }) {
         {tr('◀ data')}
       </PageBack>
       <PageTitle
+        sort="voyages"
         helps={[
           lake
             ? 'Une fiche par sortie sur le lac : bateau, propriétaire, équipage, documents, et ce qui est enregistré pendant qu’elle est active (navigations avec traces et photos, routes, routages). Le nom est automatique (« 3 Nouvelle sortie 2026 ») et se change dans la sortie.'

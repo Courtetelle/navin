@@ -88,7 +88,7 @@ function EditLine({
               setMoving(!moving);
             }}
           >
-            {tr('↪ Déplacer')}
+            {tr('Déplacer')}
           </Button>
         ) : null}
         <Button

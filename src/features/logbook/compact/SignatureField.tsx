@@ -58,12 +58,12 @@ export function SignatureField({ field }: { field: FieldDefinition }) {
             data-label={label}
             onClick={open}
           >
-            {tr('✍ Signer à nouveau')}
+            {tr('Signer à nouveau')}
           </Button>
           <HoldDeleteButton
             className="btn"
             data-sigclear={key}
-            armedLabel={tr('↺ Appui long pour refaire la signature')}
+            armedLabel={tr('Appui long pour refaire la signature')}
             doneLabel="✓ Fait"
             onClick={(event) => {
               event.preventDefault();
@@ -74,7 +74,7 @@ export function SignatureField({ field }: { field: FieldDefinition }) {
               setRedrawnId(newFieldId(key));
             }}
           >
-            {tr('↺ Refaire la signature')}
+            {tr('Refaire la signature')}
           </HoldDeleteButton>
         </ButtonRow>
       ) : null}

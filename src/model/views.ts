@@ -14,7 +14,7 @@ export const VIEW_LABELS: Readonly<Record<string, string>> = {
   mob: 'Homme à la mer',
   soslogs: 'SOS · logs',
   alerts: 'Journal des alertes',
-  more: 'data',
+  more: 'Données',
   marks: 'Marques',
   routes: 'Routes',
   routings: 'Routages météo',

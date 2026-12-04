@@ -14,13 +14,13 @@ import { keyedItems } from '../../lib/keyedItems.ts';
 import { MEMBER_KEYS } from '../../model/crewFields.ts';
 import type { CrewMember, Member } from '../../model/types.ts';
 import { isLake, memberName, state } from '../../state/index.ts';
-import { membersByNav } from '../boats/index.ts';
 
 import { CrewOnBoard } from './CrewOnBoard.tsx';
 import { CrewPublish } from './CrewPublish.tsx';
 import { LongPressButton } from './LongPressButton.tsx';
 import { toggleAboard } from './aboard.ts';
 import { openFiche } from './ficheNavigation.ts';
+import { membersInOrder } from './peopleOrder.ts';
 import { crewPickTitle, showCrewPick } from './screen.ts';
 
 /** Props of {@link CrewPickScreen}. */
@@ -41,13 +41,14 @@ export function CrewPickScreen({ lead }: CrewPickScreenProps) {
   const [publishing, setPublishing] = useState<ShareFormat | null>(null);
   const cruise = state.data.cruise.value;
   if (!cruise) return null;
-  const sorted = membersByNav();
+  const sorted = membersInOrder();
   const extra = cruise.crew.filter((line) => !line.memberId);
   const place = isLake() ? 'sortie' : 'navigation';
   return (
     <>
       <PageTitle
         atTop={lead}
+        sort="people"
         helps={[
           `Équipage réel, modifiable à tout moment (absence de dernière minute, départ en cours de route) : touchez un nom pour le mettre à bord de cette ${place} ou l’en retirer ; une fois parti, c’est noté au journal. Les fiches restent enregistrées pour les prochaines fois, uniquement sur ce téléphone.`,
         ]}
@@ -63,6 +64,19 @@ export function CrewPickScreen({ lead }: CrewPickScreenProps) {
         </>
       ) : null}
       <h2 className="sub-h">{tr('Mettre à bord ou retirer')}</h2>
+      <ButtonRow>
+        <Button
+          className="btn big primary"
+          id="mNew"
+          onClick={() => {
+            buzz();
+            state.view.crewFiche.value = 'new';
+            showCrewPick();
+          }}
+        >
+          {tr('＋ Nouvel·le équipier·ère')}
+        </Button>
+      </ButtonRow>
       {sorted.length > 0 ? (
         <ButtonRow className="row c2 crew-pick">
           {sorted.map((member) => (
@@ -81,19 +95,6 @@ export function CrewPickScreen({ lead }: CrewPickScreenProps) {
           {`Aussi à bord (sans fiche) : ${extra.map((line) => line.nom).join(', ')}`}
         </HelpText>
       ) : null}
-      <ButtonRow style={{ marginTop: 12 }}>
-        <Button
-          className="btn big primary"
-          id="mNew"
-          onClick={() => {
-            buzz();
-            state.view.crewFiche.value = 'new';
-            showCrewPick();
-          }}
-        >
-          {tr('＋ Nouvel·le équipier·ère')}
-        </Button>
-      </ButtonRow>
       {cruise.crew.length > 0 ? (
         <ButtonRow className="row ck-pub-row">
           <ShareButton big id="crewPub" onShare={setPublishing} />

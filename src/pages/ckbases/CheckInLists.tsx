@@ -62,7 +62,7 @@ export function CheckInLists({ onBase }: { onBase: (id: string) => void }) {
               go('checklist', 'quit');
             }}
           >
-            {tr('🔒 Check-out de la sortie')}
+            {tr('Check-out de la sortie')}
             <small>{tr('la liste du bateau, en le quittant')}</small>
           </Button>
         </ButtonRow>

@@ -53,12 +53,8 @@
   ],
   "🗑 Poubelle": ["🗑 Trash", "🗑 Cestino", "🗑 Papelera"],
   "Chemin": ["Path", "Percorso", "Ruta"],
-  "↩ Récupérer": ["↩ Restore", "↩ Ripristina", "↩ Recuperar"],
-  "↩ Tout récupérer": [
-    "↩ Restore all",
-    "↩ Ripristina tutto",
-    "↩ Recuperar todo"
-  ],
+  "Récupérer": ["Restore", "Ripristina", "Recuperar"],
+  "Tout récupérer": ["Restore all", "Ripristina tutto", "Recuperar todo"],
   "🗑 Supprimer définitivement": [
     "🗑 Delete for good",
     "🗑 Elimina definitivamente",
@@ -73,10 +69,10 @@
     "Il Cestino è vuoto.",
     "La Papelera está vacía."
   ],
-  "↺ Texte et adresse d’origine": [
-    "↺ Original text and address",
-    "↺ Testo e indirizzo originali",
-    "↺ Texto y dirección originales"
+  "Texte et adresse d’origine": [
+    "Original text and address",
+    "Testo e indirizzo originali",
+    "Texto y dirección originales"
   ],
   "🗑 Supprimer le médaillon": [
     "🗑 Delete the medallion",

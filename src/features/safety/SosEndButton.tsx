@@ -83,7 +83,7 @@ export function SosEndButton({ onEnded }: SosEndButtonProps) {
     }
     ensureMobLogs();
     sosLogEnd();
-    toast('✓ Procédure SOS terminée · log gardé dans data › SOS');
+    toast('✓ Procédure SOS terminée · log gardé dans Données › SOS');
     setPhase('done');
   };
   return (
@@ -136,7 +136,7 @@ function contentOf(phase: Phase): ReactNode {
   if (phase === 'done' || phase === 'leaving') {
     return (
       <>
-        ✓ Procédure SOS terminée<small>log gardé dans data › SOS</small>
+        ✓ Procédure SOS terminée<small>log gardé dans Données › SOS</small>
       </>
     );
   }

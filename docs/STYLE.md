@@ -35,9 +35,9 @@ Règle d'architecture de Corban (3/12/2026, 17 h 30) : une appli simple n'offre 
 
 - A1 · Six tailles seulement : `--fs-title`, `--fs-section`, `--fs-sub`, `--fs-text`, `--fs-small`, `--fs-digits` (variables en place, écrans au lot 4).
 - A2 · Un seul style de titre de section et un seul de sous-titre (lot 4).
-- A3 · Un écran porte le même nom partout. « data » n'est que le dessin du bouton ; partout ailleurs, « Données » (lot 4).
+- A3 · Un écran porte le même nom partout. « data » n'est que le dessin du bouton ; partout ailleurs, « Données » : titres, retour, aides, bulles, Poubelle (« Données › Bateaux »), journal SOS (en place, 4/12).
 - A4 · Trois graisses : `--fw-normal`, `--fw-bold`, `--fw-heavy` (chiffres de bord) (lot 4).
-- A5 · Les aides sous le titre, pastille ⓘ pour les longues, même taille et même couleur (lot 4).
+- A5 · Les aides sous le titre, pastille ⓘ pour les longues, même taille et même couleur : `PageTitle` les place, ses `helps` ; une aide de section suit le titre de sa section (en place, 4/12 ; taille et couleur avec A1).
 - A6 · Taille du texte réglable dans Paramétrages (A− / A+), sans texte qui déborde (lot 5).
 
 ## B. Boutons et menus
@@ -46,21 +46,21 @@ Règle d'architecture de Corban (3/12/2026, 17 h 30) : une appli simple n'offre 
 - B2 · Cinq sortes de boutons : principal (bleu), normal (gris), ajout ＋, danger (rouge), choix ou onglet allumé (lot 4).
 - B3 · Plus de couleur ni d'arrondi écrits en dur : tout passe par les variables du thème (lot 4).
 - B4 · Deux tailles : grande pour la page, normale pour une ligne (lot 4).
-- B5 · Un seul signe pour modifier (le crayon), la coche verte pour terminer (lot 4).
-- B6 · « ＋ Nouveau … » crée, « ＋ Ajouter … » met un élément existant dans une liste (lot 4).
-- B7 · Le bouton ＋ en tête de liste, sous le titre (lot 4).
-- B8 · Un seul bouton de tri ; pour les personnes, A→Z au choix par nom ou par prénom (lot 4).
-- B9 · Icône en tête de toutes les entrées de menu ; sur les boutons d'action, seulement 🗑, 📤 et ＋ (lot 4).
+- B5 · Un seul signe pour modifier, le crayon ✎ (pas ✏️, qui ne passe pas au rouge la nuit), et la coche ✔ pour terminer : un formulaire de création finit par « ✔ Terminé » (en place, 4/12 ; ✏️ reste le logo du menu Routes).
+- B6 · « ＋ Nouveau … » crée, « ＋ Ajouter … » met un élément existant ou tout juste écrit dans une liste (« ＋ Ajouter ce point ») ; plus de « Créer » (en place, 4/12).
+- B7 · Le bouton ＋ en tête de liste, sous le titre de la page ou de sa section ; un formulaire « ＋ Nouveau … » (section, étape, point, tâche, libellé) aussi (en place, 4/12).
+- B8 · Un seul bouton de tri, à droite du titre (`PageTitle sort`), pour toute liste ou tout menu de plus de 8 lignes : A→Z, l'usage, les plus récentes d'abord ou le GPS selon la liste ; pour les personnes, A→Z par prénom, par nom, puis les plus souvent à bord, le même ordre dans toutes les listes de personnes (en place, 4/12 : ajouté aux croisières, sorties, traces, routes et à l'équipage de la sortie).
+- B9 · Icône en tête de toutes les entrées de menu (un bouton qui ouvre un écran ou un panneau) ; sur les boutons d'action (enregistrer, copier, tester, arrêter, importer, télécharger…), seulement 🗑, 📤, ＋, et le crayon ✎ et la coche ✔ de B5 ; ↺ et ↩ partent aussi (Réafficher, Version d'origine, Récupérer : Corban, 4/12). Les boutons d'état ou de choix (qui s'allument : moteur, voiles, baignade, croisière active) et les boutons sans texte (▲ ▼, ◀ ▶, ✕) gardent leur signe (en place, 4/12).
 - H1 · Téléphone : tous les menus en haut, en défilement horizontal comme la colonne verticale de X ; la languette latérale droite disparaît (en place, 3/12 : Routes, Données et Paramétrages dans la rangée du haut, en troisième paquet de cinq ; les deux premiers paquets de T ne changent pas et SOS reste à un glissement ; Routes déroule Nouvelle route et Routage météo sous lui, comme sur X sa liste s'ouvre depuis Routage météo par la flèche bleue ; couché, le téléphone les a dans sa colonne comme X ; plus aucune languette).
 - H5 · Retour : un seul bouton, en haut à gauche, l'icône bleue de retour (`ExitIcon` back, la boîte et la flèche qui rentre) suivie du nom de l'écran où il ramène, sans ◀, sans « Retour » ni « Revenir », ni gris ni rouge ; un nom trop long finit par « … » (Corban, 2/12 et 3/12, 18 h 13) (en place, 3/12, avec le pas en arrière E1).
 - H6 · La loupe des boutons latéraux reste ; les longues listes ont en plus leur propre loupe (F10). Idée de Corban : la loupe ne montre que la lune le jour et que le soleil la nuit, en indice, en bas à droite comme tout appui long (G12) (lot 4).
 
 ## C. Supprimer
 
-- C1 · Une seule façon : bouton 🗑 rouge, puis appui long pour confirmer (`HoldDeleteButton`), même texte, mêmes délais : le premier toucher le rend orange (« appui long pour confirmer · sinon rien dans 5 s »), 650 ms d'appui long font « ✓ Supprimé ». Petit bouton dans une ligne : 🗑 seul (`compact`), il devient orange et le message dit le reste. Le même geste sert à tout ce qui détruit ce qui est enregistré sans aller à la Poubelle : « ↺ Version d'origine », « ↺ Repartir de zéro », « ↺ Refaire la signature », « ↺ Annuler les échanges », qui finissent par « ✓ Fait » (en place, 3/12).
+- C1 · Une seule façon : bouton 🗑 rouge, puis appui long pour confirmer (`HoldDeleteButton`), même texte, mêmes délais : le premier toucher le rend orange (« appui long pour confirmer · sinon rien dans 5 s »), 650 ms d'appui long font « ✓ Supprimé ». Petit bouton dans une ligne : 🗑 seul (`compact`), il devient orange et le message dit le reste. Le même geste sert à tout ce qui détruit ce qui est enregistré sans aller à la Poubelle : « Version d'origine », « Repartir de zéro », « Refaire la signature », « Annuler les échanges », qui finissent par « ✓ Fait » (en place, 3/12).
 - C2 · Dans une liste, glisser vers la gauche ouvre le menu de la ligne, dans l'ordre : le bouton qui fait autre chose que le toucher (🎯, 🗺, ✏️…), 🗑, 📤 (Partager en dernier) ; son 🗑 suit C1 : un toucher donne le message, l'appui long supprime. 👁 seulement si rien d'autre ne montre la ligne (Concision, Corban 3/12, 17 h 30 : retiré des zones de cartes, des cartes hors ligne et des croisières) (en place, 3/12).
 - C3 · Aucune suppression sans confirmation (en place, 3/12 : les ✕ des voiles et des points Météo passent par C1).
-- C4 · Supprimer = va à la Poubelle ; Retirer = enlève d'une croisière ou d'une liste, l'original reste ; Masquer = cache, « Réafficher » le ramène ; Supprimer définitivement = seulement dans la Poubelle ; ↺ Recommencer = reprendre de zéro ce qu'on est en train de remplir (une saisie, une check-list, une signature qu'on trace). Plus de « Effacer » ni de « Vider » (en place, 3/12 ; le garde-fou les compte à zéro).
+- C4 · Supprimer = va à la Poubelle ; Retirer = enlève d'une croisière ou d'une liste, l'original reste ; Masquer = cache, « Réafficher » le ramène ; Supprimer définitivement = seulement dans la Poubelle ; « Recommencer » = reprendre de zéro ce qu'on est en train de remplir (une saisie, une check-list, une signature qu'on trace). Plus de « Effacer » ni de « Vider » (en place, 3/12 ; le garde-fou les compte à zéro).
 - C5 · Après une suppression faite au doigt : la bulle « « Nom » est dans la Poubelle », avec « Annuler » et « 🗑 Poubelle » pendant 8 s ; plusieurs à la fois : « 12 éléments sont dans la Poubelle ». Ce qu'un autre appareil supprime n'a pas de bulle (en place, 3/12).
 - C6 · Le bouton « 🗑 Supprimer … » d'une fiche en bas, seul sur sa ligne, pleine largeur, juste au-dessus de Partager (en place, 3/12 : fiche, bateau, croisière, port, équipage, entrée du journal).
 - C7 · Le double toucher (`ArmedButton`, « Toucher encore : … ») reste pour les actions qui ne détruisent rien : amarré, arrivée, recommencer une check-list ou une nouvelle entrée, vidange notée, personne récupérée (MOB). Le garde-fou en compte 8 au plus.
@@ -73,10 +73,10 @@ Règle d'architecture de Corban (3/12/2026, 17 h 30) : une appli simple n'offre 
 - D3 · Aucune écriture de plus par élément au relais (quota de 1 000 par jour) : la Poubelle reste sur l'appareil, seule la récupération passe par la synchronisation habituelle (en place, 3/12).
 - D4 · Récupérer ramène aussi ce qui allait avec : ses photos, ses documents, sa place dans la croisière ou la navigation ; si sa fiche, son bateau ou sa croisière n'est plus là, le message demande de la récupérer d'abord (en place, 3/12).
 - D5 · Chaque ligne : type, nom, origine, date et heure, jours restants ; les plus récents en haut (en place, 3/12).
-- D6 · Toucher une ligne propose « ↩ Récupérer » ; son 🗑 (ligne glissée, C2) la supprime définitivement, avec l'appui long de C1 ; en bas, « ↩ Tout récupérer » et « 🗑 Supprimer définitivement », avec le nombre (C8) (en place, 3/12).
+- D6 · Toucher une ligne propose « Récupérer » ; son 🗑 (ligne glissée, C2) la supprime définitivement, avec l'appui long de C1 ; en bas, « Tout récupérer » et « 🗑 Supprimer définitivement », avec le nombre (C8) (en place, 3/12).
 - D7 · La Poubelle (Paramétrages › 🗑 Poubelle) s'ouvre aussi depuis la tuile « 🗑 Poubelle » de Données et depuis le bouton « 🗑 Poubelle » de la bulle C5 (en place, 3/12).
 - D8 · Filtre par type au-delà de 20 lignes, avec le nombre de chaque type (en place, 3/12).
-- D9 · Ce qui est masqué revient par un seul bouton, « ↺ Réafficher … », en bas de sa liste (alertes fixes, sites internet) ; plus de « Rétablir » (en place, 3/12 ; le garde-fou le compte à zéro).
+- D9 · Ce qui est masqué revient par un seul bouton, « Réafficher … », en bas de sa liste (alertes fixes, sites internet) ; plus de « Rétablir » (en place, 3/12 ; le garde-fou le compte à zéro).
 
 ## E. Navigation
 

@@ -34,7 +34,7 @@ export interface SwipeRowProps {
   silent?: boolean;
   /**
    * The first button, when it leads elsewhere than a touch on the band (🎯
-   * Go to a mark, ✏️ Modifier a site…). Without it, no such button: the
+   * Go to a mark, ✎ Modifier a site…). Without it, no such button: the
    * band itself is touched to see the item.
    * @default undefined
    */

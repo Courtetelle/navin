@@ -108,7 +108,7 @@ export function NewPage() {
               setGeneration((value) => value + 1);
             }}
           >
-            ↺ Tout recommencer
+            Tout recommencer
           </ArmedButton>
         </div>
       )}

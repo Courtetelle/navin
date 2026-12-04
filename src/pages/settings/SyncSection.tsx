@@ -88,9 +88,9 @@ export function SyncSection() {
           <HelpText>
             Pour ajouter un appareil, ou garder la clé en lieu sûr : « Partager
             la clé » montre son QR code. Sur l’autre appareil : Paramétrages ›
-            Sauvegarde et synchronisation › « 📥 Importer la clé de
-            synchronisation ». Sans la clé, la copie du relais ne peut plus être
-            lue : gardez-en une photo du QR code en lieu sûr.
+            Sauvegarde et synchronisation › « Importer la clé de synchronisation
+            ». Sans la clé, la copie du relais ne peut plus être lue : gardez-en
+            une photo du QR code en lieu sûr.
           </HelpText>
           <KeyQr id="sync" value={key} />
         </>
@@ -128,7 +128,7 @@ function SyncPairing() {
             void syncRound(true);
           }}
         >
-          {tr('🔑 Créer la clé')}
+          {tr('＋ Nouvelle clé')}
           <small>{tr('sur le premier appareil seulement')}</small>
         </Button>
       </ButtonRow>

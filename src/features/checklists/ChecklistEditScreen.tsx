@@ -179,7 +179,7 @@ function EditForm({
               );
             }}
           >
-            {tr('💾 Enregistrer comme base')}
+            {tr('Enregistrer comme base')}
           </Button>
           {builtin ? null : (
             <HoldDeleteButton
@@ -203,7 +203,6 @@ function EditForm({
         </ButtonRow>
       </FoldSection>
       <HelpText>{help}</HelpText>
-      <ItemsEditor items={items} onUpdate={updateItems} onRedraw={redraw} />
       <NewPointSection
         name={name}
         list={list}
@@ -212,6 +211,7 @@ function EditForm({
         onRedraw={redraw}
         onPickBase={() => onPickBase(current)}
       />
+      <ItemsEditor items={items} onUpdate={updateItems} onRedraw={redraw} />
       <ButtonRow>
         <PageDone
           label="✔ Terminé"

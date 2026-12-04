@@ -64,7 +64,7 @@ export function MapContent({ day, onShowDay }: MapContentProps) {
             journal.current?.fit();
           }}
         >
-          {tr('⤢ Recentrer')}
+          {tr('Recentrer')}
         </Button>
         <Button
           className="btn primary"
@@ -75,7 +75,7 @@ export function MapContent({ day, onShowDay }: MapContentProps) {
             journal.current?.toggleFollow();
           }}
         >
-          {tr(following ? '⏹ Arrêter le suivi' : '📍 Suivre ma position')}
+          {tr(following ? 'Arrêter le suivi' : 'Suivre ma position')}
         </Button>
       </ButtonRow>
     </>
