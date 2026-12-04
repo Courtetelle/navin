@@ -13,7 +13,7 @@ const EACH_MS = 2500;
 
 /**
  * « Partager toutes les clés »: the QR code of every key saved, one after
- * the other in a loop (one code per key stays easy to read); « 📥 Importer
+ * the other in a loop (one code per key stays easy to read); « Importer
  * toutes les clés » on the other device reads them all in one go.
  * @returns The button and, open, the codes.
  */
@@ -79,7 +79,7 @@ export function KeyQrAll() {
           </svg>
           <figcaption>
             Sur l’autre appareil, dans NavIn : Paramétrages › Clés météos et
-            compte relais › 📥 Importer les clés et relais disponibles, et viser
+            compte relais › Importer les clés et relais disponibles, et viser
             l’écran : les codes passent l’un après l’autre, chaque clé
             s’enregistre. Aucun réseau n’est utilisé.
           </figcaption>

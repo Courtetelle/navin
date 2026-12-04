@@ -21,7 +21,7 @@ interface ChecklistItemActions {
   onValue: (row: ChecklistRow, value: string) => void;
   /** Reading typed in the readings grid of an item. */
   onReading: (key: string, value: string) => void;
-  /** The `📷 + photo` button of an item. */
+  /** The `＋ Photo` button of an item. */
   onAddPhoto: (id: string) => void;
   /** A photo is deleted. */
   onRemovePhoto: (id: string) => void;
@@ -192,7 +192,7 @@ function PhotoButton({
   return (
     <ButtonRow>
       <Button className="btn" data-iphoto={id} onClick={() => onAddPhoto(id)}>
-        {tr('📷 + photo')}
+        {tr('＋ Photo')}
         <small>{tr('photothèque, fichier ou appareil photo')}</small>
       </Button>
     </ButtonRow>

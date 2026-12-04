@@ -31,10 +31,10 @@ export function TrackerOverlay() {
           </HelpText>
           <div className="row c2">
             <Button className="btn big" id="trkExtend" onClick={chooseExtend}>
-              ↪ Prolonger<small>la trace précédente</small>
+              Prolonger<small>la trace précédente</small>
             </Button>
             <Button className="btn big primary" id="trkNew" onClick={chooseNew}>
-              ⏺ Nouvelle trace<small>repartir de zéro</small>
+              ＋ Nouvelle trace<small>repartir de zéro</small>
             </Button>
           </div>
           <div className="row">
@@ -60,7 +60,7 @@ export function TrackerOverlay() {
               style={FULL_WIDTH}
               onClick={simulateTrack}
             >
-              ▶ Simuler une trace
+              Simuler une trace
               <small>
                 bateau fictif devant Morges, pour voir l’effet dans l’aperçu
               </small>

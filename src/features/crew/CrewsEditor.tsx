@@ -18,7 +18,6 @@ import { useNavEdit } from '../../shell/navbar/useNavEdit.ts';
 import { go } from '../../shell/router.ts';
 import { crewSetName, memberName, state, toast } from '../../state/index.ts';
 import type { CrewsEdit } from '../../state/view.ts';
-import { membersByNav } from '../boats/index.ts';
 import { usePhotoUrl } from '../onwater/index.ts';
 
 import { CrewsChoice } from './CrewsChoice.tsx';
@@ -34,6 +33,7 @@ import {
 } from './crewsEdit.ts';
 import { removeEditedCrewSet } from './crewsPhotoActions.ts';
 import { openFiche } from './ficheNavigation.ts';
+import { membersInOrder } from './peopleOrder.ts';
 import { showCrews, showCrewsEdit, showFiche } from './screen.ts';
 
 /**
@@ -51,7 +51,7 @@ export function CrewsEditor() {
     return {
       edit: current ?? { id: null, name: '', crew: [] },
       base: crewSetById(current?.id ?? null),
-      sorted: membersByNav(),
+      sorted: membersInOrder(),
     };
   });
   const [flashed, setFlashed] = useState(false);
@@ -168,6 +168,25 @@ export function CrewsEditor() {
             );
           })}
           <h2 className="sub-h">{tr('Équipiers·ères')}</h2>
+          <ButtonRow>
+            <Button
+              className="btn big"
+              id="ceNewP"
+              onClick={() => {
+                buzz();
+                const known = state.data.members.value.map(
+                  (member) => member.id,
+                );
+                patchCrewsEdit({ pendingNew: new Set(known) });
+                state.view.ficheFromData.value = true;
+                state.view.crewFicheBack.value = 'crews';
+                state.view.crewFiche.value = 'new';
+                showFiche('new');
+              }}
+            >
+              {tr('＋ Nouvel·le équipier·ère')}
+            </Button>
+          </ButtonRow>
           {sorted.length > 0 ? (
             <ButtonRow className="row c2 crew-pick">
               {sorted.map((member) => {
@@ -198,25 +217,6 @@ export function CrewsEditor() {
             </div>
           )}
           <HelpText>Enregistrement automatique.</HelpText>
-          <ButtonRow style={{ marginTop: 12 }}>
-            <Button
-              className="btn big"
-              id="ceNewP"
-              onClick={() => {
-                buzz();
-                const known = state.data.members.value.map(
-                  (member) => member.id,
-                );
-                patchCrewsEdit({ pendingNew: new Set(known) });
-                state.view.ficheFromData.value = true;
-                state.view.crewFicheBack.value = 'crews';
-                state.view.crewFiche.value = 'new';
-                showFiche('new');
-              }}
-            >
-              {tr('＋ Nouvel·le équipier·ère')}
-            </Button>
-          </ButtonRow>
           {base ? (
             // At the bottom, alone, full width (rule C6).
             <ButtonRow>

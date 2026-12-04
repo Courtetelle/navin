@@ -100,7 +100,7 @@ export function navNext(): void {
 /** Names of the roots the exit button leads to. */
 const ROOT_NAMES: Readonly<Record<string, string>> = {
   tracker: 'NavIn',
-  more: 'data',
+  more: 'Données',
   sos: 'SOS',
 };
 
@@ -119,11 +119,11 @@ export function navExitView(): string {
 }
 
 /**
- * The exit button says where it leads (« NavIn », « data », « SOS »).
+ * The exit button says where it leads (« NavIn », « Données », « SOS »).
  * @returns Its label.
  */
 export function navExitLabel(): string {
-  return ROOT_NAMES[navExitView()] ?? 'data';
+  return ROOT_NAMES[navExitView()] ?? 'Données';
 }
 
 /** `#navExit` (nav.js:81-86): quit PréP, or go to the root of the lit tab. */

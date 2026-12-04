@@ -123,7 +123,7 @@ export function CruisesPage({ from }: PageProps) {
             data-go-settings="1"
             onClick={openBackupSettings}
           >
-            {tr('⬆ Récupérer mes données')}
+            {tr('Récupérer mes données')}
           </Button>
         </ButtonRow>
       )}

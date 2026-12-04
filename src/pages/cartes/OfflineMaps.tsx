@@ -106,7 +106,7 @@ export function OfflineMaps() {
           }}
         >
           {progress === null
-            ? tr('⬆ Importer une carte')
+            ? tr('Importer une carte')
             : `${tr('Import en cours…')} ${Math.round(progress * 100)} %`}
         </Button>
       </ButtonRow>

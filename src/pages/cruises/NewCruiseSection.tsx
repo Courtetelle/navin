@@ -139,7 +139,7 @@ export function NewCruiseSection({ mode, onRedraw }: NewCruiseSectionProps) {
       {cruise ? <KeepCrewRow /> : null}
       <ButtonRow>
         <Button className="btn big primary" id="createBtn" onClick={create}>
-          {tr('＋ Créer et ouvrir')}
+          {tr('✔ Terminé')}
         </Button>
       </ButtonRow>
       <HelpText>{MODE_HELP[mode]}</HelpText>

@@ -56,7 +56,7 @@ function GuidePartBlock({
               setEditing(true);
             }}
           >
-            ✏️
+            ✎
           </Button>
         )}
       </div>

@@ -95,7 +95,7 @@ export function sosLogAdd(what: string, type?: string): SosLog {
       toast(
         log?.ex
           ? '🧪 Log d’exercice démarré · rien de réel ne part'
-          : '🆘 Log SOS démarré · toutes les actions sont notées · data › SOS',
+          : '🆘 Log SOS démarré · toutes les actions sont notées · Données › SOS',
       );
     }, 400);
   }

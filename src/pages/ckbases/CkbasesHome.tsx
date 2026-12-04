@@ -84,6 +84,40 @@ export function CkbasesHome({
           <h2 className="sub-h">{tr('Bases (modèles)')}</h2>
         </>
       )}
+      <ButtonRow className="row c2" style={{ marginTop: '12px' }}>
+        <Button
+          className="btn big primary"
+          id="baseNew"
+          onClick={() => {
+            buzz();
+            const id = uid();
+            updateCkLib((bases) => {
+              bases.push({
+                id,
+                name: 'Nouvelle base',
+                cats: [],
+                items: [],
+                at: new Date().toISOString(),
+              });
+            });
+            onBase(id);
+          }}
+        >
+          {tr('＋ Nouvelle base')}
+        </Button>
+        {state.data.cruise.value ? (
+          <Button
+            className="btn big"
+            data-go="checklist"
+            onClick={() => {
+              buzz();
+              go('checklist');
+            }}
+          >
+            {tr('✅ Check-lists')}
+          </Button>
+        ) : null}
+      </ButtonRow>
       {categories.length > 1 ? (
         <div className="chips ck-cats">
           <Button
@@ -139,40 +173,6 @@ export function CkbasesHome({
           </HelpText>
         ) : null}
       </div>
-      <ButtonRow className="row c2" style={{ marginTop: '12px' }}>
-        <Button
-          className="btn big primary"
-          id="baseNew"
-          onClick={() => {
-            buzz();
-            const id = uid();
-            updateCkLib((bases) => {
-              bases.push({
-                id,
-                name: 'Nouvelle base',
-                cats: [],
-                items: [],
-                at: new Date().toISOString(),
-              });
-            });
-            onBase(id);
-          }}
-        >
-          {tr('＋ Nouvelle base')}
-        </Button>
-        {state.data.cruise.value ? (
-          <Button
-            className="btn big"
-            data-go="checklist"
-            onClick={() => {
-              buzz();
-              go('checklist');
-            }}
-          >
-            {tr('✅ Check-lists')}
-          </Button>
-        ) : null}
-      </ButtonRow>
       {shown.length > 0 ? <ListPublishRow kind="ckbases" /> : null}
     </>
   );

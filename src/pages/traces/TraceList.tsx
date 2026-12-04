@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import type { ShareFormat } from '../../components/shared/shareFormat.ts';
 import { useLongPress } from '../../components/shared/useLongPress.ts';
+import { inMenuOrder } from '../../features/data/dataOrder.ts';
 import { exportTrace, showTrace } from '../../features/map/traceActions.ts';
 import { drawTrkList } from '../../features/map/traceList.ts';
 import type { LakeTrack } from '../../features/map/trackStats.ts';
@@ -31,7 +32,12 @@ function deleteAndRefresh(id: string): boolean {
  */
 export function TraceList() {
   const tr = useTr();
-  const tracks = allLakeTracks();
+  const tracks = inMenuOrder(
+    'traces',
+    allLakeTracks(),
+    (track) => track.id,
+    (track) => track.name,
+  );
   return (
     <div id="trkList">
       {tracks.length > 0 ? (

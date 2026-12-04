@@ -69,7 +69,7 @@ export function AllDone({
               onList('quit');
             }}
           >
-            {tr(`🔒 ${quitName}`)}
+            {tr(quitName)}
           </Button>
         </ButtonRow>
       ) : null}

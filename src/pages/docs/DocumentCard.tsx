@@ -50,7 +50,7 @@ export function DocumentCard({
   const tr = useTr();
   const id = document.id;
   const url = document.url;
-  const keepLabel = document.perso ? '📷 + photo' : '⬇ Garder dans l’appli';
+  const keepLabel = document.perso ? '＋ Photo' : '⬇ Garder dans l’appli';
   const [keepText, setKeepText] = useState(keepLabel);
   const [busy, setBusy] = useState(false);
   const keep = async () => {

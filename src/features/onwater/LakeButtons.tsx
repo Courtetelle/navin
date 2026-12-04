@@ -86,9 +86,7 @@ function LakeBox({ inPopup }: { inPopup: boolean }) {
                 });
               }}
             >
-              {wxPhase === 'idle'
-                ? tr('↻ Mettre à jour (réseau)')
-                : '⏳ Météo…'}
+              {wxPhase === 'idle' ? tr('Mettre à jour (réseau)') : 'Météo…'}
             </Button>
           </ButtonRow>
           <WindAlert keep={inPopup} />

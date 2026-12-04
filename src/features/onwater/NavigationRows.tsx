@@ -165,7 +165,7 @@ export function PhotoRow({ today, tr }: { today: string; tr: BoxTr }) {
           takePhoto('nav', refreshLakeButtons);
         }}
       >
-        {tr('📷 + photo')}
+        {tr('＋ Photo')}
         <small>
           {tr(photoCount ? `${photoCount} aujourd’hui` : 'en navigation')}
         </small>
@@ -176,7 +176,7 @@ export function PhotoRow({ today, tr }: { today: string; tr: BoxTr }) {
         armedLabel="Toucher encore : noter la vidange maintenant"
         onConfirm={noteBlackWater}
       >
-        {tr('🚽 Eaux noires vidées')}
+        {tr('Eaux noires vidées')}
         <small>
           {tr(
             blackDate

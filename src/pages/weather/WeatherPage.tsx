@@ -711,7 +711,7 @@ function WxChecksEditor({ lake }: { lake: boolean }) {
             setText('');
           }}
         >
-          {tr('Ajouter')}
+          {tr('＋ Ajouter')}
         </Button>
       </div>
       <ButtonRow>
@@ -723,7 +723,7 @@ function WxChecksEditor({ lake }: { lake: boolean }) {
             setWxChecks(lake, null);
           }}
         >
-          {tr('↺ Revenir à la liste d’origine')}
+          {tr('Revenir à la liste d’origine')}
         </Button>
       </ButtonRow>
     </div>

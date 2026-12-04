@@ -123,6 +123,25 @@ export function BoatFieldsEditor({ boatId, onDone }: BoatFieldsEditorProps) {
           ✔
         </Button>
       </PageTitle>
+      <section className="field">
+        <h3>＋ Nouveau libellé</h3>
+        <input
+          ref={newLabel}
+          className="text"
+          id="cNew"
+          type="text"
+          placeholder="ex. Code du cadenas, Place au port…"
+        />
+        <ButtonRow className="row">
+          <Button
+            className="btn big primary no-navact act-add"
+            id="cAdd"
+            onClick={add}
+          >
+            ＋ Ajouter ce libellé
+          </Button>
+        </ButtonRow>
+      </section>
       <section className="field lab-order">
         {lines.map((line, index) => {
           if (line.sec) {
@@ -205,25 +224,6 @@ export function BoatFieldsEditor({ boatId, onDone }: BoatFieldsEditorProps) {
             </div>
           );
         })}
-      </section>
-      <section className="field">
-        <h3>Nouveau libellé</h3>
-        <input
-          ref={newLabel}
-          className="text"
-          id="cNew"
-          type="text"
-          placeholder="ex. Code du cadenas, Place au port…"
-        />
-        <ButtonRow className="row">
-          <Button
-            className="btn big primary no-navact act-add"
-            id="cAdd"
-            onClick={add}
-          >
-            ＋ Ajouter ce libellé
-          </Button>
-        </ButtonRow>
       </section>
     </>
   );

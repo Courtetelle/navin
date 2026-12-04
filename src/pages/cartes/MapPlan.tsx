@@ -411,7 +411,7 @@ function JobRow({ job }: { job: NonNullable<typeof sheetJob.value> }) {
               stopSheetDownload();
             }}
           >
-            ✋ Arrêter
+            Arrêter
           </Button>
         </>
       )}
@@ -486,7 +486,7 @@ function HereList({
               data-download={sheet.id}
               onClick={() => onStart(sheet)}
             >
-              ⬇ Télécharger
+              Télécharger
             </Button>
           </div>
         ))}

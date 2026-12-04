@@ -65,6 +65,49 @@ export function MobEditList({
       >
         {tr(`Modifier : ${MOB_KINDS[kind]}`)}
       </PageTitle>
+      <FoldSection title="＋ Nouvelle section">
+        <MarqueeInput
+          ref={titleInput}
+          className="text"
+          id="msNew"
+          placeholder={tr.placeholder(
+            'ex. Au largue, Récupération, Premiers secours',
+          )}
+          autoComplete="off"
+        />
+        <label className="cf wide">
+          <span>
+            <input ref={optionInput} type="checkbox" id="msAllure" />
+            {tr(' Option du barreur selon l’allure')}
+          </span>
+        </label>
+        <ButtonRow>
+          <Button
+            className="btn big primary"
+            id="msAdd"
+            onClick={() => {
+              buzz();
+              const title = titleInput.current?.value.trim();
+              if (!title) {
+                toast('Écrivez le titre de la section');
+                titleInput.current?.focus();
+                return;
+              }
+              const allure = optionInput.current?.checked;
+              updateMobSections((list) => {
+                list.push({
+                  title,
+                  steps: [],
+                  ...(allure ? { allure: true } : {}),
+                });
+              });
+              onSection(sections.length);
+            }}
+          >
+            {tr('＋ Ajouter la section')}
+          </Button>
+        </ButtonRow>
+      </FoldSection>
       <div className="checks">
         {keyedItems(sections, (section) => section.title).map(
           ({ key, item: section, index }) => {
@@ -108,49 +151,6 @@ export function MobEditList({
           },
         )}
       </div>
-      <FoldSection title="Nouvelle section">
-        <MarqueeInput
-          ref={titleInput}
-          className="text"
-          id="msNew"
-          placeholder={tr.placeholder(
-            'ex. Au largue, Récupération, Premiers secours',
-          )}
-          autoComplete="off"
-        />
-        <label className="cf wide">
-          <span>
-            <input ref={optionInput} type="checkbox" id="msAllure" />
-            {tr(' Option du barreur selon l’allure')}
-          </span>
-        </label>
-        <ButtonRow>
-          <Button
-            className="btn big primary"
-            id="msAdd"
-            onClick={() => {
-              buzz();
-              const title = titleInput.current?.value.trim();
-              if (!title) {
-                toast('Écrivez le titre de la section');
-                titleInput.current?.focus();
-                return;
-              }
-              const allure = optionInput.current?.checked;
-              updateMobSections((list) => {
-                list.push({
-                  title,
-                  steps: [],
-                  ...(allure ? { allure: true } : {}),
-                });
-              });
-              onSection(sections.length);
-            }}
-          >
-            {tr('＋ Ajouter la section')}
-          </Button>
-        </ButtonRow>
-      </FoldSection>
       <ButtonRow className="row c2">
         <PageDone
           label="✔ Terminé"
@@ -163,7 +163,7 @@ export function MobEditList({
         <HoldDeleteButton
           className="btn"
           id="meReset"
-          armedLabel={tr('↺ Appui long : version d’origine')}
+          armedLabel={tr('Appui long : version d’origine')}
           doneLabel="✓ Fait"
           onClick={buzz}
           onDelete={() => {
@@ -171,7 +171,7 @@ export function MobEditList({
             onRedraw();
           }}
         >
-          {tr('↺ Version d’origine')}
+          {tr('Version d’origine')}
         </HoldDeleteButton>
       </ButtonRow>
     </>

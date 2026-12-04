@@ -56,7 +56,7 @@ export function PositionEntry({ field }: { field: FieldDefinition }) {
           disabled={searching}
           onClick={() => getGps(setSearching, keepPosition)}
         >
-          {searching ? '⏳ Recherche GPS…' : '📍 Position GPS'}
+          {searching ? 'Recherche GPS…' : 'Position GPS'}
         </Button>
       </div>
       <div className="row">
@@ -66,7 +66,7 @@ export function PositionEntry({ field }: { field: FieldDefinition }) {
           disabled={loadingWeather}
           onClick={() => addWeather(setLoadingWeather)}
         >
-          {loadingWeather ? '⏳ Météo…' : WEATHER_LABEL}
+          {loadingWeather ? 'Météo…' : WEATHER_LABEL}
         </Button>
       </div>
       <div className="row">

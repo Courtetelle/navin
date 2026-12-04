@@ -32,7 +32,7 @@ export function CopyCheckIn({ onCopied }: { onCopied: () => void }) {
             setOpen(!open);
           }}
         >
-          {tr('📋 Copier la check-in d’un autre bateau')}
+          {tr('Copier la check-in d’un autre bateau')}
         </Button>
       </ButtonRow>
       {open ? (

@@ -2,7 +2,7 @@ import { toast } from '../../state/index.ts';
 
 /**
  * Ask for one precise position (legacy `getGps`). Legacy disabled its button and
- * wrote `⏳ Recherche GPS…` in it: the caller does this from `onBusy`.
+ * wrote `Recherche GPS…` in it: the caller does this from `onBusy`.
  * @param onBusy - Called with `true` while searching, then `false`.
  * @param onFix - Receives the position.
  */

@@ -108,17 +108,7 @@ function EditContent({
       >
         Modèle du tournus
       </PageTitle>
-      <div className="ck-edit">
-        {tasks.map((task, index) => (
-          <TaskLine
-            key={task.id}
-            task={task}
-            index={index}
-            onRebuilt={onRebuilt}
-          />
-        ))}
-      </div>
-      <FoldSection title="Nouvelle tâche">
+      <FoldSection title="＋ Nouvelle tâche">
         <input
           ref={newTask}
           className="text"
@@ -132,6 +122,16 @@ function EditContent({
           </Button>
         </ButtonRow>
       </FoldSection>
+      <div className="ck-edit">
+        {tasks.map((task, index) => (
+          <TaskLine
+            key={task.id}
+            task={task}
+            index={index}
+            onRebuilt={onRebuilt}
+          />
+        ))}
+      </div>
       <FoldSection title="Premier et dernier jour">
         <label className="cf wide">
           <span>{tr('Le jour de l’arrivée, on commence par')}</span>
@@ -206,7 +206,7 @@ function EditContent({
         <HoldDeleteButton
           className="btn"
           id="ttDefault"
-          armedLabel={tr('↺ Appui long : modèle d’origine')}
+          armedLabel={tr('Appui long : modèle d’origine')}
           doneLabel="✓ Fait"
           onClick={buzz}
           onDelete={() => {
@@ -214,7 +214,7 @@ function EditContent({
             onRebuilt();
           }}
         >
-          {tr('↺ Revenir au modèle d’origine')}
+          {tr('Revenir au modèle d’origine')}
         </HoldDeleteButton>
       </ButtonRow>
     </>

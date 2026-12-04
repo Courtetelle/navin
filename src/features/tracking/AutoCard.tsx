@@ -95,7 +95,7 @@ function RunningCard({ trip }: { trip: LiveTrip }) {
           armedLabel={tr('Toucher encore : arrivée')}
           onConfirm={arrive}
         >
-          {tr('■ Arrivée')}
+          {tr('Arrivée')}
         </ArmedButton>
       </ButtonRow>
     </section>
@@ -121,7 +121,7 @@ function InterruptedCard({ trip }: { trip: LiveTrip }) {
             startTracking(true);
           }}
         >
-          {tr('▶ Reprendre')}
+          {tr('Reprendre')}
         </Button>
         <ArmedButton
           className="btn"
@@ -129,7 +129,7 @@ function InterruptedCard({ trip }: { trip: LiveTrip }) {
           armedLabel={tr('Toucher encore : arrivée')}
           onConfirm={arrive}
         >
-          {tr('■ Arrivée')}
+          {tr('Arrivée')}
         </ArmedButton>
       </ButtonRow>
     </section>
@@ -153,7 +153,7 @@ function StartButton() {
           startTracking(false);
         }}
       >
-        {tr('🛰 Départ : journal automatique')}
+        {tr('Départ : journal automatique')}
         <small>
           {tr(
             isLake()

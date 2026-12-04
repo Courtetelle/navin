@@ -54,7 +54,7 @@ export function FichePhotos({ record }: FichePhotosProps) {
             }
           }}
         >
-          {tr('📷 + photo')}
+          {tr('＋ Photo')}
           <small>{tr('photothèque, fichier ou appareil photo')}</small>
         </Button>
       </ButtonRow>

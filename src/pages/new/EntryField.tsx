@@ -56,7 +56,7 @@ export function EntryField({ field, hidden }: EntryFieldProps) {
                 setTextGeneration((value) => value + 1);
               }}
             >
-              ↺ Recommencer
+              Recommencer
             </Button>
           ) : null}
         </h2>

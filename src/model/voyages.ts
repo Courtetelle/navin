@@ -720,13 +720,13 @@ export const VOYAGE_SECTIONS: ReadonlyArray<{
     key: 'boat',
     view: 'vboat',
     title: '🚤 Bateau',
-    sub: 'choisi dans data › Bateaux',
+    sub: 'choisi dans Données › Bateaux',
   },
   {
     key: 'crew',
     view: 'vcrew',
     title: '👥 Équipage',
-    sub: 'choisi dans data › Équipages',
+    sub: 'choisi dans Données › Équipages',
   },
   {
     key: 'contracts',

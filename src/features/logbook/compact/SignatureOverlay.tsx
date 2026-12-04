@@ -152,7 +152,7 @@ export function SignatureOverlay({
             clear();
           }}
         >
-          ↺ Recommencer
+          Recommencer
         </Button>
         <Button
           className="btn primary"

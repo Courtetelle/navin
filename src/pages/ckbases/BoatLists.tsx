@@ -34,6 +34,16 @@ export function BoatLists({ boat, onBoatList }: BoatListsProps) {
   return (
     <section className="ck-boat">
       <h3>{tr(`🚤 ${boat.info.boat || 'Bateau'}`)}</h3>
+      <Button
+        className="btn big primary ck-bl-add"
+        data-bnew={boat.id}
+        onClick={() => {
+          buzz();
+          onBoatList(boat.id, addBoatList(boat, null));
+        }}
+      >
+        {tr('＋ Nouvelle liste de check-in')}
+      </Button>
       {lists.map(([id, property, name]) => (
         <div className="ck-bl" key={id}>
           <Button
@@ -62,20 +72,10 @@ export function BoatLists({ boat, onBoatList }: BoatListsProps) {
               onBoatList(boat.id, addBoatList(boat, id));
             }}
           >
-            {tr('⧉ Dupliquer')}
+            {tr('Dupliquer')}
           </Button>
         </div>
       ))}
-      <Button
-        className="btn big primary ck-bl-add"
-        data-bnew={boat.id}
-        onClick={() => {
-          buzz();
-          onBoatList(boat.id, addBoatList(boat, null));
-        }}
-      >
-        {tr('＋ Nouvelle liste de check-in')}
-      </Button>
     </section>
   );
 }

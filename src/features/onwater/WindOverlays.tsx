@@ -186,7 +186,7 @@ export function WindPopup() {
         ) : null}
         {content.onStop ? (
           <Button className="btn danger wp-stop" noUiEdit>
-            {translate('⏹ Arrêter le test')}
+            {translate('Arrêter le test')}
           </Button>
         ) : null}
       </div>

@@ -67,7 +67,7 @@ export function VoyageBoatPage() {
       {validate}
       <PageTitle
         helps={[
-          `Le bateau de la ${voyageWord()} est un des bateaux de data › Bateaux : touchez-le dans la liste. Une fois choisi, la liste disparaît ; le crayon en haut permet d’en changer ou de modifier sa fiche d’ici.`,
+          `Le bateau de la ${voyageWord()} est un des bateaux de Données › Bateaux : touchez-le dans la liste. Une fois choisi, la liste disparaît ; le crayon en haut permet d’en changer ou de modifier sa fiche d’ici.`,
         ]}
       >
         {`🚤 ${boat?.info.boat || tr('Bateau')}`}
@@ -105,16 +105,31 @@ export function VoyageBoatPage() {
                   go('boats', boat.id);
                 }}
               >
-                {tr('✏️ Modifier ce bateau')}
+                {tr('✎ Modifier ce bateau')}
                 <small>
                   {tr(
-                    `sa fiche dans data › Bateaux · ◀ ramène à la ${voyageWord()}`,
+                    `sa fiche dans Données › Bateaux · le retour ramène à la ${voyageWord()}`,
                   )}
                 </small>
               </Button>
             </ButtonRow>
           ) : null}
           <h2 className="sub-h">{tr('Choisir un bateau')}</h2>
+          <ButtonRow>
+            <Button
+              className="btn big act-add"
+              data-go="boats"
+              onClick={() => {
+                buzz();
+                go('boats');
+              }}
+            >
+              {tr('＋ Nouveau bateau')}
+              <small>
+                {tr('à créer dans Données › Bateaux, puis à choisir ici')}
+              </small>
+            </Button>
+          </ButtonRow>
           {boats.length > 0 ? (
             <ButtonRow className="row c2 crew-pick">
               {boats.map((item) => {
@@ -143,21 +158,6 @@ export function VoyageBoatPage() {
           ) : (
             <HelpText>Aucun bateau pour l’instant.</HelpText>
           )}
-          <ButtonRow>
-            <Button
-              className="btn big act-add"
-              data-go="boats"
-              onClick={() => {
-                buzz();
-                go('boats');
-              }}
-            >
-              {tr('＋ Nouveau bateau')}
-              <small>
-                {tr('à créer dans data › Bateaux, puis à choisir ici')}
-              </small>
-            </Button>
-          </ButtonRow>
         </>
       )}
       <QuestionsBox chapter="boat" />

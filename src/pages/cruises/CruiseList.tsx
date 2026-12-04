@@ -95,7 +95,7 @@ export function CruiseList({ mode, lines }: CruiseListProps) {
                       openActiveVoyage();
                     }}
                   >
-                    {tr('Modifier')}
+                    {tr('✎ Modifier')}
                   </Button>
                 ) : (
                   <Button

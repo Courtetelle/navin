@@ -208,7 +208,7 @@ function PlanContent({
           className="btn"
           data-reset="1"
           disabled={!swapped}
-          armedLabel={tr('↺ Appui long pour annuler les échanges')}
+          armedLabel={tr('Appui long pour annuler les échanges')}
           doneLabel="✓ Fait"
           onClick={buzz}
           onDelete={() => {
@@ -218,7 +218,7 @@ function PlanContent({
             onChanged();
           }}
         >
-          {tr('↺ Annuler les échanges')}
+          {tr('Annuler les échanges')}
         </HoldDeleteButton>
       </ButtonRow>
     </>

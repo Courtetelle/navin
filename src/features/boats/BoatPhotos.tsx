@@ -73,7 +73,7 @@ export function BoatPhotos({ boat, reading, onRefresh }: BoatPhotosProps) {
             });
           }}
         >
-          {tr('📷 + photo')}
+          {tr('＋ Photo')}
           <small>{tr('photothèque, fichier, appareil photo ou PDF')}</small>
         </Button>
       </ButtonRow>

@@ -137,6 +137,21 @@ function BoatList({
       >
         Bateaux
       </PageTitle>
+      <ButtonRow className="row b-addrow">
+        <Button
+          className="btn big primary"
+          id="addBoat"
+          onClick={() => {
+            buzz();
+            const id = addBoat();
+            onEditing(true);
+            onShow(id);
+            setTimeout(() => focusBoatName(id), 100);
+          }}
+        >
+          {tr('＋ Nouveau bateau')}
+        </Button>
+      </ButtonRow>
       <div
         ref={sheet}
         id="boatList"
@@ -164,21 +179,6 @@ function BoatList({
         ))}
       </div>
       {boats.length > 0 ? <ListPublishRow kind="boats" /> : null}
-      <ButtonRow className="row b-addrow">
-        <Button
-          className="btn big primary"
-          id="addBoat"
-          onClick={() => {
-            buzz();
-            const id = addBoat();
-            onEditing(true);
-            onShow(id);
-            setTimeout(() => focusBoatName(id), 100);
-          }}
-        >
-          {tr('＋ Ajouter un bateau')}
-        </Button>
-      </ButtonRow>
     </>
   );
 }

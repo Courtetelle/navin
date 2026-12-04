@@ -207,7 +207,7 @@ export function VoyagePage() {
                   pickVoyagePhoto(voyage.id);
                 }}
               >
-                {tr(voyage.photo ? '📷 Changer la photo' : '📷 + photo')}
+                {tr(voyage.photo ? 'Changer la photo' : '＋ Photo')}
                 <small>{tr('photothèque, fichier ou appareil photo')}</small>
               </Button>
               {voyage.photo ? (

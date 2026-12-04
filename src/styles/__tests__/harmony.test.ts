@@ -114,6 +114,14 @@ describe('harmonisation: what may only go down', () => {
     expect(swipeEyes()).toBeLessThanOrEqual(SWIPE_EYES);
   });
 
+  it('creates with « ＋ Nouveau », never with « Créer » (rule B6)', () => {
+    expect(countInSources(/(?:tr\(\s*['"`]|>\s*)(?:\S+ )?Créer\b/g)).toBe(0);
+  });
+
+  it('modifies with one pencil, ✎ (rule B5)', () => {
+    expect(countInSources(/✏️ Modifier/g)).toBe(0);
+  });
+
   it('brings back what is hidden with « Réafficher » only (rule D9)', () => {
     expect(countInSources(/\bRétablir\b/g)).toBe(0);
   });

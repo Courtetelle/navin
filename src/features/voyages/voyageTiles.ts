@@ -76,14 +76,14 @@ function sectionTiles(): VoyageTile[] {
     crew:
       crew.length > 0
         ? `${crewSet?.name ? `${crewSet.name} · ` : ''}${plural(crew.length, 'personne')}`
-        : 'choisi dans data › Équipages',
+        : 'choisi dans Données › Équipages',
     // The dates stand on their own line (Corban, 29/11).
     info: lake
       ? 'ports, téléphones, garde-port, remarques'
       : 'ports, VHF, téléphone, station côtière, remarques',
     boat: boat
       ? boat.info.boat || 'bateau sans nom'
-      : 'choisi dans data › Bateaux',
+      : 'choisi dans Données › Bateaux',
     docs:
       docs.length > 0
         ? `${plural(docs.length, 'document')} PDF et photos`

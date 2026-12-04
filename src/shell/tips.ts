@@ -14,7 +14,7 @@ const TIPS: ReadonlyArray<readonly [string | null, string]> = [
   ],
   [
     'more',
-    'data : toutes vos fiches · bateaux, équipiers·ères, équipages, check-lists, traces, cartes et documents',
+    'Données : toutes vos fiches · bateaux, équipiers·ères, équipages, check-lists, traces, cartes et documents',
   ],
   [
     'sos',
@@ -34,7 +34,7 @@ const TIPS: ReadonlyArray<readonly [string | null, string]> = [
 /** The same buttons on the landscape tablet, where they work otherwise. */
 const WIDE_TIPS: Readonly<Record<string, string>> = {
   tracker:
-    'NavIn : un toucher ramène la carte (Téléphone ou VHF : sous Météo sur la tablette couchée, sinon NavIn le déroule ; data et Paramétrages : sous Météo en paysage, sinon leur languette) · son logo montre la zone · appui long : Atlantique, Méditerranée ou Lacs',
+    'NavIn : un toucher ramène la carte (Téléphone ou VHF : sous Météo sur la tablette couchée, sinon NavIn le déroule ; Données et Paramétrages : sous Météo en paysage, sinon en fin de rangée) · son logo montre la zone · appui long : Atlantique, Méditerranée ou Lacs',
   gear: 'Curseurs : les réglages de l’écran, en haut · appui long : mode nuit ou mode jour',
 };
 

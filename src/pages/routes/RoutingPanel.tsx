@@ -310,7 +310,7 @@ export function RoutingPanel() {
             );
           }}
         >
-          {tr(run === 'busy' ? 'Calcul…' : '⛵ Calculer le routage')}
+          {tr(run === 'busy' ? 'Calcul…' : 'Calculer le routage')}
         </Button>
       </ButtonRow>
       {run && run !== 'busy' && route ? (
@@ -430,7 +430,7 @@ function RoutingOutcome({ run, route, prefs }: OutcomeProps) {
             }, 700);
           }}
         >
-          {tr('✓ Terminer : voir le routage sur la carte')}
+          {tr('✔ Terminer : voir le routage sur la carte')}
         </Button>
       </ButtonRow>
       <ButtonRow>
@@ -444,7 +444,7 @@ function RoutingOutcome({ run, route, prefs }: OutcomeProps) {
             gotoRouting();
           }}
         >
-          {tr('🎯 Go to le long du routage, segment par segment')}
+          {tr('Go to le long du routage, segment par segment')}
         </Button>
       </ButtonRow>
       <ButtonRow>
@@ -457,7 +457,7 @@ function RoutingOutcome({ run, route, prefs }: OutcomeProps) {
             toast('Routage enregistré dans Routages');
           }}
         >
-          {tr('💾 Enregistrer dans Routages')}
+          {tr('Enregistrer dans Routages')}
         </Button>
       </ButtonRow>
       <ButtonRow>
@@ -478,7 +478,7 @@ function RoutingOutcome({ run, route, prefs }: OutcomeProps) {
             editRoute(kept.id);
           }}
         >
-          {tr('🗺 Garder comme route (à modifier)')}
+          {tr('Garder comme route (à modifier)')}
         </Button>
       </ButtonRow>
       <ButtonRow>

@@ -57,13 +57,13 @@ export function SosPosBlock() {
         <PositionValue position={current} />
       </div>
       <div className="sp-row">
-        <span className="sp-k">➜ Go To vers la position SOS</span>
+        <span className="sp-k">Go To vers la position SOS</span>
         <GoToValue from={current} to={frozen} />
       </div>
       {simulation && !sosExOn() ? (
         <ButtonRow>
           <Button type="button" className="btn" data-sossim="stop">
-            ⏹ Arrêter la simulation
+            Arrêter la simulation
           </Button>
         </ButtonRow>
       ) : null}

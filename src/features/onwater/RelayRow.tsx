@@ -113,7 +113,7 @@ export function RelayRow() {
             .catch(() => toast('Copie impossible sur cet appareil'));
         }}
       >
-        📋 Copier le code du relais
+        Copier le code du relais
         <small>
           à coller sur Cloudflare, dans « Modifier le code » du Worker
         </small>

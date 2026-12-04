@@ -24,7 +24,7 @@ import {
 /**
  * Screen `sites` (data › Sites internet): every site NavIn links to, one
  * band each with the text of its button, its full address and where it
- * stands. Swiped to the left: ✏️ Modifier (the text and the address) or
+ * stands. Swiped to the left: ✎ Modifier (the text and the address) or
  * 🗑 Masquer (its button goes; « ↺ Réafficher » brings it back, rule D9).
  * The only place
  * the addresses show and change.
@@ -57,7 +57,7 @@ export function SitesPage() {
       <PageTitle
         sort="sites"
         helps={[
-          'Glisser une bande vers la gauche : ✏️ Modifier le texte du bouton ou l’adresse, 🗑 Supprimer (appui long). Toucher une bande ouvre le site.',
+          'Glisser une bande vers la gauche : ✎ Modifier le texte du bouton ou l’adresse, 🗑 Supprimer (appui long). Toucher une bande ouvre le site.',
         ]}
       >
         🌐 Sites internet
@@ -72,7 +72,7 @@ export function SitesPage() {
               buzz();
               setEditing(site.id);
             }}
-            viewAs={{ icon: '✏️', label: 'Modifier' }}
+            viewAs={{ icon: '✎', label: 'Modifier' }}
             silent
             onDelete={(id) => {
               hideSiteLink(id);
@@ -126,7 +126,7 @@ export function SitesPage() {
             }}
           >
             {tr(
-              `↺ Réafficher ${gone > 1 ? `les ${gone} sites masqués` : 'le site masqué'}`,
+              `Réafficher ${gone > 1 ? `les ${gone} sites masqués` : 'le site masqué'}`,
             )}
           </Button>
         </ButtonRow>
@@ -206,7 +206,7 @@ function SiteEdit({
           className="btn site-link-reset"
           onClick={() => setDraft({ label: site.label, url: site.url })}
         >
-          {tr('↺ Texte et adresse d’origine')}
+          {tr('Texte et adresse d’origine')}
         </Button>
       ) : null}
     </form>

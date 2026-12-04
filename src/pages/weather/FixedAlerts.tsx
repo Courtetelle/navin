@@ -198,7 +198,7 @@ export function FixedAlerts() {
             }}
           >
             {tr(
-              `↺ Réafficher ${hidden.length === 1 ? 'l’alerte masquée' : `les ${hidden.length} alertes masquées`}`,
+              `Réafficher ${hidden.length === 1 ? 'l’alerte masquée' : `les ${hidden.length} alertes masquées`}`,
             )}
           </Button>
         </ButtonRow>

@@ -78,20 +78,31 @@ export type SortedMenu =
   | 'marks'
   | 'weather'
   | 'fixed'
-  | 'voyage';
+  | 'voyage'
+  | 'voyages'
+  | 'traces'
+  | 'routes';
 
 /** The order chosen for each menu, kept on the device (`ldb.menuSort`). */
 export const menuSort = signal<Readonly<Partial<Record<SortedMenu, MenuSort>>>>(
   store.get<Partial<Record<SortedMenu, MenuSort>>>('ldb.menuSort', {}),
 );
 
+/** Lists shown in their own order (the most recent first) until sorted A→Z. */
+const LIST_ORDER_FIRST: ReadonlySet<SortedMenu> = new Set<SortedMenu>([
+  'voyages',
+  'traces',
+  'routes',
+]);
+
 /**
- * The order of a menu: alphabetical unless chosen otherwise.
+ * The order of a menu: alphabetical unless chosen otherwise (the lists of
+ * {@link LIST_ORDER_FIRST}: their own order).
  * @param menu - The menu.
  * @returns Its order.
  */
 export function sortOf(menu: SortedMenu): MenuSort {
-  return menuSort.value[menu] ?? 'alpha';
+  return menuSort.value[menu] ?? (LIST_ORDER_FIRST.has(menu) ? 'use' : 'alpha');
 }
 
 /**

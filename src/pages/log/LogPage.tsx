@@ -149,7 +149,7 @@ function PendingWeather({ entries }: { entries: readonly Entry[] }) {
       >
         {progress ??
           tr(
-            `🌬 Ajouter la météo à ${pending} entrée${plural} automatique${plural} (réseau)`,
+            `＋ Ajouter la météo à ${pending} entrée${plural} automatique${plural} (réseau)`,
           )}
       </Button>
     </ButtonRow>

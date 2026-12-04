@@ -91,7 +91,7 @@ function ImportPreview({ plan }: { plan: ImportPlan }) {
           >
             {progress ??
               tr(
-                `✔ ${fresh.length > 0 ? `Créer ${fresh.length} entrées` : 'Compléter les entrées'}`,
+                `✔ ${fresh.length > 0 ? `Ajouter ${fresh.length} entrées` : 'Compléter les entrées'}`,
               )}
           </Button>
         </ButtonRow>

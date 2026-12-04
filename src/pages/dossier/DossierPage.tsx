@@ -46,6 +46,18 @@ function BoatCollection({ onOpen }: { onOpen: (id: string) => void }) {
       >
         Recueil des bateaux
       </PageTitle>
+      <ButtonRow>
+        <Button
+          className="btn big primary"
+          id="dosAdd"
+          onClick={() => {
+            buzz();
+            go('boats', addBoat());
+          }}
+        >
+          {tr('＋ Nouveau bateau')}
+        </Button>
+      </ButtonRow>
       <div className="checks">
         {boatsByNav().map((boat) => {
           const count = boatDocs(boat).length;
@@ -92,18 +104,6 @@ function BoatCollection({ onOpen }: { onOpen: (id: string) => void }) {
           ))}
         </>
       ) : null}
-      <ButtonRow style={{ marginTop: 12 }}>
-        <Button
-          className="btn big primary"
-          id="dosAdd"
-          onClick={() => {
-            buzz();
-            go('boats', addBoat());
-          }}
-        >
-          {tr('＋ Nouveau bateau')}
-        </Button>
-      </ButtonRow>
     </>
   );
 }

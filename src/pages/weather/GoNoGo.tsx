@@ -471,7 +471,7 @@ export function GoNoGo() {
                 toast('Paquet gardé pour la consultation hors ligne');
               }}
             >
-              {tr('📥 Garder pour hors ligne')}
+              {tr('Garder pour hors ligne')}
             </Button>
           </div>
           <PacketState packets={packets} />
@@ -1065,7 +1065,7 @@ function AiPrompt({ text }: { text: string }) {
           void copy();
         }}
       >
-        {tr('🤖 Prompt pour une IA')}
+        {tr('Prompt pour une IA')}
       </Button>
       {open ? (
         <div className="gng-prompt" data-gng="prompt-box">

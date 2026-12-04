@@ -94,6 +94,25 @@ export function MemberLabels({ back, lead }: MemberLabelsProps) {
           ✔
         </Button>
       </PageTitle>
+      <section className="field">
+        <h3>{tr('＋ Nouveau libellé')}</h3>
+        <input
+          ref={newLabel}
+          className="text"
+          id="mlNew"
+          type="text"
+          placeholder={tr.placeholder('ex. Taille de gilet, Club…')}
+        />
+        <ButtonRow>
+          <Button
+            className="btn big primary no-navact act-add"
+            id="mlAdd"
+            onClick={add}
+          >
+            {tr('＋ Ajouter ce libellé')}
+          </Button>
+        </ButtonRow>
+      </section>
       <section className="field lab-order">
         {MEMBER_FIELDS.map((field) => (
           <div key={field.key} className="lab-row lab-std">
@@ -170,25 +189,6 @@ export function MemberLabels({ back, lead }: MemberLabelsProps) {
             </HoldDeleteButton>
           </div>
         ))}
-      </section>
-      <section className="field">
-        <h3>{tr('Nouveau libellé')}</h3>
-        <input
-          ref={newLabel}
-          className="text"
-          id="mlNew"
-          type="text"
-          placeholder={tr.placeholder('ex. Taille de gilet, Club…')}
-        />
-        <ButtonRow>
-          <Button
-            className="btn big primary no-navact act-add"
-            id="mlAdd"
-            onClick={add}
-          >
-            {tr('＋ Ajouter ce libellé')}
-          </Button>
-        </ButtonRow>
       </section>
     </>
   );

@@ -157,7 +157,6 @@ export function ChecklistQuickEdit({
   }
   return (
     <div className="ck-ed">
-      {rows}
       <div className="ck-ed-new">
         <textarea
           ref={newPoint}
@@ -196,6 +195,7 @@ export function ChecklistQuickEdit({
           {tr('＋ Ajouter ce point')}
         </Button>
       </div>
+      {rows}
       <Button
         type="button"
         className="btn"
@@ -210,7 +210,7 @@ export function ChecklistQuickEdit({
           );
         }}
       >
-        {tr('📋 Copier la liste (pour me l’envoyer)')}
+        {tr('Copier la liste (pour me l’envoyer)')}
       </Button>
     </div>
   );

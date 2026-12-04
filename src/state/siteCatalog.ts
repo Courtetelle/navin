@@ -79,19 +79,19 @@ export const SITES: readonly SiteDef[] = [
     id: 'map-arcgis-leman',
     label: 'Carte ArcGIS du Léman',
     url: 'https://www.arcgis.com/apps/instant/sidebar/index.html?appid=37cabc11c62a446faa17e32a035850c0&locale=fr&center=6.5218;46.366&level=10',
-    where: 'data › Cartes',
+    where: 'Données › Cartes',
   },
   {
     id: 'docs-arcgis-leman',
     label: 'Carte interactive du Léman (ArcGIS)',
     url: 'https://www.arcgis.com/apps/instant/sidebar/index.html?appid=37cabc11c62a446faa17e32a035850c0&locale=fr&center=6.5218;46.366&level=10',
-    where: 'data › Règles du Léman et documents obligatoires à bord',
+    where: 'Données › Règles du Léman et documents obligatoires à bord',
   },
   {
     id: 'moncvnautique',
     label: 'Mon CV Nautique (expérience en mer)',
     url: 'https://moncvnautique.com/',
-    where: 'data › Sites internet',
+    where: 'Données › Sites internet',
   },
 ];
 

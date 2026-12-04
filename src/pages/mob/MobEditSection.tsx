@@ -105,21 +105,7 @@ export function MobEditSection({
           </span>
         </label>
       </FoldSection>
-      <div className="ck-edit">
-        {keyedItems(section.steps, (item) => item[0]).map(
-          ({ key, item, index: step }) => (
-            <MobStepEditor
-              key={key}
-              step={step}
-              title={item[0]}
-              details={item[1]}
-              onEdit={edit}
-              onRedraw={onRedraw}
-            />
-          ),
-        )}
-      </div>
-      <FoldSection title="Nouvelle étape">
+      <FoldSection title="＋ Nouvelle étape">
         <MarqueeInput
           ref={newTitle}
           className="text"
@@ -176,6 +162,20 @@ export function MobEditSection({
           </Button>
         </ButtonRow>
       </FoldSection>
+      <div className="ck-edit">
+        {keyedItems(section.steps, (item) => item[0]).map(
+          ({ key, item, index: step }) => (
+            <MobStepEditor
+              key={key}
+              step={step}
+              title={item[0]}
+              details={item[1]}
+              onEdit={edit}
+              onRedraw={onRedraw}
+            />
+          ),
+        )}
+      </div>
       <ButtonRow className="row c2">
         <PageDone
           label="✔ Terminé"

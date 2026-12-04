@@ -66,7 +66,7 @@ export function VoyageRecordsPage() {
       {back}
       <PageTitle
         helps={[
-          `Les logs SOS et les alertes données pendant que la ${word} est active la rejoignent tout seuls. Tous les journaux restent aussi dans data › Tous les journaux SOS et Tous les journaux des alertes.`,
+          `Les logs SOS et les alertes données pendant que la ${word} est active la rejoignent tout seuls. Tous les journaux restent aussi dans Données › Tous les journaux SOS et Tous les journaux des alertes.`,
         ]}
       >
         📓 Journaux

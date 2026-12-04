@@ -168,7 +168,7 @@ export function BoatPolarScreen({ boatId, onBack }: BoatPolarScreenProps) {
             file.current?.click();
           }}
         >
-          {tr('📂 Importer un fichier (.pol, .csv, .txt)')}
+          {tr('Importer un fichier (.pol, .csv, .txt)')}
         </Button>
         <Button
           className="btn"
@@ -178,7 +178,7 @@ export function BoatPolarScreen({ boatId, onBack }: BoatPolarScreenProps) {
             keep(emptyPolar(), 'hand', 'Saisie à la main', 1);
           }}
         >
-          {tr('✏️ Tableau vide à remplir')}
+          {tr('✎ Tableau vide à remplir')}
         </Button>
       </ButtonRow>
       <input
@@ -414,7 +414,7 @@ function OrcSearch({ boat, onTake }: OrcSearchProps) {
           onChange={(event) => setSearch(event.target.value)}
         />
         <Button className="btn primary" id="polSearchBtn" type="submit">
-          {tr('🔎 Chercher')}
+          {tr('Chercher')}
         </Button>
       </form>
       {found.kind === 'busy' ? <HelpText>{tr('Recherche…')}</HelpText> : null}

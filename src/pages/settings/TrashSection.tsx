@@ -53,7 +53,7 @@ async function restoreAll(lines: readonly TrashLine[]): Promise<void> {
 /**
  * Paramétrages › 🗑 Poubelle (rules D5 to D8 of docs/STYLE.md): what was
  * deleted here or on another device of the skipper, 30 days, newest first.
- * A touch on a line offers « ↩ Récupérer »; its 🗑 (swiped) deletes it for
+ * A touch on a line offers « Récupérer »; its 🗑 (swiped) deletes it for
  * good, with the long press of rule C1.
  * @returns The list.
  */
@@ -76,7 +76,7 @@ export function TrashSection() {
       <HelpText>
         Ce qui est supprimé reste 30 jours dans la Poubelle, et ce qui se
         synchronise y arrive aussi des autres appareils (T, P, X). Toucher une
-        ligne : « ↩ Récupérer » la remet dans sa liste. Glisser vers la gauche :
+        ligne : « Récupérer » la remet dans sa liste. Glisser vers la gauche :
         🗑, appui long, la supprime définitivement.
       </HelpText>
       {lines.length === 0 ? <HelpText>La Poubelle est vide.</HelpText> : null}
@@ -124,14 +124,14 @@ export function TrashSection() {
           <HoldDeleteButton
             className="btn big"
             data-trashall="back"
-            armedLabel="↩ Appui long pour tout récupérer"
+            armedLabel="Appui long pour tout récupérer"
             doneLabel="✓ Fait"
             onClick={buzz}
             onDelete={() => {
               void restoreAll(shown);
             }}
           >
-            {`${tr('↩ Tout récupérer')} (${shown.length})`}
+            {`${tr('Tout récupérer')} (${shown.length})`}
           </HoldDeleteButton>
           <HoldDeleteButton
             className="btn big danger"
@@ -154,7 +154,7 @@ export function TrashSection() {
 interface TrashRowProps {
   line: TrashLine;
   now: number;
-  /** « ↩ Récupérer » shown under it. */
+  /** « Récupérer » shown under it. */
   open: boolean;
   onToggle: () => void;
 }
@@ -206,7 +206,7 @@ function TrashRow({ line, now, open, onToggle }: TrashRowProps) {
               restore(line);
             }}
           >
-            {tr('↩ Récupérer')}
+            {tr('Récupérer')}
           </Button>
         </ButtonRow>
       ) : null}
