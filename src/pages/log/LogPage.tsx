@@ -100,7 +100,7 @@ function DayGroup({ group }: { group: DayEntries }) {
         </span>
         <span className="dh-btns">
           <Button
-            className="btn small-btn"
+            className="btn"
             data-map={group.key}
             onClick={() => {
               buzz();
@@ -110,7 +110,7 @@ function DayGroup({ group }: { group: DayEntries }) {
             🗺
           </Button>
           <Button
-            className="btn small-btn"
+            className="btn"
             data-day={group.key}
             onClick={() => {
               buzz();

@@ -13,6 +13,7 @@ import {
 import { AlertSwitch } from '../../components/shared/AlertSwitch.tsx';
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
+import { MenuEntry } from '../../components/shared/MenuEntry.tsx';
 import { MenuSortButton } from '../../components/shared/MenuSortButton.tsx';
 import { TitleInNav } from '../../components/shared/TitleInNav.tsx';
 import { WindsockIcon } from '../../components/shared/WindsockIcon.tsx';
@@ -84,6 +85,12 @@ interface SettingsSectionProps {
    * @default undefined
    */
   icon?: ReactNode;
+  /**
+   * The grey line of its entry (rule B1); else what follows « · » or « : »
+   * in the title.
+   * @default undefined
+   */
+  sub?: string;
   /**
    * Its own menu (Alertes): the keys of the sections it holds, each a band
    * on its page and opened alone.
@@ -163,6 +170,7 @@ function SettingsSection({
   section,
   title,
   icon,
+  sub,
   subs,
   lead,
   children,
@@ -176,10 +184,17 @@ function SettingsSection({
     return <MenuOf.Provider value={section}>{children}</MenuOf.Provider>;
   }
   if (shown === menu) {
+    // « LiveMétéo · zones… »: the title, and the rest as its grey line.
+    const [head, tail] = tr(title).split(/ · | : |: /u, 2) as [
+      string,
+      string | undefined,
+    ];
     return (
-      <Button
-        type="button"
-        className="btn big set-entry"
+      <MenuEntry
+        className="set-entry"
+        title={head}
+        sub={sub ?? tail}
+        icon={icon}
         data-sec={section}
         onClick={() => {
           buzz();
@@ -187,10 +202,7 @@ function SettingsSection({
           if (!menu) bumpIn('settings', order, section);
           go('settings', section);
         }}
-      >
-        {icon ? <span className="set-entry-ico">{icon}</span> : null}
-        {tr(title)}
-      </Button>
+      />
     );
   }
   if (shown !== section) return null;
@@ -490,6 +502,7 @@ export function SettingsPage({ from, arg }: PageProps) {
             <SettingsSection
               section="zone"
               title="🧭 Zone de carte, Langue, Préférences d’affichage"
+              sub="centre des cartes, langue, nuit, aides, écran allumé"
             >
               {nightOK() ? <ThemeRow /> : null}
               <ZoneSim />
@@ -500,7 +513,11 @@ export function SettingsPage({ from, arg }: PageProps) {
               <WakeRow />
               <HelpBubblesRow />
             </SettingsSection>
-            <SettingsSection section="trace" title="🛰 Traceur et journal">
+            <SettingsSection
+              section="trace"
+              title="🛰 Traceur et journal"
+              sub="journal automatique, arrivée du Go to, préremplissage, météo"
+            >
               <AutoLogRows />
               <GotoArrivalRows />
               <PrefillRow />
@@ -509,39 +526,59 @@ export function SettingsPage({ from, arg }: PageProps) {
             <SettingsSection
               section="alerts"
               title="🔔 Alertes"
+              sub="vent, orage, feux d’avis, profondeur, tests"
               subs={ALERT_SECTIONS}
               lead={<AllAlerts />}
             >
               <SettingsSection
                 section="wind"
                 title="Alerte vent"
+                sub="au-delà du vent choisi"
                 icon={<WindsockIcon />}
               >
                 <WindAlert noTest />
               </SettingsSection>
-              <SettingsSection section="lightning" title="⚡ Alerte orage">
+              <SettingsSection
+                section="lightning"
+                title="⚡ Alerte orage"
+                sub="éclairs vus par satellite"
+              >
                 <LightningSetting />
               </SettingsSection>
               <SettingsSection
                 section="lakes"
                 title="🚨 Alerte feux d’avis des lacs"
+                sub="les feux allumés près de vous"
               >
                 <LakeWarnSetting />
               </SettingsSection>
-              <SettingsSection section="alert" title="⚠️ Alerte de profondeur">
+              <SettingsSection
+                section="alert"
+                title="⚠️ Alerte de profondeur"
+                sub="sous la profondeur choisie"
+              >
                 <DepthSet reOn={<ReOnChoices kind="depth" />} />
               </SettingsSection>
-              <SettingsSection section="tests" title="🧪 Tests des alertes">
+              <SettingsSection
+                section="tests"
+                title="🧪 Tests des alertes"
+                sub="essayer chaque alerte"
+              >
                 <TestsSection />
               </SettingsSection>
             </SettingsSection>
             <SettingsSection
               section="keys"
               title="🔑 Clés météos et compte relais (Cloudflare)"
+              sub="clés des services météo, relais NavIn"
             >
               <WindKeys />
             </SettingsSection>
-            <SettingsSection section="routages" title="🧭 Routages">
+            <SettingsSection
+              section="routages"
+              title="🧭 Routages"
+              sub="contourner la terre"
+            >
               <RoutingShiftSection />
             </SettingsSection>
             <SettingsSection
@@ -553,24 +590,35 @@ export function SettingsPage({ from, arg }: PageProps) {
             <SettingsSection
               section="share"
               title="📤 Style des documents partagés"
+              sub="aspect des images et PDF partagés"
             >
               <ShareThemePicker />
             </SettingsSection>
-            <SettingsSection section="simu" title="🆘 Simulation SOS">
+            <SettingsSection
+              section="simu"
+              title="🆘 Simulation SOS"
+              sub="essayer le SOS sans rien envoyer"
+            >
               <SimulationSection />
             </SettingsSection>
             <SettingsSection
               section="boats"
               title="🚤 Marges de sécurité et rapports de longueurs"
+              sub="calculs automatiques des fiches des bateaux"
             >
               <MarginRows />
             </SettingsSection>
-            <SettingsSection section="trash" title="🗑 Poubelle">
+            <SettingsSection
+              section="trash"
+              title="🗑 Poubelle"
+              sub="ce qui est supprimé, gardé 30 jours"
+            >
               <TrashSection />
             </SettingsSection>
             <SettingsSection
               section="data"
               title="🔄 Sauvegarde et synchronisation"
+              sub="sauvegarde, synchronisation des appareils"
             >
               <BackupSections />
             </SettingsSection>

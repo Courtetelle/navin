@@ -12,6 +12,8 @@ import { describe, expect, it } from 'vitest';
 
 /** Ceilings counted on main after #89 (2/12/2026). */
 const HEX = 265;
+/** Colours written in the stylesheet, all uses (lot 4a, 4/12/2026). */
+const HEX_USES = 856;
 const BACK_LABELS = 35;
 const EFFACER = 0;
 /** Double taps left, all for actions that destroy nothing (rule C7). */
@@ -22,10 +24,17 @@ const SWIPE_EYES = 0;
 const SRC = fileURLToPath(new URL('../..', import.meta.url));
 const css = readFileSync(join(SRC, 'styles/style.css'), 'utf8');
 
+/**
+ * Distinct values written in the stylesheet, the theme variables left out:
+ * what remains is in print and in drawings (Corban, 4/12/2026).
+ * @param pattern - Catches the value in its group `v`.
+ * @returns How many.
+ */
 function distinctCss(pattern: RegExp): number {
   const values = new Set<string>();
   for (const match of css.matchAll(pattern)) {
-    values.add((match.groups?.v ?? '').trim().toLowerCase());
+    const value = (match.groups?.v ?? '').trim().toLowerCase();
+    if (!value.includes('var(')) values.add(value);
   }
   return values.size;
 }
@@ -72,17 +81,23 @@ describe('harmonisation: what may only go down', () => {
     expect(distinctCss(/(?<v>#[\da-f]{3,8})\b/gi)).toBeLessThanOrEqual(HEX);
   });
 
+  it('writes the colours through the theme (rule B3)', () => {
+    expect(css.match(/#[\da-f]{3,8}\b/gi)?.length ?? 0).toBeLessThanOrEqual(
+      HEX_USES,
+    );
+  });
+
   it('keeps the text sizes (rule A1)', () => {
-    expect(distinctCss(/font-size:\s*(?<v>[^;}]+)/g)).toBeLessThanOrEqual(71);
+    expect(distinctCss(/font-size:\s*(?<v>[^;}]+)/g)).toBeLessThanOrEqual(65);
   });
 
   it('keeps the font weights (rule A4)', () => {
-    expect(distinctCss(/font-weight:\s*(?<v>[^;}]+)/g)).toBeLessThanOrEqual(9);
+    expect(distinctCss(/font-weight:\s*(?<v>[^;}]+)/g)).toBeLessThanOrEqual(7);
   });
 
   it('keeps the corner radii (rule B3)', () => {
     expect(distinctCss(/border-radius:\s*(?<v>[^;}]+)/g)).toBeLessThanOrEqual(
-      39,
+      16,
     );
   });
 

@@ -33,19 +33,19 @@ Règle d'architecture de Corban (3/12/2026, 17 h 30) : une appli simple n'offre 
 
 ## A. Textes
 
-- A1 · Six tailles seulement : `--fs-title`, `--fs-section`, `--fs-sub`, `--fs-text`, `--fs-small`, `--fs-digits` (variables en place, écrans au lot 4).
-- A2 · Un seul style de titre de section et un seul de sous-titre (lot 4).
+- A1 · Six tailles seulement : `--fs-title` (26 px), `--fs-section` (22), `--fs-sub` (18), `--fs-text` (16), `--fs-small` (14), `--fs-digits` (34) ; aucune taille écrite en dur sur les écrans (en place, 4/12). Les dessins gardent les leurs (voir « Dessins » plus bas).
+- A2 · Un seul style de titre de section (h2, `.sub-h`, titre d'un volet : `--fs-section`, gras, couleur du texte) et un seul de sous-titre (h3 : `--fs-sub`, gras, gris) ; les étiquettes de champ restent à part (en place, 4/12).
 - A3 · Un écran porte le même nom partout. « data » n'est que le dessin du bouton ; partout ailleurs, « Données » : titres, retour, aides, bulles, Poubelle (« Données › Bateaux »), journal SOS (en place, 4/12).
-- A4 · Trois graisses : `--fw-normal`, `--fw-bold`, `--fw-heavy` (chiffres de bord) (lot 4).
+- A4 · Trois graisses : `--fw-normal` (600, celle du texte), `--fw-bold` (700), `--fw-heavy` (900, chiffres de bord seulement) (en place, 4/12).
 - A5 · Les aides sous le titre, pastille ⓘ pour les longues, même taille et même couleur : `PageTitle` les place, ses `helps` ; une aide de section suit le titre de sa section (en place, 4/12 ; taille et couleur avec A1).
 - A6 · Taille du texte réglable dans Paramétrages (A− / A+), sans texte qui déborde (lot 5).
 
 ## B. Boutons et menus
 
-- B1 · Une seule forme d'entrée de menu : icône, titre, ligne grise, › à droite (lot 4).
-- B2 · Cinq sortes de boutons : principal (bleu), normal (gris), ajout ＋, danger (rouge), choix ou onglet allumé (lot 4).
-- B3 · Plus de couleur ni d'arrondi écrits en dur : tout passe par les variables du thème (lot 4).
-- B4 · Deux tailles : grande pour la page, normale pour une ligne (lot 4).
+- B1 · Une seule forme d'entrée de menu : icône, titre, ligne grise, › à droite (`MenuEntry`), dans Données, Météo, Paramétrages et la croisière (tuiles, journaux, contrats) ; une colonne sur le téléphone, deux sur X (en place, 4/12).
+- B2 · Cinq sortes de boutons : principal (bleu), normal (gris), ajout ＋ (bleu plein, mis tout seul sur tout bouton qui commence par ＋), danger (rouge), choix ou onglet allumé (en place, 4/12).
+- B3 · Plus de couleur ni d'arrondi écrits en dur : tout passe par les variables du thème, pour que la nuit reste rouge. Arrondis : `--r-small` (6 px), `--r-btn` (14), `--r-card` (18), `--r-round` (pastilles et ronds). Couleurs : celles du thème par leurs variables (`--primary`, `--danger`, `--fg`…), le blanc des textes sur fond de couleur par `--primary-fg` (en place, 4/12 ; le garde-fou compte les couleurs écrites, qui ne peuvent que baisser).
+- B4 · Deux tailles : grande (`btn big`) pour la page, normale (`btn`) pour une ligne ; plus de troisième taille (en place, 4/12).
 - B5 · Un seul signe pour modifier, le crayon ✎ (pas ✏️, qui ne passe pas au rouge la nuit), et la coche ✔ pour terminer : un formulaire de création finit par « ✔ Terminé » (en place, 4/12 ; ✏️ reste le logo du menu Routes).
 - B6 · « ＋ Nouveau … » crée, « ＋ Ajouter … » met un élément existant ou tout juste écrit dans une liste (« ＋ Ajouter ce point ») ; plus de « Créer » (en place, 4/12).
 - B7 · Le bouton ＋ en tête de liste, sous le titre de la page ou de sa section ; un formulaire « ＋ Nouveau … » (section, étape, point, tâche, libellé) aussi (en place, 4/12).
@@ -54,6 +54,10 @@ Règle d'architecture de Corban (3/12/2026, 17 h 30) : une appli simple n'offre 
 - H1 · Téléphone : tous les menus en haut, en défilement horizontal comme la colonne verticale de X ; la languette latérale droite disparaît (en place, 3/12 : Routes, Données et Paramétrages dans la rangée du haut, en troisième paquet de cinq ; les deux premiers paquets de T ne changent pas et SOS reste à un glissement ; Routes déroule Nouvelle route et Routage météo sous lui, comme sur X sa liste s'ouvre depuis Routage météo par la flèche bleue ; couché, le téléphone les a dans sa colonne comme X ; plus aucune languette).
 - H5 · Retour : un seul bouton, en haut à gauche, l'icône bleue de retour (`ExitIcon` back, la boîte et la flèche qui rentre) suivie du nom de l'écran où il ramène, sans ◀, sans « Retour » ni « Revenir », ni gris ni rouge ; un nom trop long finit par « … » (Corban, 2/12 et 3/12, 18 h 13) (en place, 3/12, avec le pas en arrière E1).
 - H6 · La loupe des boutons latéraux reste ; les longues listes ont en plus leur propre loupe (F10). Idée de Corban : la loupe ne montre que la lune le jour et que le soleil la nuit, en indice, en bas à droite comme tout appui long (G12) (lot 4).
+
+### Dessins
+
+Choix de Corban (4/12/2026) : A1 et B3 s'appliquent aux textes, aux boutons et aux menus. Les dessins gardent leurs tailles et leurs couleurs : étiquettes des cartes et des balises LiveMétéo, chiffres et heures des graphiques météo, couleurs de l'échelle du vent, logos et mots des boutons de la rangée et des onglets (« data », « START »), signes dessinés. L'impression (PDF, livre de bord) a ses propres tailles.
 
 ## C. Supprimer
 
