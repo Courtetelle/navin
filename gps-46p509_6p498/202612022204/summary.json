@@ -1,0 +1,36 @@
+{
+ "id": "202612022204",
+ "zone": "gps-46p509_6p498",
+ "at": "2026-12-02T23:07+01:00",
+ "label": "02/12 23 h 07",
+ "runs": {
+  "ifs": "2026120212",
+  "icon": "2026120218",
+  "ewam": "2026120212"
+ },
+ "jours": [
+  {
+   "date": "2026-12-03",
+   "feu": "go",
+   "vent_kn": 5,
+   "rafales_kn": 7,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-04",
+   "feu": "go",
+   "vent_kn": 5,
+   "rafales_kn": 8,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-05",
+   "feu": "go",
+   "vent_kn": 8,
+   "rafales_kn": 12,
+   "hs_m": null
+  }
+ ],
+ "type": "lac",
+ "nom": "Morges, District de Morges, Vaud"
+}

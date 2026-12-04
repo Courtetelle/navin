@@ -1,0 +1,36 @@
+{
+ "id": "202612020354",
+ "zone": "saint-quay",
+ "at": "2026-12-02T04:57+01:00",
+ "label": "02/12 4 h 57",
+ "runs": {
+  "ifs": "2026120118",
+  "icon": "2026120200",
+  "ewam": "2026120200"
+ },
+ "jours": [
+  {
+   "date": "2026-12-02",
+   "feu": "go",
+   "vent_kn": 15,
+   "rafales_kn": 20,
+   "hs_m": 0.7
+  },
+  {
+   "date": "2026-12-03",
+   "feu": "go",
+   "vent_kn": 10,
+   "rafales_kn": 13,
+   "hs_m": 0.8
+  },
+  {
+   "date": "2026-12-04",
+   "feu": "go",
+   "vent_kn": 9,
+   "rafales_kn": 12,
+   "hs_m": 0.5
+  }
+ ],
+ "type": "maree",
+ "nom": "Saint-Quay-Portrieux"
+}

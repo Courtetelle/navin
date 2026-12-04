@@ -1,0 +1,36 @@
+{
+ "id": "202612040142",
+ "zone": "porquerolles",
+ "at": "2026-12-04T02:43+01:00",
+ "label": "04/12 2 h 43",
+ "runs": {
+  "ifs": "2026120318",
+  "icon": "2026120300",
+  "ewam": "2026120312"
+ },
+ "jours": [
+  {
+   "date": "2026-12-04",
+   "feu": "go",
+   "vent_kn": 6,
+   "rafales_kn": 9,
+   "hs_m": 0.2
+  },
+  {
+   "date": "2026-12-05",
+   "feu": "go",
+   "vent_kn": 5,
+   "rafales_kn": 6,
+   "hs_m": 0.2
+  },
+  {
+   "date": "2026-12-06",
+   "feu": "go",
+   "vent_kn": 7,
+   "rafales_kn": 10,
+   "hs_m": 0.7
+  }
+ ],
+ "type": "mer",
+ "nom": "Porquerolles, Hyères et Toulon"
+}

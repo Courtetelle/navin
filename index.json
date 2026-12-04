@@ -1,0 +1,2681 @@
+{
+ "zones": {
+  "saint-quay": {
+   "nom": "Saint-Quay-Portrieux",
+   "court": "Saint-Quay",
+   "lat": 48.6521,
+   "lon": -2.83063,
+   "versions": [
+    {
+     "id": "202612040139",
+     "label": "ven. 04/12 2 h 39 · IFS 03/12 18 UTC, ICON 00 UTC",
+     "at": "2026-12-04T02:39+01:00",
+     "path": "saint-quay/202612040139/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120318",
+      "icon": "2026120300",
+      "ewam": "2026120312"
+     },
+     "jours": [
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": 0.4
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": 0.5
+      },
+      {
+       "date": "2026-12-06",
+       "feu": "go",
+       "vent_kn": 11,
+       "rafales_kn": 14,
+       "hs_m": 0.7
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202612032130",
+     "label": "jeu. 03/12 22 h 30 · IFS 03/12 12 UTC, ICON 00 UTC",
+     "at": "2026-12-03T22:30+01:00",
+     "path": "saint-quay/202612032130/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120312",
+      "icon": "2026120300",
+      "ewam": "2026120312"
+     },
+     "jours": [
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": 0.4
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": 0.5
+      },
+      {
+       "date": "2026-12-06",
+       "feu": "go",
+       "vent_kn": 11,
+       "rafales_kn": 14,
+       "hs_m": 0.7
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202612031252",
+     "label": "jeu. 03/12 13 h 52 · IFS 03/12 06 UTC, ICON 00 UTC",
+     "at": "2026-12-03T13:52+01:00",
+     "path": "saint-quay/202612031252/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120306",
+      "icon": "2026120300",
+      "ewam": "2026120300"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 3,
+       "rafales_kn": 5,
+       "hs_m": 0.6
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": 0.4
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": 0.4
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202612031015",
+     "label": "jeu. 03/12 11 h 15 · IFS 03/12 00 UTC, ICON 00 UTC",
+     "at": "2026-12-03T11:15+01:00",
+     "path": "saint-quay/202612031015/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120300",
+      "icon": "2026120300",
+      "ewam": "2026120300"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 3,
+       "rafales_kn": 5,
+       "hs_m": 0.6
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": 0.4
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": 0.4
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202612030449",
+     "label": "jeu. 03/12 5 h 49 · IFS 02/12 18 UTC, ICON 00 UTC",
+     "at": "2026-12-03T05:49+01:00",
+     "path": "saint-quay/202612030449/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120218",
+      "icon": "2026120300",
+      "ewam": "2026120300"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 3,
+       "rafales_kn": 5,
+       "hs_m": 0.6
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": 0.4
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": 0.4
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202612030217",
+     "label": "jeu. 03/12 3 h 17 · IFS 02/12 18 UTC, ICON 18 UTC",
+     "at": "2026-12-03T03:17+01:00",
+     "path": "saint-quay/202612030217/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120218",
+      "icon": "2026120218",
+      "ewam": "2026120212"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 4,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": 0.4
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": 0.5
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202612022159",
+     "label": "mer. 02/12 22 h 59 · IFS 02/12 12 UTC, ICON 18 UTC",
+     "at": "2026-12-02T22:59+01:00",
+     "path": "saint-quay/202612022159/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120212",
+      "icon": "2026120218",
+      "ewam": "2026120212"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 4,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": 0.4
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": 0.5
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202612021956",
+     "label": "mer. 02/12 20 h 56 · IFS 02/12 12 UTC, ICON 12 UTC",
+     "at": "2026-12-02T20:56+01:00",
+     "path": "saint-quay/202612021956/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120212",
+      "icon": "2026120212",
+      "ewam": "2026120212"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 11,
+       "hs_m": 0.4
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": 0.5
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202612021547",
+     "label": "mer. 02/12 16 h 47 · IFS 02/12 06 UTC, ICON 12 UTC",
+     "at": "2026-12-02T16:47+01:00",
+     "path": "saint-quay/202612021547/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120206",
+      "icon": "2026120212",
+      "ewam": "2026120200"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": 0.8
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 11,
+       "hs_m": 0.5
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": 0.4
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202612021332",
+     "label": "mer. 02/12 14 h 32 · IFS 02/12 06 UTC, ICON 06 UTC",
+     "at": "2026-12-02T14:32+01:00",
+     "path": "saint-quay/202612021332/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120206",
+      "icon": "2026120206",
+      "ewam": "2026120200"
+     },
+     "jours": [
+      {
+       "date": "2026-12-02",
+       "feu": "go",
+       "vent_kn": 13,
+       "rafales_kn": 18,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 11,
+       "hs_m": 0.8
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 9,
+       "rafales_kn": 12,
+       "hs_m": 0.5
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202612021118",
+     "label": "mer. 02/12 12 h 18 · IFS 02/12 00 UTC, ICON 06 UTC",
+     "at": "2026-12-02T12:18+01:00",
+     "path": "saint-quay/202612021118/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120200",
+      "icon": "2026120206",
+      "ewam": "2026120200"
+     },
+     "jours": [
+      {
+       "date": "2026-12-02",
+       "feu": "go",
+       "vent_kn": 13,
+       "rafales_kn": 18,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 11,
+       "hs_m": 0.8
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 9,
+       "rafales_kn": 12,
+       "hs_m": 0.5
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202612020905",
+     "label": "mer. 02/12 10 h 05 · IFS 02/12 00 UTC, ICON 00 UTC",
+     "at": "2026-12-02T10:05+01:00",
+     "path": "saint-quay/202612020905/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120200",
+      "icon": "2026120200",
+      "ewam": "2026120200"
+     },
+     "jours": [
+      {
+       "date": "2026-12-02",
+       "feu": "go",
+       "vent_kn": 15,
+       "rafales_kn": 20,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 10,
+       "rafales_kn": 13,
+       "hs_m": 0.8
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 9,
+       "rafales_kn": 12,
+       "hs_m": 0.5
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202612020354",
+     "label": "mer. 02/12 4 h 54 · IFS 01/12 18 UTC, ICON 00 UTC",
+     "at": "2026-12-02T04:54+01:00",
+     "path": "saint-quay/202612020354/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120118",
+      "icon": "2026120200",
+      "ewam": "2026120200"
+     },
+     "jours": [
+      {
+       "date": "2026-12-02",
+       "feu": "go",
+       "vent_kn": 15,
+       "rafales_kn": 20,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 10,
+       "rafales_kn": 13,
+       "hs_m": 0.8
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 9,
+       "rafales_kn": 12,
+       "hs_m": 0.5
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202612020112",
+     "label": "mer. 02/12 2 h 12 · IFS 01/12 18 UTC, ICON 18 UTC",
+     "at": "2026-12-02T02:12+01:00",
+     "path": "saint-quay/202612020112/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120118",
+      "icon": "2026120118",
+      "ewam": "2026120112"
+     },
+     "jours": [
+      {
+       "date": "2026-12-02",
+       "feu": "go",
+       "vent_kn": 13,
+       "rafales_kn": 19,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 11,
+       "hs_m": 0.4
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202612012133",
+     "label": "mar. 01/12 22 h 33 · IFS 01/12 12 UTC, ICON 18 UTC",
+     "at": "2026-12-01T22:33+01:00",
+     "path": "saint-quay/202612012133/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120112",
+      "icon": "2026120118",
+      "ewam": "2026120112"
+     },
+     "jours": [
+      {
+       "date": "2026-12-02",
+       "feu": "go",
+       "vent_kn": 13,
+       "rafales_kn": 19,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 11,
+       "hs_m": 0.4
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202612011721",
+     "label": "mar. 01/12 18 h 21 · IFS 01/12 06 UTC, ICON 12 UTC",
+     "at": "2026-12-01T18:21+01:00",
+     "path": "saint-quay/202612011721/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120106",
+      "icon": "2026120112",
+      "ewam": "2026120112"
+     },
+     "jours": [
+      {
+       "date": "2026-12-02",
+       "feu": "go",
+       "vent_kn": 13,
+       "rafales_kn": 18,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 7,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": 0.4
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202612011249",
+     "label": "mar. 01/12 13 h 49 · IFS 01/12 06 UTC, ICON 06 UTC",
+     "at": "2026-12-01T13:49+01:00",
+     "path": "saint-quay/202612011249/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120106",
+      "icon": "2026120106",
+      "ewam": "2026120100"
+     },
+     "jours": [
+      {
+       "date": "2026-12-01",
+       "feu": "go",
+       "vent_kn": 17,
+       "rafales_kn": 22,
+       "hs_m": 0.9
+      },
+      {
+       "date": "2026-12-02",
+       "feu": "go",
+       "vent_kn": 16,
+       "rafales_kn": 20,
+       "hs_m": 0.8
+      },
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 12,
+       "hs_m": 1.3
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202612011014",
+     "label": "mar. 01/12 11 h 14 · IFS 01/12 00 UTC, ICON 06 UTC",
+     "at": "2026-12-01T11:14+01:00",
+     "path": "saint-quay/202612011014/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120100",
+      "icon": "2026120106",
+      "ewam": "2026120100"
+     },
+     "jours": [
+      {
+       "date": "2026-12-01",
+       "feu": "go",
+       "vent_kn": 17,
+       "rafales_kn": 22,
+       "hs_m": 0.9
+      },
+      {
+       "date": "2026-12-02",
+       "feu": "go",
+       "vent_kn": 16,
+       "rafales_kn": 20,
+       "hs_m": 0.8
+      },
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 12,
+       "hs_m": 1.3
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202612010503",
+     "label": "mar. 01/12 6 h 03 · IFS 30/11 18 UTC, ICON 00 UTC",
+     "at": "2026-12-01T06:03+01:00",
+     "path": "saint-quay/202612010503/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026113018",
+      "icon": "2026120100",
+      "ewam": "2026120100"
+     },
+     "jours": [
+      {
+       "date": "2026-12-01",
+       "feu": "go",
+       "vent_kn": 17,
+       "rafales_kn": 23,
+       "hs_m": 0.9
+      },
+      {
+       "date": "2026-12-02",
+       "feu": "go",
+       "vent_kn": 16,
+       "rafales_kn": 22,
+       "hs_m": 0.8
+      },
+      {
+       "date": "2026-12-03",
+       "feu": "prudence",
+       "vent_kn": 18,
+       "rafales_kn": 24,
+       "hs_m": 1.3
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202612010240",
+     "label": "mar. 01/12 3 h 40 · IFS 30/11 18 UTC, ICON 18 UTC",
+     "at": "2026-12-01T03:40+01:00",
+     "path": "saint-quay/202612010240/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026113018",
+      "icon": "2026113018",
+      "ewam": "2026113012"
+     },
+     "jours": [
+      {
+       "date": "2026-12-01",
+       "feu": "go",
+       "vent_kn": 15,
+       "rafales_kn": 21,
+       "hs_m": 0.9
+      },
+      {
+       "date": "2026-12-02",
+       "feu": "go",
+       "vent_kn": 17,
+       "rafales_kn": 23,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 16,
+       "rafales_kn": 21,
+       "hs_m": 0.7
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202611302157",
+     "label": "lun. 30/11 22 h 57 · IFS 30/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-30T22:57+01:00",
+     "path": "saint-quay/202611302157/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026113012",
+      "icon": "2026113018",
+      "ewam": "2026113012"
+     },
+     "jours": [
+      {
+       "date": "2026-12-01",
+       "feu": "go",
+       "vent_kn": 15,
+       "rafales_kn": 21,
+       "hs_m": 0.9
+      },
+      {
+       "date": "2026-12-02",
+       "feu": "go",
+       "vent_kn": 17,
+       "rafales_kn": 23,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 16,
+       "rafales_kn": 21,
+       "hs_m": 0.7
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202611292148",
+     "label": "dim. 29/11 22 h 48 · IFS 29/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-29T22:48+01:00",
+     "path": "saint-quay/202611292148/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026112912",
+      "icon": "2026112918",
+      "ewam": "2026112912"
+     },
+     "jours": [
+      {
+       "date": "2026-11-30",
+       "feu": "go",
+       "vent_kn": 16,
+       "rafales_kn": 21,
+       "hs_m": 0.8
+      },
+      {
+       "date": "2026-12-01",
+       "feu": "go",
+       "vent_kn": 16,
+       "rafales_kn": 22,
+       "hs_m": 0.9
+      },
+      {
+       "date": "2026-12-02",
+       "feu": "go",
+       "vent_kn": 17,
+       "rafales_kn": 22,
+       "hs_m": 0.7
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202611282146",
+     "label": "sam. 28/11 22 h 46 · IFS 28/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-28T22:46+01:00",
+     "path": "saint-quay/202611282146/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026112812",
+      "icon": "2026112818",
+      "ewam": "2026112812"
+     },
+     "jours": [
+      {
+       "date": "2026-11-29",
+       "feu": "go",
+       "vent_kn": 10,
+       "rafales_kn": 14,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-11-30",
+       "feu": "go",
+       "vent_kn": 17,
+       "rafales_kn": 23,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-12-01",
+       "feu": "go",
+       "vent_kn": 17,
+       "rafales_kn": 22,
+       "hs_m": 0.9
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202611272156",
+     "label": "ven. 27/11 22 h 56 · IFS 27/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-27T22:56+01:00",
+     "path": "saint-quay/202611272156/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026112712",
+      "icon": "2026112718",
+      "ewam": "2026112712"
+     },
+     "jours": [
+      {
+       "date": "2026-11-28",
+       "feu": "prudence",
+       "vent_kn": 20,
+       "rafales_kn": 27,
+       "hs_m": 1.2
+      },
+      {
+       "date": "2026-11-29",
+       "feu": "go",
+       "vent_kn": 10,
+       "rafales_kn": 16,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-11-30",
+       "feu": "go",
+       "vent_kn": 16,
+       "rafales_kn": 22,
+       "hs_m": 0.7
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202611262155",
+     "label": "jeu. 26/11 22 h 55 · IFS 26/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-26T22:55+01:00",
+     "path": "saint-quay/202611262155/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026112612",
+      "icon": "2026112618",
+      "ewam": "2026112612"
+     },
+     "jours": [
+      {
+       "date": "2026-11-27",
+       "feu": "go",
+       "vent_kn": 15,
+       "rafales_kn": 20,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-11-28",
+       "feu": "go",
+       "vent_kn": 17,
+       "rafales_kn": 23,
+       "hs_m": 0.9
+      },
+      {
+       "date": "2026-11-29",
+       "feu": "go",
+       "vent_kn": 9,
+       "rafales_kn": 13,
+       "hs_m": 0.7
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202611251237",
+     "label": "mer. 25/11 13 h 37 · IFS 25/11 06 UTC, ICON 06 UTC",
+     "at": "2026-11-25T13:37+01:00",
+     "path": "saint-quay/202611251237/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026112506",
+      "icon": "2026112506",
+      "ewam": "2026112500"
+     },
+     "jours": [
+      {
+       "date": "2026-11-25",
+       "feu": "prudence",
+       "vent_kn": 18,
+       "rafales_kn": 26,
+       "hs_m": 1.3
+      },
+      {
+       "date": "2026-11-26",
+       "feu": "go",
+       "vent_kn": 12,
+       "rafales_kn": 15,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-11-27",
+       "feu": "go",
+       "vent_kn": 15,
+       "rafales_kn": 20,
+       "hs_m": 0.7
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202611242230",
+     "label": "mar. 24/11 23 h 30 · IFS 24/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-24T23:30+01:00",
+     "path": "saint-quay/202611242230/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026112412",
+      "icon": "2026112418",
+      "ewam": "2026112412"
+     },
+     "jours": [
+      {
+       "date": "2026-11-25",
+       "feu": "prudence",
+       "vent_kn": 18,
+       "rafales_kn": 25,
+       "hs_m": 1.6
+      },
+      {
+       "date": "2026-11-26",
+       "feu": "go",
+       "vent_kn": 10,
+       "rafales_kn": 15,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-11-27",
+       "feu": "go",
+       "vent_kn": 16,
+       "rafales_kn": 22,
+       "hs_m": 0.7
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202611232153",
+     "label": "lun. 23/11 22 h 53 · IFS 23/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-23T22:53+01:00",
+     "path": "saint-quay/202611232153/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026112312",
+      "icon": "2026112318",
+      "ewam": "2026112312"
+     },
+     "jours": [
+      {
+       "date": "2026-11-24",
+       "feu": "prudence",
+       "vent_kn": 18,
+       "rafales_kn": 25,
+       "hs_m": 0.9
+      },
+      {
+       "date": "2026-11-25",
+       "feu": "prudence",
+       "vent_kn": 20,
+       "rafales_kn": 28,
+       "hs_m": 1.5
+      },
+      {
+       "date": "2026-11-26",
+       "feu": "go",
+       "vent_kn": 10,
+       "rafales_kn": 14,
+       "hs_m": 0.7
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202611222219",
+     "label": "dim. 22/11 23 h 19 · IFS 22/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-22T23:19+01:00",
+     "path": "saint-quay/202611222219/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026112212",
+      "icon": "2026112218",
+      "ewam": "2026112212"
+     },
+     "jours": [
+      {
+       "date": "2026-11-23",
+       "feu": "go",
+       "vent_kn": 11,
+       "rafales_kn": 15,
+       "hs_m": 1.0
+      },
+      {
+       "date": "2026-11-24",
+       "feu": "prudence",
+       "vent_kn": 20,
+       "rafales_kn": 28,
+       "hs_m": 0.9
+      },
+      {
+       "date": "2026-11-25",
+       "feu": "prudence",
+       "vent_kn": 18,
+       "rafales_kn": 24,
+       "hs_m": 1.7
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202611211657",
+     "label": "sam. 21/11 17 h 57 · IFS 21/11 06 UTC, ICON 12 UTC",
+     "at": "2026-11-21T17:57+01:00",
+     "path": "saint-quay/202611211657/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026112106",
+      "icon": "2026112112",
+      "ewam": "2026112112"
+     },
+     "jours": [
+      {
+       "date": "2026-11-22",
+       "feu": "nogo",
+       "vent_kn": 26,
+       "rafales_kn": 39,
+       "hs_m": 1.7
+      },
+      {
+       "date": "2026-11-23",
+       "feu": "go",
+       "vent_kn": 10,
+       "rafales_kn": 13,
+       "hs_m": 1.1
+      },
+      {
+       "date": "2026-11-24",
+       "feu": "prudence",
+       "vent_kn": 21,
+       "rafales_kn": 29,
+       "hs_m": 0.9
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "claude-2026112023",
+     "label": "20/11 23 h 00 · rédigée par Claude",
+     "at": "2026-11-20T23:00+01:00",
+     "path": "../saint-quay/index.html",
+     "auto": false,
+     "claude": true
+    }
+   ]
+  },
+  "porquerolles": {
+   "nom": "Porquerolles, Hyères et Toulon",
+   "court": "Porquerolles",
+   "lat": 43.00025,
+   "lon": 6.2023,
+   "versions": [
+    {
+     "id": "202612040142",
+     "label": "ven. 04/12 2 h 42 · IFS 03/12 18 UTC, ICON 00 UTC",
+     "at": "2026-12-04T02:42+01:00",
+     "path": "porquerolles/202612040142/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120318",
+      "icon": "2026120300",
+      "ewam": "2026120312"
+     },
+     "jours": [
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": 0.2
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 6,
+       "hs_m": 0.2
+      },
+      {
+       "date": "2026-12-06",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": 0.7
+      }
+     ],
+     "type": "mer"
+    },
+    {
+     "id": "202612032133",
+     "label": "jeu. 03/12 22 h 33 · IFS 03/12 12 UTC, ICON 00 UTC",
+     "at": "2026-12-03T22:33+01:00",
+     "path": "porquerolles/202612032133/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120312",
+      "icon": "2026120300",
+      "ewam": "2026120312"
+     },
+     "jours": [
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": 0.2
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 6,
+       "hs_m": 0.2
+      },
+      {
+       "date": "2026-12-06",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": 0.7
+      }
+     ],
+     "type": "mer"
+    },
+    {
+     "id": "202612031256",
+     "label": "jeu. 03/12 13 h 56 · IFS 03/12 06 UTC, ICON 00 UTC",
+     "at": "2026-12-03T13:56+01:00",
+     "path": "porquerolles/202612031256/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120306",
+      "icon": "2026120300",
+      "ewam": "2026120300"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 11,
+       "rafales_kn": 14,
+       "hs_m": 0.3
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": 0.2
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 6,
+       "hs_m": 0.2
+      }
+     ],
+     "type": "mer"
+    },
+    {
+     "id": "202612031018",
+     "label": "jeu. 03/12 11 h 18 · IFS 03/12 00 UTC, ICON 00 UTC",
+     "at": "2026-12-03T11:18+01:00",
+     "path": "porquerolles/202612031018/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120300",
+      "icon": "2026120300",
+      "ewam": "2026120300"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 11,
+       "rafales_kn": 14,
+       "hs_m": 0.3
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": 0.2
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 6,
+       "hs_m": 0.2
+      }
+     ],
+     "type": "mer"
+    },
+    {
+     "id": "202612030455",
+     "label": "jeu. 03/12 5 h 55 · IFS 02/12 18 UTC, ICON 00 UTC",
+     "at": "2026-12-03T05:55+01:00",
+     "path": "porquerolles/202612030455/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120218",
+      "icon": "2026120300",
+      "ewam": "2026120300"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 11,
+       "rafales_kn": 14,
+       "hs_m": 0.3
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": 0.2
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 6,
+       "hs_m": 0.2
+      }
+     ],
+     "type": "mer"
+    },
+    {
+     "id": "202612030221",
+     "label": "jeu. 03/12 3 h 21 · IFS 02/12 18 UTC, ICON 18 UTC",
+     "at": "2026-12-03T03:21+01:00",
+     "path": "porquerolles/202612030221/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120218",
+      "icon": "2026120218",
+      "ewam": "2026120212"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 10,
+       "rafales_kn": 14,
+       "hs_m": 0.2
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": 0.2
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 8,
+       "hs_m": 0.2
+      }
+     ],
+     "type": "mer"
+    },
+    {
+     "id": "202612022355",
+     "label": "jeu. 03/12 0 h 55 · IFS 02/12 12 UTC, ICON 18 UTC",
+     "at": "2026-12-03T00:55+01:00",
+     "path": "porquerolles/202612022355/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120212",
+      "icon": "2026120218",
+      "ewam": "2026120212"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 10,
+       "rafales_kn": 14,
+       "hs_m": 0.2
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": 0.2
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 8,
+       "hs_m": 0.2
+      }
+     ],
+     "type": "mer"
+    },
+    {
+     "id": "202611211650",
+     "label": "sam. 21/11 17 h 50 · IFS 21/11 06 UTC, ICON 12 UTC",
+     "at": "2026-11-21T17:50+01:00",
+     "path": "porquerolles/202611211650/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026112106",
+      "icon": "2026112112",
+      "ewam": "2026112112"
+     },
+     "jours": [
+      {
+       "date": "2026-11-22",
+       "feu": "nogo",
+       "vent_kn": 31,
+       "rafales_kn": 44,
+       "hs_m": 3.2
+      },
+      {
+       "date": "2026-11-23",
+       "feu": "nogo",
+       "vent_kn": 31,
+       "rafales_kn": 47,
+       "hs_m": 3.4
+      },
+      {
+       "date": "2026-11-24",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 10,
+       "hs_m": 0.8
+      }
+     ],
+     "type": "mer"
+    }
+   ]
+  },
+  "rolle": {
+   "nom": "Rolle, Léman",
+   "court": "Rolle",
+   "lat": 46.46015,
+   "lon": 6.33805,
+   "versions": [
+    {
+     "id": "202612040143",
+     "label": "ven. 04/12 2 h 43 · IFS 03/12 18 UTC, ICON 00 UTC",
+     "at": "2026-12-04T02:43+01:00",
+     "path": "rolle/202612040143/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120318",
+      "icon": "2026120300",
+      "ewam": "2026120312"
+     },
+     "jours": [
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 6,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-06",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 7,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202612032135",
+     "label": "jeu. 03/12 22 h 35 · IFS 03/12 12 UTC, ICON 00 UTC",
+     "at": "2026-12-03T22:35+01:00",
+     "path": "rolle/202612032135/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120312",
+      "icon": "2026120300",
+      "ewam": "2026120312"
+     },
+     "jours": [
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 6,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-06",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 7,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202612031258",
+     "label": "jeu. 03/12 13 h 58 · IFS 03/12 06 UTC, ICON 00 UTC",
+     "at": "2026-12-03T13:58+01:00",
+     "path": "rolle/202612031258/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120306",
+      "icon": "2026120300",
+      "ewam": "2026120300"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 6,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 6,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202612031021",
+     "label": "jeu. 03/12 11 h 21 · IFS 03/12 00 UTC, ICON 00 UTC",
+     "at": "2026-12-03T11:21+01:00",
+     "path": "rolle/202612031021/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120300",
+      "icon": "2026120300",
+      "ewam": "2026120300"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 6,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 6,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202612030459",
+     "label": "jeu. 03/12 5 h 59 · IFS 02/12 18 UTC, ICON 00 UTC",
+     "at": "2026-12-03T05:59+01:00",
+     "path": "rolle/202612030459/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120218",
+      "icon": "2026120300",
+      "ewam": "2026120300"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 6,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 6,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202612030223",
+     "label": "jeu. 03/12 3 h 23 · IFS 02/12 18 UTC, ICON 18 UTC",
+     "at": "2026-12-03T03:23+01:00",
+     "path": "rolle/202612030223/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120218",
+      "icon": "2026120218",
+      "ewam": "2026120212"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 5,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 7,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202612022357",
+     "label": "jeu. 03/12 0 h 57 · IFS 02/12 12 UTC, ICON 18 UTC",
+     "at": "2026-12-03T00:57+01:00",
+     "path": "rolle/202612022357/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120212",
+      "icon": "2026120218",
+      "ewam": "2026120212"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 5,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 7,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202611302200",
+     "label": "lun. 30/11 23 h 00 · IFS 30/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-30T23:00+01:00",
+     "path": "rolle/202611302200/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026113012",
+      "icon": "2026113018",
+      "ewam": "2026113012"
+     },
+     "jours": [
+      {
+       "date": "2026-12-01",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 6,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-02",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 3,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 3,
+       "rafales_kn": 4,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202611292152",
+     "label": "dim. 29/11 22 h 52 · IFS 29/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-29T22:52+01:00",
+     "path": "rolle/202611292152/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026112912",
+      "icon": "2026112918",
+      "ewam": "2026112912"
+     },
+     "jours": [
+      {
+       "date": "2026-11-30",
+       "feu": "go",
+       "vent_kn": 9,
+       "rafales_kn": 13,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-01",
+       "feu": "go",
+       "vent_kn": 3,
+       "rafales_kn": 6,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-02",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 4,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202611282148",
+     "label": "sam. 28/11 22 h 48 · IFS 28/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-28T22:48+01:00",
+     "path": "rolle/202611282148/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026112812",
+      "icon": "2026112818",
+      "ewam": "2026112812"
+     },
+     "jours": [
+      {
+       "date": "2026-11-29",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 3,
+       "hs_m": null
+      },
+      {
+       "date": "2026-11-30",
+       "feu": "go",
+       "vent_kn": 9,
+       "rafales_kn": 14,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-01",
+       "feu": "go",
+       "vent_kn": 3,
+       "rafales_kn": 5,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202611272159",
+     "label": "ven. 27/11 22 h 59 · IFS 27/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-27T22:59+01:00",
+     "path": "rolle/202611272159/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026112712",
+      "icon": "2026112718",
+      "ewam": "2026112712"
+     },
+     "jours": [
+      {
+       "date": "2026-11-28",
+       "feu": "go",
+       "vent_kn": 10,
+       "rafales_kn": 14,
+       "hs_m": null
+      },
+      {
+       "date": "2026-11-29",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 3,
+       "hs_m": null
+      },
+      {
+       "date": "2026-11-30",
+       "feu": "go",
+       "vent_kn": 14,
+       "rafales_kn": 21,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202611262158",
+     "label": "jeu. 26/11 22 h 58 · IFS 26/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-26T22:58+01:00",
+     "path": "rolle/202611262158/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026112612",
+      "icon": "2026112618",
+      "ewam": "2026112612"
+     },
+     "jours": [
+      {
+       "date": "2026-11-27",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 4,
+       "hs_m": null
+      },
+      {
+       "date": "2026-11-28",
+       "feu": "go",
+       "vent_kn": 9,
+       "rafales_kn": 13,
+       "hs_m": null
+      },
+      {
+       "date": "2026-11-29",
+       "feu": "go",
+       "vent_kn": 1,
+       "rafales_kn": 2,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202611251240",
+     "label": "mer. 25/11 13 h 40 · IFS 25/11 06 UTC, ICON 06 UTC",
+     "at": "2026-11-25T13:40+01:00",
+     "path": "rolle/202611251240/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026112506",
+      "icon": "2026112506",
+      "ewam": "2026112500"
+     },
+     "jours": [
+      {
+       "date": "2026-11-25",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 8,
+       "hs_m": null
+      },
+      {
+       "date": "2026-11-26",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 12,
+       "hs_m": null
+      },
+      {
+       "date": "2026-11-27",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 7,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202611242233",
+     "label": "mar. 24/11 23 h 33 · IFS 24/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-24T23:33+01:00",
+     "path": "rolle/202611242233/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026112412",
+      "icon": "2026112418",
+      "ewam": "2026112412"
+     },
+     "jours": [
+      {
+       "date": "2026-11-25",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 10,
+       "hs_m": null
+      },
+      {
+       "date": "2026-11-26",
+       "feu": "go",
+       "vent_kn": 9,
+       "rafales_kn": 14,
+       "hs_m": null
+      },
+      {
+       "date": "2026-11-27",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 6,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202611232245",
+     "label": "lun. 23/11 23 h 45 · IFS 23/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-23T23:45+01:00",
+     "path": "rolle/202611232245/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026112312",
+      "icon": "2026112318",
+      "ewam": "2026112312"
+     },
+     "jours": [
+      {
+       "date": "2026-11-24",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 10,
+       "hs_m": null
+      },
+      {
+       "date": "2026-11-25",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 13,
+       "hs_m": null
+      },
+      {
+       "date": "2026-11-26",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 10,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202611211653",
+     "label": "sam. 21/11 17 h 53 · IFS 21/11 06 UTC, ICON 12 UTC",
+     "at": "2026-11-21T17:53+01:00",
+     "path": "rolle/202611211653/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026112106",
+      "icon": "2026112112",
+      "ewam": "2026112112"
+     },
+     "jours": [
+      {
+       "date": "2026-11-22",
+       "feu": "prudence",
+       "vent_kn": 18,
+       "rafales_kn": 31,
+       "hs_m": null
+      },
+      {
+       "date": "2026-11-23",
+       "feu": "prudence",
+       "vent_kn": 18,
+       "rafales_kn": 30,
+       "hs_m": null
+      },
+      {
+       "date": "2026-11-24",
+       "feu": "go",
+       "vent_kn": 9,
+       "rafales_kn": 14,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    }
+   ]
+  },
+  "gps-46p509_6p498": {
+   "nom": "Morges, District de Morges, Vaud",
+   "court": "Point GPS",
+   "lat": 46.5093,
+   "lon": 6.4983,
+   "versions": [
+    {
+     "id": "202612040145",
+     "label": "ven. 04/12 2 h 45 · IFS 03/12 18 UTC, ICON 00 UTC",
+     "at": "2026-12-04T02:45+01:00",
+     "path": "gps-46p509_6p498/202612040145/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120318",
+      "icon": "2026120300",
+      "ewam": "2026120312"
+     },
+     "jours": [
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 8,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 11,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-06",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 10,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202612032137",
+     "label": "jeu. 03/12 22 h 37 · IFS 03/12 12 UTC, ICON 00 UTC",
+     "at": "2026-12-03T22:37+01:00",
+     "path": "gps-46p509_6p498/202612032137/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120312",
+      "icon": "2026120300",
+      "ewam": "2026120312"
+     },
+     "jours": [
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 8,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 11,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-06",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 10,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202612031301",
+     "label": "jeu. 03/12 14 h 01 · IFS 03/12 06 UTC, ICON 00 UTC",
+     "at": "2026-12-03T14:01+01:00",
+     "path": "gps-46p509_6p498/202612031301/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120306",
+      "icon": "2026120300",
+      "ewam": "2026120300"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 8,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 8,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 11,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202612031023",
+     "label": "jeu. 03/12 11 h 23 · IFS 03/12 00 UTC, ICON 00 UTC",
+     "at": "2026-12-03T11:23+01:00",
+     "path": "gps-46p509_6p498/202612031023/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120300",
+      "icon": "2026120300",
+      "ewam": "2026120300"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 8,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 8,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 11,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202612030502",
+     "label": "jeu. 03/12 6 h 02 · IFS 02/12 18 UTC, ICON 00 UTC",
+     "at": "2026-12-03T06:02+01:00",
+     "path": "gps-46p509_6p498/202612030502/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120218",
+      "icon": "2026120300",
+      "ewam": "2026120300"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 8,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 8,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 11,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202612030225",
+     "label": "jeu. 03/12 3 h 25 · IFS 02/12 18 UTC, ICON 18 UTC",
+     "at": "2026-12-03T03:25+01:00",
+     "path": "gps-46p509_6p498/202612030225/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120218",
+      "icon": "2026120218",
+      "ewam": "2026120212"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 7,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 8,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 12,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202612022204",
+     "label": "mer. 02/12 23 h 04 · IFS 02/12 12 UTC, ICON 18 UTC",
+     "at": "2026-12-02T23:04+01:00",
+     "path": "gps-46p509_6p498/202612022204/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120212",
+      "icon": "2026120218",
+      "ewam": "2026120212"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 7,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 8,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 12,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202612022000",
+     "label": "mer. 02/12 21 h 00 · IFS 02/12 12 UTC, ICON 12 UTC",
+     "at": "2026-12-02T21:00+01:00",
+     "path": "gps-46p509_6p498/202612022000/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120212",
+      "icon": "2026120212",
+      "ewam": "2026120212"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 6,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 9,
+       "rafales_kn": 14,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202612021555",
+     "label": "mer. 02/12 16 h 55 · IFS 02/12 06 UTC, ICON 12 UTC",
+     "at": "2026-12-02T16:55+01:00",
+     "path": "gps-46p509_6p498/202612021555/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120206",
+      "icon": "2026120212",
+      "ewam": "2026120200"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 6,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 9,
+       "rafales_kn": 14,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202612021334",
+     "label": "mer. 02/12 14 h 34 · IFS 02/12 06 UTC, ICON 06 UTC",
+     "at": "2026-12-02T14:34+01:00",
+     "path": "gps-46p509_6p498/202612021334/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120206",
+      "icon": "2026120206",
+      "ewam": "2026120200"
+     },
+     "jours": [
+      {
+       "date": "2026-12-02",
+       "feu": "go",
+       "vent_kn": 3,
+       "rafales_kn": 4,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 6,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 8,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    }
+   ]
+  },
+  "gps-52p589_8p084": {
+   "nom": "52°35,317' N  008°05,041' E",
+   "court": "Point GPS",
+   "lat": 52.5886,
+   "lon": 8.084,
+   "versions": [
+    {
+     "id": "202612040146",
+     "label": "ven. 04/12 2 h 46 · IFS 03/12 18 UTC, ICON 00 UTC",
+     "at": "2026-12-04T02:46+01:00",
+     "path": "gps-52p589_8p084/202612040146/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120318",
+      "icon": "2026120300",
+      "ewam": "2026120312"
+     },
+     "jours": [
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 12,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 9,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-06",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 6,
+       "hs_m": null
+      }
+     ],
+     "type": "terre"
+    },
+    {
+     "id": "202612032139",
+     "label": "jeu. 03/12 22 h 39 · IFS 03/12 12 UTC, ICON 00 UTC",
+     "at": "2026-12-03T22:39+01:00",
+     "path": "gps-52p589_8p084/202612032139/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120312",
+      "icon": "2026120300",
+      "ewam": "2026120312"
+     },
+     "jours": [
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 12,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 9,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-06",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 6,
+       "hs_m": null
+      }
+     ],
+     "type": "terre"
+    },
+    {
+     "id": "202612031303",
+     "label": "jeu. 03/12 14 h 03 · IFS 03/12 06 UTC, ICON 00 UTC",
+     "at": "2026-12-03T14:03+01:00",
+     "path": "gps-52p589_8p084/202612031303/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120306",
+      "icon": "2026120300",
+      "ewam": "2026120300"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 9,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 12,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 9,
+       "hs_m": null
+      }
+     ],
+     "type": "terre"
+    },
+    {
+     "id": "202612031025",
+     "label": "jeu. 03/12 11 h 25 · IFS 03/12 00 UTC, ICON 00 UTC",
+     "at": "2026-12-03T11:25+01:00",
+     "path": "gps-52p589_8p084/202612031025/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120300",
+      "icon": "2026120300",
+      "ewam": "2026120300"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 9,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 12,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 9,
+       "hs_m": null
+      }
+     ],
+     "type": "terre"
+    },
+    {
+     "id": "202612030507",
+     "label": "jeu. 03/12 6 h 07 · IFS 02/12 18 UTC, ICON 00 UTC",
+     "at": "2026-12-03T06:07+01:00",
+     "path": "gps-52p589_8p084/202612030507/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120218",
+      "icon": "2026120300",
+      "ewam": "2026120300"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 9,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 12,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 9,
+       "hs_m": null
+      }
+     ],
+     "type": "terre"
+    },
+    {
+     "id": "202612030228",
+     "label": "jeu. 03/12 3 h 28 · IFS 02/12 18 UTC, ICON 18 UTC",
+     "at": "2026-12-03T03:28+01:00",
+     "path": "gps-52p589_8p084/202612030228/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120218",
+      "icon": "2026120218",
+      "ewam": "2026120212"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 8,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 14,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 10,
+       "hs_m": null
+      }
+     ],
+     "type": "terre"
+    },
+    {
+     "id": "202612022207",
+     "label": "mer. 02/12 23 h 07 · IFS 02/12 12 UTC, ICON 18 UTC",
+     "at": "2026-12-02T23:07+01:00",
+     "path": "gps-52p589_8p084/202612022207/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120212",
+      "icon": "2026120218",
+      "ewam": "2026120212"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 8,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 14,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 10,
+       "hs_m": null
+      }
+     ],
+     "type": "terre"
+    },
+    {
+     "id": "202612022003",
+     "label": "mer. 02/12 21 h 03 · IFS 02/12 12 UTC, ICON 12 UTC",
+     "at": "2026-12-02T21:03+01:00",
+     "path": "gps-52p589_8p084/202612022003/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120212",
+      "icon": "2026120212",
+      "ewam": "2026120212"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 8,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 13,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 9,
+       "hs_m": null
+      }
+     ],
+     "type": "terre"
+    },
+    {
+     "id": "202612021638",
+     "label": "mer. 02/12 17 h 38 · IFS 02/12 06 UTC, ICON 12 UTC",
+     "at": "2026-12-02T17:38+01:00",
+     "path": "gps-52p589_8p084/202612021638/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026120206",
+      "icon": "2026120212",
+      "ewam": "2026120212"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 8,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 13,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 9,
+       "hs_m": null
+      }
+     ],
+     "type": "terre"
+    }
+   ]
+  }
+ },
+ "updated": "2026-12-04T02:46+01:00"
+}

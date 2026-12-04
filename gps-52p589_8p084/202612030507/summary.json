@@ -1,0 +1,36 @@
+{
+ "id": "202612030507",
+ "zone": "gps-52p589_8p084",
+ "at": "2026-12-03T06:10+01:00",
+ "label": "03/12 6 h 10",
+ "runs": {
+  "ifs": "2026120218",
+  "icon": "2026120300",
+  "ewam": "2026120300"
+ },
+ "jours": [
+  {
+   "date": "2026-12-03",
+   "feu": "go",
+   "vent_kn": 4,
+   "rafales_kn": 9,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-04",
+   "feu": "go",
+   "vent_kn": 6,
+   "rafales_kn": 12,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-05",
+   "feu": "go",
+   "vent_kn": 4,
+   "rafales_kn": 9,
+   "hs_m": null
+  }
+ ],
+ "type": "terre",
+ "nom": "52°35,317' N  008°05,041' E"
+}
