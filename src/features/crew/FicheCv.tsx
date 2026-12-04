@@ -4,6 +4,7 @@ import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
 import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
+import { WithUnit } from '../../components/shared/NumberField.tsx';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
 import { uid } from '../../lib/format.ts';
@@ -252,7 +253,8 @@ function CvEditor({ cv, save }: EditProps) {
               onChange={(when) => setTrip(trip.id, { when })}
             />
             <CvText
-              label="Milles (NM)"
+              label="Milles"
+              unit="NM"
               inputMode="numeric"
               value={trip.nm}
               onChange={(nm) => setTrip(trip.id, { nm })}
@@ -498,6 +500,8 @@ interface CvTextProps {
   area?: boolean;
   list?: string;
   inputMode?: 'numeric';
+  /** The unit, on the right of the field (rule F8). */
+  unit?: string;
 }
 
 /**
@@ -514,6 +518,7 @@ function CvText({
   area,
   list,
   inputMode,
+  unit,
 }: CvTextProps) {
   const tr = useTr();
   const id = useId();
@@ -532,16 +537,18 @@ function CvText({
           onChange={(event) => onChange(event.target.value)}
         />
       ) : (
-        <input
-          id={id}
-          className="text"
-          type="text"
-          list={list}
-          inputMode={inputMode}
-          value={value ?? ''}
-          placeholder={placeholder ? tr.placeholder(placeholder) : undefined}
-          onChange={(event) => onChange(event.target.value)}
-        />
+        <WithUnit unit={unit ?? ''}>
+          <input
+            id={id}
+            className="text"
+            type="text"
+            list={list}
+            inputMode={inputMode}
+            value={value ?? ''}
+            placeholder={placeholder ? tr.placeholder(placeholder) : undefined}
+            onChange={(event) => onChange(event.target.value)}
+          />
+        </WithUnit>
       )}
     </div>
   );

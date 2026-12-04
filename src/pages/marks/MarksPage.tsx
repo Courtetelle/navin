@@ -2,6 +2,7 @@ import { useSignals } from '@preact/signals-react/runtime';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { inMenuOrder } from '../../features/data/dataOrder.ts';
 import { gotoTarget, setGoto } from '../../features/map/goto.ts';
@@ -69,9 +70,9 @@ export function MarksPage() {
         {marks.length > 0 ? (
           marks.map((mark) => <MarkItem key={mark.id} mark={mark} />)
         ) : (
-          <p className="help">
-            {tr('Aucune marque pour l’instant.', { help: true })}
-          </p>
+          <EmptyList>
+            Aucune marque pour l’instant : l’épingle de la carte en pose une.
+          </EmptyList>
         )}
       </div>
       <ListPublishRow kind="marks" />

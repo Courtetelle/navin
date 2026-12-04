@@ -231,7 +231,7 @@ function startWatch(): void {
       if (error.code !== 1) return;
       view.gpsDenied.value = true;
       void stopTracking(false);
-      toast('📍 Localisation refusée : trace impossible');
+      toast('Localisation refusée : trace impossible');
       drawTrkButtons();
     },
     { enableHighAccuracy: true, maximumAge: 0, timeout: 60_000 },

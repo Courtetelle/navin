@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { ArmedButton } from '../../components/shared/ArmedButton.tsx';
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { ShareButton } from '../../components/shared/ShareButton.tsx';
 import { checklistUi } from '../../features/checklists/checklistUi.ts';
 import { useTr } from '../../i18n/useTr.ts';
@@ -73,12 +74,9 @@ export function ChecklistScreen({
       {inPrep ? null : <ChecklistFilters model={model} onList={showList} />}
       {items.length > 0 && leftCount > 0 && !inPrep ? <PressHelp /> : null}
       {items.length === 0 ? (
-        <div className="empty-state">
-          {tr('Pas encore de point dans cette liste.')}
-          <br />
-          <br />
-          {tr('Touchez « Modifier la liste ».')}
-        </div>
+        <EmptyList>
+          Aucun point pour l’instant : touchez « ✎ Modifier la liste ».
+        </EmptyList>
       ) : null}
       {editing ? (
         <ChecklistQuickEdit

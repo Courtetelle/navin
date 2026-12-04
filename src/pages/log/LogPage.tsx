@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { fillPendingWeather } from '../../features/tracking/index.ts';
 import { useTr } from '../../i18n/useTr.ts';
@@ -28,18 +29,18 @@ export function LogPage() {
   const { entries } = cruise;
   if (entries.length === 0) {
     return (
-      <div className="empty-state">
-        {tr('Aucune entrée pour l’instant.')}
-        <br />
-        <br />
-        <Button
-          className="btn big primary"
-          id="goNew"
-          onClick={() => go('new')}
-        >
-          {tr('＋ Première entrée')}
-        </Button>
-      </div>
+      <>
+        <ButtonRow>
+          <Button
+            className="btn big primary"
+            id="goNew"
+            onClick={() => go('new')}
+          >
+            {tr('＋ Nouvelle entrée')}
+          </Button>
+        </ButtonRow>
+        <EmptyList>Aucune entrée pour l’instant.</EmptyList>
+      </>
     );
   }
   const count = entries.length;
@@ -102,6 +103,7 @@ function DayGroup({ group }: { group: DayEntries }) {
           <Button
             className="btn"
             data-map={group.key}
+            aria-label="Voir la journée sur la carte"
             onClick={() => {
               buzz();
               go('map', group.key);

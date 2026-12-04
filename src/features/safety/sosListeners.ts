@@ -43,7 +43,7 @@ function onVisibilityChange(): void {
     'resume',
   );
   setTimeout(() => {
-    toast('🆘 Procédure SOS en cours · log repris');
+    toast('Procédure SOS en cours · log repris');
   }, 300);
 }
 

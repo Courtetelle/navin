@@ -2,6 +2,7 @@ import { useSignals } from '@preact/signals-react/runtime';
 import { Fragment, useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
 import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
@@ -196,7 +197,7 @@ export function VoyageRecordListPage() {
       </PageTitle>
       <h2 className="sub-h">{voyage.name}</h2>
       {mine.length === 0 ? (
-        <HelpText>{`Rien dans cette ${word} pour l’instant.`}</HelpText>
+        <EmptyList>{`Aucune ligne dans cette ${word} pour l’instant.`}</EmptyList>
       ) : null}
       <div className="voy-records">
         {mine.map((line) =>

@@ -1,6 +1,7 @@
 import type { ComponentPropsWithRef, ReactElement } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
+import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
 
 import { Button } from './Button.tsx';
@@ -115,6 +116,7 @@ export function ShareButton({
   className = '',
   ...rest
 }: ShareButtonProps): ReactElement {
+  const tr = useTr();
   // Closed, then 📝 Texte or 📍 GPX (when a GPX can be shared), then the
   // format of the text.
   const [step, setStep] = useState<'closed' | 'kind' | 'choice' | 'format'>(
@@ -159,7 +161,7 @@ export function ShareButton({
           setOpen(true);
         }}
       >
-        {label}
+        {typeof label === 'string' ? tr(label) : label}
       </Button>
     );
   }
@@ -179,7 +181,7 @@ export function ShareButton({
             setStep('format');
           }}
         >
-          📝 Texte
+          {tr('📝 Texte')}
         </Button>
         <Button
           type="button"
@@ -233,8 +235,8 @@ export function ShareButton({
           noUiEdit
           className={`${size} share-fmt share-fmt-${format}`}
           data-share-fmt={format}
-          aria-label={SHARE_FORMAT_NAMES[format]}
-          title={SHARE_FORMAT_NAMES[format]}
+          aria-label={tr(SHARE_FORMAT_NAMES[format])}
+          title={tr(SHARE_FORMAT_NAMES[format])}
           onClick={(event) => {
             event.preventDefault();
             event.stopPropagation();

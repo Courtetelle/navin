@@ -115,7 +115,7 @@ export function sosSimToggle(kind: string): void {
 export function sosExStart(kind: string): void {
   if (sosLogActive() && !sosExOn()) {
     toast(
-      '⚠ Une vraie procédure SOS est en cours : terminez-la avant un exercice',
+      'Une vraie procédure SOS est en cours : terminez-la avant un exercice',
     );
     return;
   }
@@ -139,7 +139,7 @@ export function sosExStart(kind: string): void {
   go('sos');
   setTimeout(() => {
     toast(
-      '🧪 Exercice SOS commencé · aucun appel réel ne part · ⏹ Terminer l’exercice dans le bandeau',
+      'Exercice SOS commencé · aucun appel réel ne part · ⏹ Terminer l’exercice dans le bandeau',
     );
   }, 900);
 }
@@ -167,7 +167,7 @@ export function sosExEnd(): void {
   });
   go('settings', 'simu');
   toast(
-    '✓ Exercice SOS terminé · log gardé dans Données › Journal SOS (🧪 Exercice)',
+    'Exercice SOS terminé · log gardé dans Données › Journal SOS (🧪 Exercice)',
   );
 }
 

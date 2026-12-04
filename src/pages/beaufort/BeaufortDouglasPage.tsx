@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
+import { WithUnit } from '../../components/shared/NumberField.tsx';
 import { TitleInNav } from '../../components/shared/TitleInNav.tsx';
 import { bdCrossPoint } from '../../features/map/bdPlace.ts';
 import type { PointKind, PointSea } from '../../features/onwater/pointSea.ts';
@@ -256,7 +257,8 @@ function CombineTool({ english }: { english: boolean }) {
       <div className="bd-fields">
         <Field
           id="bd-wind"
-          label={english ? '🌬 Wind (knots)' : '🌬 Vent (nœuds)'}
+          label={english ? '🌬 Wind' : '🌬 Vent'}
+          unit={english ? 'kn' : 'nd'}
           value={windText}
           hint={windHint}
           origin={windText === '' ? '' : from(wind, auto.windFrom)}
@@ -265,7 +267,8 @@ function CombineTool({ english }: { english: boolean }) {
         />
         <Field
           id="bd-sea"
-          label={english ? '🌊 Waves Hs (m)' : '🌊 Vagues Hs (m)'}
+          label={english ? '🌊 Waves Hs' : '🌊 Vagues Hs'}
+          unit="m"
           value={seaText}
           hint={seaHint}
           origin={seaText === '' ? '' : from(sea, auto.seaFrom)}
@@ -274,9 +277,8 @@ function CombineTool({ english }: { english: boolean }) {
         />
         <Field
           id="bd-period"
-          label={
-            english ? '⏱ Period (s), optional' : '⏱ Période (s), facultatif'
-          }
+          label={english ? '⏱ Period, optional' : '⏱ Période, facultatif'}
+          unit="s"
           value={periodText}
           hint=""
           origin={periodText === '' ? '' : from(period, auto.seaFrom)}
@@ -508,6 +510,7 @@ function Compare({
  * @param props - The field.
  * @param props.id - Element id.
  * @param props.label - Label.
+ * @param props.unit - Unit, on the right of the field (rule F8).
  * @param props.value - Text typed.
  * @param props.hint - The theory, shown while empty.
  * @param props.origin - Where the value comes from, under the field.
@@ -518,6 +521,7 @@ function Compare({
 function Field({
   id,
   label,
+  unit,
   value,
   hint,
   origin,
@@ -526,6 +530,7 @@ function Field({
 }: {
   id: string;
   label: string;
+  unit: string;
   value: string;
   hint: string;
   origin: string;
@@ -536,30 +541,32 @@ function Field({
   return (
     <div className="bd-field">
       <label htmlFor={id}>{tr(label)}</label>
-      <div className="bd-input">
-        <input
-          className="text"
-          id={id}
-          type="text"
-          inputMode="decimal"
-          value={value}
-          placeholder={hint}
-          onChange={(event) => onChange(event.target.value)}
-        />
-        {value === '' ? null : (
-          <Button
-            className="btn bd-clear"
-            type="button"
-            aria-label={clearLabel}
-            onClick={() => {
-              buzz();
-              onChange('');
-            }}
-          >
-            ✕
-          </Button>
-        )}
-      </div>
+      <WithUnit unit={unit}>
+        <span className="bd-input">
+          <input
+            className="text"
+            id={id}
+            type="text"
+            inputMode="decimal"
+            value={value}
+            placeholder={hint}
+            onChange={(event) => onChange(event.target.value)}
+          />
+          {value === '' ? null : (
+            <Button
+              className="btn bd-clear"
+              type="button"
+              aria-label={clearLabel}
+              onClick={() => {
+                buzz();
+                onChange('');
+              }}
+            >
+              ✕
+            </Button>
+          )}
+        </span>
+      </WithUnit>
       {origin ? <small className="bd-origin">{tr(origin)}</small> : null}
     </div>
   );

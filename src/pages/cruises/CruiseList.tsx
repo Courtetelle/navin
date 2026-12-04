@@ -31,7 +31,7 @@ function open(id: string): void {
   if (state.view.tracking.value) void hooks.stopTracking?.(false);
   openCruise(id);
   state.view.currentDay.value = null;
-  toast('Ouverte');
+  toast('Croisière ouverte');
   runBootHook('autoResumeTrip');
   go('tracker');
 }

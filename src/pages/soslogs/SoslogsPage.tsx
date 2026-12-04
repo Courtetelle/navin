@@ -2,6 +2,7 @@ import { untracked } from '@preact/signals-react';
 import { useSignals } from '@preact/signals-react/runtime';
 import { useState } from 'react';
 
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { ListPublishRow } from '../../features/publish/index.ts';
 import { SosEndButton } from '../../features/safety/SosEndButton.tsx';
@@ -67,9 +68,6 @@ function SosLogsContent({ openLog, onRedraw }: SosLogsContentProps) {
       <PageTitle
         helps={[
           'Dès qu’on touche SOS, un log démarre tout seul et note chaque action avec l’heure et la position. Si on quitte l’appli, il se met en pause et repart à la réouverture. Seule la « Fin de procédure SOS » (appui long, puis confirmer) l’arrête.',
-          ...(ended.length === 0 && !active
-            ? ['Aucun log SOS pour l’instant.']
-            : []),
         ]}
       >
         {mine ? '🆘 Journal SOS' : '🆘 Tous les journaux SOS'}
@@ -81,6 +79,9 @@ function SosLogsContent({ openLog, onRedraw }: SosLogsContentProps) {
           <SosEndButton onEnded={() => onRedraw()} />
           <SosShareButton />
         </div>
+      ) : null}
+      {ended.length === 0 && !active ? (
+        <EmptyList>Aucun log SOS pour l’instant.</EmptyList>
       ) : null}
       {ended.map((log) => (
         <EndedLog

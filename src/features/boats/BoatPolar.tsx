@@ -5,10 +5,11 @@ import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
 import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
+import { NumberField } from '../../components/shared/NumberField.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
-import { textOf } from '../../lib/format.ts';
+import { num, textOf } from '../../lib/format.ts';
 import type {
   BoatPolar,
   OrcBoat,
@@ -260,7 +261,6 @@ interface KeptPolarProps {
 }
 
 function KeptPolar({ boatId, kept }: KeptPolarProps) {
-  const tr = useTr();
   const change = (next: Partial<BoatPolar>) => {
     setBoatPolar(boatId, { ...kept, ...next, at: new Date().toISOString() });
   };
@@ -270,23 +270,25 @@ function KeptPolar({ boatId, kept }: KeptPolarProps) {
         <b>{kept.label}</b>
       </p>
       <p className="pol-digest">{polarDigest(kept)}</p>
-      <label className="pol-coef">
-        {tr('Part de la polaire faite par le bateau')}{' '}
+      <NumberField
+        id="polCoef"
+        label="Part de la polaire faite par le bateau"
+        unit="%"
+      >
         <input
-          type="number"
+          className="text"
+          type="text"
           id="polCoef"
-          min={30}
-          max={120}
-          step={1}
           inputMode="numeric"
           defaultValue={Math.round(kept.coef * 100)}
           onChange={(event) => {
-            const value = Number(event.target.value);
-            if (value >= 30 && value <= 120) change({ coef: value / 100 });
+            const value = num(event.target.value);
+            if (value != null && value >= 30 && value <= 120) {
+              change({ coef: value / 100 });
+            }
           }}
-        />{' '}
-        %
-      </label>
+        />
+      </NumberField>
       {kept.from === 'orc' ? (
         <HelpText>
           Une polaire de certificat ORC est celle d’un bateau de course : voiles
@@ -326,12 +328,13 @@ function PolarTable({ polar, onChange }: PolarTableProps) {
               {polar.tws.map((tws, column) => (
                 <td key={tws}>
                   <input
-                    type="number"
+                    type="text"
                     inputMode="decimal"
-                    step={0.1}
-                    min={0}
                     aria-label={`${twa}° à ${tws} nd`}
-                    defaultValue={polar.kn[row]?.[column] ?? 0}
+                    defaultValue={String(polar.kn[row]?.[column] ?? 0).replace(
+                      '.',
+                      ',',
+                    )}
                     onChange={(event) => {
                       const value = Number(
                         event.target.value.replace(',', '.'),
@@ -407,6 +410,7 @@ function OrcSearch({ boat, onTake }: OrcSearchProps) {
         }}
       >
         <input
+          className="text"
           type="search"
           id="polSearch"
           placeholder={tr('Modèle et année : Hanse 325 2011')}

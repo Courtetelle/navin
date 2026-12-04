@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
-import { HelpText } from '../../components/shared/HelpText.tsx';
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
@@ -343,7 +343,7 @@ export function DocList({ cat, editing }: { cat: string; editing: boolean }) {
   useSignals();
   const docs = docsOf(cat);
   if (docs.length === 0) {
-    return <HelpText>Aucun document dans cette catégorie.</HelpText>;
+    return <EmptyList>Aucun document pour l’instant.</EmptyList>;
   }
   return (
     <div className="voy-docs">

@@ -68,7 +68,7 @@ async function storeCrewPhoto(setId: string | null, file: File): Promise<void> {
       const set = sets.find((item) => item.id === setId);
       if (set) set.photo = id;
     });
-    toast('📷 Photo de groupe ajoutée · écrivez la légende');
+    toast('Photo de groupe ajoutée · écrivez la légende');
     showCrewsEdit();
     setTimeout(() => {
       const caption = document.querySelector<HTMLInputElement>('#ceCap');

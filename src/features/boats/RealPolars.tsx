@@ -151,6 +151,7 @@ export function RealPolars({ boat }: RealPolarsProps) {
           }}
         >
           <input
+            className="text"
             type="text"
             id="sailAdd"
             placeholder={tr('Code 0, spi asymétrique…')}

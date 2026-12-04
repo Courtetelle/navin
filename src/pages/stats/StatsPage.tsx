@@ -2,6 +2,7 @@ import { useSignals } from '@preact/signals-react/runtime';
 import { useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
@@ -138,11 +139,9 @@ export function StatsPage() {
           </tbody>
         </table>
       ) : (
-        <div className="empty-state">
-          {tr(
-            'Pas encore de sortie avec des milles ou une durée pour ce choix.',
-          )}
-        </div>
+        <EmptyList>
+          Aucune sortie avec des milles ou une durée pour ce choix.
+        </EmptyList>
       )}
     </>
   );

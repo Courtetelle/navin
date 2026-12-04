@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { inMenuOrder } from '../../features/data/dataOrder.ts';
@@ -192,11 +193,11 @@ function VoyageList({ lake }: { lake: boolean }) {
         </ButtonRow>
       )}
       {shown.length === 0 ? (
-        <HelpText>
+        <EmptyList>
           {lake
             ? 'Aucune sortie pour l’instant.'
             : 'Aucune croisière pour l’instant.'}
-        </HelpText>
+        </EmptyList>
       ) : (
         <div className="row more-grid data-tiles voy-list">
           {shown.map((voyage) => (

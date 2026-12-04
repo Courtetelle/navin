@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
 import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
@@ -199,7 +200,7 @@ export function PortsPage() {
         );
       })}
       {list.length === 0 && !editing ? (
-        <HelpText>Aucun port pour l’instant : touchez le crayon.</HelpText>
+        <EmptyList>Aucun port pour l’instant : touchez le crayon ✎.</EmptyList>
       ) : null}
     </>
   );
