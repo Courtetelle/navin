@@ -107,7 +107,7 @@ test('gusts of another force get their own line', () => {
   );
   expect(rows.Force).toMatch(/^4 Bf · /u);
   expect(rows['Force des rafales']).toMatch(/^6 Bf · /u);
-  expect(rows['Mesuré le']).toBe('14.11.2026 à 11h10');
+  expect(rows['Mesuré le']).toBe('14.11.26 · 11:10');
 });
 
 test('gusts of the same force add no line', () => {

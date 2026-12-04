@@ -63,6 +63,6 @@ test('marksGpx writes one waypoint per mark', () => {
 });
 
 test('marksText writes one line per mark', () => {
-  expect(marksText(marks)).toContain('M001 (a&b) · 15/07/2026 08:40 UTC · ');
+  expect(marksText(marks)).toContain('M001 (a&b) · 15.07.26 · 08:40 UTC · ');
   expect(marksText(marks).endsWith(' · ≈ 3 m')).toBe(true);
 });

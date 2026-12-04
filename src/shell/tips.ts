@@ -20,7 +20,7 @@ const TIPS: ReadonlyArray<readonly [string | null, string]> = [
     'sos',
     'SOS : un toucher ouvre les outils de secours de la zone · homme à la mer, alphabet, téléphone ou VHF',
   ],
-  ['gear', 'Curseurs : les réglages · appui long : mode nuit ou mode jour'],
+  ['gear', 'Curseurs : les Paramétrages · appui long : mode nuit ou mode jour'],
   [
     'clock',
     'L’heure : en mer en UTC, sur un lac en heure légale · un toucher passe de l’une à l’autre et le choix reste · appui long : lever et coucher du soleil en heure légale',
@@ -35,7 +35,7 @@ const TIPS: ReadonlyArray<readonly [string | null, string]> = [
 const WIDE_TIPS: Readonly<Record<string, string>> = {
   tracker:
     'NavIn : un toucher ramène la carte (Téléphone ou VHF : sous Météo sur la tablette couchée, sinon NavIn le déroule ; Données et Paramétrages : sous Météo en paysage, sinon en fin de rangée) · son logo montre la zone · appui long : Atlantique, Méditerranée ou Lacs',
-  gear: 'Curseurs : les réglages de l’écran, en haut · appui long : mode nuit ou mode jour',
+  gear: 'Curseurs : les Paramétrages de l’écran, en haut · appui long : mode nuit ou mode jour',
 };
 
 function wide(): boolean {

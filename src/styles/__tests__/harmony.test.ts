@@ -20,6 +20,11 @@ const EFFACER = 0;
 const ARMED = 8;
 /** Swiped menus with 👁 (rule C2: only when nothing else shows the line). */
 const SWIPE_EYES = 0;
+/**
+ * Dates written by the browser rather than by `src/lib/format.ts` (rule F3):
+ * the days of the forecasts and an hour computed for a station (4/12/2026).
+ */
+const LOCALE_DATES = 6;
 
 const SRC = fileURLToPath(new URL('../..', import.meta.url));
 const css = readFileSync(join(SRC, 'styles/style.css'), 'utf8');
@@ -74,6 +79,38 @@ function swipeEyes(): number {
     }
   }
   return count;
+}
+
+/**
+ * Texts that name the gestures out of the order of rule F12 (touch, long
+ * press, swipe). « (appui long) » after a 🗑 is the confirmation of C1, not a
+ * gesture of the line.
+ * @returns The texts, cut to 80 characters.
+ */
+function gesturesOutOfOrder(): string[] {
+  const wrong: string[] = [];
+  const kinds: Array<[string, RegExp]> = [
+    ['touch', /\btouch(?:er|ez)?\b/],
+    ['long', /appui long/],
+    ['swipe', /\bgliss/],
+  ];
+  for (const text of sources) {
+    for (const match of text.matchAll(
+      /(?<q>['"`])(?<v>(?:(?!\k<q>).){20,}?)\k<q>/g,
+    )) {
+      const said = (match.groups?.v ?? '')
+        .toLowerCase()
+        .replaceAll('(appui long)', '');
+      const found = kinds
+        .map(([name, pattern]) => [name, said.search(pattern)] as const)
+        .filter(([, at]) => at !== -1);
+      const order = found.toSorted((a, b) => a[1] - b[1]).map(([name]) => name);
+      if (order.join(',') !== found.map(([name]) => name).join(',')) {
+        wrong.push((match.groups?.v ?? '').slice(0, 80));
+      }
+    }
+  }
+  return wrong;
 }
 
 describe('harmonisation: what may only go down', () => {
@@ -141,6 +178,17 @@ describe('harmonisation: what may only go down', () => {
     expect(countInSources(/\bRétablir\b/g)).toBe(0);
   });
 
+  it('writes the dates and hours through the common functions (rule F3)', () => {
+    expect(
+      countInSources(/\.toLocale(?:Date|Time)?String\(/g),
+    ).toBeLessThanOrEqual(LOCALE_DATES);
+  });
+
+  it('names the settings of NavIn « Paramétrages » (rule F6)', () => {
+    // « Paramètres » stays only where it quotes another app (Cloudflare).
+    expect(countInSources(/(?<!« )\bParamètres\b/g)).toBe(0);
+  });
+
   it('blinks every sign of a second touch while its mode is on (rule G11)', () => {
     const signs = countInSources(/<LongPressMark\s+corner="top-left"/g);
     const blinking = countInSources(
@@ -157,5 +205,9 @@ describe('harmonisation: what may only go down', () => {
     ]);
     expect(marks.length).toBeGreaterThan(0);
     for (const mark of marks) expect(mark.groups?.sign).toBe('UnrollSign');
+  });
+
+  it('names the gestures in one order: touch, long press, swipe (rule F12)', () => {
+    expect(gesturesOutOfOrder()).toEqual([]);
   });
 });

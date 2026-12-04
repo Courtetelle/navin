@@ -1,6 +1,6 @@
 import { signal } from '@preact/signals-react';
 
-import { dayKey } from '../../lib/format.ts';
+import { dayKey, fmtShortDate } from '../../lib/format.ts';
 import { state, toast } from '../../state/index.ts';
 import { store } from '../../storage/store.ts';
 
@@ -116,12 +116,7 @@ async function githubEnd(key: string): Promise<number | null> {
   return check.end;
 }
 
-const fmtDay = (t: number) =>
-  new Date(t).toLocaleDateString('fr-CH', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  });
+const fmtDay = (t: number) => fmtShortDate(new Date(t));
 
 /**
  * Whether a key is refused by its service: 401 or 403. A network that does

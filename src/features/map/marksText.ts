@@ -28,7 +28,7 @@ export function marksText(marks: readonly Mark[]): string {
       const moment = new Date(mark.at);
       const note = mark.note ? ` (${mark.note})` : '';
       const depth = mark.depth ? ` · ${mark.depth}` : '';
-      return `${mark.name}${note} · ${fmtShortDate(moment)} ${fmtUtc(moment)} · ${fmtPos(mark)}${depth}`;
+      return `${mark.name}${note} · ${fmtShortDate(moment)} · ${fmtUtc(moment)} · ${fmtPos(mark)}${depth}`;
     })
     .join('\n');
 }

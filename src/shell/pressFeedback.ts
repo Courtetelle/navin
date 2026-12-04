@@ -1,3 +1,5 @@
+import { buzz } from '../lib/dom.ts';
+
 /**
  * The buttons of the tablet columns and of the map show how they were
  * pressed: held down while the finger is on them, then a short press stays
@@ -77,6 +79,17 @@ function release(done: boolean): void {
 
 /** Follow the presses on the buttons, once, for the whole app. */
 export function installPressFeedback(): void {
+  // The same small vibration on every button (docs/STYLE.md, rule F14); a
+  // deletion just confirmed keeps its own, firmer one.
+  document.addEventListener(
+    'click',
+    (event) => {
+      const target = event.target as Element | null;
+      const button = target?.closest?.('button, [role="button"], summary');
+      if (button && !button.classList.contains('lp-ok')) buzz();
+    },
+    { capture: true, passive: true },
+  );
   document.addEventListener(
     'pointerdown',
     (event) => {

@@ -2,7 +2,7 @@ import { ArmedButton } from '../../components/shared/ArmedButton.tsx';
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { buzz } from '../../lib/dom.ts';
-import { fmtShortDate, fmtTime, fmtUtc } from '../../lib/format.ts';
+import { fmtDateTime, fmtUtc } from '../../lib/format.ts';
 
 import {
   lastBlackWater,
@@ -180,7 +180,7 @@ export function PhotoRow({ today, tr }: { today: string; tr: BoxTr }) {
         <small>
           {tr(
             blackDate
-              ? `dernière : ${fmtShortDate(blackDate).slice(0, 5)} à ${fmtTime(blackDate)}`
+              ? `dernière : ${fmtDateTime(blackDate)}`
               : 'date et heure',
           )}
         </small>

@@ -2,7 +2,7 @@ import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
-import { fmtDate, fr, keyToDate } from '../../lib/format.ts';
+import { fmtShortDate, fr, keyToDate } from '../../lib/format.ts';
 import { daysWithData, navLabel } from '../../state/index.ts';
 
 /** Props of {@link DayNav}. */
@@ -49,7 +49,7 @@ export function DayNav({ day, nm, entries, onShowDay }: DayNavProps) {
         </Button>
         <div>
           <div className="dn-date">
-            {day ? fmtDate(keyToDate(day)) : tr('Toute la croisière')}
+            {day ? fmtShortDate(keyToDate(day)) : tr('Toute la croisière')}
           </div>
           <div className="dn-sub">{tr(`${fr(nm)} NM${period} · ${count}`)}</div>
         </div>

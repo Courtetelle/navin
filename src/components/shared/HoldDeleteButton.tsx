@@ -1,7 +1,7 @@
 import type { MouseEvent, ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
-import { buzz } from '../../lib/dom.ts';
+import { buzz, buzzDeleted } from '../../lib/dom.ts';
 import { holdScrollAnchoring } from '../../shell/scrollAnchor.ts';
 import { noteDeleteIntent, toast } from '../../state/index.ts';
 
@@ -108,7 +108,7 @@ export function HoldDeleteButton({
         if (phase !== 'asking') return;
         clearTimeout(press.current);
         press.current = setTimeout(() => {
-          buzz();
+          buzzDeleted();
           setPhase('done');
           setTimeout(() => {
             holdScrollAnchoring();

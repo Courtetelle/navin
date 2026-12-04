@@ -8,7 +8,7 @@ import { autoFillLakeDay } from '../../features/boats/index.ts';
 import { CompactForm } from '../../features/logbook/index.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
-import { dayKey, fmtDate, keyToDate } from '../../lib/format.ts';
+import { dayKey, fmtShortDate, keyToDate } from '../../lib/format.ts';
 import { DAY_INFO_KEYS } from '../../model/daySections.ts';
 import type { FieldData } from '../../model/field.ts';
 import type { Cruise, Day } from '../../model/types.ts';
@@ -64,7 +64,7 @@ export function DayPage() {
           ◀
         </Button>
         <div>
-          <div className="dn-date">{tr(fmtDate(keyToDate(key)))}</div>
+          <div className="dn-date">{tr(fmtShortDate(keyToDate(key)))}</div>
           <div className="dn-sub">
             {tr(`${count} entrée${count > 1 ? 's' : ''} au journal`)}
           </div>

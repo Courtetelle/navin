@@ -108,7 +108,7 @@ test('crew sets, member locks and usage order', () => {
     'Équipe du mercredi',
   ]);
   expect(actions.crewSetDate(state.data.crewSets.value[0] ?? {})).toBe(
-    'créé le 15.07.2026',
+    'créé le 15.07.26',
   );
   expect(actions.memberLocks('ex2')).toStrictEqual([
     'EQ001',
@@ -129,7 +129,7 @@ test('crew sets, member locks and usage order', () => {
     if (set) set.name = 'Régate du vendredi';
   });
   expect(actions.crewSetDate(state.data.crewSets.value[0] ?? {})).toBe(
-    'modifié le 16.07.2026',
+    'modifié le 16.07.26',
   );
   const boats = state.data.boats.value;
   expect(

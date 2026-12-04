@@ -1,8 +1,8 @@
 import { showsUtc } from '../../lib/clockMode.ts';
 import {
   dayKey,
-  fmtDate,
   fmtDur,
+  fmtShortDate,
   fmtTime,
   fmtTimeShared,
   fmtUtc,
@@ -98,7 +98,7 @@ function generalRows(key: string, cruise: Cruise, day: Day): SheetRow[] {
       ? `début ${textOf(day.moteurDebut) || '…'} · fin ${textOf(day.moteurSoir) || '…'}`
       : '';
   return [
-    ['Date', fmtDate(keyToDate(key))],
+    ['Date', fmtShortDate(keyToDate(key))],
     ['Type de sortie', textOf(day.typeSortie)],
     ['Skipper', skipper],
     ['Second', textOf(day.coSkipper)],

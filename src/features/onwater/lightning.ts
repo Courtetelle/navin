@@ -5,7 +5,7 @@
  * It is a help to see a storm coming, not a warning system.
  */
 
-import { fmtHhMm } from '../../lib/format.ts';
+import { fmtTime } from '../../lib/format.ts';
 import { fmtPos } from '../../lib/geo.ts';
 
 /** The map server of EUMETView. */
@@ -1003,7 +1003,7 @@ export function lightningEtaShown(eta: LightningEta, now: number): boolean {
  * @returns The text.
  */
 export function hourText(time: number): string {
-  return fmtHhMm(new Date(time));
+  return fmtTime(new Date(time));
 }
 
 /**

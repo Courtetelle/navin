@@ -31,7 +31,7 @@ test('traceItems summarises each track', () => {
       {
         title: 'Sortie',
         rows: [
-          ['Date', '15/07/2026'],
+          ['Date', '15.07.26'],
           ['Départ', '08:40'],
           ['Arrivée', '10:15'],
           ['Durée', '1 h 35'],
@@ -73,10 +73,10 @@ test('markItems sorts by number and adds the note to the name', () => {
     'M002',
     'M012 · Bouée',
   ]);
-  expect(items[0]?.sections[0]?.rows[0]).toStrictEqual(['Date', ' ']);
+  expect(items[0]?.sections[0]?.rows[0]).toStrictEqual(['Date', '']);
   expect(items[1]?.sections[0]?.title).toBe('M012 · Bouée');
   const rows = items[1]?.sections[0]?.rows ?? [];
-  expect(rows[0]).toStrictEqual(['Date', '15.07.2026 09:05']);
+  expect(rows[0]).toStrictEqual(['Date', '15.07.26 · 09:05']);
   expect(rows[1]?.[0]).toBe('Position');
   expect(rows[2]).toStrictEqual(['Profondeur', '12 m']);
 });
@@ -140,12 +140,12 @@ test('sosLogItems puts the latest first and writes the events', () => {
   expect(items.map((item) => item.id)).toStrictEqual(['l2', 'l1']);
   expect(items[0]).toStrictEqual({
     id: 'l2',
-    name: '15.07.2026 09:00',
+    name: '15.07.26 · 09:00',
     sections: [
       {
-        title: 'SOS 15.07.2026 09:00',
+        title: 'SOS 15.07.26 · 09:00',
         rows: [
-          ['Début', '15.07.2026 09:00'],
+          ['Début', '15.07.26 · 09:00'],
           ['Fin', 'en cours'],
           ['Actions', ''],
         ],
@@ -153,8 +153,8 @@ test('sosLogItems puts the latest first and writes the events', () => {
     ],
   });
   const rows = items[1]?.sections[0]?.rows ?? [];
-  expect(items[1]?.name).toBe('15.07.2026 08:00 · Mistral');
-  expect(rows[1]).toStrictEqual(['Fin', '15.07.2026 08:30']);
+  expect(items[1]?.name).toBe('15.07.26 · 08:00 · Mistral');
+  expect(rows[1]).toStrictEqual(['Fin', '15.07.26 · 08:30']);
   expect(rows[2]).toStrictEqual(['Bateau', 'Mistral']);
   expect(rows[3]?.[1]).toMatch(/^08:00 · Touche SOS\n08:05 · Appel \(.+\)$/);
 });

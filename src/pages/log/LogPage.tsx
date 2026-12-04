@@ -7,7 +7,7 @@ import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { fillPendingWeather } from '../../features/tracking/index.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
-import { dayKey, fmtDate } from '../../lib/format.ts';
+import { dayKey, fmtShortDate } from '../../lib/format.ts';
 import type { Entry } from '../../model/types.ts';
 import { go } from '../../shell/router.ts';
 import { navLabel, state } from '../../state/index.ts';
@@ -91,7 +91,7 @@ function DayGroup({ group }: { group: DayEntries }) {
     <>
       <div className="day-head">
         <span>
-          {tr(fmtDate(group.date))}
+          {tr(fmtShortDate(group.date))}
           {navigation ? (
             <small className="nav-dur">
               {tr(`⏱ navigation ${navigation}`)}

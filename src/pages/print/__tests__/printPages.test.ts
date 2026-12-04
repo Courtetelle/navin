@@ -40,13 +40,13 @@ test('a day page counts its entries', () => {
   expect(pagesOfOpenCruise().filter((page) => page.day)).toStrictEqual([
     {
       id: 'day:2026-07-14',
-      label: 'Journée du 14/07/2026',
+      label: 'Journée du 14.07.26',
       sub: '3 entrées',
       day: true,
     },
     {
       id: 'day:2026-07-15',
-      label: 'Journée du 15/07/2026',
+      label: 'Journée du 15.07.26',
       sub: '2 entrées',
       day: true,
     },

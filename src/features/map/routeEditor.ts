@@ -380,7 +380,7 @@ export function addRouteControl(map: LeafletMap): void {
       hint.textContent =
         points.length < 2
           ? 'Touchez la carte pour poser les points de la route, dans l’ordre.'
-          : 'Toucher la carte : un point au bout · glisser un point : le déplacer · ＋ : plier · appui long : supprimer.';
+          : 'Toucher la carte : un point au bout · ＋ : plier · appui long : supprimer · glisser un point : le déplacer.';
     }
     const undo = panel.querySelector<HTMLButtonElement>('[data-rp="undo"]');
     if (undo) undo.disabled = history.length === 0;

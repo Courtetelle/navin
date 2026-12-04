@@ -4,7 +4,7 @@ import { showsUtc } from '../../../lib/clockMode.ts';
 import { fmtValue } from '../../../lib/fieldFormat.ts';
 import {
   dayKey,
-  fmtDate,
+  fmtShortDate,
   fmtTime,
   fmtUtc,
   keyToDate,
@@ -50,7 +50,7 @@ export function DayPage({ cruise, dayId, columns }: DayPageProps) {
   return (
     <section className="pg">
       <h1>
-        {`${fmtDate(keyToDate(dayId))}${route}${navigation ? ` · navigation ${navigation}` : ''}`}
+        {`${fmtShortDate(keyToDate(dayId))}${route}${navigation ? ` · navigation ${navigation}` : ''}`}
       </h1>
       <div className="cols">
         {activeSections(DAY_SECTIONS)

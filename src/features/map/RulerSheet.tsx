@@ -1,4 +1,4 @@
-import { fmtDotDateTime } from '../../lib/format.ts';
+import { fmtDateTime } from '../../lib/format.ts';
 
 /**
  * The two pages of the PDF of a measure.
@@ -21,7 +21,7 @@ export function RulerSheet({
     <>
       <section className="ruler-print-page">
         <h1>{`Compas · ${segments.length} segments`}</h1>
-        <p>{`Mesure du ${fmtDotDateTime(new Date())}`}</p>
+        <p>{`Mesure du ${fmtDateTime(new Date())}`}</p>
         {plan ? (
           <img src={plan} alt="" style={{ width: '100%' }} />
         ) : (

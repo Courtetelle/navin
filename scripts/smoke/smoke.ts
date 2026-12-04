@@ -255,6 +255,55 @@ async function tightButtons(page: Page): Promise<string[]> {
   }, LEAST_GAP_PX);
 }
 
+/** Least size of a touch target, both ways (docs/STYLE.md, rule F2). */
+const LEAST_TOUCH_PX = 48;
+
+/**
+ * The touch targets of the page smaller than {@link LEAST_TOUCH_PX}: a
+ * button, a link that is not inside a sentence, a field (its label when it
+ * has one). The ⓘ keeps its look: its invisible square of 48 px takes the
+ * finger.
+ * @param page - The page shown.
+ * @returns The targets too small, with their size.
+ */
+async function smallTargets(page: Page): Promise<string[]> {
+  return page.evaluate((least) => {
+    const found: string[] = [];
+    const seen = new Set<Element>();
+    for (const element of document.querySelectorAll(
+      'main#view :is(button, a[href], [role=button], select, summary, input:not([type=hidden]))',
+    )) {
+      const target =
+        element.tagName === 'INPUT'
+          ? (element.closest('label') ?? element)
+          : element;
+      if (seen.has(target)) continue;
+      seen.add(target);
+      if (target.closest('.leaflet-container, [aria-hidden=true], .help-i')) {
+        continue;
+      }
+      if (target.tagName === 'A' && target.closest('p, .help, small, li')) {
+        continue;
+      }
+      const box = target.getBoundingClientRect();
+      if (box.width === 0 || box.height === 0) continue;
+      if (box.width < least - 0.5 || box.height < least - 0.5) {
+        const words = (
+          target.textContent ||
+          target.getAttribute('aria-label') ||
+          ''
+        )
+          .trim()
+          .slice(0, 24);
+        found.push(
+          `« ${words} » ${Math.round(box.width)}×${Math.round(box.height)}`,
+        );
+      }
+    }
+    return found;
+  }, LEAST_TOUCH_PX);
+}
+
 /**
  * The rule of the ways to Paramétrages: in a page, the button to
  * Paramétrages is always the last one, at the bottom.
@@ -374,6 +423,106 @@ async function pathKept(page: Page, theme: string): Promise<void> {
     'the back of Android goes back one step, to the tiles of data',
     (await page.locator('[data-tile="sites"]').count()) === 1 &&
       (await page.locator('.sites-list').count()) === 0,
+  );
+  await reloadOnMap(page, { waitUntil: 'load' });
+  await page.locator('.map-locate-btn').waitFor({ state: 'attached' });
+  await page.waitForTimeout(800);
+}
+
+/**
+ * Texts that do not fit: the page scrolling sideways, or a button whose text
+ * is wider than the button (rule A6).
+ * @param page - The page.
+ * @returns What overflows.
+ */
+async function overflowing(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const found: string[] = [];
+    const wide = document.documentElement.scrollWidth;
+    if (wide > globalThis.innerWidth + 1) {
+      found.push(`the page, ${wide} px wide`);
+    }
+    for (const button of document.querySelectorAll<HTMLElement>(
+      'main#view button, main#view .btn',
+    )) {
+      if (button.offsetParent === null) continue;
+      const cut =
+        globalThis.getComputedStyle(button).textOverflow === 'ellipsis';
+      if (!cut && button.scrollWidth > button.clientWidth + 2) {
+        found.push(`« ${(button.textContent ?? '').trim().slice(0, 30)} »`);
+      }
+    }
+    return found;
+  });
+}
+
+// The size of the texts (A6): A+ up to 130 %, nothing overflows on
+// Paramétrages and Données, A− back to 100 %. The panels of a screen come
+// back as they were left (E1).
+async function textSizes(page: Page, theme: string): Promise<void> {
+  await openGear(page);
+  await page.locator('button[data-sec="text"]').click();
+  /* eslint-disable no-await-in-loop -- one touch after the other */
+  while (await page.locator('#textBigger').isEnabled()) {
+    await page.locator('#textBigger').click();
+    await page.waitForTimeout(150);
+  }
+  const now = (await page.locator('#textScaleNow').textContent()) ?? '';
+  const over: string[] = [];
+  await page.locator('#navBack').click();
+  await page.waitForTimeout(500);
+  for (const item of await overflowing(page)) {
+    over.push(`Paramétrages: ${item}`);
+  }
+  await openData(page);
+  await page.waitForTimeout(500);
+  for (const item of await overflowing(page)) over.push(`data: ${item}`);
+  check(
+    theme,
+    `text size: A+ up to 130 %, nothing overflows${over.length > 0 ? ` (${over.join(' · ')})` : ''}`,
+    now.includes('130') && over.length === 0,
+  );
+  await openGear(page);
+  await page.locator('button[data-sec="text"]').click();
+  while (await page.locator('#textSmaller').isEnabled()) {
+    await page.locator('#textSmaller').click();
+    await page.waitForTimeout(150);
+  }
+  await page.locator('#textBigger').click();
+  /* eslint-enable no-await-in-loop */
+  check(
+    theme,
+    'text size: A− down to 85 %, then back to 100 %',
+    ((await page.locator('#textScaleNow').textContent()) ?? '').includes(
+      '100',
+    ) &&
+      (await page.evaluate(() =>
+        globalThis
+          .getComputedStyle(document.documentElement)
+          .getPropertyValue('--fs-scale')
+          .trim(),
+      )) === '1',
+  );
+  await openData(page);
+  await page.locator('[data-tile="rules"]').click();
+  const summaries = page.locator('details.rules > summary');
+  await summaries.first().waitFor({ state: 'attached' });
+  await summaries.nth(1).click();
+  await page.waitForTimeout(200);
+  const left = await page.$$eval('details.rules', (all) =>
+    all.map((item) => (item as HTMLDetailsElement).open),
+  );
+  await page.locator('#navBack').click();
+  await page.waitForTimeout(500);
+  await page.locator('[data-tile="rules"]').click();
+  await summaries.first().waitFor({ state: 'attached' });
+  const back = await page.$$eval('details.rules', (all) =>
+    all.map((item) => (item as HTMLDetailsElement).open),
+  );
+  check(
+    theme,
+    'the panels of a screen come back as they were left',
+    left[1] === true && JSON.stringify(back) === JSON.stringify(left),
   );
   await reloadOnMap(page, { waitUntil: 'load' });
   await page.locator('.map-locate-btn').waitFor({ state: 'attached' });
@@ -1329,6 +1478,9 @@ async function layoutGaps(page: Page, theme: string): Promise<void> {
     for (const plain of await plainRefresh(page)) {
       tight.push(`${where}: « ${plain} » without the look of a refresh`);
     }
+    for (const small of await smallTargets(page)) {
+      tight.push(`${where}: ${small} under 48 px`);
+    }
   };
   /* eslint-disable no-await-in-loop -- one page after the other */
   for (const entry of ['', 'forecast', 'lightning', 'check']) {
@@ -1379,7 +1531,7 @@ async function layoutGaps(page: Page, theme: string): Promise<void> {
   /* eslint-enable no-await-in-loop */
   check(
     theme,
-    `layouts: buttons one above the other never touch, the way to Paramétrages last${tight.length > 0 ? ` (${tight.join(' · ')})` : ''}`,
+    `layouts: buttons one above the other never touch, every touch target of 48 px at least, the way to Paramétrages last${tight.length > 0 ? ` (${tight.join(' · ')})` : ''}`,
     tight.length === 0,
   );
 }
@@ -3346,6 +3498,7 @@ for (const theme of ['day', 'night']) {
     await alertsInTurn(page, theme);
     await layoutGaps(page, theme);
     await pathKept(page, theme);
+    await textSizes(page, theme);
     await routeByHand(page, theme);
     await routingWeather(page, theme);
     await shomSection(page, theme);

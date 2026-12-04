@@ -36,7 +36,7 @@ test('the sheet of the day: title, rows without empty values, missing marks', ()
   expect(sheet.title).toBe('NavIn · Savannah');
   expect(sheet.missing).toBe(true);
   expect(rowsOf(DAY)).toStrictEqual({
-    Date: 'mercredi 15 juillet 2026',
+    Date: '15.07.26',
     'Type de sortie': 'Entraînement',
     Skipper: 'Thomas Keller',
     Second: 'Camille Rochat',

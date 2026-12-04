@@ -476,8 +476,8 @@ test('a crew picked one by one becomes a saved crew of the cruise', () => {
 });
 
 test('the dates of the cruise are read with their day and hour', () => {
-  expect(dayText('2027-06-12', '14:30')).toBe('Samedi 12/06/2027 · 14 h 30');
-  expect(dayText('2027-06-13', '')).toBe('Dimanche 13/06/2027');
+  expect(dayText('2027-06-12', '14:30')).toBe('12.06.27 · 14:30');
+  expect(dayText('2027-06-13', '')).toBe('13.06.27');
   expect(dayText('n.c.', '')).toBe('n.c.');
 });
 
@@ -499,7 +499,7 @@ test('the remarks of the cruise stay in the cruise', () => {
 
 test('the label of a cruise gives its days once both dates are there', () => {
   expect(cruiseSpan({ du: '2027-06-12', au: '2027-06-19', duH: '14:30' })).toBe(
-    'Croisière du Samedi 12/06/2027 au Samedi 19/06/2027',
+    'Croisière du 12.06.27 au 19.06.27',
   );
   expect(cruiseSpan({ du: '2027-06-12' })).toBe('');
 });

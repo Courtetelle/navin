@@ -1,9 +1,9 @@
 import { fmtNum, fmtValue } from '../../lib/fieldFormat.ts';
 import {
   fmtLocalTime,
-  fmtShortDate,
   fmtUtc,
   keyToDate,
+  pad,
   stringOf,
 } from '../../lib/format.ts';
 import type { FieldDefinition } from '../../model/field.ts';
@@ -14,6 +14,17 @@ import {
   daysWithData,
   navLabel,
 } from '../../state/index.ts';
+
+/**
+ * The date of a spreadsheet, `15/07/2026`, with its four-digit year: a file of
+ * data read by a spreadsheet program, not a text of the screens (rule F3
+ * covers the screens).
+ * @param date - Date.
+ * @returns The date.
+ */
+function csvDate(date: Date): string {
+  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`;
+}
 
 /** Byte order mark: spreadsheets then read the file as UTF-8. */
 const BOM = '﻿';
@@ -50,7 +61,7 @@ export function csvEntries(cruise: Cruise): string {
   for (const entry of cruise.entries) {
     const date = new Date(entry.t);
     const row: unknown[] = [
-      fmtShortDate(date),
+      csvDate(date),
       fmtLocalTime(date),
       fmtUtc(date).replace(' UTC', ''),
       entry.auto ? 'oui' : '',
@@ -86,10 +97,7 @@ export function csvDays(cruise: Cruise): string {
   const lines = [csvLine(header)];
   for (const key of daysWithData(cruise)) {
     const day = cruise.days[key] ?? {};
-    const row: unknown[] = [
-      fmtShortDate(keyToDate(key)),
-      navLabel(key, cruise),
-    ];
+    const row: unknown[] = [csvDate(keyToDate(key)), navLabel(key, cruise)];
     for (const field of fields) row.push(dayVal(field, day[field.key]));
     row.push(tideLines(day.marees).join(' / '));
     lines.push(csvLine(row));

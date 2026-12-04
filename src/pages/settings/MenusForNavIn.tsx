@@ -13,7 +13,7 @@ import {
 } from '../../features/data/menusChanges.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
-import { fmtDotDateTime } from '../../lib/format.ts';
+import { fmtDateTime } from '../../lib/format.ts';
 import { toast } from '../../state/index.ts';
 
 const MARKS: Record<MenuChange['kind'], string> = {
@@ -50,7 +50,7 @@ export function MenusForNavIn() {
       </HelpText>
       <p className="help" data-menus-since>
         {since
-          ? `${tr('Changements depuis le')} ${fmtDotDateTime(new Date(since))}`
+          ? `${tr('Changements depuis le')} ${fmtDateTime(new Date(since))}`
           : tr('Changements comptés à partir de maintenant')}
       </p>
       {changes.length === 0 ? (

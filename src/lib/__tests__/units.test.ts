@@ -2,7 +2,6 @@ import { expect, test } from 'vitest';
 
 import {
   dayKey,
-  fmtDate,
   fmtDur,
   fmtShortDate,
   fmtTime2,
@@ -51,8 +50,7 @@ test('dates and durations', () => {
     dayKey(date),
     fmtDur(5 * 3600e3 + 7 * 60e3),
     fmtDur(-5),
-  ]).toStrictEqual(['09:05', '15/07/2026', '2026-07-15', '5 h 07', '0 h 00']);
-  expect(fmtDate(date)).toBe('mercredi 15 juillet 2026');
+  ]).toStrictEqual(['09:05', '15.07.26', '2026-07-15', '5 h 07', '0 h 00']);
   expect(keyToDate('2026-07-15').getHours()).toBe(12);
   expect(fmtTime2(new Date('2026-07-15T08:30:00Z'))).toMatch(
     /^\d{2}:30 \(08:30 UTC\)$/,
