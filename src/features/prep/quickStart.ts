@@ -51,6 +51,18 @@ export function quickStart(): void {
   toast(message);
 }
 
+/**
+ * A touch on START unrolls « Prolonger » and « Nouvelle trace » beside it:
+ * the outing of the day already has a track (its small arrow, rule G7).
+ * @returns `true` when it does.
+ */
+export function startUnrolls(): boolean {
+  return (
+    usedToday(state.data.cruise.value) &&
+    store.get(lastTripKey(), null) !== null
+  );
+}
+
 function usedToday(cruise: Cruise | null): boolean {
   if (!cruise) return false;
   const today = dayKey(new Date());

@@ -12,8 +12,8 @@ import { describe, expect, it } from 'vitest';
 
 /** Ceilings counted on main after #89 (2/12/2026). */
 const HEX = 265;
-/** Colours written in the stylesheet, all uses (lot 4a, 4/12/2026). */
-const HEX_USES = 856;
+/** Colours written in the stylesheet, all uses (lot 4b, 4/12/2026). */
+const HEX_USES = 854;
 const BACK_LABELS = 35;
 const EFFACER = 0;
 /** Double taps left, all for actions that destroy nothing (rule C7). */
@@ -139,5 +139,23 @@ describe('harmonisation: what may only go down', () => {
 
   it('brings back what is hidden with « Réafficher » only (rule D9)', () => {
     expect(countInSources(/\bRétablir\b/g)).toBe(0);
+  });
+
+  it('blinks every sign of a second touch while its mode is on (rule G11)', () => {
+    const signs = countInSources(/<LongPressMark\s+corner="top-left"/g);
+    const blinking = countInSources(
+      /<LongPressMark\s+corner="top-left"\s+blink=\{/g,
+    );
+    expect(signs).toBe(blinking);
+  });
+
+  it('keeps the top right corner for the arrow of G7 (rule G12)', () => {
+    const marks = sources.flatMap((text) => [
+      ...text.matchAll(
+        /<LongPressMark\s+corner="top-right"[^>]*>\s*<(?<sign>\w+)/g,
+      ),
+    ]);
+    expect(marks.length).toBeGreaterThan(0);
+    for (const mark of marks) expect(mark.groups?.sign).toBe('UnrollSign');
   });
 });

@@ -1850,8 +1850,12 @@ async function zones(page: Page, theme: string): Promise<void> {
     'tablet: a long press on the magnifier turns night and day',
     before !== after &&
       (await night()) === before &&
-      (await page.locator('#searchBtn .dn-sun').count()) === 1 &&
-      (await page.locator('#searchBtn .dn-moon').count()) === 1,
+      // One sign, bottom right: the moon by day, the sun at night (H6).
+      (await page
+        .locator(
+          '#searchBtn .lp-mark-bottom-right .lp-moon, #searchBtn .lp-mark-bottom-right .lp-sun',
+        )
+        .count()) === 1,
   );
   const logo = () => page.locator(NAVIN).innerHTML();
   const logo0 = await logo();
