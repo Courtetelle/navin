@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { buzz } from '../../lib/dom.ts';
-import { fmtShortDate, fmtTime } from '../../lib/format.ts';
+import { fmtDateTime } from '../../lib/format.ts';
 import { deliver, state } from '../../state/index.ts';
 import { PHOTO_CTX } from '../../storage/photos.ts';
 
@@ -94,7 +94,7 @@ function caption(item: PhotoViewItem): string {
   if (!photo) return item.caption;
   const time = new Date(photo.t);
   const moment = PHOTO_CTX[photo.ctx] ?? '📷';
-  return `${moment} · ${fmtShortDate(time)} à ${fmtTime(time)}`;
+  return `${moment} · ${fmtDateTime(time)}`;
 }
 
 async function sharePhoto(item: PhotoViewItem): Promise<void> {

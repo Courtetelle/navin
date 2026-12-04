@@ -12,7 +12,7 @@ import { onLake } from '../../features/onwater/onLake.ts';
 import { zonesButtonText, zonesText } from '../../features/zones/meteoZones.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
-import { shownTimeOptions } from '../../lib/format.ts';
+import { fmtTime } from '../../lib/format.ts';
 import { go } from '../../shell/router.ts';
 import { toast } from '../../state/index.ts';
 
@@ -42,13 +42,7 @@ function failText(value: Grid<unknown> | Failure | null): string | null {
 }
 
 function hourText(ms: number): string {
-  return new Date(ms).toLocaleTimeString(
-    'fr-CH',
-    shownTimeOptions({
-      hour: '2-digit',
-      minute: '2-digit',
-    }),
-  );
+  return fmtTime(new Date(ms));
 }
 
 /**
@@ -358,7 +352,7 @@ function ZoneButton() {
       aria-label={tr(
         around
           ? `Zones LiveMétéo : ${zonesText(zones)} · toucher : retirer LiveMétéo · appui long : choisir les zones Météo-France`
-          : 'LiveMétéo de la carte affichée · toucher : retirer LiveMétéo · appui long : réglages',
+          : 'LiveMétéo de la carte affichée · toucher : retirer LiveMétéo · appui long : Paramétrages',
       )}
       onClick={hideLiveOnMap}
       {...press.handlers}

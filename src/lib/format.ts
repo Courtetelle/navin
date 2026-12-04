@@ -92,20 +92,6 @@ export function fmtTime2(date: Date): string {
 }
 
 /**
- * Long French date, e.g. `mercredi 15 juillet 2026` (legacy `fmtDate`).
- * @param date - Date to format.
- * @returns The date in words.
- */
-export function fmtDate(date: Date): string {
-  return date.toLocaleDateString('fr-FR', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
-}
-
-/**
  * Duration `H h MM` (legacy `fmtDur`).
  * @param milliseconds - Duration (negative counts as zero).
  * @returns The duration in hours and minutes.
@@ -116,52 +102,25 @@ export function fmtDur(milliseconds: number): string {
 }
 
 /**
- * Short date `DD/MM/YYYY` (legacy `fmtShortDate`).
+ * Date `jj.mm.aa`, e.g. `15.07.26`: the one form of a date in NavIn
+ * (docs/STYLE.md, rule F3).
  * @param date - Date to format.
- * @returns The short date.
- */
-export function fmtShortDate(date: Date): string {
-  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`;
-}
-
-/**
- * Date with dots, `14.11.2026`.
- * @param date - Date.
  * @returns The date.
  */
-export function fmtDotDate(date: Date): string {
-  return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()}`;
+export function fmtShortDate(date: Date): string {
+  return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${pad(date.getFullYear() % 100)}`;
 }
 
 /**
- * Date and hour, `14.11.2026 à 11h30`, in UTC when the clock shows UTC.
- * @param date - Date.
- * @returns The date and hour.
- */
-export function fmtDotDateTime(date: Date): string {
-  const shown = shownParts(date);
-  return `${pad(shown.day)}.${pad(shown.month)}.${shown.year} à ${pad(shown.hours)}h${pad(shown.minutes)}`;
-}
-
-/**
- * Hour and minutes `9h05` on screen, in UTC when the clock shows UTC.
- * @param date - Moment.
- * @returns The text.
- */
-export function fmtHhMm(date: Date): string {
-  const shown = shownParts(date);
-  return `${shown.hours}h${pad(shown.minutes)}`;
-}
-
-/**
- * Short date and time, `14/11/2026 11:30`, both in UTC when the clock shows
- * UTC (the day may differ from the phone's near midnight).
+ * Date and time `jj.mm.aa · hh:mm`, e.g. `15.07.26 · 10:05`, both in UTC when
+ * the clock shows UTC (the day may differ from the phone's near midnight)
+ * (rule F3).
  * @param date - Date.
  * @returns The date and time.
  */
 export function fmtDateTime(date: Date): string {
   const shown = shownParts(date);
-  return `${pad(shown.day)}/${pad(shown.month)}/${shown.year} ${pad(shown.hours)}:${pad(shown.minutes)}`;
+  return `${pad(shown.day)}.${pad(shown.month)}.${pad(shown.year % 100)} · ${pad(shown.hours)}:${pad(shown.minutes)}`;
 }
 
 /**

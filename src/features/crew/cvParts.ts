@@ -1,3 +1,4 @@
+import { fmtShortDate } from '../../lib/format.ts';
 import type { CvWaters, MemberCv } from '../../model/memberCv.ts';
 import { cvNmText, cvTotals } from '../../model/memberCv.ts';
 import type { Member } from '../../model/types.ts';
@@ -32,21 +33,11 @@ export function identity(member: Member): string[][] {
 }
 
 /**
- * A number on two digits.
- * @param value - The number.
- * @returns e.g. `07`.
- */
-function two(value: number): string {
-  return String(value).padStart(2, '0');
-}
-
-/**
- * Today written « 18.11.2026 ».
+ * Today written « 18.11.26 » (rule F3).
  * @returns The date.
  */
 function today(): string {
-  const now = new Date();
-  return `${two(now.getDate())}.${two(now.getMonth() + 1)}.${now.getFullYear()}`;
+  return fmtShortDate(new Date());
 }
 
 /**

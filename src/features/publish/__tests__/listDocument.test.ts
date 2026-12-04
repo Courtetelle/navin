@@ -50,7 +50,7 @@ test('documentOf titles a single element by its name', () => {
   expect(documentOf([MISTRAL], 'Bateaux', 'boats')).toStrictEqual({
     title: 'Mistral',
     kicker: 'Fiche bateau',
-    sub: 'Fiche bateau · 15/07/2026',
+    sub: 'Fiche bateau · 15.07.26',
     sections: [
       { sk: 'Identité', title: 'Identité', rows: [['Type', 'Sloop']] },
       { sk: 'Moteur', title: 'Moteur', rows: [['Puissance', '30 cv']] },
@@ -61,7 +61,7 @@ test('documentOf titles a single element by its name', () => {
 test('documentOf counts several elements and keeps their names', () => {
   const sheet = documentOf([MISTRAL, ALIZE], 'Bateaux', 'boats');
   expect(sheet.title).toBe('Bateaux');
-  expect(sheet.sub).toBe('2 éléments · 15/07/2026');
+  expect(sheet.sub).toBe('2 éléments · 15.07.26');
   expect(sheet.sections?.[0]?.title).toBe('Mistral · Identité');
   expect(sheet.sections?.[2]?.title).toBe('Alizé');
 });

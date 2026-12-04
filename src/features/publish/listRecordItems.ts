@@ -75,7 +75,10 @@ export function markItems(marks: readonly Mark[]): PublishItem[] {
     .map((mark) => {
       const name = mark.name + (mark.note ? ` · ${mark.note}` : '');
       const rows: PublishRowData[] = [
-        ['Date', `${dayText(mark.at)} ${timeText(mark.at)}`],
+        [
+          'Date',
+          [dayText(mark.at), timeText(mark.at)].filter(Boolean).join(' · '),
+        ],
         ['Position', fmtPos(mark)],
       ];
       if (mark.depth) rows.push(['Profondeur', mark.depth]);
@@ -121,7 +124,7 @@ export function checklistBaseItems(
  */
 export function sosLogItems(logs: readonly SosLog[]): PublishItem[] {
   return logs.toReversed().map((log) => {
-    const startText = `${dayText(log.start)} ${timeText(log.start)}`;
+    const startText = `${dayText(log.start)} · ${timeText(log.start)}`;
     const name = `${startText}${log.boat ? ` · ${log.boat}` : ''}`;
     const actions = log.events.map(
       (event) =>
@@ -131,7 +134,7 @@ export function sosLogItems(logs: readonly SosLog[]): PublishItem[] {
       ['Début', startText],
       [
         'Fin',
-        log.end ? `${dayText(log.end)} ${timeText(log.end)}` : 'en cours',
+        log.end ? `${dayText(log.end)} · ${timeText(log.end)}` : 'en cours',
       ],
     ];
     if (log.boat) rows.push(['Bateau', log.boat]);
@@ -150,7 +153,7 @@ function dayText(iso: string): string {
   if (!iso) return '';
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
-  return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()}`;
+  return fmtShortDate(date);
 }
 
 function timeText(iso: string): string {

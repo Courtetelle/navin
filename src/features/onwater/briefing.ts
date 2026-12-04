@@ -1,4 +1,5 @@
 import { shownOffset, utcMark } from '../../lib/clockMode.ts';
+import { fmtDateTime } from '../../lib/format.ts';
 import { openMeteoFetch } from '../../lib/openMeteo.ts';
 import { bft, compassPoint } from '../../lib/wind.ts';
 import { degreeOfHeight } from '../../model/beaufortDouglas.ts';
@@ -574,7 +575,7 @@ export function promptOf(
     });
   return [
     'Tu es un prévisionniste marine expérimenté. Fais une contre-analyse indépendante de la prévision ci-dessous pour une sortie en voilier, en français, sans inventer de données.',
-    `Point : ${data.name} (${fr(data.lat, 3)}, ${fr(data.lon, 3)}). Source : ${data.src}, lue le ${new Date(data.at).toLocaleString('fr-CH')}.`,
+    `Point : ${data.name} (${fr(data.lat, 3)}, ${fr(data.lon, 3)}). Source : ${data.src}, lue le ${fmtDateTime(new Date(data.at))}${utcMark()}.`,
     `Bateau et seuils : ${boat}. Fenêtre de navigation : ${WINDOW.from} h à ${WINDOW.to} h, heure locale.`,
     '',
     'Prévision toutes les 3 h (heure locale) : date heure | vent moyen nd | direction ° | rafales nd | Hs m | période s | pression hPa | CAPE J/kg',

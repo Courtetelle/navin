@@ -57,7 +57,7 @@ export function SitesPage() {
       <PageTitle
         sort="sites"
         helps={[
-          'Glisser une bande vers la gauche : ✎ Modifier le texte du bouton ou l’adresse, 🗑 Supprimer (appui long). Toucher une bande ouvre le site.',
+          'Toucher une bande ouvre le site. La glisser vers la gauche : ✎ Modifier le texte du bouton ou l’adresse, 🗑 Supprimer (appui long).',
         ]}
       >
         🌐 Sites internet

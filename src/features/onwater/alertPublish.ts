@@ -1,6 +1,6 @@
 import type { ShareFormat } from '../../components/shared/shareFormat.ts';
 import { utcMark } from '../../lib/clockMode.ts';
-import { fmtDotDateTime } from '../../lib/format.ts';
+import { fmtDateTime } from '../../lib/format.ts';
 import { fmtPos, nmText } from '../../lib/geo.ts';
 import { bft, compassPoint, windTxt } from '../../lib/wind.ts';
 import { inInland } from '../../model/contacts.ts';
@@ -83,7 +83,7 @@ export function reportRows(report: AlertReport): Array<[string, string]> {
   }
   // An airport: what its METAR says beyond the wind.
   rows.push(...metarRows(reading.metar));
-  const time = `${fmtDotDateTime(new Date(reading.t))}${utcMark()}`;
+  const time = `${fmtDateTime(new Date(reading.t))}${utcMark()}`;
   rows.push(
     [forecast ? 'Prévu pour le' : 'Mesuré le', time],
     [

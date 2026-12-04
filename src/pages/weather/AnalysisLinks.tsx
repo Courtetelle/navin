@@ -56,8 +56,8 @@ async function keepOffline(path: string): Promise<void> {
 }
 
 const KIND_TEXT: Readonly<Record<ScalePoint['kind'], string>> = {
-  'zone-sea': 'lieu de la zone mer choisie dans Paramètres',
-  'zone-lake': 'lieu de la zone lac choisie dans Paramètres',
+  'zone-sea': 'lieu de la zone mer choisie dans Paramétrages',
+  'zone-lake': 'lieu de la zone lac choisie dans Paramétrages',
   gps: 'position GPS',
   map: 'lieu de la carte',
   cross: 'point de la croix',

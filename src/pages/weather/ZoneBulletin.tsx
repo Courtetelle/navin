@@ -39,8 +39,8 @@ interface Read {
 }
 
 const KIND_TEXT: Readonly<Record<ScalePoint['kind'], string>> = {
-  'zone-sea': 'lieu de la zone mer choisie dans Paramètres',
-  'zone-lake': 'lieu de la zone lac choisie dans Paramètres',
+  'zone-sea': 'lieu de la zone mer choisie dans Paramétrages',
+  'zone-lake': 'lieu de la zone lac choisie dans Paramétrages',
   gps: 'position GPS',
   map: 'lieu de la carte',
   cross: 'point de la croix',
@@ -141,7 +141,7 @@ function Level({ level }: { level: BulletinLevel }) {
 
 /**
  * The sailing bulletin of the zone, after the general situation: the zone
- * chosen in Paramètres (sea or lake), else the GPS. Five levels, in the
+ * chosen in Paramétrages (sea or lake), else the GPS. Five levels, in the
  * universal order (alerts, general situation, wind, sea, weather), with the
  * words of its kind of zone (lake, Channel and Atlantic, Mediterranean).
  * It reads the same forecast as the go / no-go (one request to Open-Meteo,

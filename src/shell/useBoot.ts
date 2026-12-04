@@ -2,6 +2,7 @@ import { effect } from '@preact/signals-react';
 import { useLayoutEffect } from 'react';
 
 import { installDecimalComma } from '../components/shared/decimalComma.ts';
+import { keepOpenPanels } from '../components/shared/openPanels.ts';
 import { followBoatAnalysis } from '../features/onwater/analysisFollow.ts';
 import {
   applyKeyLink,
@@ -27,6 +28,7 @@ import { followScreenGap } from './screenGap.ts';
 import { installTapScrollHold } from './scrollAnchor.ts';
 import { followSystemBack } from './systemBack.ts';
 import { installTextMarquee } from './textMarquee.ts';
+import { followTextScale } from './textScale.ts';
 import { followTheme } from './theme.ts';
 import { scheduleBootTip } from './tips.ts';
 import { installToastListeners } from './toast/toastTouch.ts';
@@ -71,6 +73,8 @@ function boot(): void {
     );
   });
   followTheme();
+  // The size of the texts chosen in Paramétrages (rule A6).
+  followTextScale();
   // The VHF of a sea cruise is the one of its boat sheet.
   followBoatRadio();
   // The settings changed in another window of NavIn are taken here too.
@@ -104,6 +108,8 @@ function start(): void {
   // The last screen again, unless a track is recording (rule E3).
   if (!reopenNavPath()) go('tracker');
   keepNavPath();
+  // The panels come back open or closed as they were left (rule E1).
+  keepOpenPanels();
   // The back of Android and the gesture of the iPad (rule E4).
   followSystemBack();
   setTimeout(followTabEdits, 0);

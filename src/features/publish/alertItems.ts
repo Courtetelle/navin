@@ -1,5 +1,5 @@
 import { utcMark } from '../../lib/clockMode.ts';
-import { fmtDotDateTime } from '../../lib/format.ts';
+import { fmtDateTime } from '../../lib/format.ts';
 import type { AlertRecord } from '../../model/alertLog.ts';
 import { ALERT_KINDS, alertIcon, latestFirst } from '../../model/alertLog.ts';
 
@@ -15,7 +15,7 @@ export function alertWhen(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
   // In UTC, « UTC » written, when the top bar clock shows UTC.
-  return `${fmtDotDateTime(date)}${utcMark()}`;
+  return `${fmtDateTime(date)}${utcMark()}`;
 }
 
 /**

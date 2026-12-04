@@ -1,5 +1,6 @@
 import { original, produce } from 'immer';
 
+import { fmtShortDate } from '../lib/format.ts';
 import type { CrewSet, CrewSetLine } from '../model/types.ts';
 import { store } from '../storage/store.ts';
 
@@ -166,7 +167,7 @@ export function crewSetDate(set: Pick<CrewSet, 'at' | 'mod'>): string {
   const iso = set.mod || set.at;
   if (!iso) return '';
   const date = new Date(iso);
-  return `${set.mod ? 'modifié' : 'créé'} le ${String(date.getDate()).padStart(2, '0')}.${String(date.getMonth() + 1).padStart(2, '0')}.${date.getFullYear()}`;
+  return `${set.mod ? 'modifié' : 'créé'} le ${fmtShortDate(date)}`;
 }
 
 /**

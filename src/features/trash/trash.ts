@@ -1,5 +1,5 @@
 /*
- * The Poubelle (Paramètres › 🗑 Poubelle, Corban 27/11/2026): every record
+ * The Poubelle (Paramétrages › 🗑 Poubelle, Corban 27/11/2026): every record
  * deleted, here or on another device of the skipper, is kept 30 days and can
  * be taken back one by one, to the list it came from. Its content waits in the
  * photo database (a navigation can be large), its line in `ldb.trash`.

@@ -6,8 +6,6 @@ import { shownOffset, utcClock, utcMark } from '../clockMode.ts';
 import {
   bothTimes,
   fmtDateTime,
-  fmtDotDateTime,
-  fmtHhMm,
   fmtLocalTime,
   fmtTime2,
   fmtTime,
@@ -36,9 +34,7 @@ test('the phone time while the clock shows the zone time', () => {
     fmtTime2(SUMMER),
     hms(SUMMER),
     bothTimes(SUMMER.toISOString()),
-    fmtDotDateTime(SUMMER),
     fmtDateTime(AFTER_MIDNIGHT),
-    fmtHhMm(SUMMER),
     fmtTimeShared(SUMMER),
     toLocalInput(SUMMER),
     utcMark(),
@@ -49,9 +45,7 @@ test('the phone time while the clock shows the zone time', () => {
     '10:05 (08:05 UTC)',
     '10:05:09',
     '10:05:09 · 08:05:09 UTC',
-    '15.07.2026 à 10h05',
-    '16/07/2026 00:30',
-    '10h05',
+    '16.07.26 · 00:30',
     '10:05',
     '2026-07-15T10:05',
     '',
@@ -70,9 +64,7 @@ test('every time in UTC while the clock shows UTC', () => {
     fmtTime2(SUMMER),
     hms(SUMMER),
     bothTimes(SUMMER.toISOString()),
-    fmtDotDateTime(SUMMER),
     fmtDateTime(AFTER_MIDNIGHT),
-    fmtHhMm(SUMMER),
     fmtTimeShared(SUMMER),
     toLocalInput(SUMMER),
     utcMark(),
@@ -83,9 +75,7 @@ test('every time in UTC while the clock shows UTC', () => {
     '08:05 UTC',
     '08:05:09',
     '08:05:09 UTC',
-    '15.07.2026 à 08h05',
-    '15/07/2026 22:30',
-    '8h05',
+    '15.07.26 · 22:30',
     '08:05 UTC',
     '2026-07-15T08:05',
     ' UTC',
@@ -115,21 +105,17 @@ test('the logs of SOS and man overboard say UTC when the clock does', () => {
 });
 
 test('the hours of a cruise and of a bulletin follow the clock', () => {
-  expect(dayText('2027-06-12', '09:00')).toBe('Samedi 12/06/2027 · 09 h 00');
-  expect(dayText('2027-06-12', '')).toBe('Samedi 12/06/2027');
+  expect(dayText('2027-06-12', '09:00')).toBe('12.06.27 · 09:00');
+  expect(dayText('2027-06-12', '')).toBe('12.06.27');
   const now = Date.parse('2027-06-12T06:00:00Z');
   const at = Date.parse('2027-06-12T12:00:00Z');
   expect(whenLocal(at, now, 7200)).toBe('14 h');
   utcClock.value = true;
-  expect(dayText('2027-06-12', '09:00')).toBe(
-    'Samedi 12/06/2027 · 07 h 00 UTC',
-  );
+  expect(dayText('2027-06-12', '09:00')).toBe('12.06.27 · 07:00 UTC');
   // A departure at 00:30 is still the day before in UTC.
-  expect(dayText('2027-06-12', '00:30')).toBe(
-    'Vendredi 11/06/2027 · 22 h 30 UTC',
-  );
+  expect(dayText('2027-06-12', '00:30')).toBe('11.06.27 · 22:30 UTC');
   // Without an hour, the day as typed.
-  expect(dayText('2027-06-12', '')).toBe('Samedi 12/06/2027');
+  expect(dayText('2027-06-12', '')).toBe('12.06.27');
   expect(whenLocal(at, now, 7200)).toBe('12 h UTC');
   expect(whenLocal(at, now, 7200, false)).toBe('12 h');
 });

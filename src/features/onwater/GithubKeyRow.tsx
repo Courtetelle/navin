@@ -5,6 +5,7 @@ import { Button } from '../../components/shared/Button.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
+import { fmtShortDate } from '../../lib/format.ts';
 import { GITHUB_KEY_SETTING, checkGithubKey } from '../../model/analysis.ts';
 import { state, toast, updateSettings } from '../../state/index.ts';
 
@@ -14,12 +15,7 @@ import { KeyGuide } from './KeyGuide.tsx';
 import { KeyQr } from './KeyQr.tsx';
 import { githubKey } from './githubKey.ts';
 
-const fmtDay = (t: number) =>
-  new Date(t).toLocaleDateString('fr-CH', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  });
+const fmtDay = (t: number) => fmtShortDate(new Date(t));
 
 /**
  * The GitHub key of the analysis of Météo › Prévisions › Situation
@@ -110,7 +106,7 @@ export function GithubKeyRow() {
       <KeyAccount id="github" name="GitHub" url="https://github.com/login" />
       <HelpText>
         {tr(
-          'Facultatif. Une clé GitHub « à droits fins », limitée au dépôt navin (Actions : lecture et écriture). Avec elle, Météo › Prévisions › Situation générale demande seule l’analyse quand la zone de Paramètres change ou quand la dernière a plus de 6 h. Sans elle, « Faire l’analyse de ce lieu » ouvre la page GitHub de l’analyse. Elle part dans la sauvegarde complète et la synchronisation, jamais dans un partage.',
+          'Facultatif. Une clé GitHub « à droits fins », limitée au dépôt navin (Actions : lecture et écriture). Avec elle, Météo › Prévisions › Situation générale demande seule l’analyse quand la zone de Paramétrages change ou quand la dernière a plus de 6 h. Sans elle, « Faire l’analyse de ce lieu » ouvre la page GitHub de l’analyse. Elle part dans la sauvegarde complète et la synchronisation, jamais dans un partage.',
         )}
       </HelpText>
     </div>

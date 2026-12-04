@@ -38,7 +38,7 @@ Règle d'architecture de Corban (3/12/2026, 17 h 30) : une appli simple n'offre 
 - A3 · Un écran porte le même nom partout. « data » n'est que le dessin du bouton ; partout ailleurs, « Données » : titres, retour, aides, bulles, Poubelle (« Données › Bateaux »), journal SOS (en place, 4/12).
 - A4 · Trois graisses : `--fw-normal` (600, celle du texte), `--fw-bold` (700), `--fw-heavy` (900, chiffres de bord seulement) (en place, 4/12).
 - A5 · Les aides sous le titre, pastille ⓘ pour les longues, même taille et même couleur : `PageTitle` les place, ses `helps` ; une aide de section suit le titre de sa section (en place, 4/12 ; taille et couleur avec A1).
-- A6 · Taille du texte réglable dans Paramétrages (A− / A+), sans texte qui déborde (lot 5).
+- A6 · Taille du texte réglable dans Paramétrages › 🔠 Taille du texte (A− / A+ : 85, 100, 115 ou 130 %), propre à l'appareil, sans texte qui déborde (en place, 4/12 : les tailles de A1 suivent `--fs-scale`, sauf les chiffres de bord `--fs-digits` et les dessins ; `src/shell/textScale.ts` ; le smoke test monte à 130 % et vérifie que rien ne déborde sur Paramétrages et Données).
 
 ## B. Boutons et menus
 
@@ -84,7 +84,7 @@ Choix de Corban (4/12/2026) : A1 et B3 s'appliquent aux textes, aux boutons et a
 
 ## E. Navigation
 
-- E1 · Le retour ramène à l'écran d'où l'on vient, à la même section, au même endroit, avec les mêmes volets ouverts (en place, 3/12 : un pas en arrière dans l'historique quand le bouton de la page mènerait ailleurs, la section et la position de la liste reviennent ; une page dont le retour reste sur elle, une étape ou une sous-page, garde le sien ; la carte n'est jamais une étape. Les volets ouverts ne reviennent pas encore : lot 4).
+- E1 · Le retour ramène à l'écran d'où l'on vient, à la même section, au même endroit, avec les mêmes volets ouverts (en place, 3/12 : un pas en arrière dans l'historique quand le bouton de la page mènerait ailleurs, la section et la position de la liste reviennent ; une page dont le retour reste sur elle, une étape ou une sous-page, garde le sien ; la carte n'est jamais une étape. Les volets ouverts reviennent aussi, 4/12 : chaque volet `<details>` d'un écran se rouvre ou se replie comme on l'a laissé, par écran et par titre, comme les volets repliables ; `src/components/shared/openPanels.ts` ; le smoke test le vérifie sur les règles de navigation).
 - E2 · Le retour porte le nom de l'écran où il ramène (H5) ; plus de ◀, de « Retour », de « Revenir » ni de « Fermer » (en place, 3/12 : la barre du titre porte le nom de l'écran d'où l'on vient ; le ◀ des pages reste caché, la barre le remplace).
 - E3 · Le chemin survit à un rechargement et à la mise en veille ; après un rechargement, l'appli rouvre la carte si une trace s'enregistre, sinon le dernier écran (en place, 3/12 : `src/shell/navPath.ts`, clé `ldb.navPath` propre à l'appareil, jamais synchronisée ; l'impression et l'écran sans navigation ne se rouvrent pas).
 - E4 · Le retour d'Android et le geste de l'iPad font comme le bouton de retour (en place, 3/12 : `src/shell/systemBack.ts` ; hors de la carte, NavIn garde un pas dans l'historique du navigateur ; un menu sans barre du titre ramène à la carte ; sur la carte, le retour du système quitte NavIn comme avant).
@@ -96,14 +96,17 @@ Choix de Corban (4/12/2026) : A1 et B3 s'appliquent aux textes, aux boutons et a
 ## F. Autres règles
 
 - F1 · Ce guide et le test garde-fou (en place).
-- F2 · Zones de toucher d'au moins 48 px (lot 4).
-- F3 · Dates et heures au format jj.mm.aa · hh:mm, par les fonctions communes (lot 4).
+- F2 · Zones de toucher d'au moins 48 px (en place, 4/12 : rangée du haut de T et colonne du téléphone couché à 48 px de haut, bouton de tri, lignes des alertes fixes, flèches et boutons des éditeurs ; un petit signe comme ⓘ garde son aspect, un carré invisible de 48 px autour de lui prend le doigt ; le smoke test mesure chaque bouton de Météo, Données et Paramétrages).
+- F3 · Dates et heures au format jj.mm.aa · hh:mm (« 05.12.26 · 14:00 »), par les fonctions communes de `src/lib/format.ts` : `fmtShortDate`, `fmtTime`, `fmtDateTime` ; plus de jour en toutes lettres, de « à 11h30 » ni d'année à quatre chiffres sur les écrans, les partages et les impressions (en place, 4/12). Les fichiers de données (tableur CSV, GPX, noms de fichiers) gardent leurs formats de machine. Le garde-fou compte les dates écrites par le navigateur. Prévisions météo (« dem. 14 h ») : à décider.
 - F4 · Appui long : sur une ligne de liste, renommer (traces, marques, routes, routages) ; il ne supprime jamais seul (en place, 3/12).
 - F5 · Messages courts : le nom, puis ce qui s'est passé ; jamais sur les boutons du bas (lot 5).
-- F6 · Les mots du lexique ci-dessous (lot 4).
+- F6 · Les mots du lexique ci-dessous (en place, 4/12 : « Paramètres » et « réglages » de NavIn deviennent « Paramétrages » ; ceux du téléphone sont « les réglages du téléphone » ; « Paramètres » ne reste que pour citer une autre appli ; le garde-fou le compte).
 - F7 · Tous les textes passent par la traduction (lot 5).
 - F8 · Champs de saisie pareils partout : libellé au-dessus, unité à droite, virgule décimale (lot 5).
-- F9 à F14 · Listes vides, loupe dans les longues listes, sélection multiple, ordre des gestes dans les aides, noms lus pour les boutons à icône, vibration (lot 5).
+- F9 à F11 · Listes vides, loupe dans les longues listes, sélection multiple (lot 5).
+- F12 · Les aides décrivent les gestes dans le même ordre : toucher, appui long, glisser (en place, 4/12 : éditeur de route et sites internet remis dans l'ordre ; « (appui long) » après un 🗑 est la confirmation de C1, pas un geste de la ligne ; le garde-fou lit chaque texte).
+- F13 · Un nom lu à voix haute pour chaque bouton à icône seule (🗑, ✕, ▲, ▼) (lot 5).
+- F14 · La même petite vibration sur chaque bouton, plus marquée pour une suppression confirmée (en place, 4/12 : `buzz` sur tout bouton touché, par `src/shell/pressFeedback.ts` ; `buzzDeleted`, trois battements, quand l'appui long de C1 supprime).
 
 ## G. Appui long des boutons principaux
 

@@ -21,7 +21,7 @@ body {
 }
 body {
   font:
-    700 20px/1.3 system-ui,
+    700 calc(20px * var(--fs-scale, 1)) / 1.3 system-ui,
     -apple-system,
     'Segoe UI',
     Roboto,
@@ -1632,11 +1632,13 @@ dl.vocab dd {
   --shadow: 0 1px 2px rgba(11, 18, 32, 0.06), 0 6px 20px rgba(11, 18, 32, 0.06);
   /* Harmonisation (docs/STYLE.md, Corban 2/12/2026): the six text sizes, the
      three weights and the two radii every screen moves to, lot by lot. */
-  --fs-title: 26px;
-  --fs-section: 22px;
-  --fs-sub: 18px;
-  --fs-text: 16px;
-  --fs-small: 14px;
+  /* A6: A− and A+ of Paramétrages multiply the sizes of the texts. */
+  --fs-scale: 1;
+  --fs-title: calc(26px * var(--fs-scale));
+  --fs-section: calc(22px * var(--fs-scale));
+  --fs-sub: calc(18px * var(--fs-scale));
+  --fs-text: calc(16px * var(--fs-scale));
+  --fs-small: calc(14px * var(--fs-scale));
   --fs-digits: 34px;
   --fw-normal: 600;
   --fw-bold: 700;
@@ -2679,7 +2681,7 @@ a.btn.link-btn small {
 }
 .ck-cats .btn,
 .ck-catpick .btn {
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 14px;
   font-size: var(--fs-sub);
 }
@@ -3257,7 +3259,7 @@ time.tz.tz-local,
   margin-top: 8px !important;
 }
 .lp-btns .btn {
-  min-height: 46px;
+  min-height: 48px;
   font-size: 14px;
   padding: 6px;
 }
@@ -3305,7 +3307,7 @@ time.tz.tz-local,
   font-size: var(--fs-text);
 }
 #gotoBar .btn {
-  min-height: 44px;
+  min-height: 48px;
   width: 52px;
   flex: none;
   padding: 0;
@@ -3816,7 +3818,7 @@ body.trk-mode .trk-full .leaflet-top {
 .topbar #gearBtn,
 .topbar .theme-btn#gearBtn {
   min-width: 40px;
-  min-height: 44px;
+  min-height: 48px;
 }
 /* v106 : textes du bandeau plus grands, « data » en minuscules, roue plus foncée */
 .top-tab {
@@ -4730,7 +4732,7 @@ html.in-frame body.trk-mode main#view {
 .more-add {
   margin-top: 8px;
   align-self: flex-start;
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 14px;
   border-radius: var(--r-round);
   border: 2px dashed var(--primary, var(--primary));
@@ -4822,7 +4824,7 @@ h2.fold-h .fold-arr.closed::before {
   min-width: 7em;
   max-width: 100%;
   field-sizing: content;
-  min-height: 46px;
+  min-height: 48px;
   font-size: var(--fs-sub);
   padding: 6px 18px;
 }
@@ -4940,7 +4942,7 @@ small.en-tr:empty {
   background: var(--btn, var(--btn));
 }
 .bp-item input.bp-cap {
-  min-height: 46px;
+  min-height: 48px;
   padding: 6px 10px;
   font-size: var(--fs-text);
   text-align: center;
@@ -4949,9 +4951,9 @@ small.en-tr:empty {
   position: absolute;
   top: 6px;
   right: 6px;
-  width: 40px;
-  min-height: 40px;
-  height: 40px;
+  width: 48px;
+  min-height: 48px;
+  height: 48px;
   padding: 0;
   border-radius: var(--r-round);
   font-size: var(--fs-text);
@@ -5355,7 +5357,7 @@ html.in-frame .lang-fab {
 }
 .lx-box .lx-rows .btn.check {
   font-size: var(--fs-text);
-  min-height: 40px;
+  min-height: 48px;
   padding: 6px 10px;
 }
 .lx-box .lx-sec {
@@ -5473,7 +5475,7 @@ html.in-frame .lang-fab {
   width: auto;
   flex: 0 0 auto;
   padding: 8px 14px;
-  min-height: 42px;
+  min-height: 48px;
 }
 .lx-tpl .btn.on {
   background: var(--primary);
@@ -7421,7 +7423,7 @@ html {
 /* v380 (Corban) : édition sur place du check-in (✎ à droite du titre). */
 #view h1 .ck-editbtn {
   margin-left: auto;
-  min-height: 40px;
+  min-height: 48px;
   min-width: 48px;
   padding: 4px 10px;
   font-size: var(--fs-section);
@@ -7448,7 +7450,7 @@ html {
   gap: 4px;
 }
 .ck-ed-arr .btn {
-  min-height: 36px;
+  min-height: 48px;
   padding: 0;
   font-size: var(--fs-text);
 }
@@ -7502,7 +7504,7 @@ html {
 }
 .ck-ed-unit select {
   flex: 1;
-  min-height: 36px;
+  min-height: 48px;
   font-size: var(--fs-text);
   border-radius: var(--r-btn);
   padding: 2px 8px;
@@ -7839,7 +7841,7 @@ figure.photo img {
 details[data-b] > summary .b-editbtn {
   float: right;
   margin: -4px 0 0 8px;
-  min-height: 40px;
+  min-height: 48px;
   min-width: 48px;
   padding: 4px 10px;
   font-size: var(--fs-section);
@@ -7862,7 +7864,7 @@ details[data-b]:not([open]) > summary .b-editbtn {
 }
 .f-head .ck-editbtn {
   flex: none;
-  min-height: 40px;
+  min-height: 48px;
   min-width: 48px;
   padding: 4px 10px;
   font-size: var(--fs-section);
@@ -8332,7 +8334,7 @@ h1 .help-i.help-i-h1 {
   border: 2px solid var(--primary, var(--primary));
 }
 .bp-item .bp-thumb {
-  min-height: 40px;
+  min-height: 48px;
   font-size: var(--fs-text);
   padding: 4px 10px;
 }
@@ -8621,7 +8623,7 @@ details.set-sec .set-body .row.set-stack {
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
 }
 #exRibbon .btn {
-  min-height: 40px;
+  min-height: 48px;
   width: auto;
   padding: 0 12px;
   font-size: var(--fs-text);
@@ -8925,7 +8927,7 @@ body.top-hidden #searchBtn {
   display: none;
 }
 .map-missing button {
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 14px;
   border: 0;
   border-radius: var(--r-btn);
@@ -9008,7 +9010,7 @@ body:not(.trk-mode) #searchBtn {
 
 .search-back {
   justify-self: start;
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 4px;
   border: 0;
   background: none;
@@ -9370,7 +9372,7 @@ body.has-navtop #view > h1.live-title,
 }
 .live-spans .btn {
   flex: 1;
-  min-height: 44px;
+  min-height: 48px;
   padding: 4px;
   font-size: 16px;
 }
@@ -11043,7 +11045,7 @@ html body .leaflet-container .leaflet-control-layers.leaflet-control-layers {
 }
 .wx-checks-head .wx-edit {
   min-width: 52px;
-  min-height: 44px;
+  min-height: 48px;
   font-size: 22px;
 }
 .wx-editor .wx-edit-row {
@@ -11113,7 +11115,7 @@ html body .leaflet-container .leaflet-control-layers.leaflet-control-layers {
    held upright (its short side is the width of the upright screen) */
 @media (orientation: landscape) and (min-width: 560px) and (max-height: 520px) {
   :root {
-    --rb-h: 44px;
+    --rb-h: 48px;
     --rb-w: calc((100vh - 2 * 14px - 4 * 6px) / 5);
     --rb-gap: 6px;
     /* The buttons away from the rounded corners and the camera, the same
@@ -11181,7 +11183,7 @@ html body .leaflet-container .leaflet-control-layers.leaflet-control-layers {
     margin-top: 8px;
   }
   .wind-pop .wp-actions .btn {
-    min-height: 44px;
+    min-height: 48px;
     font-size: 24px;
   }
   .wind-pop .wp-publish .share-ic {
@@ -11494,7 +11496,7 @@ html:root body header.topbar nav.topnav .top-tab.tab-sos.active .tb-sos text {
    edge and fold away. */
 @media (orientation: portrait) {
   :root {
-    --rb-h: 44px;
+    --rb-h: 48px;
     --rb-w: calc((100vw - 2 * var(--rb-side) - 4 * var(--rb-gap)) / 5);
     --rb-gap: 6px;
     /* Away from the camera and the rounded corners; the map runs under the
@@ -11796,7 +11798,7 @@ html:root body header.topbar nav.topnav .top-tab.tab-sos.active .tb-sos text {
 .btn.live-chip-off,
 .live-chip-off {
   min-width: 40px;
-  min-height: 36px;
+  min-height: 48px;
   padding: 0 10px;
   border: 0;
   border-radius: var(--r-round);
@@ -12981,7 +12983,7 @@ html body .wx-page.wx-one {
 .live-pop-close {
   margin-top: 8px;
   width: 100%;
-  min-height: 44px;
+  min-height: 48px;
 }
 
 /* The button of the radius of LiveMétéo, unrolled from Météo: at its left
@@ -13984,6 +13986,7 @@ h1.menu-title {
 .fixed-alerts .fx-band > .mark-head {
   flex: 1;
   min-width: 0;
+  min-height: 48px;
   max-width: 100%;
   display: flex;
   flex-direction: row;
@@ -14334,7 +14337,7 @@ h1.menu-title {
 }
 .route-panel .rp-btns .btn {
   flex: 1 1 auto;
-  min-height: 44px;
+  min-height: 48px;
   margin: 0;
 }
 body.route-on .trk-full .trk-dash,
@@ -14390,7 +14393,7 @@ body.route-on .slide-handle.sh-bot {
 }
 .route-panel .rp-auto .btn {
   flex: 1 1 auto;
-  min-height: 44px;
+  min-height: 48px;
   margin: 0;
 }
 .route-panel .rp-msg {
@@ -14399,7 +14402,7 @@ body.route-on .slide-handle.sh-bot {
   overflow-wrap: anywhere;
 }
 .route-panel .rp-msg .btn {
-  min-height: 40px;
+  min-height: 48px;
   margin: 6px 0 0;
 }
 .route-panel .btn {
@@ -14408,7 +14411,7 @@ body.route-on .slide-handle.sh-bot {
 }
 .route-panel .rp-btns .btn,
 .route-panel .rp-auto .btn {
-  min-height: 40px;
+  min-height: 48px;
 }
 
 /* Routes at the top, on a screen without the buttons around the map */
@@ -14743,7 +14746,7 @@ body.route-on .slide-handle.sh-bot {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 40px;
+  min-height: 48px;
   padding: 0 8px;
   border: 2px solid var(--line);
   border-radius: var(--r-round);
@@ -14776,7 +14779,7 @@ body.route-on .slide-handle.sh-bot {
 .btn.wx-step,
 .wx-step {
   min-width: 44px;
-  min-height: 40px;
+  min-height: 48px;
   padding: 0;
   border: 2px solid var(--line);
   border-radius: var(--r-btn);
@@ -15269,7 +15272,7 @@ body.route-on .slide-handle.sh-bot {
 .zone-pick-sets .btn,
 .zone-pick-list .btn {
   flex: 1 1 auto;
-  min-height: 44px;
+  min-height: 48px;
   white-space: normal;
   overflow-wrap: anywhere;
   text-align: left;
@@ -16165,7 +16168,7 @@ body.utc-times .hr {
 .voy-link.voy-wa {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 16px;
   border-radius: var(--r-card);
   background: #1f9d55;
@@ -16665,4 +16668,32 @@ button.trash-line {
     text-transform: none;
     letter-spacing: 0;
   }
+}
+
+/* F2 · Zones de toucher d'au moins 48 px (docs/STYLE.md, lot 4b,
+   4/12/2026). A small sign keeps its look: an invisible square of 48 px
+   around it takes the finger. */
+.btn.menu-sort {
+  display: inline-grid;
+  place-items: center;
+  min-width: 48px;
+  min-height: 48px;
+}
+.help-i {
+  position: relative;
+}
+.help-i::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 48px;
+  height: 48px;
+  transform: translate(-50%, -50%);
+}
+#prepLine .pl-it {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
 }

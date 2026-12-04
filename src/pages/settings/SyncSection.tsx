@@ -15,7 +15,7 @@ import {
 } from '../../features/sync/index.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
-import { fmtHhMm } from '../../lib/format.ts';
+import { fmtTime } from '../../lib/format.ts';
 import { state, toast, updateSettings } from '../../state/index.ts';
 
 /**
@@ -140,5 +140,5 @@ function SyncPairing() {
 }
 
 function timeOf(at: number): string {
-  return fmtHhMm(new Date(at));
+  return fmtTime(new Date(at));
 }

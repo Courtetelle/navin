@@ -60,6 +60,7 @@ import { LiveRow } from './LiveRow.tsx';
 import { MarginRows } from './MarginRows.tsx';
 import { SeaCenterRow } from './SeaCenterRow.tsx';
 import { SimulationSection } from './SimulationSection.tsx';
+import { TextSizeSection } from './TextSizeSection.tsx';
 import { TrashSection } from './TrashSection.tsx';
 import {
   AutoLogRows,
@@ -586,6 +587,13 @@ export function SettingsPage({ from, arg }: PageProps) {
               title="🌊 Courants et marées : Copernicus, ou abonnement SHOM"
             >
               <ShomSection />
+            </SettingsSection>
+            <SettingsSection
+              section="text"
+              title="🔠 Taille du texte"
+              sub="A− et A+, sur cet appareil"
+            >
+              <TextSizeSection />
             </SettingsSection>
             <SettingsSection
               section="share"

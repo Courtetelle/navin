@@ -3,7 +3,11 @@ import { useSignals } from '@preact/signals-react/runtime';
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { TzTime } from '../../components/shared/TzTime.tsx';
-import { fmtDate, fromLocalInput, toLocalInput } from '../../lib/format.ts';
+import {
+  fmtShortDate,
+  fromLocalInput,
+  toLocalInput,
+} from '../../lib/format.ts';
 import { state, updateDraft } from '../../state/index.ts';
 
 import { CommitInput } from './CommitInput.tsx';
@@ -31,7 +35,7 @@ export function DateTimeEntry() {
     <>
       <div className="value">
         <TzTime date={date} />
-        <div style={{ fontSize: '18px' }}>{fmtDate(date)}</div>
+        <div style={{ fontSize: 'var(--fs-sub)' }}>{fmtShortDate(date)}</div>
       </div>
       <ButtonRow className="row c3">
         <Button className="btn step" data-min="-5" onClick={() => shift(-5)}>

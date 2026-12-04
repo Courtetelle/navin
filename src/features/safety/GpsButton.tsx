@@ -43,7 +43,7 @@ export function GpsButton({ onPosition, children, ...rest }: GpsButtonProps) {
             setSearching(false);
             toast(
               error.code === 1
-                ? 'Autorisez la localisation dans les réglages'
+                ? 'Autorisez la localisation dans les réglages du téléphone'
                 : 'Pas de signal GPS, réessayez',
             );
           },

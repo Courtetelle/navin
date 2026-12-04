@@ -233,8 +233,8 @@ export function RoutingBar() {
           id="rtgLater"
           aria-label={tr(
             green
-              ? 'Routage plus optimal · appui long : réglages'
-              : `Départ ${step} plus tard · appui long : réglages`,
+              ? 'Routage plus optimal · appui long : Paramétrages'
+              : `Départ ${step} plus tard · appui long : Paramétrages`,
           )}
           aria-disabled={!later}
           disabled={busy}
@@ -275,8 +275,8 @@ export function RoutingBar() {
           id="rtgEarlier"
           aria-label={tr(
             green
-              ? 'Routage moins optimal · appui long : réglages'
-              : `Départ ${step} plus tôt · appui long : réglages`,
+              ? 'Routage moins optimal · appui long : Paramétrages'
+              : `Départ ${step} plus tôt · appui long : Paramétrages`,
           )}
           // Not before now: greyed, its long press still opens the settings.
           aria-disabled={!earlier}

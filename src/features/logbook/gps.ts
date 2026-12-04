@@ -24,7 +24,7 @@ export function getGps(
       onBusy(false);
       toast(
         error.code === 1
-          ? 'Autorisez la localisation dans les réglages'
+          ? 'Autorisez la localisation dans les réglages du téléphone'
           : 'Pas de signal GPS, réessayez',
       );
     },

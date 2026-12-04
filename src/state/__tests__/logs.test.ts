@@ -189,7 +189,7 @@ test('SOS log text and GPX export', () => {
     ],
   });
   expect(text).toBe(
-    "LOG SOS · 15/07/2026 · Savannah · Sortie\n10:30:05  Début du log SOS\n10:42:00  ⏹ Fin de procédure SOS  (46°30,000' N  006°30,000' E)\nDurée : 12 min",
+    "LOG SOS · 15.07.26 · Savannah · Sortie\n10:30:05  Début du log SOS\n10:42:00  ⏹ Fin de procédure SOS  (46°30,000' N  006°30,000' E)\nDurée : 12 min",
   );
   expect(
     actions.trackToGpx([[Date.UTC(2026, 6, 15, 8, 0), 46.5, 6.5]], 'A & B'),

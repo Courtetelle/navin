@@ -1,4 +1,4 @@
-import { fmtDotDate } from '../../lib/format.ts';
+import { fmtShortDate } from '../../lib/format.ts';
 
 import { layOutHeader } from './cardsHeader.ts';
 import { CardsPen } from './cardsPen.ts';
@@ -90,7 +90,7 @@ export function layOutCard(
   }
   if (photos.length > 0 && sections.length > 0) cuts.push(pen.y);
   layOutPhotos(pen, photos, sheet.photosTitle || 'Photos');
-  return layOutFooter(pen, fmtDotDate(new Date()));
+  return layOutFooter(pen, fmtShortDate(new Date()));
 }
 
 function loadImage(source: string): Promise<HTMLImageElement | null> {
