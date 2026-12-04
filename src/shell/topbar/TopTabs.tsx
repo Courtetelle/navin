@@ -3,6 +3,10 @@ import type { ReactNode } from 'react';
 import { Fragment, useEffect, useLayoutEffect, useRef } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
+import {
+  LongPressMark,
+  UnrollSign,
+} from '../../components/shared/LongPressMark.tsx';
 import { markupToReact } from '../../components/shared/markupToReact.ts';
 import type { UiEdit } from '../../model/logTypes.ts';
 import { state } from '../../state/index.ts';
@@ -135,6 +139,15 @@ function TopTab({ tab, active }: TopTabProps) {
       ) : (
         content
       )}
+      {/* NavIn unrolls the phone or the VHF at its right on the phone
+          sideways only: its small arrow shows there (rule G7). */}
+      {tab === 'tracker' ? (
+        <span className="navin-unroll">
+          <LongPressMark corner="top-right">
+            <UnrollSign />
+          </LongPressMark>
+        </span>
+      ) : null}
       {tab === 'sos' && sosSimulation.value ? (
         <span className="sos-simu-tag" aria-hidden="true">
           SIMULATION

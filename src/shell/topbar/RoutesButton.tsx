@@ -1,6 +1,10 @@
 import { useSignals } from '@preact/signals-react/runtime';
 
 import { Button } from '../../components/shared/Button.tsx';
+import {
+  LongPressMark,
+  UnrollSign,
+} from '../../components/shared/LongPressMark.tsx';
 import { markupToReact } from '../../components/shared/markupToReact.ts';
 import { editRoute } from '../../features/map/routeEditor.ts';
 import {
@@ -91,6 +95,12 @@ export function RoutesButton({ rail = false }: { rail?: boolean }) {
             strokeLinecap="round"
           />
         </svg>
+      ) : null}
+      {/* In the column, a touch unrolls its two buttons (rule G7) */}
+      {rail && !routing ? (
+        <LongPressMark corner="top-right">
+          <UnrollSign />
+        </LongPressMark>
       ) : null}
     </Button>
   );

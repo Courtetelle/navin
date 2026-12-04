@@ -8,6 +8,7 @@ import {
   NorthNeedle,
   SegmentsSign,
   TurnSign,
+  UnrollSign,
 } from '../../components/shared/LongPressMark.tsx';
 import { markupToReact } from '../../components/shared/markupToReact.ts';
 import { useLongPress } from '../../components/shared/useLongPress.ts';
@@ -336,7 +337,8 @@ const BOAT_SVG =
  * long press turns the map to the course of the boat, the arrow red, and
  * back to north up, blue: its bottom right corner says what the long press
  * does, the red needle of the north, or course up the blue arrow leaning
- * right (Corban 2/12/2026).
+ * right (Corban 2/12/2026); its top right corner, the small arrow of the
+ * buttons it unrolls (rule G7).
  * @returns The button.
  */
 function BoatButton() {
@@ -366,6 +368,10 @@ function BoatButton() {
       <span className="rail-icon">
         {markupToReact(courseUp ? BOAT_UP_SVG : BOAT_SVG)}
       </span>
+      {/* A touch unrolls ＋ and − at its right, under it upright (G7) */}
+      <LongPressMark corner="top-right">
+        <UnrollSign />
+      </LongPressMark>
       <LongPressMark>
         {courseUp ? <BoatArrowSign /> : <NorthNeedle />}
       </LongPressMark>

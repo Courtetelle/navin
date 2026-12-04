@@ -107,3 +107,56 @@ export function TurnSign() {
     </svg>
   );
 }
+
+/**
+ * A small arrow toward where the buttons that a touch unrolls appear (rule
+ * G7, Corban 2/12/2026), top right: drawn toward the right, as in a column;
+ * in a row (upright) the style turns it down.
+ * @returns The sign.
+ */
+export function UnrollSign() {
+  return (
+    <svg className="lp-unroll" viewBox="0 0 16 16">
+      <path d="M4.5 2.2 12 8l-7.5 5.8z" fill="currentColor" />
+    </svg>
+  );
+}
+
+/**
+ * The moon: by day, the long press of the magnifier turns the screen to
+ * night (rule H6, Corban 2/12/2026).
+ * @returns The sign.
+ */
+export function MoonSign() {
+  return (
+    <svg className="lp-moon" viewBox="0 0 12 12">
+      <path
+        d="M8.6 9.4A4.6 4.6 0 0 1 5.2 1.2a4.6 4.6 0 1 0 5.6 6.4 4.6 4.6 0 0 1-2.2 1.8z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+/**
+ * The sun: at night, the long press of the magnifier brings the day back
+ * (rule H6).
+ * @returns The sign.
+ */
+export function SunSign() {
+  return (
+    <svg
+      className="lp-sun"
+      viewBox="0 0 12 12"
+      fill="currentColor"
+      stroke="currentColor"
+    >
+      <circle cx="6" cy="6" r="2.6" />
+      <path
+        d="M6 .8v1.6M6 9.6v1.6M.8 6h1.6M9.6 6h1.6M2.3 2.3l1.1 1.1M8.6 8.6l1.1 1.1M2.3 9.7l1.1-1.1M8.6 3.4l1.1-1.1"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
