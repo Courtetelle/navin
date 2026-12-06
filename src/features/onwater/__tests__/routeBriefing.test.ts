@@ -131,7 +131,7 @@ test('a calm route is a go, the point of sail follows each leg', () => {
   expect(briefing.legs[0]?.points).toStrictEqual(['travers']);
   expect(briefing.legs[1]?.points).toStrictEqual(['portant']);
   expect(briefing.lines[0]).toBe(
-    'Départ lun. 23, 8 h de P1, arrivée vers lun. 23, 16 h à P3 : 40 NM en 8 h à 5 nd (vitesse prévue).',
+    'Départ lun. 08:00 de P1, arrivée vers lun. 16:00 à P3 : 40 NM en 8 h à 5 nd (vitesse prévue).',
   );
   expect(routePrompt('Essai', briefing)).toMatch(
     /Avis de NavIn sur la route : Go/u,

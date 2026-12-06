@@ -4,14 +4,18 @@ import { useState } from 'react';
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { EmptyList } from '../../components/shared/EmptyList.tsx';
+import { ListSearch } from '../../components/shared/ListSearch.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
+import { matchesSearch } from '../../components/shared/listSearch.ts';
 import { useLongPress } from '../../components/shared/useLongPress.ts';
 import { inMenuOrder } from '../../features/data/dataOrder.ts';
 import { editRoute, routeSummary } from '../../features/map/routeEditor.ts';
 import { SwipeRow } from '../../features/prep/index.ts';
 import {
   ListPublishRow,
+  PickAll,
   openListPublish,
+  pickOf,
 } from '../../features/publish/index.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
@@ -37,13 +41,15 @@ export function RoutesPage() {
     (route) => route.id,
     (route) => route.name,
   );
+  const [query, setQuery] = useState('');
+  const shown = routes.filter((route) => matchesSearch(query, route.name));
   return (
     <>
       <PageTitle
         sort="routes"
         helps={[
-          'Une route se trace sur la carte de NavIn : touchez la carte pour poser les points dans l’ordre, déplacez-les au doigt, le ＋ au milieu d’un segment le plie, un appui long sur un point le supprime. Chaque segment donne son cap et sa distance ; « ✓ Terminer » contourne la terre si c’est réglé dans Paramétrages › Routages.',
-          'Toucher une route : l’ouvrir sur la carte. Appui long : changer son nom. Glisser vers la gauche : 🗺 Sur la carte, 🗑 Supprimer (appui long), 📤 Partager (texte ou GPX). Sur la carte, 🎯 Go to mène au prochain point.',
+          'Une route se trace sur la carte de NavIn : touchez la carte pour poser les points dans l’ordre, le ＋ au milieu d’un segment le plie, un appui long sur un point le supprime, glisser un point le déplace. Chaque segment donne son cap et sa distance ; « ✓ Terminer » contourne la terre si c’est réglé dans Paramétrages › Routages.',
+          'Toucher une route : l’ouvrir sur la carte. Appui long : changer son nom. Glisser vers la gauche : 🗺 Sur la carte, 🗑 Supprimer (appui long), 📤 Partager (texte ou GPX). Sur la carte, 🎯 Go to mène au prochain point. « ☑ Sélectionner », en bas : cocher plusieurs routes pour les supprimer ou les partager d’un coup.',
         ]}
       >
         {tr('✏️ Routes')}
@@ -61,18 +67,42 @@ export function RoutesPage() {
           {tr('＋ Nouvelle route sur la carte')}
         </Button>
       </ButtonRow>
+      <ListSearch
+        id="routesSearch"
+        count={routes.length}
+        value={query}
+        onChange={setQuery}
+      />
       <section className="field">
         <div id="rtList">
-          {routes.length > 0 ? (
-            routes.map((route) => <RouteItem key={route.id} route={route} />)
-          ) : (
+          <PickAll kind="routes" ids={shown.map((route) => route.id)} />
+          {shown.map((route) => (
+            <RouteItem key={route.id} route={route} />
+          ))}
+          {routes.length === 0 ? (
             <EmptyList>Aucune route pour l’instant.</EmptyList>
-          )}
+          ) : null}
+          {routes.length > 0 && shown.length === 0 ? (
+            <EmptyList>Aucune route ne correspond à la recherche.</EmptyList>
+          ) : null}
         </div>
       </section>
-      <ListPublishRow kind="routes" />
+      <ListPublishRow
+        kind="routes"
+        pick={{ remove: removeRoutes, words: ['route', 'routes'] }}
+      />
     </>
   );
+}
+
+/**
+ * Delete several routes at once (rule F11).
+ * @param ids - Their ids.
+ * @returns How many.
+ */
+function removeRoutes(ids: readonly string[]): number {
+  for (const id of ids) removeRoute(id);
+  return ids.length;
 }
 
 function slug(name: string): string {
@@ -95,6 +125,7 @@ function slug(name: string): string {
  * @returns The band.
  */
 function RouteItem({ route }: { route: NavRoute }) {
+  useSignals();
   const tr = useTr();
   const [editing, setEditing] = useState<string | null>(null);
   const press = useLongPress(() => setEditing(route.name));
@@ -123,6 +154,7 @@ function RouteItem({ route }: { route: NavRoute }) {
       onDelete={(id) => {
         removeRoute(id);
       }}
+      pick={pickOf('routes', route.id)}
     >
       <div className="section mark-item rt-band" data-route={route.id}>
         {editing === null ? (

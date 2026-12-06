@@ -1,5 +1,5 @@
-import { shownOffset, utcMark } from '../../lib/clockMode.ts';
-import { fmtDateTime } from '../../lib/format.ts';
+import { utcMark } from '../../lib/clockMode.ts';
+import { fmtDateTime, fmtHourAt, fmtWeekday, pad } from '../../lib/format.ts';
 import { openMeteoFetch } from '../../lib/openMeteo.ts';
 import { bft, compassPoint } from '../../lib/wind.ts';
 import { degreeOfHeight } from '../../model/beaufortDouglas.ts';
@@ -463,9 +463,7 @@ function dayOf(
 ): BriefingDay {
   const verdict = dayVerdict(hours, all, limits, course);
   const hourOf = (hour: Hour | undefined) =>
-    hour
-      ? `${new Date(hour.t + shownOffset(offset) * 1000).getUTCHours()} h${utcMark()}`
-      : '';
+    hour ? `${fmtHourAt(hour.t, offset)}${utcMark()}` : '';
   const winds = hours.map((hour) => hour.windKn);
   const windMax = max(winds);
   const windMin = Math.min(
@@ -538,11 +536,8 @@ export const LIGHTS = {
  * @returns The words.
  */
 export function dayName(date: string): string {
-  return new Date(`${date}T12:00:00Z`).toLocaleDateString('fr-CH', {
-    weekday: 'short',
-    day: 'numeric',
-    timeZone: 'UTC',
-  });
+  const noon = Date.parse(`${date}T12:00:00Z`);
+  return `${fmtWeekday(noon, 0)} ${new Date(noon).getUTCDate()}`;
 }
 
 /**
@@ -576,7 +571,7 @@ export function promptOf(
   return [
     'Tu es un prévisionniste marine expérimenté. Fais une contre-analyse indépendante de la prévision ci-dessous pour une sortie en voilier, en français, sans inventer de données.',
     `Point : ${data.name} (${fr(data.lat, 3)}, ${fr(data.lon, 3)}). Source : ${data.src}, lue le ${fmtDateTime(new Date(data.at))}${utcMark()}.`,
-    `Bateau et seuils : ${boat}. Fenêtre de navigation : ${WINDOW.from} h à ${WINDOW.to} h, heure locale.`,
+    `Bateau et seuils : ${boat}. Fenêtre de navigation : ${pad(WINDOW.from)}:00 à ${pad(WINDOW.to)}:00, heure locale.`,
     '',
     'Prévision toutes les 3 h (heure locale) : date heure | vent moyen nd | direction ° | rafales nd | Hs m | période s | pression hPa | CAPE J/kg',
     ...rows,

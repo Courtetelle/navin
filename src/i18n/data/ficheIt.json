@@ -1646,5 +1646,13 @@
   "Toucher encore : recommencer": "Toccate ancora: ricominciare",
   "Toucher encore : récupérée": "Toccate ancora: recuperata",
   "Toucher encore : tout recommencer": "Toccate ancora: ricominciare tutto",
-  "Toucher encore : noter la vidange maintenant": "Toccate ancora: annotare ora il cambio dell’olio"
+  "Toucher encore : noter la vidange maintenant": "Toccate ancora: annotare ora il cambio dell’olio",
+  "Choisir": "Scegli",
+  "Sélectionner": "Seleziona",
+  "☑ Sélectionner": "☑ Seleziona",
+  "Rechercher dans la liste": "Cerca nell’elenco",
+  "🔍 Rechercher dans la liste": "🔍 Cerca nell’elenco",
+  "🗑 Supprimer": "🗑 Elimina",
+  "Aucune fiche ne correspond à la recherche.": "Nessuna scheda corrisponde alla ricerca.",
+  "Touchez une fiche pour la compléter ou la modifier. Glisser une fiche vers la gauche : la supprimer (avec confirmation). « ☑ Sélectionner », en bas : cocher plusieurs fiches pour les supprimer ou les partager d’un coup.": "Tocca una scheda per completarla o modificarla. Scorri una scheda verso sinistra: eliminarla (con conferma). « ☑ Seleziona », in basso: spunta più schede per eliminarle o condividerle in una volta."
 }

@@ -7,6 +7,7 @@ import { LinkButton } from '../../components/shared/EditableLinks.tsx';
 import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { FoldSection } from '../../components/shared/FoldSection.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
+import { ListSearch } from '../../components/shared/ListSearch.tsx';
 import { TitleInNav } from '../../components/shared/TitleInNav.tsx';
 import { SwipeRow } from '../../features/prep/index.ts';
 import { shareCards } from '../../features/publish/index.ts';
@@ -130,18 +131,12 @@ export function PhoneBook() {
       <TitleInNav>
         <h1>{tr('📞 Appels téléphoniques ou WhatsApp')}</h1>
       </TitleInNav>
-      <div className="field">
-        <input
-          className="text"
-          id="phoneSearch"
-          type="search"
-          enterKeyHint="search"
-          autoComplete="off"
-          placeholder={tr.placeholder('Rechercher un nom, un numéro, un port…')}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-      </div>
+      <ListSearch
+        id="phoneSearch"
+        count={all.length}
+        value={query}
+        onChange={setQuery}
+      />
       {voyage ? (
         <>
           <FoldSection

@@ -123,16 +123,75 @@ export function fmtDateTime(date: Date): string {
   return `${pad(shown.day)}.${pad(shown.month)}.${pad(shown.year % 100)} · ${pad(shown.hours)}:${pad(shown.minutes)}`;
 }
 
+const WEEKDAYS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+
 /**
- * `toLocaleString` / `toLocaleTimeString` options of a time on screen: in UTC
- * when the clock shows UTC.
- * @param options - Other options.
- * @returns The options with the time zone.
+ * A moment as shown at a place: the place's local time (its offset), or the
+ * phone's time without an offset; UTC when the clock shows UTC.
+ * @param t - Epoch ms.
+ * @param offset - Offset of the place's local time (s); none: the phone's.
+ * @returns Its parts.
  */
-export function shownTimeOptions(
-  options: Intl.DateTimeFormatOptions = {},
-): Intl.DateTimeFormatOptions {
-  return utcClock.value ? { ...options, timeZone: 'UTC' } : options;
+function placeParts(t: number, offset?: number) {
+  if (offset === undefined) return shownParts(new Date(t));
+  const local = new Date(t + (utcClock.value ? 0 : offset) * 1000);
+  return {
+    year: local.getUTCFullYear(),
+    month: local.getUTCMonth() + 1,
+    day: local.getUTCDate(),
+    hours: local.getUTCHours(),
+    minutes: local.getUTCMinutes(),
+    seconds: local.getUTCSeconds(),
+  };
+}
+
+/**
+ * The hour of a forecast, `hh:mm`, e.g. `14:00` (rule F3).
+ * @param t - Epoch ms.
+ * @param offset - Offset of the place's local time (s); none: the phone's.
+ * @returns The hour.
+ */
+export function fmtHourAt(t: number, offset?: number): string {
+  const shown = placeParts(t, offset);
+  return `${pad(shown.hours)}:${pad(shown.minutes)}`;
+}
+
+/**
+ * The day of a forecast in words, e.g. `sam.` (rule F3).
+ * @param t - Epoch ms.
+ * @param offset - Offset of the place's local time (s); none: the phone's.
+ * @returns The day.
+ */
+export function fmtWeekday(t: number, offset?: number): string {
+  const shown = placeParts(t, offset);
+  const weekday = new Date(
+    Date.UTC(shown.year, shown.month - 1, shown.day),
+  ).getUTCDay();
+  return WEEKDAYS[weekday] ?? '';
+}
+
+/**
+ * A time of a forecast or of a weather warning (rule F3, Corban 4/12/2026):
+ * `14:00` today, `dem. 14:00`, `hier 14:00`, `sam. 14:00` within the week,
+ * else `12.12.26 · 14:00`; at the place's local time, or in UTC when the clock
+ * shows UTC.
+ * @param t - Epoch ms.
+ * @param now - Epoch ms.
+ * @param offset - Offset of the place's local time (s); none: the phone's.
+ * @returns The words.
+ */
+export function fmtWhen(t: number, now: number, offset?: number): string {
+  const at = placeParts(t, offset);
+  const today = placeParts(now, offset);
+  const dayIndex = (parts: typeof at) =>
+    Date.UTC(parts.year, parts.month - 1, parts.day) / 86_400_000;
+  const shift = dayIndex(at) - dayIndex(today);
+  const hour = `${pad(at.hours)}:${pad(at.minutes)}`;
+  if (shift === 0) return hour;
+  if (shift === 1) return `dem. ${hour}`;
+  if (shift === -1) return `hier ${hour}`;
+  if (shift > 1 && shift < 7) return `${fmtWeekday(t, offset)} ${hour}`;
+  return `${pad(at.day)}.${pad(at.month)}.${pad(at.year % 100)} · ${hour}`;
 }
 
 /**

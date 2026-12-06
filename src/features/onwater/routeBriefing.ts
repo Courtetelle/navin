@@ -6,7 +6,8 @@
  * (for the point of sail), and the same rules as at one point.
  */
 
-import { shownOffset, showsUtc, utcMark } from '../../lib/clockMode.ts';
+import { showsUtc, utcMark } from '../../lib/clockMode.ts';
+import { fmtHourAt, fmtWeekday } from '../../lib/format.ts';
 import type { LatLon } from '../../lib/geo.ts';
 import { bearing, destination, distNM } from '../../lib/geo.ts';
 import { bft, compassPoint } from '../../lib/wind.ts';
@@ -564,8 +565,8 @@ export const POINT_WORDS: Readonly<Record<PointOfSail, string>> = {
 };
 
 /**
- * A time in words, local: « sam. 23, 9 h 30 »; « sam. 23, 8 h 30 UTC » when
- * the top bar clock shows UTC.
+ * A time of the plan, local (rule F3): « sam. 09:30 »; « sam. 08:30 UTC »
+ * when the top bar clock shows UTC.
  * @param ms - Epoch ms.
  * @param offset - Offset of local time, seconds.
  * @param withDay - With the day.
@@ -573,18 +574,9 @@ export const POINT_WORDS: Readonly<Record<PointOfSail, string>> = {
  */
 export function whenWords(ms: number, offset: number, withDay = true): string {
   // To 5 minutes: a plan, not a timetable.
-  // In UTC when the top bar clock shows UTC.
-  const shift = shownOffset(offset) * 1000;
-  const local = new Date(Math.round((ms + shift) / 300_000) * 300_000);
-  const minutes = local.getUTCMinutes();
-  const time = `${local.getUTCHours()} h${minutes ? ` ${String(minutes).padStart(2, '0')}` : ''}${utcMark()}`;
-  if (!withDay) return time;
-  const day = local.toLocaleDateString('fr-CH', {
-    weekday: 'short',
-    day: 'numeric',
-    timeZone: 'UTC',
-  });
-  return `${day}, ${time}`;
+  const rounded = Math.round(ms / 300_000) * 300_000;
+  const time = `${fmtHourAt(rounded, offset)}${utcMark()}`;
+  return withDay ? `${fmtWeekday(rounded, offset)} ${time}` : time;
 }
 
 function durationWords(ms: number): string {

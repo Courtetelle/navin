@@ -9,7 +9,7 @@ import { marksFly } from '../../features/map/longPress.ts';
 import { relativeParts } from '../../features/map/relativeText.ts';
 import { showZoomOnMap } from '../../features/map/zoomShown.ts';
 import { SwipeRow } from '../../features/prep/index.ts';
-import { openListPublish } from '../../features/publish/index.ts';
+import { openListPublish, pickOf } from '../../features/publish/index.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
 import { fmtShortDate } from '../../lib/format.ts';
@@ -75,6 +75,7 @@ export function MarkItem({ mark }: MarkItemProps) {
       onView={goTo}
       viewAs={{ icon: '🎯', label: 'Go to' }}
       onShare={(format) => openListPublish('marks', mark.id, format)}
+      pick={pickOf('marks', mark.id)}
       onDelete={(id) => {
         updateMarks((marks) => {
           const index = marks.findIndex((item) => item.id === id);
