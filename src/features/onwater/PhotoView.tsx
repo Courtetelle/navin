@@ -63,6 +63,7 @@ export function PhotoView() {
         <Button
           className="btn big primary"
           data-pclose="1"
+          aria-label="Fermer la photo"
           noUiEdit
           onClick={() => {
             buzz();

@@ -22,7 +22,7 @@ export function deleteTrace(traceId: string): boolean {
     state.data.cruise.value &&
     state.data.cruise.value.id === cruiseId
   ) {
-    toast('⚠ Trace en cours : arrêtez-la d’abord');
+    toast('Trace en cours : arrêtez-la d’abord');
     return false;
   }
   const track = store.get<TrackPoint[]>(`ldb.track.${cruiseId}`, []);

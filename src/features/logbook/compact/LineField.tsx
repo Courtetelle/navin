@@ -1,6 +1,7 @@
 import type { ChangeEvent } from 'react';
 import { useEffect, useRef } from 'react';
 
+import { WithUnit } from '../../../components/shared/NumberField.tsx';
 import { useMarquee } from '../../../components/shared/useMarquee.ts';
 import { useTr } from '../../../i18n/useTr.ts';
 import { textOf } from '../../../lib/format.ts';
@@ -49,6 +50,8 @@ export function LineField({ field }: { field: FieldDefinition }) {
     note,
     spoken,
     fromBoat,
+    unit,
+    unitOnly,
   } = field;
   const { inputmode, placeholder = '' } = field;
   const formStore = form.store;
@@ -60,6 +63,8 @@ export function LineField({ field }: { field: FieldDefinition }) {
   const expired = expiry ? expState(cell.text) : '';
   const classes = lineClasses(field, form, expired, lock.classes);
   const inputMode = type === 'num' ? 'decimal' : inputmode;
+  // The unit on the right of the field (rule F8); « ch » of a pair is its label.
+  const aside = unit && !unitOnly ? unit : '';
   const minimum = minFrom ? textOf(form.values[minFrom]) : '';
 
   const onChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -95,17 +100,19 @@ export function LineField({ field }: { field: FieldDefinition }) {
   );
   return (
     <Cell field={field} wide={isWide(field)}>
-      <FieldLabel field={field} />
-      {prefix ? (
-        <div className="pfx-wrap">
-          <span className="pfx" aria-hidden="true">
-            {prefix}
-          </span>
-          {element}
-        </div>
-      ) : (
-        element
-      )}
+      <FieldLabel field={field} unitAside={aside !== ''} />
+      <WithUnit unit={aside}>
+        {prefix ? (
+          <div className="pfx-wrap">
+            <span className="pfx" aria-hidden="true">
+              {prefix}
+            </span>
+            {element}
+          </div>
+        ) : (
+          element
+        )}
+      </WithUnit>
       {expiry ? (
         <small className="exp-note">
           {tr(expNote(expired), { help: true })}

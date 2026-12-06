@@ -132,7 +132,7 @@ function NumberInput({
         className="text"
         type="text"
         inputMode="decimal"
-        style={{ fontSize: '34px', textAlign: 'center' }}
+        style={{ fontSize: 'var(--fs-digits)', textAlign: 'center' }}
         defaultValue={value == null ? '' : fmtNum(field, value)}
         aria-label={label}
         onKeyDown={(event) => {

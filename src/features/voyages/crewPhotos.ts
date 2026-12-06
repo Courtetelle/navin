@@ -28,7 +28,7 @@ async function store(
       const set = sets.find((item) => item.id === setId);
       if (set) set.medal = photo;
     });
-    toast('📷 Médaillon de l’équipage ajouté');
+    toast('Médaillon de l’équipage ajouté');
   } catch {
     toast('Photo impossible à enregistrer');
   }

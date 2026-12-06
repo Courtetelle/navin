@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { FoldSection } from '../../components/shared/FoldSection.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
 import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
@@ -212,9 +213,7 @@ export function CrewsEditor() {
               })}
             </ButtonRow>
           ) : (
-            <div className="row c2 crew-pick">
-              <HelpText>Aucune fiche : créez d’abord les navigants.</HelpText>
-            </div>
+            <EmptyList>Aucune fiche pour l’instant.</EmptyList>
           )}
           <HelpText>Enregistrement automatique.</HelpText>
           {base ? (

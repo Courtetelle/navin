@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { TitleInNav } from '../../components/shared/TitleInNav.tsx';
@@ -167,10 +168,10 @@ export function CkbasesHome({
           </SwipeRow>
         ))}
         {shown.length === 0 ? (
-          <HelpText>
-            Pas encore de base. Dans une check-list, touchez « Modifier la liste
-            » puis « Enregistrer comme base », ou créez-en une ici.
-          </HelpText>
+          <EmptyList>
+            Aucune base pour l’instant : « ＋ Nouvelle base », ou « Enregistrer
+            comme base » dans une check-list en cours de modification.
+          </EmptyList>
         ) : null}
       </div>
       {shown.length > 0 ? <ListPublishRow kind="ckbases" /> : null}

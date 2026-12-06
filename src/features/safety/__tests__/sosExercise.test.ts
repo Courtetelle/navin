@@ -99,7 +99,7 @@ test('an exercise refuses to start during a real SOS', () => {
   expect(actions.sosLogActive()?.ex).toBeUndefined();
   expect(sosSimulation()).toBeNull();
   expect(state.view.toast.value?.message).toBe(
-    '⚠ Une vraie procédure SOS est en cours : terminez-la avant un exercice',
+    'Une vraie procédure SOS est en cours : terminez-la avant un exercice',
   );
 });
 

@@ -19,6 +19,11 @@ interface FieldLabelProps {
    * @default the field's id
    */
   htmlFor?: string;
+  /**
+   * The unit stands on the right of the field (rule F8), not in the label.
+   * @default false
+   */
+  unitAside?: boolean;
 }
 
 /**
@@ -26,7 +31,11 @@ interface FieldLabelProps {
  * @param props - The field.
  * @returns The label, or nothing for a field without label.
  */
-export function FieldLabel({ field, htmlFor }: FieldLabelProps) {
+export function FieldLabel({
+  field,
+  htmlFor,
+  unitAside = false,
+}: FieldLabelProps) {
   const form = useCompactForm();
   const tr = useTr();
   const { key, label, labelCycle, unit, unitOnly, rule, help } = field;
@@ -38,7 +47,7 @@ export function FieldLabel({ field, htmlFor }: FieldLabelProps) {
   return (
     <label htmlFor={id}>
       {title}
-      {unit ? (
+      {unit && !unitAside ? (
         <>
           {' '}
           <span className="u">{tr(`(${unit})`)}</span>

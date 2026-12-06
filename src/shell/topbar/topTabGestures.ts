@@ -57,7 +57,7 @@ export function tabPointerDown(key: TopTabKey): void {
       item.act();
       return;
     }
-    toast(`✓ ${item.label}`);
+    toast(item.label);
     resetTab(key);
     item.act();
   }, 650);
@@ -244,7 +244,7 @@ function validate(key: TopTabKey): void {
     item.act();
     return;
   }
-  toast(`✓ ${item.label}`);
+  toast(item.label);
   resetTab(key);
   item.act();
 }

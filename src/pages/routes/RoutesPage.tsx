@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { useLongPress } from '../../components/shared/useLongPress.ts';
 import { inMenuOrder } from '../../features/data/dataOrder.ts';
@@ -65,9 +66,7 @@ export function RoutesPage() {
           {routes.length > 0 ? (
             routes.map((route) => <RouteItem key={route.id} route={route} />)
           ) : (
-            <p className="help">
-              {tr('Aucune route pour l’instant.', { help: true })}
-            </p>
+            <EmptyList>Aucune route pour l’instant.</EmptyList>
           )}
         </div>
       </section>

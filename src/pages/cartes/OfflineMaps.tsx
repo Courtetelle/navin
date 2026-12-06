@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { failureText } from '../../features/map/offlineMapFailure.ts';
 import type { OfflineMap } from '../../features/map/offlineMapStore.ts';
 import {
@@ -52,6 +53,21 @@ export function OfflineMaps() {
   return (
     <section className="field" id="offlineMaps">
       <h2>{tr('Cartes hors ligne')}</h2>
+      <ButtonRow>
+        <Button
+          className="btn big primary"
+          id="offlineImport"
+          disabled={progress !== null}
+          onClick={() => {
+            buzz();
+            file.current?.click();
+          }}
+        >
+          {progress === null
+            ? tr('Importer une carte')
+            : `${tr('Import en cours…')} ${Math.round(progress * 100)} %`}
+        </Button>
+      </ButtonRow>
       {maps?.map((map) => (
         <SwipeRow
           key={map.id}
@@ -86,30 +102,13 @@ export function OfflineMaps() {
         </SwipeRow>
       ))}
       {maps?.length === 0 ? (
-        <p className="help">
-          {tr('Aucune carte sur cet appareil pour l’instant.', { help: true })}
-        </p>
+        <EmptyList>Aucune carte sur cet appareil pour l’instant.</EmptyList>
       ) : null}
       {failure ? (
         <p className="help" id="offlineFailure" role="alert">
           ⚠️ {failure}
         </p>
       ) : null}
-      <ButtonRow>
-        <Button
-          className="btn big primary"
-          id="offlineImport"
-          disabled={progress !== null}
-          onClick={() => {
-            buzz();
-            file.current?.click();
-          }}
-        >
-          {progress === null
-            ? tr('Importer une carte')
-            : `${tr('Import en cours…')} ${Math.round(progress * 100)} %`}
-        </Button>
-      </ButtonRow>
       <input
         type="file"
         id="offlineFile"

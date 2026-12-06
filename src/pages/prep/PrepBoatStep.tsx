@@ -1,7 +1,7 @@
 import { useSignals } from '@preact/signals-react/runtime';
 
 import { Button } from '../../components/shared/Button.tsx';
-import { HelpText } from '../../components/shared/HelpText.tsx';
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { useLongPress } from '../../components/shared/useLongPress.ts';
 import { boatsByNav } from '../../features/boats/index.ts';
 import { pickBoat } from '../../features/prep/prepPicks.ts';
@@ -34,7 +34,7 @@ function BoatList({ prep }: PrepStepProps) {
           ))}
         </div>
       ) : (
-        <HelpText nextIsRow>Aucun bateau enregistré.</HelpText>
+        <EmptyList>Aucun bateau pour l’instant.</EmptyList>
       )}
       <div className="row">
         <Button

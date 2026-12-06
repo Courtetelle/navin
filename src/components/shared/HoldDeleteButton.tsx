@@ -1,6 +1,7 @@
 import type { MouseEvent, ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
+import { useTr } from '../../i18n/useTr.ts';
 import { buzz, buzzDeleted } from '../../lib/dom.ts';
 import { holdScrollAnchoring } from '../../shell/scrollAnchor.ts';
 import { noteDeleteIntent, toast } from '../../state/index.ts';
@@ -59,6 +60,7 @@ export function HoldDeleteButton({
   children,
   ...rest
 }: HoldDeleteButtonProps) {
+  const tr = useTr();
   const [phase, setPhase] = useState<Phase>('idle');
   const press = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const action = useRef(onDelete);
@@ -82,12 +84,16 @@ export function HoldDeleteButton({
       children
     ) : (
       <>
-        {armedLabel}
-        <small>appui long pour confirmer · sinon rien dans 5 s</small>
+        {typeof armedLabel === 'string' ? tr(armedLabel) : armedLabel}
+        <small>{tr('appui long pour confirmer · sinon rien dans 5 s')}</small>
       </>
     );
   } else if (phase === 'done') {
-    content = compact ? '✓' : doneLabel;
+    content = compact
+      ? '✓'
+      : typeof doneLabel === 'string'
+        ? tr(doneLabel)
+        : doneLabel;
   }
   return (
     <Button

@@ -113,6 +113,40 @@ function gesturesOutOfOrder(): string[] {
   return wrong;
 }
 
+/**
+ * Buttons that show only a sign (🗑, ✕, ▲, ▼, 🗺…) without a name read aloud
+ * (rule F13): no word in their text, no variable, no `aria-label`.
+ * @returns Their opening tags, cut to 60 characters.
+ */
+function unnamedIconButtons(): string[] {
+  const unnamed: string[] = [];
+  const tags =
+    /<(?<tag>Button|button|HoldDeleteButton|LongPressButton|ArmedButton)\b(?<props>(?:[^>{]|\{(?:[^{}]|\{[^{}]*\})*\})*)>(?<kids>[^]*?)<\/\k<tag>>/g;
+  for (const text of sources) {
+    for (const match of text.matchAll(tags)) {
+      const props = match.groups?.props ?? '';
+      // HTML written in a template is filled by its code (`class=`).
+      if (/aria-label=|\btitle=|\bclass=/.test(props)) continue;
+      const kids = match.groups?.kids ?? '';
+      const quoted = [...kids.matchAll(/'(?<q>[^']*)'/g)]
+        .map((found) => found.groups?.q ?? '')
+        .join(' ');
+      // A name or a number computed in braces: read aloud as it is.
+      const variable = [...kids.matchAll(/\{(?<code>[^}]*)\}/g)].some((found) =>
+        /[A-Za-z]{2,}/.test(
+          (found.groups?.code ?? '')
+            .replaceAll(/'[^']*'/g, '')
+            .replaceAll(/\btr\(/g, ''),
+        ),
+      );
+      const raw = kids.replaceAll(/\{[^}]*\}/g, '').replaceAll(/<[^>]*>/g, '');
+      const words = /[A-Za-zÀ-ÿ]{2,}/.test(`${raw} ${quoted}`);
+      if (!words && !variable) unnamed.push(match[0].slice(0, 60));
+    }
+  }
+  return unnamed;
+}
+
 describe('harmonisation: what may only go down', () => {
   it('keeps the colours written in the stylesheet (rule B3)', () => {
     expect(distinctCss(/(?<v>#[\da-f]{3,8})\b/gi)).toBeLessThanOrEqual(HEX);
@@ -209,5 +243,74 @@ describe('harmonisation: what may only go down', () => {
 
   it('names the gestures in one order: touch, long press, swipe (rule F12)', () => {
     expect(gesturesOutOfOrder()).toEqual([]);
+  });
+
+  it('says an empty list in one sentence, through EmptyList (rule F9)', () => {
+    // No empty list written by hand in a help paragraph any more.
+    expect(
+      countInSources(
+        /(?:<HelpText[^>]*>|<p className="help">|"empty-state">)\s*(?:\{\s*)?(?:tr\(\s*)?['"`]?\s*(?:Aucune? [^<'"`]*pour l’instant|Pas encore de (?:point|base|sortie)|La Poubelle est vide|Rien dans)/g,
+      ),
+    ).toBe(0);
+    // Each sentence of EmptyList starts with « Aucun » or « Aucune ».
+    const sentences = sources.flatMap((text) => [
+      ...text.matchAll(/<EmptyList>\s*(?<v>[^<]+?)\s*<\/EmptyList>/g),
+    ]);
+    expect(sentences.length).toBeGreaterThan(20);
+    for (const sentence of sentences) {
+      expect(sentence.groups?.v).toMatch(/^(?:\{[^']*)?['`]?Aucune? /);
+    }
+  });
+
+  it('names aloud each button that shows only a sign (rule F13)', () => {
+    expect(unnamedIconButtons()).toEqual([]);
+  });
+
+  it('writes each short message as the name, then what happened (rule F5)', () => {
+    // No sign before the name (✓, ✔, ■, 📌, 🛰, ⚠…).
+    expect(
+      countInSources(/toast(?:ThenRedraw)?\(\s*['`](?![A-Za-zÀ-ÿ«\d$])/g),
+    ).toBe(0);
+  });
+
+  it('translates the confirmations, the long press and Partager (rule F7)', () => {
+    for (const file of [
+      'components/shared/ArmedButton.tsx',
+      'components/shared/HoldDeleteButton.tsx',
+      'components/shared/ShareButton.tsx',
+      'features/prep/swipe/SwipeRow.tsx',
+    ]) {
+      expect(readFileSync(join(SRC, file), 'utf8')).toContain('useTr()');
+    }
+    for (const language of ['En', 'It', 'Es']) {
+      const words = JSON.parse(
+        readFileSync(join(SRC, `i18n/data/fiche${language}.json`), 'utf8'),
+      ) as Record<string, string>;
+      for (const said of [
+        '🗑 Appui long pour supprimer',
+        'appui long pour confirmer · sinon rien dans 5 s',
+        '✓ Supprimé',
+        'appui long',
+        'Supprimé',
+        '📤 Partager',
+        '📝 Texte',
+      ]) {
+        expect(words[said], `${said} (${language})`).toBeTruthy();
+      }
+    }
+  });
+
+  it('writes no text size in pixels on the screens (rule A1)', () => {
+    // The print sheets keep their points.
+    expect(countInSources(/fontSize: '\d+px'/g)).toBe(0);
+  });
+
+  it('puts the label above and the unit on the right of a field (rule F8)', () => {
+    // No number field the browser would refuse a decimal comma in.
+    expect(countInSources(/type="number"/g)).toBe(0);
+    // No unit written in a field label: « Vent (nd) », « Milles (NM) ».
+    expect(
+      countInSources(/label="[^"]*\((?:nd|m|NM|°|%|s|kn|nœuds|knots)\)"/g),
+    ).toBe(0);
   });
 });

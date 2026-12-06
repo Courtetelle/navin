@@ -251,7 +251,7 @@ function openBranch(map: LeafletMap, branch: CrossBranch, at: LatLng): void {
     if (action === 'mark') {
       const mark = addMark(point.lat, point.lon, depth);
       marksRedraw();
-      toast(`📌 Marque ${mark.name} enregistrée`);
+      toast(`Marque ${mark.name} enregistrée`);
       map.closePopup(popup);
     }
   });

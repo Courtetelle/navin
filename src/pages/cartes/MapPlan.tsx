@@ -3,6 +3,7 @@ import type { LayerGroup, Map as LeafletMap, MapOptions } from 'leaflet';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import type { GeoBox } from '../../features/map/constants.ts';
 import { OSM_TILES } from '../../features/map/constants.ts';
@@ -369,7 +370,7 @@ function PlanHelp({
       <Legend />
       <h3>Sur cet appareil</h3>
       {maps.length === 0 ? (
-        <p className="help">Aucune carte sur cet appareil pour l’instant.</p>
+        <EmptyList>Aucune carte sur cet appareil pour l’instant.</EmptyList>
       ) : (
         maps.map((map) => (
           <DeviceMapRow key={map.id} map={map} onDeleted={onDeleted} />

@@ -171,7 +171,7 @@ test('a refused location stops the tracking and says so', () => {
   expect(state.view.gpsDenied.value).toBe(true);
   expect(state.view.tracking.value).toBe(false);
   expect(state.view.toast.value?.message).toBe(
-    '📍 Localisation refusée : trace impossible',
+    'Localisation refusée : trace impossible',
   );
   expect(store.get<LiveTrip | null>(tripKey(), null)?.start).toBe(NOW);
 });

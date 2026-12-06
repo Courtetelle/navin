@@ -1,6 +1,8 @@
 import type { MouseEvent, ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 
+import { useTr } from '../../i18n/useTr.ts';
+
 import type { ButtonProps } from './Button.tsx';
 import { Button } from './Button.tsx';
 
@@ -31,12 +33,15 @@ export function ArmedButton({
   children,
   ...rest
 }: ArmedButtonProps) {
+  const tr = useTr();
   const [armed, setArmed] = useState(false);
   useEffect(() => {
     if (!armed) return undefined;
     const timer = setTimeout(() => setArmed(false), 3000);
     return () => clearTimeout(timer);
   }, [armed]);
+  // The armed text in the language shown (rule F7).
+  const said = typeof armedLabel === 'string' ? tr(armedLabel) : armedLabel;
   return (
     <Button
       {...rest}
@@ -47,7 +52,7 @@ export function ArmedButton({
         else setArmed(true);
       }}
     >
-      {armed ? armedLabel : children}
+      {armed ? said : children}
     </Button>
   );
 }

@@ -195,7 +195,7 @@ export async function stopNow(): Promise<void> {
   if (state.view.tracking.value) await domainActions.stopTracking();
   if (state.view.currentView.value !== 'tracker') go('tracker');
   domainActions.afterStop();
-  toast('■ Trace arrêtée');
+  toast('Trace arrêtée');
 }
 
 /**

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Fragment, useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import { fmtDateTime } from '../../lib/format.ts';
 import { toast } from '../../state/index.ts';
@@ -33,7 +34,9 @@ export function RemarkList({ onClose }: { onClose: () => void }) {
     <>
       <p>{`📋 Mes remarques (${list.length})`}</p>
       <div className="rem-list">
-        {list.length === 0 ? <p className="help">Aucune remarque.</p> : null}
+        {list.length === 0 ? (
+          <EmptyList>Aucune remarque pour l’instant.</EmptyList>
+        ) : null}
         {list.toReversed().map((remark) => (
           <div
             className={remark.sent ? 'rem-it rem-sent' : 'rem-it'}

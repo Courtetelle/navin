@@ -5,6 +5,7 @@ import { useRef } from 'react';
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
+import { NumberField } from '../../components/shared/NumberField.tsx';
 import { useMarquee } from '../../components/shared/useMarquee.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { marginVal, roundStep } from '../../lib/boatValues.ts';
@@ -15,9 +16,9 @@ import { state, updateSettings } from '../../state/index.ts';
 import { changeSetting, settingsRedraws } from './settingsState.ts';
 
 const MARGINS: ReadonlyArray<readonly [string, MarginKey, string, string]> = [
-  ['setPP', 'piedPilote', 'Pied de pilote', '(m)'],
-  ['setMH', 'margeHaut', 'Marge de hauteur', '(m)'],
-  ['setCP', 'coquePct', 'Longueur de coque : réduction', '(%)'],
+  ['setPP', 'piedPilote', 'Pied de pilote', 'm'],
+  ['setMH', 'margeHaut', 'Marge de hauteur', 'm'],
+  ['setCP', 'coquePct', 'Longueur de coque : réduction', '%'],
 ];
 const ROUNDINGS: ReadonlyArray<readonly [string, string]> = [
   ['arrProf', 'Arrondi de la sonde min. selon traceur'],
@@ -50,7 +51,6 @@ function changeMargin(key: string, event: ChangeEvent<HTMLInputElement>): void {
  */
 export function MarginRows() {
   useSignals();
-  const tr = useTr();
   const settings = state.preferences.settings.value;
   const redraw = settingsRedraws.value;
   return (
@@ -59,20 +59,16 @@ export function MarginRows() {
         Règles des calculs automatiques dans les données des bateaux (une valeur
         saisie à la main dans la fiche reste prioritaire, en rouge).
       </HelpText>
-      <div className="set-rows">
+      <div>
         {MARGINS.map(([id, key, label, unit]) => (
-          <div className="cf" key={id}>
-            <label htmlFor={id}>
-              {tr(`${label} `)}
-              <span className="u">{tr(unit)}</span>
-            </label>
+          <NumberField key={id} id={id} label={label} unit={unit}>
             <MarginInput
               key={redraw}
               id={id}
               marginKey={key}
               value={String(marginVal(settings, key)).replace('.', ',')}
             />
-          </div>
+          </NumberField>
         ))}
       </div>
       {ROUNDINGS.map(([key, label]) => (

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
+import { NumberField, WithUnit } from '../../components/shared/NumberField.tsx';
 import { ShareButton } from '../../components/shared/ShareButton.tsx';
 import type { ShareFormat } from '../../components/shared/shareFormat.ts';
 import { boatSailSpeed, routingPrefs } from '../../features/map/routingRun.ts';
@@ -386,10 +387,14 @@ export function GoNoGo() {
               onPlan={setPlan}
             />
             {route ? null : (
-              <label className="gng-course">
-                {tr('Cap prévu (°), pour l’allure ; vide : au près')}
+              <NumberField
+                id="gng-course"
+                label="Cap prévu, pour l’allure ; vide : au près"
+                unit="°"
+              >
                 <input
                   className="text"
+                  id="gng-course"
                   inputMode="numeric"
                   value={course}
                   onChange={(event) => {
@@ -397,7 +402,7 @@ export function GoNoGo() {
                     store.set(COURSE_KEY, event.target.value);
                   }}
                 />
-              </label>
+              </NumberField>
             )}
           </div>
         </section>
@@ -665,22 +670,24 @@ function RouteChooser({
             <label htmlFor="gng-speed">
               {tr(
                 routing
-                  ? 'Vitesse prévue (nd), si le routage manque de vent'
-                  : 'Vitesse prévue (nd)',
+                  ? 'Vitesse prévue, si le routage manque de vent'
+                  : 'Vitesse prévue',
               )}
             </label>
-            <input
-              className="text"
-              id="gng-speed"
-              inputMode="decimal"
-              data-gng="route-speed"
-              value={speedText}
-              onChange={(event) => {
-                setSpeedText(event.target.value);
-                const speed = parseTyped(event.target.value);
-                if (speed != null && speed > 0) onPlan({ speed });
-              }}
-            />
+            <WithUnit unit="nd">
+              <input
+                className="text"
+                id="gng-speed"
+                inputMode="decimal"
+                data-gng="route-speed"
+                value={speedText}
+                onChange={(event) => {
+                  setSpeedText(event.target.value);
+                  const speed = parseTyped(event.target.value);
+                  if (speed != null && speed > 0) onPlan({ speed });
+                }}
+              />
+            </WithUnit>
           </div>
         </div>
       ) : null}
@@ -941,19 +948,22 @@ function SeaCorrection({
       <div className="bd-fields">
         <Measure
           id="gng-wind"
-          label="Vent réel (nd)"
+          label="Vent réel"
+          unit="nd"
           value={wind}
           onChange={setWind}
         />
         <Measure
           id="gng-from"
-          label="Vient du (°)"
+          label="Vient du"
+          unit="°"
           value={from}
           onChange={setFrom}
         />
         <Measure
           id="gng-hs"
-          label="Vagues Hs (m)"
+          label="Vagues Hs"
+          unit="m"
           value={hs}
           onChange={setHs}
         />
@@ -1003,11 +1013,13 @@ function SeaCorrection({
 function Measure({
   id,
   label,
+  unit,
   value,
   onChange,
 }: {
   id: string;
   label: string;
+  unit: string;
   value: string;
   onChange: (value: string) => void;
 }) {
@@ -1015,13 +1027,15 @@ function Measure({
   return (
     <div className="bd-field">
       <label htmlFor={id}>{tr(label)}</label>
-      <input
-        className="text"
-        id={id}
-        inputMode="decimal"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      />
+      <WithUnit unit={unit}>
+        <input
+          className="text"
+          id={id}
+          inputMode="decimal"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      </WithUnit>
     </div>
   );
 }

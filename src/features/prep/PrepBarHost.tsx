@@ -37,6 +37,7 @@ function PrepBar({ prep }: { prep: PrepFlow }) {
         <Button
           className="btn nav-dup"
           data-prep="back"
+          aria-label="Étape précédente"
           hidden
           onClick={prepBarBack}
         >
