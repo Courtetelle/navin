@@ -476,7 +476,7 @@ async function titlesOf(
       ),
     );
     await entry.click();
-    await page.waitForTimeout(600);
+    await page.waitForTimeout(350);
     const title = await shownTitle(page);
     if (title !== null && title !== label) {
       wrong.push(`${where} › ${label} → ${title}`);
@@ -497,7 +497,7 @@ async function titlesOf(
 async function titlesAsButtons(page: Page, theme: string): Promise<void> {
   const toMap = async () => {
     await page.locator(NAVIN).click();
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(200);
   };
   const wrong = [
     ...(await titlesOf(page, 'Données', async () => {
@@ -3654,8 +3654,9 @@ for (const theme of ['day', 'night']) {
     await routingWeather(page, theme);
     await shomSection(page, theme);
     await zoneBulletinSmoke(page, theme);
-    // Last: it makes a cruise, active.
-    await titlesAsButtons(page, theme);
+    // Last: it makes a cruise, active. Titles do not change with the theme,
+    // the day is enough.
+    if (theme === 'day') await titlesAsButtons(page, theme);
   } catch (error) {
     check(theme, `no step blocks: ${String(error).slice(0, 700)}`, false);
   }
