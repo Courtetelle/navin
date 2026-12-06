@@ -35,7 +35,13 @@ export function LineField({ field }: { field: FieldDefinition }) {
   const tr = useTr();
   const input = useRef<HTMLInputElement>(null);
   const cell = useCellText(field);
-  const lock = useFieldLock(field, cell.text, cell.focused, input);
+  const lock = useFieldLock(
+    field,
+    cell.text,
+    cell.focused,
+    input,
+    form.filledOnly,
+  );
   useMarquee(input);
   useDependentPicker(field, input);
   const {

@@ -27,7 +27,10 @@ export function useMarquee(
       timers.after(700, () => runMarquee(input));
     };
     const onToggle = () => timers.after(50, check);
-    const onPointerUp = () => runMarquee(input);
+    // A press that chose some text to copy (rule F15) leaves it in place.
+    const onPointerUp = () => {
+      if (input.selectionStart === input.selectionEnd) runMarquee(input);
+    };
     timers.after(120, check);
     document.addEventListener('toggle', onToggle, true);
     input.addEventListener('pointerup', onPointerUp);

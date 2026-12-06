@@ -192,7 +192,7 @@ export function VoyageRecordListPage() {
           `Les ${info.title.toLowerCase()} de la ${word}. Toucher : l’ouvrir. Le crayon en haut permet de les déplacer dans une autre croisière ou sortie, de les renommer, de les supprimer (elles restent 30 jours dans Paramétrages › Poubelle) ou d’y ajouter celles d’avant ; la coche verte termine.`,
         ]}
       >
-        {`${info.icon} ${info.title} · ${mine.length}`}
+        {`${info.icon} ${info.title}`}
       </PageTitle>
       <h2 className="sub-h">{voyage.name}</h2>
       {mine.length === 0 ? (

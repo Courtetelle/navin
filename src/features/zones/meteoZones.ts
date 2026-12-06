@@ -89,8 +89,13 @@ export const BASIN_NAMES: Readonly<Record<ZoneBasin, string>> = {
 export const ZONE_MARGIN_KM = 1.5;
 /** At most this many circles are read at once. */
 export const MOST_READS = 16;
-/** Two circles nearer than this are read once, km. */
-const SAME_READ_KM = 30;
+/**
+ * Two circles nearer than this share of the smaller radius are read once:
+ * 30 km for the circles of 45 km at sea. The three circles of 25 km of the
+ * Léman, 27 km apart, are all read (with 30 km, only the middle one was, and
+ * the ends of the lake had no badge: Corban, 6/12).
+ */
+const SAME_READ_SHARE = 2 / 3;
 
 const KM_PER_DEG = 111.195;
 
@@ -198,8 +203,10 @@ export function zonesAt(
 }
 
 /**
- * The zones LiveMétéo shows: those chosen (long press on the button),
- * else those of the place.
+ * The zones LiveMétéo shows: those chosen (long press on the button) of the
+ * water the boat is on, else those of the place. On a lake the sea zones
+ * chosen are left out, at sea the lakes: zones of the Manche kept for the
+ * records of the stations took the map away from the Léman (Corban, 6/12).
  * @param zones - All the zones.
  * @param chosen - The ids chosen, empty for « where I am ».
  * @param place - The boat (or the zone of NavIn).
@@ -212,10 +219,12 @@ export function shownZones(
   place: { lat: number; lon: number },
   lake = false,
 ): MeteoZone[] {
-  const wanted = new Set(
-    chosen.length > 0 ? chosen : zonesAt(zones, place.lat, place.lon, lake),
+  const sameWater = zones.filter(
+    (z) => chosen.includes(z.id) && (z.kind === 'lac') === lake,
   );
-  return zones.filter((z) => wanted.has(z.id));
+  if (sameWater.length > 0) return sameWater;
+  const here = new Set(zonesAt(zones, place.lat, place.lon, lake));
+  return zones.filter((z) => here.has(z.id));
 }
 
 /**
@@ -247,7 +256,8 @@ export function readCircles(
         Math.hypot(
           (k.lat - circle.lat) * KM_PER_DEG,
           (k.lon - circle.lon) * kx,
-        ) < SAME_READ_KM,
+        ) <
+        SAME_READ_SHARE * Math.min(k.km, circle.km),
     );
     if (!twin) kept.push(circle);
     if (kept.length >= most) break;

@@ -21,7 +21,7 @@ export function TracesPage() {
           'Toutes les traces enregistrées. Toucher : l’afficher en violet sur la carte. Appui long : changer son texte. Glisser vers la gauche : 🗑 Supprimer (appui long), 📤 Partager (texte ou GPX).',
         ]}
       >
-        🛰 Traces
+        🛰 Toutes les traces
       </PageTitle>
       <section className="field">
         <TraceList key={`${traceListVersion.value}-${sortOf('traces')}`} />

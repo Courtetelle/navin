@@ -60,7 +60,7 @@ export function FicheListScreen({ lead }: FicheListScreenProps) {
           'Touchez une fiche pour la compléter ou la modifier. 🗑 : la supprimer (avec confirmation).',
         ]}
       >
-        Équipiers·ères
+        🧭 Équipiers·ères
       </PageTitle>
       <ButtonRow>
         <Button

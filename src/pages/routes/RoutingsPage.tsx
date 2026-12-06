@@ -20,7 +20,7 @@ export function RoutingsPage() {
           'Les contraintes du meilleur départ, l’incrément des flèches et le contournement de la terre se règlent dans Paramétrages › Routages.',
         ]}
       >
-        {tr('⛵ Routages météo')}
+        {tr('⛵ Tous les routages')}
       </PageTitle>
       <RoutesNav to="routes" />
       <RoutingPanel />

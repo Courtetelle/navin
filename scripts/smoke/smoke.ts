@@ -430,6 +430,122 @@ async function pathKept(page: Page, theme: string): Promise<void> {
 }
 
 /**
+ * The title of the screen shown, less its ⓘ, its sort button and its ✎;
+ * `null` on the map (an entry that lays something on it).
+ * @param page - The page.
+ * @returns The words of the title, spaces left out.
+ */
+async function shownTitle(page: Page): Promise<string | null> {
+  return page.evaluate(() => {
+    const title = [...document.querySelectorAll<HTMLElement>('h1')].find(
+      (one) => one.offsetParent !== null && !one.closest('.leaflet-container'),
+    );
+    if (!title) return null;
+    const copy = title.cloneNode(true) as HTMLElement;
+    for (const extra of copy.querySelectorAll('button, .help-i, .ck-count')) {
+      extra.remove();
+    }
+    return (copy.textContent ?? '').replaceAll(/\s+/gu, '');
+  });
+}
+
+/**
+ * Touch every entry of a menu, one after the other, and keep those whose
+ * screen is not titled as the entry, sign and words (rule E9).
+ * @param page - The page.
+ * @param where - Name of the menu, for the message.
+ * @param openMenu - Opens the menu again before each entry.
+ * @returns What differs: « menu › entry → title ».
+ */
+async function titlesOf(
+  page: Page,
+  where: string,
+  openMenu: () => Promise<void>,
+): Promise<string[]> {
+  const wrong: string[] = [];
+  await openMenu();
+  const count = await page.locator('#view .menu-entry').count();
+  /* eslint-disable no-await-in-loop -- one entry after the other */
+  for (let index = 0; index < count; index++) {
+    await openMenu();
+    const entry = page.locator('#view .menu-entry').nth(index);
+    const label = await entry.evaluate((button) =>
+      `${button.querySelector('.menu-entry-ico')?.textContent ?? ''}${button.querySelector('.menu-entry-text b')?.textContent ?? ''}`.replaceAll(
+        /\s+/gu,
+        '',
+      ),
+    );
+    await entry.click();
+    await page.waitForTimeout(600);
+    const title = await shownTitle(page);
+    if (title !== null && title !== label) {
+      wrong.push(`${where} › ${label} → ${title}`);
+    }
+  }
+  /* eslint-enable no-await-in-loop */
+  return wrong;
+}
+
+/**
+ * A touch on a button opens a screen titled exactly as the button, sign and
+ * words: « 🛰 Toutes les traces » opens « 🛰 Toutes les traces » (rule E9,
+ * Corban 6/12/2026). Every entry of Données, Météo, Paramétrages and of a
+ * cruise is touched.
+ * @param page - The page, on the map.
+ * @param theme - Theme checked.
+ */
+async function titlesAsButtons(page: Page, theme: string): Promise<void> {
+  const toMap = async () => {
+    await page.locator(NAVIN).click();
+    await page.waitForTimeout(400);
+  };
+  const wrong = [
+    ...(await titlesOf(page, 'Données', async () => {
+      await toMap();
+      await openData(page);
+    })),
+    ...(await titlesOf(page, 'Météo', async () => {
+      await toMap();
+      await page.locator('.rail-weather').first().click();
+      await page.waitForTimeout(400);
+    })),
+    ...(await titlesOf(page, 'Paramétrages', async () => {
+      await toMap();
+      await openGear(page);
+      await page.waitForTimeout(400);
+    })),
+  ];
+  // A cruise, its tiles.
+  await toMap();
+  await openData(page);
+  await page.locator('[data-tile="voyages"]').click();
+  await page.locator('[data-voyadd="new"]').click();
+  await page.locator('[data-voynew="ok"]').click();
+  await page.waitForTimeout(600);
+  const cruise = await page
+    .locator('.voy-tile.voy-active')
+    .first()
+    .evaluate((tile) => (tile as HTMLElement).dataset.voyopen ?? null)
+    .catch(() => null);
+  wrong.push(
+    ...(await titlesOf(page, 'Croisière', async () => {
+      await toMap();
+      await openData(page);
+      await page.locator('[data-tile="voyages"]').click();
+      await page.waitForTimeout(300);
+      if (cruise) await page.locator(`[data-voyopen="${cruise}"]`).click();
+      await page.waitForTimeout(500);
+    })),
+  );
+  check(
+    theme,
+    `every entry opens a screen titled as itself (E9)${wrong.length > 0 ? `: ${wrong.join(' ; ')}` : ''}`,
+    wrong.length === 0,
+  );
+  await toMap();
+}
+
+/**
  * Texts that do not fit: the page scrolling sideways, or a button whose text
  * is wider than the button (rule A6).
  * @param page - The page.
@@ -3503,6 +3619,8 @@ for (const theme of ['day', 'night']) {
     await routingWeather(page, theme);
     await shomSection(page, theme);
     await zoneBulletinSmoke(page, theme);
+    // Last: it makes a cruise, active.
+    await titlesAsButtons(page, theme);
   } catch (error) {
     check(theme, `no step blocks: ${String(error).slice(0, 700)}`, false);
   }

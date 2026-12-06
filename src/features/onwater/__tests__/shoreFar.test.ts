@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
 import { afterEach, expect, test, vi } from 'vitest';
@@ -5,6 +7,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import {
   farFromShore,
   forgetShoreGrid,
+  nearSea500,
   nearWater,
   parseShoreGrid,
 } from '../shoreFar.ts';
@@ -104,4 +107,31 @@ test('without the grid every station stays', async () => {
   );
   const kept = await nearWater([{ lat: 46.5, lon: 6.5 }]);
   expect(kept).toHaveLength(1);
+});
+
+test('on the Léman the stations within 1 km of the shore stay, at sea 500 m', async () => {
+  // The grids of NavIn itself (public/).
+  vi.stubGlobal('fetch', (url: string) =>
+    Promise.resolve(
+      new Response(
+        readFileSync(
+          fileURLToPath(
+            new URL(
+              `../../../../public/${url.split('/').pop()}`,
+              import.meta.url,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  // MeteoSwiss: St-Prex 1 km and Pully 750 m from the lake, Changins 2 km.
+  const stPrex = { lat: 46.483683, lon: 6.443 };
+  const pully = { lat: 46.512283, lon: 6.667517 };
+  const changins = { lat: 46.401053, lon: 6.227722 };
+  const vevey = { lat: 46.471239, lon: 6.815056 };
+  const all = [stPrex, pully, changins, vevey];
+  // Corban, 6/12/2026: St-Prex and Pully on the map of the Léman.
+  expect(await nearSea500(all, () => true)).toEqual([stPrex, pully, vevey]);
+  expect(await nearSea500(all)).toEqual([vevey]);
 });

@@ -107,7 +107,7 @@ export function VoyageCrewPage() {
           `L’équipage de la ${voyageWord()} est un des équipages de Données › Équipages : touchez-le dans la liste. Une fois choisi, la liste disparaît ; le crayon en haut permet d’en changer, de le modifier d’ici ou d’en créer un nouveau.`,
         ]}
       >
-        {`👥 Équipage · ${lines.length}`}
+        👥 Équipage
       </PageTitle>
       {chosen ? (
         <h2 className="sub-h voy-title" data-voycrewset={chosen.id}>

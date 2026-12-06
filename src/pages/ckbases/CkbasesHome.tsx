@@ -79,7 +79,7 @@ export function CkbasesHome({
         </>
       ) : (
         <>
-          <PageTitle helps={[BASES_HELP]}>Check-lists</PageTitle>
+          <PageTitle helps={[BASES_HELP]}>✅ Mes check-lists</PageTitle>
           <CheckInLists onBase={onBase} />
           <h2 className="sub-h">{tr('Bases (modèles)')}</h2>
         </>

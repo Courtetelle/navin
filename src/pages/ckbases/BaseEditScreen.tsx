@@ -16,6 +16,7 @@ import { baseItems } from '../../features/checklists/checklistEditing.ts';
 import { useScreenLead } from '../../features/checklists/useScreenLead.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
+import { baseSign } from '../../model/checklistBases.ts';
 import type { ChecklistBase } from '../../model/types.ts';
 import { PageBack } from '../../shell/navbar/PageBack.tsx';
 import { useNavFields } from '../../shell/navbar/navHooks.ts';
@@ -45,7 +46,7 @@ export function BaseEditScreen({
   const tr = useTr();
   useNavFields();
   const [{ id, name }] = useState(() => base);
-  useScreenLead(`📚 ${name}`);
+  useScreenLead(`${baseSign(name)} ${name}`);
   const [items] = useState(() => baseItems(base));
   const categories = base.cats ?? [];
   const newPoint = useRef<HTMLTextAreaElement>(null);
@@ -74,7 +75,7 @@ export function BaseEditScreen({
       >
         {tr('◀ Mes bases')}
       </PageBack>
-      <h1>{tr(`📚 ${name}`)}</h1>
+      <h1>{tr(`${baseSign(name)} ${name}`)}</h1>
       <FoldSection title="Nom et catégories">
         <ChecklistInput
           className="text"

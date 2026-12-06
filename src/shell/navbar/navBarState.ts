@@ -149,7 +149,7 @@ const BACK_NAMES: Readonly<Record<string, string>> = {
   settings: 'Paramétrages',
   sites: 'Sites internet',
   stats: 'NM effectués',
-  tasktpl: 'Modèle des tâches',
+  tasktpl: 'Modèle des tâches à bord',
   tracker: 'NavIn',
   weather: 'Météo',
 };

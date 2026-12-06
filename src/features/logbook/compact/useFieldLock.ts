@@ -25,11 +25,14 @@ interface FieldLock {
 /**
  * Protected input (critical navigation value, phone or mail): once filled it is
  * read-only. A tap explains (or calls / writes), a 650 ms press opens it until
- * the focus leaves.
+ * the focus leaves. On a card read (`reading`), the long press is the copy
+ * menu of the phone (rule F15, Corban 6/12): only the tap that calls or
+ * writes stays; the pencil changes the card.
  * @param field - Field (`lock` or `contact`).
  * @param text - Current text.
  * @param focused - The input has the focus.
  * @param input - The input.
+ * @param reading - The card is read, not changed.
  * @returns Lock state and handlers.
  */
 export function useFieldLock(
@@ -37,6 +40,7 @@ export function useFieldLock(
   text: string,
   focused: boolean,
   input: RefObject<HTMLInputElement | null>,
+  reading = false,
 ): FieldLock {
   const protectedField = Boolean(field.lock || field.contact);
   const filled = protectedField && text.trim() !== '';
@@ -66,7 +70,7 @@ export function useFieldLock(
     onBlur: () => setOpen(false),
     handlers: {
       onPointerDown: () => {
-        if (!locked) return;
+        if (!locked || reading) return;
         clearTimeout(press.current);
         press.current = setTimeout(() => {
           setOpen(true);
@@ -80,22 +84,20 @@ export function useFieldLock(
       onPointerLeave: release,
       onPointerCancel: release,
       onContextMenu: (event) => {
-        if (protectedField) event.preventDefault();
+        if (protectedField && !reading) event.preventDefault();
       },
       onClick: (event) => {
         if (!protectedField) return;
+        if (reading) {
+          if (locked && field.contact) {
+            event.preventDefault();
+            callOrWrite(field, text, input.current, true);
+          }
+          return;
+        }
         if (locked && field.contact) {
           event.preventDefault();
-          input.current?.blur();
-          buzz();
-          const value = text.trim();
-          const tel = field.contact === 'tel';
-          toast(
-            `${tel ? 'Appel' : 'Courriel'} : ${value}${input.current?.closest('.fiche-reading') ? '' : ' · appui long pour modifier'}`,
-          );
-          openLink(
-            tel ? `tel:${value.replaceAll(/[^\d+]/g, '')}` : `mailto:${value}`,
-          );
+          callOrWrite(field, text, input.current, false);
         } else if (locked) {
           event.preventDefault();
           input.current?.blur();
@@ -111,4 +113,27 @@ export function useFieldLock(
       },
     },
   };
+}
+
+/**
+ * A tap on a phone or a mail filled: call it or write to it.
+ * @param field - The field (`contact`).
+ * @param text - Its text.
+ * @param input - The input, left.
+ * @param reading - The card is read: no « appui long pour modifier ».
+ */
+function callOrWrite(
+  field: FieldDefinition,
+  text: string,
+  input: HTMLInputElement | null,
+  reading: boolean,
+): void {
+  input?.blur();
+  buzz();
+  const value = text.trim();
+  const tel = field.contact === 'tel';
+  toast(
+    `${tel ? 'Appel' : 'Courriel'} : ${value}${reading ? '' : ' · appui long pour modifier'}`,
+  );
+  openLink(tel ? `tel:${value.replaceAll(/[^\d+]/g, '')}` : `mailto:${value}`);
 }

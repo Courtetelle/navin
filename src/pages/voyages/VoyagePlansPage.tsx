@@ -137,7 +137,7 @@ export function VoyagePlansPage() {
           `Les itinéraires envisagés pour la ${voyageWord()} : spécifications, distances, durées, planning des journées, commentaires et points d’attention. Le crayon en haut permet d’en ajouter, de les changer ou de les supprimer.`,
         ]}
       >
-        {`🗺 Projets d’itinéraires · ${plans.length}`}
+        🗺 Projets d’itinéraires
       </PageTitle>
       {plans.map((plan, index) =>
         editing ? (

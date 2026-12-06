@@ -4,6 +4,16 @@ import { toSeedItems as toItems } from './checklistSeeds.ts';
 /** Name of the safety briefing list. */
 export const BRIEF_NAME = 'Briefing sécurité';
 
+/**
+ * The sign of a base: 🦺 for the safety briefing, as its tile in the cruise
+ * (its page is named as its button, rule E9), 📚 for the others.
+ * @param name - Name of the base.
+ * @returns The sign.
+ */
+export function baseSign(name: string): string {
+  return name === BRIEF_NAME ? '🦺' : '📚';
+}
+
 /** Categories of the safety briefing list. */
 export const BRIEF_CATS: readonly string[] = ['Sécurité', 'Check-in'];
 
