@@ -93,7 +93,7 @@ export function ExportPage() {
   return (
     <>
       <PageTitle helps={lake ? [HELP, LAKE_HELP] : [HELP]}>
-        Échanges de fichiers
+        ⇪ Échanges de fichiers
       </PageTitle>
       {lake ? null : <GpxImport />}
       <h2 className="sub-h">{tr('Exporter')}</h2>
