@@ -2,6 +2,7 @@ import { useSignals } from '@preact/signals-react/runtime';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { useTr } from '../../i18n/useTr.ts';
@@ -143,9 +144,7 @@ export function CrewsList() {
           ))}
         </ButtonRow>
       ) : (
-        <div className="row prep-col">
-          <HelpText>Aucun équipage pour l’instant.</HelpText>
-        </div>
+        <EmptyList>Aucun équipage pour l’instant.</EmptyList>
       )}
       {sets.length > 0 ? <ListPublishRow kind="crews" /> : null}
     </>

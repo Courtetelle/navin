@@ -2093,22 +2093,6 @@ dl.vocab dd {
   font-size: var(--fs-text);
   font-weight: var(--fw-normal);
 }
-.rel-in {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.rel-in .text {
-  font-size: var(--fs-section);
-  padding: 10px 12px;
-  min-width: 0;
-  flex: 1;
-}
-.rel-in em {
-  font-style: normal;
-  font-weight: var(--fw-bold);
-  min-width: 22px;
-}
 .ck-did .btn small {
   display: block;
   font-weight: var(--fw-normal);
@@ -14126,14 +14110,6 @@ h1.menu-title {
   gap: 0.4em;
   margin: 0.4em 0;
 }
-.gng-course {
-  display: block;
-  margin-top: 0.4em;
-}
-.gng-course input {
-  max-width: 8em;
-  display: block;
-}
 /* The route planned: the list, then the departure and the speed, each on
    its own line so the date and the hour stay whole on a phone. */
 .gng-route {
@@ -14474,10 +14450,6 @@ body.route-on .slide-handle.sh-bot {
 .pol-kept p {
   margin: 4px 0;
 }
-.pol-coef input {
-  width: 5em;
-  font-size: var(--fs-text);
-}
 .pol-wrap {
   overflow-x: auto;
   margin: 8px 0;
@@ -14502,10 +14474,10 @@ body.route-on .slide-handle.sh-bot {
   gap: 8px;
   padding: 0 14px;
 }
-.pol-search input {
+.pol-search input.text {
   flex: 1;
+  width: auto;
   min-width: 0;
-  font-size: var(--fs-text);
 }
 .pol-found {
   list-style: none;
@@ -16700,4 +16672,84 @@ button.trash-line {
   align-items: center;
   justify-content: center;
   min-height: 48px;
+}
+
+/* Fields (docs/STYLE.md, rule F8): the label above, the field at full
+   height, the unit on its right. */
+.num-field {
+  margin: 8px 0 12px;
+}
+.num-field > label {
+  display: block;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-bold);
+  margin-bottom: 4px;
+}
+.with-unit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.with-unit > input,
+.with-unit > .bd-input,
+.with-unit > .pfx-wrap {
+  flex: 1;
+  min-width: 0;
+}
+.with-unit > .unit {
+  flex: none;
+  font-size: var(--fs-sub);
+  font-weight: var(--fw-bold);
+  color: var(--muted);
+}
+
+/* The magnifier of a long list (docs/STYLE.md, rule F10). */
+.list-search {
+  margin: 8px 0 12px;
+}
+
+/* Rule F11: a list picking its lines, a box on the left of each band; the
+   row of actions stays at the bottom of the screen. */
+.pick-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.pick-row > .btn.check.pick-box {
+  flex: none;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 4px;
+  justify-content: center;
+}
+.pick-row > .pick-body {
+  flex: 1;
+  min-width: 0;
+  pointer-events: none;
+}
+.pick-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 14px 0 0;
+  padding: 8px 0;
+  background: var(--bg);
+}
+.pick-dock > .voy-record-to {
+  margin: 0 0 8px;
+  padding: 0;
+}
+.sw-confirm.sw-menu.pick-bar {
+  margin: 0;
+}
+.sw-menu.pick-bar > .btn,
+.sw-menu.pick-bar > .share-pick {
+  min-width: 0;
+}
+/* Upright, just above the band that hides the page behind the bottom row. */
+@media (orientation: portrait) {
+  html body.nav-plain:not(.trk-mode) .pick-dock {
+    bottom: calc(var(--rb-bottom) + var(--rb-h) + 10px);
+  }
 }

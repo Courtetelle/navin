@@ -4,6 +4,7 @@ import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
 import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
+import { WithUnit } from '../../components/shared/NumberField.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { NoVoyage } from '../../features/voyages/NoVoyage.tsx';
 import { useChapterEdit } from '../../features/voyages/useChapterEdit.tsx';
@@ -55,7 +56,9 @@ function PlanEdit({ plan }: { plan: VoyagePlan }) {
             key={key}
             className={`cf ${area || key === 'name' ? 'wide' : ''}`}
           >
-            <label htmlFor={`vp-${plan.id}-${key}`}>{tr(label)}</label>
+            <label htmlFor={`vp-${plan.id}-${key}`}>
+              {tr(key === 'distance' ? 'Distance' : label)}
+            </label>
             {area ? (
               <textarea
                 id={`vp-${plan.id}-${key}`}
@@ -67,16 +70,18 @@ function PlanEdit({ plan }: { plan: VoyagePlan }) {
                 }
               />
             ) : (
-              <input
-                id={`vp-${plan.id}-${key}`}
-                className="text"
-                value={plan[key]}
-                autoComplete="off"
-                inputMode={key === 'distance' ? 'decimal' : undefined}
-                onChange={(event) =>
-                  patchPlan(plan.id, { [key]: event.target.value })
-                }
-              />
+              <WithUnit unit={key === 'distance' ? 'NM' : ''}>
+                <input
+                  id={`vp-${plan.id}-${key}`}
+                  className="text"
+                  value={plan[key]}
+                  autoComplete="off"
+                  inputMode={key === 'distance' ? 'decimal' : undefined}
+                  onChange={(event) =>
+                    patchPlan(plan.id, { [key]: event.target.value })
+                  }
+                />
+              </WithUnit>
             )}
           </div>
         ))}

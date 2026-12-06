@@ -1,5 +1,9 @@
+import { useSignals } from '@preact/signals-react/runtime';
 import { useState } from 'react';
 
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
+import { ListSearch } from '../../components/shared/ListSearch.tsx';
+import { matchesSearch } from '../../components/shared/listSearch.ts';
 import type { ShareFormat } from '../../components/shared/shareFormat.ts';
 import { useLongPress } from '../../components/shared/useLongPress.ts';
 import { inMenuOrder } from '../../features/data/dataOrder.ts';
@@ -13,7 +17,7 @@ import {
 } from '../../features/map/trackStats.ts';
 import { showZoomOnMap } from '../../features/map/zoomShown.ts';
 import { SwipeRow, deleteTrace } from '../../features/prep/index.ts';
-import { shareCards } from '../../features/publish/index.ts';
+import { PickAll, pickOf, shareCards } from '../../features/publish/index.ts';
 import { tracePlan } from '../../features/publish/planPhoto.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
@@ -31,22 +35,34 @@ function deleteAndRefresh(id: string): boolean {
  * @returns `#trkList`.
  */
 export function TraceList() {
-  const tr = useTr();
   const tracks = inMenuOrder(
     'traces',
     allLakeTracks(),
     (track) => track.id,
     (track) => track.name,
   );
+  const [query, setQuery] = useState('');
+  const shown = tracks.filter((track) => matchesSearch(query, track.name));
   return (
     <div id="trkList">
-      {tracks.length > 0 ? (
-        tracks.map((track) => <TraceItem key={track.id} track={track} />)
-      ) : (
-        <p className="help">
-          {tr('Aucune trace enregistrée pour l’instant.', { help: true })}
-        </p>
-      )}
+      <ListSearch
+        id="tracesSearch"
+        count={tracks.length}
+        value={query}
+        onChange={setQuery}
+      />
+      <PickAll kind="traces" ids={shown.map((track) => track.id)} />
+      {shown.map((track) => (
+        <TraceItem key={track.id} track={track} />
+      ))}
+      {tracks.length === 0 ? (
+        <EmptyList>
+          Aucune trace pour l’instant : START en enregistre une.
+        </EmptyList>
+      ) : null}
+      {tracks.length > 0 && shown.length === 0 ? (
+        <EmptyList>Aucune trace ne correspond à la recherche.</EmptyList>
+      ) : null}
     </div>
   );
 }
@@ -60,6 +76,7 @@ export function TraceList() {
  * @returns The band.
  */
 function TraceItem({ track }: { track: LakeTrack }) {
+  useSignals();
   const tr = useTr();
   const [editing, setEditing] = useState<string | null>(null);
   const press = useLongPress(() => setEditing(track.name));
@@ -83,6 +100,7 @@ function TraceItem({ track }: { track: LakeTrack }) {
         void shareTrace(track, format);
       }}
       onGpx={() => exportTrace(track)}
+      pick={pickOf('traces', track.id)}
     >
       <div className="section mark-item trk-band" data-trace={track.id}>
         {editing === null ? (

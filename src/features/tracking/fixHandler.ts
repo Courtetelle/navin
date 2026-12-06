@@ -77,7 +77,7 @@ export function onFix(fix: FixInput): void {
         trip.dep = event;
         void addAutoEntry(event, trip.lochBase);
         buzz();
-        toast('🛰 Départ enregistré');
+        toast('Départ enregistré');
       } else {
         trip.cands.push(event);
       }
@@ -159,6 +159,6 @@ function noteGap(trip: LiveTrip, last: TrackPoint, sample: TrackSample): void {
     },
   });
   toast(
-    `🛰 Trace complétée : ${fmtDur(sample.t - last[0])} sans GPS, ${fr(miles)} NM en ligne droite`,
+    `Trace complétée : ${fmtDur(sample.t - last[0])} sans GPS, ${fr(miles)} NM en ligne droite`,
   );
 }

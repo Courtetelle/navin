@@ -17,20 +17,22 @@ let host: Root | null = null;
  * Open the « 📤 Partager » window of a data list. No component is needed on the
  * page: the window is a portal on `<body>`.
  * @param kind - List kind.
- * @param only - Id of the only element to keep checked (Partager from a sheet).
+ * @param only - Id of the only element to keep checked (Partager from a sheet),
+ * or the ids of the lines picked in the list (rule F11).
  * @param format - The format chosen with « Partager ».
  */
 export function openListPublish(
   kind: ListKind,
-  only?: string,
+  only?: string | readonly string[],
   format: ShareFormat = 'image',
 ): void {
   const ids = listItems(kind).map((item) => item.id);
+  const kept = new Set(typeof only === 'string' ? [only] : only);
   if (only) {
-    if (ids.includes(only)) {
+    if (ids.some((id) => kept.has(id))) {
       keepOnly(
         kind,
-        ids.filter((id) => id !== only),
+        ids.filter((id) => !kept.has(id)),
       );
     }
   } else {

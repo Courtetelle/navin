@@ -40,7 +40,7 @@ export function SailChips({
   const pick = (value: string) => {
     if (current[field] === value) {
       buzz();
-      toast('Déjà noté');
+      toast(`« ${value} » déjà noté`);
       return;
     }
     onPick(`${field}|${value}`);

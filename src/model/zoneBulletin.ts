@@ -9,7 +9,8 @@
  * (the text of the BMS, the tides of the SHOM) is said, with its link.
  */
 
-import { shownOffset, showsUtc, utcMark } from '../lib/clockMode.ts';
+import { showsUtc, utcMark } from '../lib/clockMode.ts';
+import { fmtHourAt, fmtWhen } from '../lib/format.ts';
 import { bft, compassPoint } from '../lib/wind.ts';
 
 import { fetchSea } from './fetchWaves.ts';
@@ -236,8 +237,6 @@ function hoursOf(data: BulletinData, now: number): H[] {
   return out;
 }
 
-const WEEKDAYS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
-
 /**
  * The head of the hour column of the tables.
  * @returns « Heure locale », or « Heure UTC » when the clock shows UTC.
@@ -247,8 +246,9 @@ function hourHead(): string {
 }
 
 /**
- * A time in words, local to the place: « 14 h » today, « dem. 14 h »,
- * else the day; in UTC, « 14 h UTC », when the top bar clock shows UTC.
+ * A time of the forecast, local to the place (rule F3): « 14:00 » today,
+ * « dem. 14:00 », else the day, « sam. 14:00 »; in UTC, « 14:00 UTC », when
+ * the top bar clock shows UTC.
  * @param t - Epoch ms.
  * @param now - Epoch ms.
  * @param offset - Offset of local time, s.
@@ -262,16 +262,7 @@ export function whenLocal(
   offset: number,
   mark = true,
 ): string {
-  // In UTC when the top bar clock shows UTC.
-  const shown = shownOffset(offset);
-  const local = new Date(t + shown * 1000);
-  const today = new Date(now + shown * 1000);
-  const day = (date: Date) => Math.floor(date.getTime() / 86_400_000);
-  const shift = day(local) - day(today);
-  const hour = `${local.getUTCHours()} h${mark ? utcMark() : ''}`;
-  if (shift === 0) return hour;
-  if (shift === 1) return `dem. ${hour}`;
-  return `${WEEKDAYS[local.getUTCDay()] ?? ''} ${hour}`;
+  return `${fmtWhen(t, now, offset)}${mark ? utcMark() : ''}`;
 }
 
 /** The smallest angle between two directions, degrees. */
@@ -1026,8 +1017,7 @@ const KIND_TITLE: Readonly<Record<ZoneKind, string>> = {
  */
 export function zoneBulletin(input: BulletinInput): Bulletin {
   const hours = hoursOf(input.data, input.now);
-  const read = new Date(input.data.at + shownOffset(input.data.offset) * 1000);
-  const readAt = `${String(read.getUTCHours()).padStart(2, '0')}:${String(read.getUTCMinutes()).padStart(2, '0')}${showsUtc() ? ' UTC' : ''}`;
+  const readAt = `${fmtHourAt(input.data.at, input.data.offset)}${utcMark()}`;
   return {
     kind: input.kind,
     title: `${input.name} · ${KIND_TITLE[input.kind]}`,

@@ -126,7 +126,7 @@ export function LiveButtons() {
         continue;
       }
       said.current.add(key);
-      toast(`⚠ ${text}`);
+      toast(text);
     }
   });
 

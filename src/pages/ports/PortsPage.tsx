@@ -3,9 +3,12 @@ import { useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
 import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
+import { ListSearch } from '../../components/shared/ListSearch.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
+import { matchesSearch } from '../../components/shared/listSearch.ts';
 import type { HomePort } from '../../features/voyages/homePorts.ts';
 import {
   PORT_KEYS,
@@ -144,6 +147,9 @@ export function PortsPage() {
   const tr = useTr();
   const { list } = homePorts.value;
   const { editing, validate } = useChapterEdit(undefined, list.length === 0);
+  const [query, setQuery] = useState('');
+  const found = (port: (typeof list)[number]) =>
+    editing || matchesSearch(query, port.name, ...Object.values(port.fields));
   const groups = [
     { lake: false, title: '⚓ Ports maritimes' },
     { lake: true, title: '🏞 Ports lacustres' },
@@ -168,8 +174,18 @@ export function PortsPage() {
       >
         ⚓ Liste des ports
       </PageTitle>
+      {editing ? null : (
+        <ListSearch
+          id="portsSearch"
+          count={list.length}
+          value={query}
+          onChange={setQuery}
+        />
+      )}
       {groups.map((group) => {
-        const ports = list.filter((port) => port.lake === group.lake);
+        const ports = list.filter(
+          (port) => port.lake === group.lake && found(port),
+        );
         if (ports.length === 0 && !editing) return null;
         return (
           <div key={group.title} className="ports-group">
@@ -199,7 +215,10 @@ export function PortsPage() {
         );
       })}
       {list.length === 0 && !editing ? (
-        <HelpText>Aucun port pour l’instant : touchez le crayon.</HelpText>
+        <EmptyList>Aucun port pour l’instant : touchez le crayon ✎.</EmptyList>
+      ) : null}
+      {list.length > 0 && !list.some(found) ? (
+        <EmptyList>Aucun port ne correspond à la recherche.</EmptyList>
       ) : null}
     </>
   );

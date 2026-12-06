@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
-import { HelpText } from '../../components/shared/HelpText.tsx';
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
 import { SwipeRow } from '../../features/prep/index.ts';
@@ -70,7 +70,7 @@ export function AlertsPage() {
         {mine ? '🔔 Journal des alertes' : '🔔 Tous les journaux des alertes'}
       </PageTitle>
       {alerts.length === 0 ? (
-        <HelpText>Aucune alerte pour l’instant.</HelpText>
+        <EmptyList>Aucune alerte pour l’instant.</EmptyList>
       ) : (
         <div className="alert-list">
           {alerts.map((alert) => (

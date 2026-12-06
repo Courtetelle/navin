@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
+import { NumberField, WithUnit } from '../../components/shared/NumberField.tsx';
 import { ShareButton } from '../../components/shared/ShareButton.tsx';
 import type { ShareFormat } from '../../components/shared/shareFormat.ts';
 import { boatSailSpeed, routingPrefs } from '../../features/map/routingRun.ts';
@@ -47,6 +48,7 @@ import {
   fmtDateTime,
   fmtTime,
   fromLocalInput,
+  pad,
   toLocalInput,
   toPhoneInput,
 } from '../../lib/format.ts';
@@ -386,10 +388,14 @@ export function GoNoGo() {
               onPlan={setPlan}
             />
             {route ? null : (
-              <label className="gng-course">
-                {tr('Cap prévu (°), pour l’allure ; vide : au près')}
+              <NumberField
+                id="gng-course"
+                label="Cap prévu, pour l’allure ; vide : au près"
+                unit="°"
+              >
                 <input
                   className="text"
+                  id="gng-course"
                   inputMode="numeric"
                   value={course}
                   onChange={(event) => {
@@ -397,7 +403,7 @@ export function GoNoGo() {
                     store.set(COURSE_KEY, event.target.value);
                   }}
                 />
-              </label>
+              </NumberField>
             )}
           </div>
         </section>
@@ -478,7 +484,7 @@ export function GoNoGo() {
           <PacketState packets={packets} />
           <ThresholdTable limits={limits} />
           <HelpText>
-            {`Prévision ${data.src}, vagues Open-Meteo, lue le ${fmtDateTime(new Date(data.at))}. Fenêtre de navigation ${WINDOW.from} h à ${WINDOW.to} h${showsUtc() ? ', heure locale' : ''}. Règles sans IA : un critère compte s’il est dépassé 2 heures de suite ; le feu du jour est le pire ; deux critères orange en même temps donnent rouge ; une rafale orange ne compte que 12 nœuds au-dessus du vent moyen (toujours pour un multicoque). Seuils du Dufour 445 GL décalés selon la longueur (−6 nœuds et −1 m sous 8 m, −3 et −0,5 de 8 à 11 m, +3 et +0,5 au-delà de 14 m), plafonnés par la catégorie CE ; catégorie CE et type (monocoque, multicoque, dériveur) lus dans la fiche du bateau, Données techniques ; quel que soit le bateau, no-go dès ${NOGO_WIND_MAX} nœuds de vent moyen, sous force 7 ; équipage réduit : −3 nœuds et −0,5 m. Ce sont des valeurs de départ, à corriger. Toujours lire le bulletin côtier, le BMS en cours et la vigilance.`}
+            {`Prévision ${data.src}, vagues Open-Meteo, lue le ${fmtDateTime(new Date(data.at))}. Fenêtre de navigation ${pad(WINDOW.from)}:00 à ${pad(WINDOW.to)}:00${showsUtc() ? ', heure locale' : ''}. Règles sans IA : un critère compte s’il est dépassé 2 heures de suite ; le feu du jour est le pire ; deux critères orange en même temps donnent rouge ; une rafale orange ne compte que 12 nœuds au-dessus du vent moyen (toujours pour un multicoque). Seuils du Dufour 445 GL décalés selon la longueur (−6 nœuds et −1 m sous 8 m, −3 et −0,5 de 8 à 11 m, +3 et +0,5 au-delà de 14 m), plafonnés par la catégorie CE ; catégorie CE et type (monocoque, multicoque, dériveur) lus dans la fiche du bateau, Données techniques ; quel que soit le bateau, no-go dès ${NOGO_WIND_MAX} nœuds de vent moyen, sous force 7 ; équipage réduit : −3 nœuds et −0,5 m. Ce sont des valeurs de départ, à corriger. Toujours lire le bulletin côtier, le BMS en cours et la vigilance.`}
           </HelpText>
           <ShareButton
             data-gng="share"
@@ -665,22 +671,24 @@ function RouteChooser({
             <label htmlFor="gng-speed">
               {tr(
                 routing
-                  ? 'Vitesse prévue (nd), si le routage manque de vent'
-                  : 'Vitesse prévue (nd)',
+                  ? 'Vitesse prévue, si le routage manque de vent'
+                  : 'Vitesse prévue',
               )}
             </label>
-            <input
-              className="text"
-              id="gng-speed"
-              inputMode="decimal"
-              data-gng="route-speed"
-              value={speedText}
-              onChange={(event) => {
-                setSpeedText(event.target.value);
-                const speed = parseTyped(event.target.value);
-                if (speed != null && speed > 0) onPlan({ speed });
-              }}
-            />
+            <WithUnit unit="nd">
+              <input
+                className="text"
+                id="gng-speed"
+                inputMode="decimal"
+                data-gng="route-speed"
+                value={speedText}
+                onChange={(event) => {
+                  setSpeedText(event.target.value);
+                  const speed = parseTyped(event.target.value);
+                  if (speed != null && speed > 0) onPlan({ speed });
+                }}
+              />
+            </WithUnit>
           </div>
         </div>
       ) : null}
@@ -941,19 +949,22 @@ function SeaCorrection({
       <div className="bd-fields">
         <Measure
           id="gng-wind"
-          label="Vent réel (nd)"
+          label="Vent réel"
+          unit="nd"
           value={wind}
           onChange={setWind}
         />
         <Measure
           id="gng-from"
-          label="Vient du (°)"
+          label="Vient du"
+          unit="°"
           value={from}
           onChange={setFrom}
         />
         <Measure
           id="gng-hs"
-          label="Vagues Hs (m)"
+          label="Vagues Hs"
+          unit="m"
           value={hs}
           onChange={setHs}
         />
@@ -1003,11 +1014,13 @@ function SeaCorrection({
 function Measure({
   id,
   label,
+  unit,
   value,
   onChange,
 }: {
   id: string;
   label: string;
+  unit: string;
   value: string;
   onChange: (value: string) => void;
 }) {
@@ -1015,13 +1028,15 @@ function Measure({
   return (
     <div className="bd-field">
       <label htmlFor={id}>{tr(label)}</label>
-      <input
-        className="text"
-        id={id}
-        inputMode="decimal"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      />
+      <WithUnit unit={unit}>
+        <input
+          className="text"
+          id={id}
+          inputMode="decimal"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      </WithUnit>
     </div>
   );
 }
@@ -1318,8 +1333,8 @@ export function GoNoGoLink({
           : part === 'today'
             ? today
               ? today.verdict.reasons.join(', ') ||
-                `rien au-dessus des seuils de ${WINDOW.from} h à ${WINDOW.to} h`
-              : `la fenêtre de ${WINDOW.from} h à ${WINDOW.to} h est passée`
+                `rien au-dessus des seuils de ${pad(WINDOW.from)}:00 à ${pad(WINDOW.to)}:00`
+              : `la fenêtre de ${pad(WINDOW.from)}:00 à ${pad(WINDOW.to)}:00 est passée`
             : next
                 .map(
                   (day) =>

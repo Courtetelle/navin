@@ -83,7 +83,7 @@ export function SosEndButton({ onEnded }: SosEndButtonProps) {
     }
     ensureMobLogs();
     sosLogEnd();
-    toast('✓ Procédure SOS terminée · log gardé dans Données › SOS');
+    toast('Procédure SOS terminée · log gardé dans Données › SOS');
     setPhase('done');
   };
   return (

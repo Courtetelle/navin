@@ -110,7 +110,7 @@ function CycleChoice({ field, options }: ChoiceProps) {
     buzz();
     form.set(key, value, true);
     confirm(1200);
-    toast(`✓ Modifié : ${display(value)}`);
+    toast(`« ${display(value)} » noté`);
   });
   const classes = ['btn', 'cyc'];
   if (shown) classes.push('on');

@@ -3,8 +3,11 @@ import { useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
+import { ListSearch } from '../../components/shared/ListSearch.tsx';
 import { PageTitle } from '../../components/shared/PageTitle.tsx';
+import { matchesSearch } from '../../components/shared/listSearch.ts';
 import { inMenuOrder } from '../../features/data/dataOrder.ts';
 import { VoyageMedal } from '../../features/voyages/VoyageMedal.tsx';
 import { cruiseSpan } from '../../features/voyages/voyageDates.ts';
@@ -142,7 +145,7 @@ function VoyageList({ lake }: { lake: boolean }) {
   const [creating, setCreating] = useState(false);
   const { list: all, active } = state.data.voyageStore.value;
   const list = all.filter((voyage) => Boolean(voyage.lake) === lake);
-  const shown = inMenuOrder(
+  const ordered = inMenuOrder(
     'voyages',
     list.toSorted(
       (first, second) =>
@@ -153,6 +156,8 @@ function VoyageList({ lake }: { lake: boolean }) {
     (voyage) => voyage.id,
     (voyage) => voyage.name,
   );
+  const [query, setQuery] = useState('');
+  const shown = ordered.filter((voyage) => matchesSearch(query, voyage.name));
   return (
     <>
       <PageBack
@@ -191,12 +196,25 @@ function VoyageList({ lake }: { lake: boolean }) {
           </Button>
         </ButtonRow>
       )}
-      {shown.length === 0 ? (
-        <HelpText>
+      <ListSearch
+        id="voyagesSearch"
+        count={ordered.length}
+        value={query}
+        onChange={setQuery}
+      />
+      {ordered.length > 0 && shown.length === 0 ? (
+        <EmptyList>
+          {lake
+            ? 'Aucune sortie ne correspond à la recherche.'
+            : 'Aucune croisière ne correspond à la recherche.'}
+        </EmptyList>
+      ) : null}
+      {ordered.length === 0 ? (
+        <EmptyList>
           {lake
             ? 'Aucune sortie pour l’instant.'
             : 'Aucune croisière pour l’instant.'}
-        </HelpText>
+        </EmptyList>
       ) : (
         <div className="row more-grid data-tiles voy-list">
           {shown.map((voyage) => (

@@ -159,7 +159,7 @@ export function saveCrewDraftAs(overwrite: boolean): void {
       set.crew = draft.crew.map((line) => ({ ...line }));
       if (draft.name) set.name = draft.name;
     });
-    toast(`✓ ${base.ident} écrasé, même numéro`);
+    toast(`${base.ident} écrasé, même numéro`);
     finishCrewDraft(base.id);
     return;
   }
@@ -167,7 +167,7 @@ export function saveCrewDraftAs(overwrite: boolean): void {
   updateCrewSets((sets) => {
     sets.push(set);
   });
-  toast(`✓ Nouvel équipage ${set.ident}${set.name ? ` · ${set.name}` : ''}`);
+  toast(`Équipage ${set.ident}${set.name ? ` · ${set.name}` : ''} créé`);
   finishCrewDraft(set.id);
 }
 
@@ -192,6 +192,6 @@ export function validateCrewDraft(): void {
   updateCrewSets((sets) => {
     sets.push(set);
   });
-  toast(`Nouvel équipage ${set.ident}${set.name ? ` · ${set.name}` : ''}`);
+  toast(`Équipage ${set.ident}${set.name ? ` · ${set.name}` : ''} créé`);
   finishCrewDraft(set.id);
 }

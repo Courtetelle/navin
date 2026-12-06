@@ -139,7 +139,7 @@ test('mooring forgets the docking points and opens the check-out', async () => {
   expect(dockDone.value).toStrictEqual({ 2: false });
   await moorNow();
   expect(dockDone.value).toStrictEqual({});
-  expect(state.view.toast.value?.message).toBe('🔒 Amarré : trace terminée');
+  expect(state.view.toast.value?.message).toBe('Trace terminée : amarré');
   expect(navigation.value.view).toBe('checklist');
   expect(navigation.value.arg).toBe('quit');
 });

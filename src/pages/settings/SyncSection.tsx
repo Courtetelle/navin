@@ -124,7 +124,7 @@ function SyncPairing() {
                 syncKey: newSyncKey(),
               };
             });
-            toast('🔑 Clé de synchronisation créée');
+            toast('Clé de synchronisation créée');
             void syncRound(true);
           }}
         >

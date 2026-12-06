@@ -645,6 +645,40 @@ async function textSizes(page: Page, theme: string): Promise<void> {
   await page.waitForTimeout(800);
 }
 
+// A short message stands clear of every button of the map (F5).
+async function messageClear(page: Page, theme: string): Promise<void> {
+  const covered = await page.evaluate(() => {
+    const bubble = document.querySelector('#toast');
+    if (!bubble) return ['no #toast'];
+    bubble.textContent = 'Trace supprimée';
+    bubble.classList.add('show');
+    const box = bubble.getBoundingClientRect();
+    const found: string[] = [];
+    for (const button of document.querySelectorAll<HTMLElement>(
+      'button, .btn, [role="button"]',
+    )) {
+      if (button.closest('#toast') || button.offsetParent === null) continue;
+      const near = button.getBoundingClientRect();
+      if (
+        near.width > 0 &&
+        near.left < box.right &&
+        near.right > box.left &&
+        near.top < box.bottom &&
+        near.bottom > box.top
+      ) {
+        found.push(button.id || button.className.slice(0, 30));
+      }
+    }
+    bubble.classList.remove('show');
+    return found;
+  });
+  check(
+    theme,
+    `a short message never covers a button of the map${covered.length > 0 ? ` (${covered.join(', ')})` : ''}`,
+    covered.length === 0,
+  );
+}
+
 async function bars(page: Page, theme: string): Promise<void> {
   // Upright: the white figures always in the bottom row, five at a time.
   const figures = () =>
@@ -3615,6 +3649,7 @@ for (const theme of ['day', 'night']) {
     await layoutGaps(page, theme);
     await pathKept(page, theme);
     await textSizes(page, theme);
+    await messageClear(page, theme);
     await routeByHand(page, theme);
     await routingWeather(page, theme);
     await shomSection(page, theme);

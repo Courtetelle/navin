@@ -18,7 +18,7 @@ export async function restoreFile(file: Blob): Promise<void> {
     applyIcon();
     restoreReport.value = result.report;
     if (result.count === 0) {
-      toast('🔄 Fiches récupérées : bateaux, équipage, check-lists');
+      toast('Fiches récupérées : bateaux, équipage, check-lists');
       return;
     }
     // The report shows where the file was chosen: the screen stays.

@@ -51,7 +51,7 @@ export async function trkPointNow(): Promise<void> {
       const at = new Date();
       trkPin([lat, lon], false, () => `📌 Point · ${fmtTime(at)}`);
     }
-    toast('📌 Point enregistré');
+    toast('Point enregistré');
     return;
   }
   const map = tracker.current?.map;
@@ -77,7 +77,7 @@ export async function trkPointNow(): Promise<void> {
     map.panTo(position);
   }
   toast(
-    '📌 Point simulé sur la trace · pas encore de GPS, rien n’est écrit au journal',
+    'Point simulé sur la trace · pas encore de GPS, rien n’est écrit au journal',
   );
 }
 

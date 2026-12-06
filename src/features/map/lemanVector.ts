@@ -98,7 +98,7 @@ export async function fetchLemanVec(): Promise<void> {
   try {
     await lemanVecSave({ at: new Date().toISOString(), feats, shore });
   } catch {
-    toast('⚠ Impossible d’enregistrer les balises sur ce téléphone');
+    toast('Balises impossibles à enregistrer sur ce téléphone');
     return;
   }
   lemanVecProgress.value = null;

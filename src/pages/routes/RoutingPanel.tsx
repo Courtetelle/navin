@@ -3,7 +3,9 @@ import { useMemo, useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
+import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
+import { NumberField } from '../../components/shared/NumberField.tsx';
 import { useLongPress } from '../../components/shared/useLongPress.ts';
 import { boatsByNav } from '../../features/boats/navOrder.ts';
 import { shownMap } from '../../features/map/mapFull.ts';
@@ -45,7 +47,9 @@ import {
   fmtDateTime,
   fmtDur,
   fmtTime,
+  fr,
   fromLocalInput,
+  num,
   pad,
   toLocalInput,
   toPhoneInput,
@@ -167,11 +171,11 @@ export function RoutingPanel() {
   if (routes.length === 0) {
     return (
       <>
-        <HelpText>
+        <EmptyList>
           Aucune route pour l’instant : dessinez d’abord la route (page « Routes
-          »), même grossièrement. Le routage part de son premier point, passe
+          »), même grossièrement ; le routage part de son premier point, passe
           par les suivants et finit au dernier.
-        </HelpText>
+        </EmptyList>
         <ButtonRow>
           <Button
             className="btn primary"
@@ -221,9 +225,10 @@ export function RoutingPanel() {
           value={boatId}
           onPick={(key) => change({ boatId: key })}
         />
-        <label>
+        <label className="num-field">
           {tr('Départ (date et heure)')}
           <input
+            className="text"
             type="datetime-local"
             id="rtgDepart"
             // Kept in the time of the device, shown and typed in UTC when
@@ -249,22 +254,25 @@ export function RoutingPanel() {
           value={prefs.model}
           onPick={(key) => change({ model: key })}
         />
-        <label>
-          {tr('Moteur quand la vitesse du bateau (polaires) passe sous (nd)')}
+        <NumberField
+          id="rtgMotorBelow"
+          label="Moteur quand la vitesse du bateau (polaires) passe sous"
+          unit="nd"
+        >
           <input
-            type="number"
+            className="text"
+            type="text"
             id="rtgMotorBelow"
-            min={0}
-            max={15}
-            step={0.5}
             inputMode="decimal"
-            value={prefs.motorBelow}
+            defaultValue={fr(prefs.motorBelow)}
             onChange={(event) => {
-              const value = Number(event.target.value);
-              if (value >= 0 && value <= 15) change({ motorBelow: value });
+              const value = num(event.target.value);
+              if (value != null && value >= 0 && value <= 15) {
+                change({ motorBelow: value });
+              }
             }}
           />
-        </label>
+        </NumberField>
         <Choice
           id="rtgMotorAssist"
           label="Le moteur"
@@ -278,22 +286,25 @@ export function RoutingPanel() {
           value={prefs.motorAssist ? 'assist' : 'replace'}
           onPick={(key) => change({ motorAssist: key === 'assist' })}
         />
-        <label>
-          {tr('Vitesse moyenne au moteur à considérer (nd)')}
+        <NumberField
+          id="rtgMotorKn"
+          label="Vitesse moyenne au moteur à considérer"
+          unit="nd"
+        >
           <input
-            type="number"
+            className="text"
+            type="text"
             id="rtgMotorKn"
-            min={1}
-            max={15}
-            step={0.5}
             inputMode="decimal"
-            value={prefs.motorKn}
+            defaultValue={fr(prefs.motorKn)}
             onChange={(event) => {
-              const value = Number(event.target.value);
-              if (value >= 1 && value <= 15) change({ motorKn: value });
+              const value = num(event.target.value);
+              if (value != null && value >= 1 && value <= 15) {
+                change({ motorKn: value });
+              }
             }}
           />
-        </label>
+        </NumberField>
       </div>
       <ButtonRow>
         <Button
@@ -670,12 +681,10 @@ function SavedRoutings() {
       {list.length > 0 ? (
         list.map((saved) => <SavedItem key={saved.id} saved={saved} />)
       ) : (
-        <p className="help">
-          {tr(
-            'Aucun routage enregistré : calculez-en un, puis « Enregistrer » ou « Terminer ».',
-            { help: true },
-          )}
-        </p>
+        <EmptyList>
+          Aucun routage pour l’instant : calculez-en un, puis « Enregistrer » ou
+          « Terminer ».
+        </EmptyList>
       )}
     </section>
   );

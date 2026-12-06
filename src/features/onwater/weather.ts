@@ -70,7 +70,7 @@ export function updateLakeWx(options: LakeWeatherOptions = {}): void {
         fc: forecast,
       };
       updateDay(dayKey(new Date()), (day) => applyWeather(day, weather));
-      if (!quiet) toast('🌤 Météo mise à jour');
+      if (!quiet) toast('Météo mise à jour');
       onDone?.();
     });
   });

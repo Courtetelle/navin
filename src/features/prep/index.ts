@@ -23,5 +23,5 @@ export { prepBarSync } from './prepBarSync.ts';
 export { prepFromMenu, prepStart } from './prepFlow.ts';
 export { PrepTrail } from './PrepTrail.tsx';
 export { quickStart, startUnrolls } from './quickStart.ts';
-export type { SwipeRowProps } from './swipe/SwipeRow.tsx';
+export type { LinePick, SwipeRowProps } from './swipe/SwipeRow.tsx';
 export { SwipeRow } from './swipe/SwipeRow.tsx';
