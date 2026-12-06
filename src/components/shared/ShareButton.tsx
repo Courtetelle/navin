@@ -1,4 +1,4 @@
-import type { ComponentPropsWithRef, ReactElement } from 'react';
+import type { ComponentPropsWithRef, ReactElement, ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
 import { useTr } from '../../i18n/useTr.ts';
@@ -71,10 +71,11 @@ export interface ShareButtonProps extends Omit<
    */
   big?: boolean;
   /**
-   * The words of the button: « 📤 Tout partager » under a whole list.
+   * The words of the button: « 📤 Tout partager » under a whole list; a
+   * text is translated, a node is shown as given (a bar of icons).
    * @default '📤 Partager'
    */
-  label?: string;
+  label?: ReactNode;
   /**
    * A GPX file can be shared too (marks): the first choice is then 📝 Texte
    * or 📍 GPX, the text going on to 💬 image or 🖨 PDF.

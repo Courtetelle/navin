@@ -1646,5 +1646,13 @@
   "Toucher encore : recommencer": "Toque otra vez: empezar de nuevo",
   "Toucher encore : récupérée": "Toque otra vez: recuperada",
   "Toucher encore : tout recommencer": "Toque otra vez: empezar todo de nuevo",
-  "Toucher encore : noter la vidange maintenant": "Toque otra vez: anotar ahora el cambio de aceite"
+  "Toucher encore : noter la vidange maintenant": "Toque otra vez: anotar ahora el cambio de aceite",
+  "Choisir": "Elegir",
+  "Sélectionner": "Seleccionar",
+  "☑ Sélectionner": "☑ Seleccionar",
+  "Rechercher dans la liste": "Buscar en la lista",
+  "🔍 Rechercher dans la liste": "🔍 Buscar en la lista",
+  "🗑 Supprimer": "🗑 Eliminar",
+  "Aucune fiche ne correspond à la recherche.": "Ninguna ficha coincide con la búsqueda.",
+  "Touchez une fiche pour la compléter ou la modifier. Glisser une fiche vers la gauche : la supprimer (avec confirmation). « ☑ Sélectionner », en bas : cocher plusieurs fiches pour les supprimer ou les partager d’un coup.": "Toca una ficha para completarla o modificarla. Desliza una ficha hacia la izquierda: eliminarla (con confirmación). « ☑ Seleccionar », abajo: marca varias fichas para eliminarlas o compartirlas de una vez."
 }

@@ -16698,3 +16698,54 @@ button.trash-line {
   font-weight: var(--fw-bold);
   color: var(--muted);
 }
+
+/* The magnifier of a long list (docs/STYLE.md, rule F10). */
+.list-search {
+  margin: 8px 0 12px;
+}
+
+/* Rule F11: a list picking its lines, a box on the left of each band; the
+   row of actions stays at the bottom of the screen. */
+.pick-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.pick-row > .btn.check.pick-box {
+  flex: none;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 4px;
+  justify-content: center;
+}
+.pick-row > .pick-body {
+  flex: 1;
+  min-width: 0;
+  pointer-events: none;
+}
+.pick-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 14px 0 0;
+  padding: 8px 0;
+  background: var(--bg);
+}
+.pick-dock > .voy-record-to {
+  margin: 0 0 8px;
+  padding: 0;
+}
+.sw-confirm.sw-menu.pick-bar {
+  margin: 0;
+}
+.sw-menu.pick-bar > .btn,
+.sw-menu.pick-bar > .share-pick {
+  min-width: 0;
+}
+/* Upright, just above the band that hides the page behind the bottom row. */
+@media (orientation: portrait) {
+  html body.nav-plain:not(.trk-mode) .pick-dock {
+    bottom: calc(var(--rb-bottom) + var(--rb-h) + 10px);
+  }
+}

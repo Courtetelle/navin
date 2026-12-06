@@ -13,7 +13,6 @@ import {
   fromLocalInput,
   hms,
   logTimes,
-  shownTimeOptions,
   toLocalInput,
   toPhoneInput,
 } from '../format.ts';
@@ -39,7 +38,6 @@ test('the phone time while the clock shows the zone time', () => {
     toLocalInput(SUMMER),
     utcMark(),
     shownOffset(7200),
-    shownTimeOptions({ hour: '2-digit' }),
   ]).toStrictEqual([
     '10:05',
     '10:05 (08:05 UTC)',
@@ -50,7 +48,6 @@ test('the phone time while the clock shows the zone time', () => {
     '2026-07-15T10:05',
     '',
     7200,
-    { hour: '2-digit' },
   ]);
   expect(fromLocalInput('2026-07-15T10:05')).toBe(
     Date.parse('2026-07-15T08:05:00Z'),
@@ -69,7 +66,6 @@ test('every time in UTC while the clock shows UTC', () => {
     toLocalInput(SUMMER),
     utcMark(),
     shownOffset(7200),
-    shownTimeOptions({ hour: '2-digit' }),
   ]).toStrictEqual([
     '08:05',
     '08:05 UTC',
@@ -80,7 +76,6 @@ test('every time in UTC while the clock shows UTC', () => {
     '2026-07-15T08:05',
     ' UTC',
     0,
-    { hour: '2-digit', timeZone: 'UTC' },
   ]);
   // Typed in UTC, read back in UTC; files keep the phone's time.
   expect(fromLocalInput('2026-07-15T08:05')).toBe(
@@ -109,15 +104,23 @@ test('the hours of a cruise and of a bulletin follow the clock', () => {
   expect(dayText('2027-06-12', '')).toBe('12.06.27');
   const now = Date.parse('2027-06-12T06:00:00Z');
   const at = Date.parse('2027-06-12T12:00:00Z');
-  expect(whenLocal(at, now, 7200)).toBe('14 h');
+  expect(whenLocal(at, now, 7200)).toBe('14:00');
+  expect(whenLocal(at + 86_400_000, now, 7200)).toBe('dem. 14:00');
+  expect(whenLocal(at + 2 * 86_400_000, now, 7200)).toBe('lun. 14:00');
+  expect(whenLocal(at - 86_400_000, now, 7200)).toBe('hier 14:00');
+  expect(whenLocal(at + 9 * 86_400_000, now, 7200)).toBe('21.06.27 · 14:00');
   utcClock.value = true;
   expect(dayText('2027-06-12', '09:00')).toBe('12.06.27 · 07:00 UTC');
   // A departure at 00:30 is still the day before in UTC.
   expect(dayText('2027-06-12', '00:30')).toBe('11.06.27 · 22:30 UTC');
   // Without an hour, the day as typed.
   expect(dayText('2027-06-12', '')).toBe('12.06.27');
-  expect(whenLocal(at, now, 7200)).toBe('12 h UTC');
-  expect(whenLocal(at, now, 7200, false)).toBe('12 h');
+  expect(whenLocal(at, now, 7200)).toBe('12:00 UTC');
+  expect(whenLocal(at, now, 7200, false)).toBe('12:00');
+  // 23:30 in UTC is still today, though 01:30 tomorrow at the place.
+  expect(whenLocal(Date.parse('2027-06-12T23:30:00Z'), now, 7200)).toBe(
+    '23:30 UTC',
+  );
 });
 
 function found(text: string): string[] {

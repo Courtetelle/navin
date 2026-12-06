@@ -48,6 +48,7 @@ import {
   fmtDateTime,
   fmtTime,
   fromLocalInput,
+  pad,
   toLocalInput,
   toPhoneInput,
 } from '../../lib/format.ts';
@@ -483,7 +484,7 @@ export function GoNoGo() {
           <PacketState packets={packets} />
           <ThresholdTable limits={limits} />
           <HelpText>
-            {`Prévision ${data.src}, vagues Open-Meteo, lue le ${fmtDateTime(new Date(data.at))}. Fenêtre de navigation ${WINDOW.from} h à ${WINDOW.to} h${showsUtc() ? ', heure locale' : ''}. Règles sans IA : un critère compte s’il est dépassé 2 heures de suite ; le feu du jour est le pire ; deux critères orange en même temps donnent rouge ; une rafale orange ne compte que 12 nœuds au-dessus du vent moyen (toujours pour un multicoque). Seuils du Dufour 445 GL décalés selon la longueur (−6 nœuds et −1 m sous 8 m, −3 et −0,5 de 8 à 11 m, +3 et +0,5 au-delà de 14 m), plafonnés par la catégorie CE ; catégorie CE et type (monocoque, multicoque, dériveur) lus dans la fiche du bateau, Données techniques ; quel que soit le bateau, no-go dès ${NOGO_WIND_MAX} nœuds de vent moyen, sous force 7 ; équipage réduit : −3 nœuds et −0,5 m. Ce sont des valeurs de départ, à corriger. Toujours lire le bulletin côtier, le BMS en cours et la vigilance.`}
+            {`Prévision ${data.src}, vagues Open-Meteo, lue le ${fmtDateTime(new Date(data.at))}. Fenêtre de navigation ${pad(WINDOW.from)}:00 à ${pad(WINDOW.to)}:00${showsUtc() ? ', heure locale' : ''}. Règles sans IA : un critère compte s’il est dépassé 2 heures de suite ; le feu du jour est le pire ; deux critères orange en même temps donnent rouge ; une rafale orange ne compte que 12 nœuds au-dessus du vent moyen (toujours pour un multicoque). Seuils du Dufour 445 GL décalés selon la longueur (−6 nœuds et −1 m sous 8 m, −3 et −0,5 de 8 à 11 m, +3 et +0,5 au-delà de 14 m), plafonnés par la catégorie CE ; catégorie CE et type (monocoque, multicoque, dériveur) lus dans la fiche du bateau, Données techniques ; quel que soit le bateau, no-go dès ${NOGO_WIND_MAX} nœuds de vent moyen, sous force 7 ; équipage réduit : −3 nœuds et −0,5 m. Ce sont des valeurs de départ, à corriger. Toujours lire le bulletin côtier, le BMS en cours et la vigilance.`}
           </HelpText>
           <ShareButton
             data-gng="share"
@@ -1332,8 +1333,8 @@ export function GoNoGoLink({
           : part === 'today'
             ? today
               ? today.verdict.reasons.join(', ') ||
-                `rien au-dessus des seuils de ${WINDOW.from} h à ${WINDOW.to} h`
-              : `la fenêtre de ${WINDOW.from} h à ${WINDOW.to} h est passée`
+                `rien au-dessus des seuils de ${pad(WINDOW.from)}:00 à ${pad(WINDOW.to)}:00`
+              : `la fenêtre de ${pad(WINDOW.from)}:00 à ${pad(WINDOW.to)}:00 est passée`
             : next
                 .map(
                   (day) =>

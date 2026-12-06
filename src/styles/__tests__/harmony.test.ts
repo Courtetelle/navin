@@ -22,9 +22,9 @@ const ARMED = 8;
 const SWIPE_EYES = 0;
 /**
  * Dates written by the browser rather than by `src/lib/format.ts` (rule F3):
- * the days of the forecasts and an hour computed for a station (4/12/2026).
+ * only an hour computed for a station, never shown (4/12/2026).
  */
-const LOCALE_DATES = 6;
+const LOCALE_DATES = 1;
 
 const SRC = fileURLToPath(new URL('../..', import.meta.url));
 const css = readFileSync(join(SRC, 'styles/style.css'), 'utf8');
@@ -312,5 +312,44 @@ describe('harmonisation: what may only go down', () => {
     expect(
       countInSources(/label="[^"]*\((?:nd|m|NM|°|%|s|kn|nœuds|knots)\)"/g),
     ).toBe(0);
+  });
+
+  it('gives the long lists their magnifier (rule F10)', () => {
+    for (const file of [
+      'features/crew/FicheListScreen.tsx',
+      'pages/marks/MarksPage.tsx',
+      'pages/ports/PortsPage.tsx',
+      'pages/vhf/PhoneBook.tsx',
+      'pages/traces/TraceList.tsx',
+      'pages/routes/RoutesPage.tsx',
+      'pages/voyages/VoyagesPage.tsx',
+    ]) {
+      expect(readFileSync(join(SRC, file), 'utf8')).toContain('<ListSearch');
+    }
+    // One way to search a list: no search field written by hand.
+    expect(countInSources(/type="search"/g)).toBeLessThanOrEqual(4);
+  });
+
+  it('picks several lines of the lists of data at once (rule F11)', () => {
+    // The list: « ☑ Sélectionner » and its master box; each band: its box.
+    for (const [list, band] of [
+      [
+        'features/crew/FicheListScreen.tsx',
+        'features/crew/FicheListScreen.tsx',
+      ],
+      ['pages/marks/MarksPage.tsx', 'pages/marks/MarkItem.tsx'],
+      ['pages/traces/TracesPage.tsx', 'pages/traces/TraceList.tsx'],
+      ['pages/routes/RoutesPage.tsx', 'pages/routes/RoutesPage.tsx'],
+    ] as const) {
+      expect(readFileSync(join(SRC, list), 'utf8')).toMatch(
+        /<ListPublishRow[^>]*\spick=\{\{/,
+      );
+      expect(readFileSync(join(SRC, band), 'utf8')).toContain('pick={pickOf(');
+    }
+    // One way to pick: no list of boxes written by hand beside the bands.
+    expect(countInSources(/<PickAll\b/g)).toBe(4);
+    expect(
+      readFileSync(join(SRC, 'pages/voyages/VoyageRecordListPage.tsx'), 'utf8'),
+    ).toContain('<PickLine');
   });
 });
