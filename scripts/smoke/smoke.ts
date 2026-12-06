@@ -2872,8 +2872,8 @@ async function trackButton(page: Page, theme: string): Promise<void> {
   const title = await page.locator('h1, .page-title').first().textContent();
   check(
     theme,
-    'tablet: a long press on START opens Traces',
-    title?.includes('Traces') === true && !(await has('.rail-run')),
+    'tablet: a long press on START opens Toutes les traces',
+    title?.includes('Toutes les traces') === true && !(await has('.rail-run')),
   );
   await page.locator(NAVIN).click();
   await page.waitForTimeout(1200);
