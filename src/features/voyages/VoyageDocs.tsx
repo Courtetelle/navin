@@ -5,6 +5,7 @@ import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { EmptyList } from '../../components/shared/EmptyList.tsx';
 import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
+import { MenuEntry } from '../../components/shared/MenuEntry.tsx';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
 import { fmtShortDate } from '../../lib/format.ts';
@@ -260,25 +261,19 @@ function DocRow({ doc, editing }: { doc: VoyageDoc; editing: boolean }) {
   const image = doc.type.startsWith('image/');
   return (
     <div className="voy-doc" data-voydocid={doc.id}>
-      <button
-        type="button"
-        className="section site-band voy-doc-band"
+      {/* An entry of menu, › on the right: a touch opens it (rule B1,
+          Corban 6/12: what opens must show it at first sight). */}
+      <MenuEntry
+        className="voy-doc-band"
+        plain
+        icon={image ? '🖼' : '📄'}
+        title={doc.title || doc.name}
+        sub={`${doc.name}${doc.at ? ` · ${fmtShortDate(new Date(doc.at))}` : ''}`}
         onClick={() => {
           buzz();
           void showVoyageDoc(doc);
         }}
-      >
-        <span className="site-band-text">
-          <b>
-            {image ? '🖼 ' : '📄 '}
-            {doc.title || doc.name}
-          </b>
-          <small>
-            {doc.name}
-            {doc.at ? ` · ${fmtShortDate(new Date(doc.at))}` : ''}
-          </small>
-        </span>
-      </button>
+      />
       <DocViewer docId={doc.id} />
       <DocNote doc={doc} editing={editing} />
       {changing ? (

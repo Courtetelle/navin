@@ -52,7 +52,7 @@ export function RoutesPage() {
           'Toucher une route : l’ouvrir sur la carte. Appui long : changer son nom. Glisser vers la gauche : 🗺 Sur la carte, 🗑 Supprimer (appui long), 📤 Partager (texte ou GPX). Sur la carte, 🎯 Go to mène au prochain point. « ☑ Sélectionner », en bas : cocher plusieurs routes pour les supprimer ou les partager d’un coup.',
         ]}
       >
-        {tr('✏️ Routes')}
+        {tr('✏️ Toutes les routes')}
       </PageTitle>
       <RoutesNav to="routings" />
       <ButtonRow>

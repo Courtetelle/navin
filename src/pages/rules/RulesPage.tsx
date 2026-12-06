@@ -39,7 +39,7 @@ export function RulesPage() {
           'Aide-mémoire disponible sans réseau. Les textes officiels font foi : l’ONI, le Règlement de la navigation sur le Léman (nouvelle version en vigueur depuis 2019) et les règlements locaux.',
         ]}
       >
-        Règles du Léman et documents obligatoires à bord
+        📘 Règles du Léman et documents obligatoires à bord
       </PageTitle>
       {LEMAN_RULES.map(([title, items], index) => (
         <details key={title} className="section rules" open={index === 0}>

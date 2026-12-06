@@ -64,8 +64,7 @@ export function CrewsEditor() {
     saveCrewsEdit();
   }, []);
   const pending = choicePending(edit, base);
-  const backLabel =
-    edit.back === 'vcrew' ? '◀ Équipage de la croisière' : '◀ Équipages';
+  const backLabel = edit.back === 'vcrew' ? '◀ Équipage' : '◀ Équipages';
   // A saved crew opens read-only: the pencil edits it until the green tick.
   const reading = Boolean(base) && !edit.editing && !pending;
   useNavEdit(reading, () => {

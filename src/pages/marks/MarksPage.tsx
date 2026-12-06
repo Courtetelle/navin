@@ -76,7 +76,7 @@ export function MarksPage() {
           'Appui long d’un doigt sur la carte (traceur ou carte du journal) › « Enregistrer une marque ». Numérotées dans l’ordre, avec date, heure et position. « ☑ Sélectionner », en bas : cocher plusieurs marques pour les supprimer ou les partager d’un coup.',
         ]}
       >
-        Marques
+        📌 Toutes les marques
       </PageTitle>
       {target ? (
         <ButtonRow>

@@ -172,7 +172,7 @@ export function PortsPage() {
           'Les ports où l’on part, comme la liste des bateaux. Dans une croisière ou une sortie, « Port d’attache » montre cette liste : cocher un port en fait son port d’attache et reprend son nom, sa VHF, ses téléphones et son site.',
         ]}
       >
-        {`⚓ Liste des ports · ${list.length}`}
+        ⚓ Liste des ports
       </PageTitle>
       {editing ? null : (
         <ListSearch

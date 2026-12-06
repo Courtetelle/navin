@@ -13,7 +13,7 @@ test('the nav bar back button reads the page back button without its arrow', () 
 test('the back button names the screen it goes back to (rule H5)', () => {
   expect(backName('Équipages', 'crews', 'tracker')).toBe('Équipages');
   expect(backName('data', 'more', 'tracker')).toBe('Données');
-  expect(backName('Retour', 'back', 'routes')).toBe('Routes');
+  expect(backName('Retour', 'back', 'routes')).toBe('Toutes les routes');
   expect(backName('Revenir', 'settings', 'tracker')).toBe('Paramétrages');
   expect(backName('✔ Terminé', undefined, 'boats')).toBe('Bateaux');
   expect(backName('Retour', undefined, null)).toBe('Retour');

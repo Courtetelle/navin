@@ -244,7 +244,13 @@ export function LiveOnMap() {
             taken.add(key);
             return stationInZones(zones, station.lat, station.lon);
           });
-          const kept = new Set(await nearSea500(inZones));
+          // 1 km of the shore on a lake, 500 m at sea (Corban, 6/12).
+          const lakes = zones.filter((z) => z.kind === 'lac');
+          const kept = new Set(
+            await nearSea500(inZones, (lat, lon) =>
+              stationInZones(lakes, lat, lon),
+            ),
+          );
           draw(inZones.filter((s) => kept.has(s)));
         })
         .catch(() => undefined);

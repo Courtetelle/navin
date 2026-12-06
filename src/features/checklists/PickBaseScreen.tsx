@@ -1,6 +1,7 @@
 import { Button } from '../../components/shared/Button.tsx';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
+import { baseSign } from '../../model/checklistBases.ts';
 import type { ChecklistBase } from '../../model/types.ts';
 import { PageBack } from '../../shell/navbar/PageBack.tsx';
 import { state } from '../../state/index.ts';
@@ -83,7 +84,7 @@ export function BaseButton({
   const categories = (base.cats ?? []).join(', ') || noCategory;
   return (
     <Button {...{ [idAttribute]: base.id }} className="btn" onClick={onClick}>
-      {tr(`📚 ${base.name}`)}
+      {tr(`${baseSign(base.name)} ${base.name}`)}
       <small>{tr(`${base.items.length} points · ${categories}`)}</small>
     </Button>
   );

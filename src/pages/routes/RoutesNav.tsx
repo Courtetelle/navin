@@ -30,12 +30,12 @@ export function RoutesNav({ to }: { to: 'routes' | 'routings' }) {
     >
       <ExitIcon />
       <span>
-        <b>{tr(routings ? '⛵ Routages météo' : '✏️ Routes')}</b>
+        <b>{tr(routings ? '⛵ Tous les routages' : '✏️ Toutes les routes')}</b>
         <small>
           {tr(
             routings
-              ? 'sortir de Routes, vers les routages météo'
-              : 'sortir des routages météo, vers Routes',
+              ? 'sortir des routes, vers tous les routages'
+              : 'sortir des routages, vers toutes les routes',
           )}
         </small>
       </span>

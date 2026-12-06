@@ -8,7 +8,7 @@ Une seule façon de faire chaque chose, avec le même aspect et les mêmes mots 
 
 Consigne permanente de Corban (2/12/2026) : chaque nouvelle fonction, chaque PR, passe ce contrôle avant d'être proposée, pour garder la cohérence d'ensemble et une appli simple à utiliser.
 
-1. Relire ce guide et vérifier les écrans touchés : concision (rien en double), textes (A), boutons et menus (B), suppression (C), Poubelle (D), navigation (E), appui long et petits logos (G), mots du lexique.
+1. Relire ce guide et vérifier les écrans touchés : concision (rien en double), textes (A), boutons et menus (B), suppression (C), Poubelle (D), navigation (E, dont le titre identique au bouton, E9), appui long et petits logos (F15, G), mots du lexique.
 2. Si la fonction a besoin d'une façon de faire que ce guide ne couvre pas, ajouter la règle ici, dans la même PR, et la signaler à Corban.
 3. Aucune exception à une règle sans l'accord de Corban, demandé avant la PR : il veut les réduire au strict minimum (consigne du 2/12/2026, 23 h). Une exception acceptée est écrite dans la règle, avec sa date.
 4. Lancer `npx vitest run src/styles` : aucun compte du garde-fou ne doit augmenter ; s'il baisse, baisser son plafond.
@@ -42,7 +42,7 @@ Règle d'architecture de Corban (3/12/2026, 17 h 30) : une appli simple n'offre 
 
 ## B. Boutons et menus
 
-- B1 · Une seule forme d'entrée de menu : icône, titre, ligne grise, › à droite (`MenuEntry`), dans Données, Météo, Paramétrages et la croisière (tuiles, journaux, contrats) ; une colonne sur le téléphone, deux sur X (en place, 4/12).
+- B1 · Une seule forme d'entrée de menu : icône, titre, ligne grise, › à droite (`MenuEntry`), dans Données, Météo, Paramétrages et la croisière (tuiles, journaux, contrats) ; une colonne sur le téléphone, deux sur X (en place, 4/12). Un document qu'un toucher ouvre (PDF, photo) a la même forme : 📄 ou 🖼, son titre, la ligne grise avec le nom du fichier et la date, › à droite, pour qu'on voie du premier coup d'œil qu'il s'ouvre (Corban, 6/12 : documents de la croisière ; en place, 6/12).
 - B2 · Cinq sortes de boutons : principal (bleu), normal (gris), ajout ＋ (bleu plein, mis tout seul sur tout bouton qui commence par ＋), danger (rouge), choix ou onglet allumé (en place, 4/12).
 - B3 · Plus de couleur ni d'arrondi écrits en dur : tout passe par les variables du thème, pour que la nuit reste rouge. Arrondis : `--r-small` (6 px), `--r-btn` (14), `--r-card` (18), `--r-round` (pastilles et ronds). Couleurs : celles du thème par leurs variables (`--primary`, `--danger`, `--fg`…), le blanc des textes sur fond de couleur par `--primary-fg` (en place, 4/12 ; le garde-fou compte les couleurs écrites, qui ne peuvent que baisser).
 - B4 · Deux tailles : grande (`btn big`) pour la page, normale (`btn`) pour une ligne ; plus de troisième taille (en place, 4/12).
@@ -92,6 +92,7 @@ Choix de Corban (4/12/2026) : A1 et B3 s'appliquent aux textes, aux boutons et a
 - E6 · Le ✕ du titre ne sert qu'à quitter un mode (route, compas, homme à la mer) et ramène là où on était avant ; jamais à sortir d'un menu (Corban, 3/12) (en place, 3/12 : le ✕ des listes Routes et Routages météo est enlevé, NavIn ramène à la carte (Corban, 3/12, 22 h 21) ; `PageTitle` n'a plus de ✕. Restent les ✕ des modes, celui qui efface une case et celui qui ferme la photo en grand).
 - E7 · Tout s'enregistre au fil de la saisie ; le ✔ vert ferme la modification (vérifié, 3/12 : fiches des personnes, équipages, bateaux, dossier du bateau et chapitres des croisières).
 - E8 · Le chemin affiché sous la barre, chaque étape touchable (en place, 3/12 : à partir de deux pas de profondeur, « Données › Croisières », sans la carte ni l'écran affiché, qui est le titre ; chaque étape touchée y ramène d'un coup ; zones de toucher de 48 px ; Corban, 3/12, 22 h 09).
+- E9 · Le titre de l'écran ouvert est exactement le libellé du bouton qui l'ouvre, signe et mots : « 🛰 Toutes les traces » ouvre « 🛰 Toutes les traces », pas « Traces » ; « ⛵ Tous les routages », pas « Routages météo ». Rien n'y est ajouté (pas de nombre « · 3 » : la ligne grise du bouton le dit), et la suite d'un libellé de Paramétrages (« LiveMétéo · zones… ») passe en aide sous le titre. Le retour et le chemin reprennent ce nom (A3, E2) (Corban, 6/12 ; en place, 6/12 : le smoke test touche chaque entrée de Données, Météo, Paramétrages et d'une croisière, et compare le titre ouvert).
 
 ## F. Autres règles
 
@@ -109,6 +110,8 @@ Choix de Corban (4/12/2026) : A1 et B3 s'appliquent aux textes, aux boutons et a
 - F12 · Les aides décrivent les gestes dans le même ordre : toucher, appui long, glisser (en place, 4/12 : éditeur de route et sites internet remis dans l'ordre ; « (appui long) » après un 🗑 est la confirmation de C1, pas un geste de la ligne ; le garde-fou lit chaque texte).
 - F13 · Un nom lu à voix haute pour chaque bouton à icône seule (🗑, ✕, ▲, ▼) : `aria-label` (en place, 4/12 : ✕ de la photo, ■ du Go to, 🗺 des journées, −1 et +1 de l'équipage à bord ; le garde-fou refuse un bouton sans mot ni nom).
 - F14 · La même petite vibration sur chaque bouton, plus marquée pour une suppression confirmée (en place, 4/12 : `buzz` sur tout bouton touché, par `src/shell/pressFeedback.ts` ; `buzzDeleted`, trois battements, quand l'appui long de C1 supprime).
+- F15 · Appui long sur une donnée lue (n° de carte d'identité, téléphone, valeur d'une fiche, d'un bateau ou d'un chapitre de croisière) : le menu Copier du téléphone ou de la tablette (iOS, iPadOS, Android), rien de NavIn par-dessus. Pour modifier, le crayon ✎ (B5) ; le cadenas des données protégées et son appui long ne servent qu'en modification. Le toucher d'un téléphone ou d'un courriel appelle ou écrit, comme avant (Corban, 6/12 ; en place, 6/12 : `.fiche-reading` et `.voy-lines`, le garde-fou vérifie la règle du style).
+- F16 · Numérotation qui relie chaque élément à sa croisière ou sa sortie (Corban, 6/12) : la croisière a son code, « C » puis l'année et son rang dans l'année (« C27-01 ») ; une sortie lacustre « S26-14 » ; ce qui est fait hors croisière ou sortie « H26 », jusqu'à son ajout à une croisière par 🛰 Enregistrements. Chaque élément porte ce code, sa lettre et son rang dans la croisière : trace « C27-01 T3 », route « C27-01 R2 », routage « C27-01 R2.1 » (le premier routage de la route 2), marque « C27-01 M05 ». Le code s'écrit en entier partout (listes, carte, partages, GPX : A3) et le nom libre le suit (« C27-01 R2 · Portrieux → Bréhat ») ; un rang n'est jamais réutilisé (prochaine PR).
 
 ## G. Appui long des boutons principaux
 

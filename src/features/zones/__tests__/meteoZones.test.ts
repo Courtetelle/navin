@@ -96,9 +96,38 @@ test('the zones chosen win over the place, none chosen gives the place', () => {
   expect(shownZones(ZONES, [], place).map((z) => z.id)).toEqual([
     'hague-penmarch',
   ]);
+  expect(shownZones(ZONES, ['casquets'], place).map((z) => z.id)).toEqual([
+    'casquets',
+  ]);
+});
+
+test('only the zones chosen of the water the boat is on are shown', () => {
+  const sea = { lat: 48.65, lon: -2.83 };
+  const rolle = { lat: 46.45, lon: 6.34 };
+  // At sea the lake chosen too stays out.
   expect(
-    shownZones(ZONES, ['casquets', 'leman'], place).map((z) => z.id),
-  ).toEqual(['casquets', 'leman']);
+    shownZones(ZONES, ['casquets', 'leman'], sea).map((z) => z.id),
+  ).toEqual(['casquets']);
+  // On the Léman, zones of the Manche chosen (for the records) give way to
+  // the lake (Corban, 6/12: the map no longer zoomed on the lake).
+  expect(shownZones(ZONES, ['casquets'], rolle, true).map((z) => z.id)).toEqual(
+    ['leman'],
+  );
+  expect(shownZones(ZONES, ['leman'], sea).map((z) => z.id)).toEqual([
+    'hague-penmarch',
+  ]);
+});
+
+test('the three circles of the Léman are all read', () => {
+  const leman: MeteoZone = {
+    ...lake,
+    reads: [
+      [46.25, 6.2, 25],
+      [46.43, 6.45, 25],
+      [46.43, 6.8, 25],
+    ],
+  };
+  expect(readCircles([leman], { lat: 46.45, lon: 6.34 })).toHaveLength(3);
 });
 
 test('a station 500 m inland of a zone belongs to it, one 3 km inland not', () => {

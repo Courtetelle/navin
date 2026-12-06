@@ -94,7 +94,10 @@ export async function readZoneStations(
       taken.set(key, station);
     }
   }
-  const kept = await nearSea500([...taken.values()]);
+  const lakes = zones.filter((zone) => zone.kind === 'lac');
+  const kept = await nearSea500([...taken.values()], (lat, lon) =>
+    stationInZones(lakes, lat, lon),
+  );
   return kept.map((station) => ({
     id: station.id,
     net: station.net,

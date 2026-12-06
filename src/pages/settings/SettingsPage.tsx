@@ -184,12 +184,14 @@ function SettingsSection({
   if (shown && subs?.includes(shown)) {
     return <MenuOf.Provider value={section}>{children}</MenuOf.Provider>;
   }
+  // « LiveMétéo · zones… »: the title, and the rest as its grey line on
+  // the menu, under the title on the page. The page is named as its button
+  // (rule E9, Corban 6/12).
+  const [head, tail] = tr(title).split(/ · | : |: /u, 2) as [
+    string,
+    string | undefined,
+  ];
   if (shown === menu) {
-    // « LiveMétéo · zones… »: the title, and the rest as its grey line.
-    const [head, tail] = tr(title).split(/ · | : |: /u, 2) as [
-      string,
-      string | undefined,
-    ];
     return (
       <MenuEntry
         className="set-entry"
@@ -212,10 +214,11 @@ function SettingsSection({
       <TitleInNav>
         <h1>
           {icon ? <span className="set-entry-ico">{icon}</span> : null}
-          {tr(title)}
+          {head}
         </h1>
       </TitleInNav>
       <div className="set-page set-body" data-sec={section}>
+        {tail ? <p className="help">{tail}</p> : null}
         {lead}
         <MenuOf.Provider value={section}>{children}</MenuOf.Provider>
       </div>

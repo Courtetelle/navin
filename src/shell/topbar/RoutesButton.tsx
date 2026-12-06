@@ -141,8 +141,8 @@ export function RoutesUnroll() {
         noUiEdit
         className={`${sub} routes-sub-wx`}
         id="routeWxBtn"
-        aria-label="Routages météo"
-        title="Routages météo"
+        aria-label="Tous les routages"
+        title="Tous les routages"
         onClick={() => {
           buzz();
           done();

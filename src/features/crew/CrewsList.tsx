@@ -53,7 +53,7 @@ export function CrewsList() {
   };
   return (
     <>
-      <PageTitle sort="crews">Équipages</PageTitle>
+      <PageTitle sort="crews">👥 Équipages</PageTitle>
       <h2 className="sub-h">{tr('À bord maintenant')}</h2>
       {voyage ? (
         <ButtonRow>

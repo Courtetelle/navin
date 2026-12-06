@@ -172,18 +172,23 @@ export function seaGrid500(): Promise<ShoreGrid | null> {
 }
 
 /**
- * The places within 500 m of the sea or the Léman (or on the water): a station farther inland
- * says little of the wind on the water. Outside the grid, or without it, the
- * rule of 1 km ({@link nearWater}) is kept.
+ * The places within 500 m of the sea (or on the water): a station farther
+ * inland says little of the wind on the water. On a lake (`onLake`), 1 km
+ * of its shore: St-Prex and Pully, 1 km and 750 m from the Léman, stay
+ * (Corban, 6/12/2026). Outside the grid, or without it, the rule of 1 km
+ * ({@link nearWater}) is kept.
  * @param places - Stations or readings.
+ * @param onLake - Whether a place belongs to a lake zone.
  * @returns Those kept, in the same order.
  */
 export async function nearSea500<T extends { lat?: number; lon?: number }>(
   places: readonly T[],
+  onLake: (lat: number, lon: number) => boolean = () => false,
 ): Promise<T[]> {
   const [grid, wide] = await Promise.all([seaGrid500(), shoreGrid()]);
   return places.filter(({ lat, lon }) => {
     if (lat == null || lon == null) return true;
+    if (onLake(lat, lon)) return !wide || !farFromShore(wide, lat, lon);
     if (grid && insideGrid(grid, lat, lon)) {
       return !farFromShore(grid, lat, lon);
     }

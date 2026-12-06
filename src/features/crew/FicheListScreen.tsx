@@ -90,7 +90,7 @@ export function FicheListScreen({ lead }: FicheListScreenProps) {
           'Touchez une fiche pour la compléter ou la modifier. Glisser une fiche vers la gauche : la supprimer (avec confirmation). « ☑ Sélectionner », en bas : cocher plusieurs fiches pour les supprimer ou les partager d’un coup.',
         ]}
       >
-        Équipiers·ères
+        🧭 Équipiers·ères
       </PageTitle>
       <ButtonRow>
         <Button

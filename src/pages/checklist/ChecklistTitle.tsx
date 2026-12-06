@@ -29,9 +29,8 @@ export function ChecklistTitle({ model, onRedraw }: ChecklistTitleProps) {
   const tr = useTr();
   const { inPrep, ownerId, boatName, items, doneCount, editing, leftCount } =
     model;
-  const text = inPrep
-    ? 'Check-in'
-    : `Check-list${ownerId ? ` · ${boatName}` : ''}`;
+  // Named as the button of Données (rule E9): the boat under the title.
+  const text = inPrep ? 'Check-in' : '✅ Check-lists';
   const lead = useScreenLead(
     `${countText(model)}${text}${editing ? '✔' : '✎'}`,
   );
@@ -66,6 +65,7 @@ export function ChecklistTitle({ model, onRedraw }: ChecklistTitleProps) {
           <HelpPill text={helpBubbleText(PRESS_HELP)} inTitle />
         ) : null}
       </h1>
+      {!inPrep && ownerId ? <p className="help">{boatName}</p> : null}
       {leadHelp ? <PressHelp popped lead={lead} /> : null}
     </>
   );

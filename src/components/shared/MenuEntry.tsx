@@ -30,6 +30,12 @@ interface MenuEntryProps extends Omit<ButtonProps, 'title'> {
    * @default undefined
    */
   extra?: ReactNode;
+  /**
+   * Title and grey line are data written by someone (a document), not
+   * translated.
+   * @default false
+   */
+  plain?: boolean;
 }
 
 /**
@@ -44,12 +50,14 @@ export function MenuEntry({
   icon,
   lead,
   extra,
+  plain = false,
   className,
   ...rest
 }: MenuEntryProps) {
   const tr = useTr();
+  const say = (text: string) => (plain ? text : tr(text));
   // Translated whole, as the dictionaries hold it, then cut.
-  const [sign, words] = splitIcon(tr(title));
+  const [sign, words] = splitIcon(say(title));
   const shown = icon ?? sign;
   return (
     <Button
@@ -60,7 +68,7 @@ export function MenuEntry({
       {shown ? <span className="menu-entry-ico">{shown}</span> : null}
       <span className="menu-entry-text">
         <b>{words}</b>
-        {sub ? <small>{tr(sub)}</small> : null}
+        {sub ? <small>{say(sub)}</small> : null}
         {extra}
       </span>
       <span className="menu-entry-go" aria-hidden="true">

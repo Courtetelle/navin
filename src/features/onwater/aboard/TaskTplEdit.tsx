@@ -106,7 +106,7 @@ function EditContent({
         helps={['Sert à toutes les croisières. Enregistrement automatique.']}
         atTop={!rebuilt}
       >
-        Modèle du tournus
+        🧑‍🤝‍🧑 Modèle des tâches à bord
       </PageTitle>
       <FoldSection title="＋ Nouvelle tâche">
         <input

@@ -52,7 +52,7 @@ function CartesContent({ onChange }: { onChange: () => void }) {
     <>
       <TitleInNav>
         <h1>
-          {tr('Fonds de cartes')}
+          {tr('🗺 Fonds de cartes')}
           <HelpPill inTitle text={helpBubbleText(help)} />
         </h1>
       </TitleInNav>

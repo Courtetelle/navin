@@ -241,6 +241,16 @@ describe('harmonisation: what may only go down', () => {
     for (const mark of marks) expect(mark.groups?.sign).toBe('UnrollSign');
   });
 
+  it('leaves the long press on a value read to the copy menu of the phone (rule F15)', () => {
+    const rule =
+      /\.fiche-reading \.cf :is\(input, textarea\),\s*\.voy-lines dd \{(?<body>[^}]*)\}/u.exec(
+        css,
+      )?.groups?.body;
+    expect(rule).toContain('user-select: text');
+    expect(rule).toContain('-webkit-touch-callout: default');
+    expect(rule).toContain('pointer-events: auto');
+  });
+
   it('names the gestures in one order: touch, long press, swipe (rule F12)', () => {
     expect(gesturesOutOfOrder()).toEqual([]);
   });

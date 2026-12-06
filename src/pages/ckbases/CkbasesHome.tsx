@@ -46,7 +46,7 @@ export function CkbasesHome({
   onRedraw,
 }: CkbasesHomeProps) {
   const tr = useTr();
-  useScreenLead('Check-lists');
+  useScreenLead('✅ Mes check-lists');
   const [library] = useState(() => state.data.ckLib.value);
   const [boats] = useState(() => state.data.boats.value);
   const [category] = useState(() =>
@@ -68,7 +68,7 @@ export function CkbasesHome({
       {boats.length > 0 ? (
         <>
           <TitleInNav>
-            <h1>{tr('Check-lists')}</h1>
+            <h1>{tr('✅ Mes check-lists')}</h1>
           </TitleInNav>
           <CheckInLists onBase={onBase} />
           <h2 className="sub-h">{tr('Check-in des bateaux')}</h2>
@@ -80,7 +80,7 @@ export function CkbasesHome({
         </>
       ) : (
         <>
-          <PageTitle helps={[BASES_HELP]}>Check-lists</PageTitle>
+          <PageTitle helps={[BASES_HELP]}>✅ Mes check-lists</PageTitle>
           <CheckInLists onBase={onBase} />
           <h2 className="sub-h">{tr('Bases (modèles)')}</h2>
         </>

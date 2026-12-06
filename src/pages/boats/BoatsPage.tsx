@@ -135,7 +135,7 @@ function BoatList({
           'Les données d’un bateau sont reprises à chaque sortie lacustre. Enregistrement automatique. 🗑 : le supprimer (avec confirmation).',
         ]}
       >
-        Bateaux
+        🚤 Bateaux
       </PageTitle>
       <ButtonRow className="row b-addrow">
         <Button

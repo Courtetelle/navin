@@ -9005,16 +9005,20 @@ body:not(.trk-mode) #searchBtn {
 }
 
 /* A validated card is read-only: « Modifier » in the nav bar edits it again. */
-.fiche-reading
-  :is(
-    .cf input:not(.contact-on),
-    .cf select,
-    .cf textarea,
-    .cf button,
-    .cf label,
-    .f-av
-  ) {
+.fiche-reading :is(.cf select, .cf button, .cf label, .f-av) {
   pointer-events: none;
+}
+/*
+ * A value read takes the finger: a long press opens the copy menu of the
+ * phone or the tablet, nothing of NavIn (rule F15, Corban 6/12/2026).
+ */
+.fiche-reading .cf :is(input, textarea),
+.voy-lines dd {
+  pointer-events: auto;
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+  caret-color: transparent;
 }
 .fiche-reading .cf :is(input, select, textarea) {
   background: transparent !important;
@@ -15947,9 +15951,9 @@ html body .rtg-rail .rail-btn.rail-btn.on {
 .voy-doc {
   margin: 0 0 12px;
 }
-.voy-doc-band {
-  width: 100%;
-  text-align: left;
+/* A document opens on a touch: an entry of menu, › on the right (B1). */
+.voy-doc-band .menu-entry-text :is(b, small) {
+  overflow-wrap: anywhere;
 }
 .voy-file {
   font-weight: var(--fw-normal);
