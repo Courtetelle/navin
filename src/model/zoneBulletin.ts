@@ -8,6 +8,7 @@
 
 import { utcMark } from '../lib/clockMode.ts';
 import { fmtWhen } from '../lib/format.ts';
+import { bft } from '../lib/wind.ts';
 
 /** The kind of a zone, for its bulletin. */
 export type ZoneKind = 'lac' | 'manche' | 'med';
@@ -393,16 +394,84 @@ export function onMorgetShore(place: { lat: number; lon: number }): boolean {
 }
 
 /**
+ * The Petit-Lac, from Geneva to the narrows between Promenthoux (Nyon) and
+ * Yvoire: the water of the séchard and of the môlan.
+ * @param place - The point.
+ * @param place.lat - Latitude.
+ * @param place.lon - Longitude.
+ * @returns Whether it is there.
+ */
+export function onPetitLac(place: { lat: number; lon: number }): boolean {
+  return onLeman(place) && place.lat < 46.39 && place.lon < 6.32;
+}
+
+/** June to August, the summer of the séchard, the bornan and the môlan. */
+const summer = (month: number | null | undefined): boolean =>
+  month != null && month >= 6 && month <= 8;
+
+/**
+ * The local winds of the Léman as Corban described them (7/12/2026): the
+ * séchard, a thermal breeze of the north-east (40 to 60°) on the Petit-Lac
+ * alone, in summer, under the sun and a high, from 10:00 to 16:00, force 1
+ * to 3; the bornan and the môlan, winds of the summer storms from the south
+ * to the south-east, the bornan on the Grand-Lac down to the Haut-Lac, the
+ * môlan on the Petit-Lac.
+ * @param hour - The hour.
+ * @returns The name, or null.
+ */
+function lemanLocalWind(hour: {
+  from: number;
+  wind: number;
+  hour: number;
+  place?: { lat: number; lon: number } | null;
+  month?: number | null;
+  storm?: boolean;
+  cloud?: number | null;
+  pressure?: number | null;
+}): string | null {
+  const { from, wind, place, month, storm, cloud, pressure } = hour;
+  if (!place || !summer(month)) return null;
+  const petit = onPetitLac(place);
+  if (storm) {
+    if (!inSector(from, 135, 180)) return null;
+    return petit ? 'môlan possible' : 'bornan possible';
+  }
+  const force = bft(wind);
+  if (
+    petit &&
+    hour.hour >= 10 &&
+    hour.hour <= 16 &&
+    inSector(from, 40, 60) &&
+    force >= 1 &&
+    force <= 3 &&
+    // Sunny: at most 2 octas of cloud; anticyclonic: above 1020 hPa, the
+    // « régime anticyclonique » of the barometer line.
+    cloud != null &&
+    cloud <= 25 &&
+    pressure != null &&
+    pressure > 1020
+  ) {
+    return 'séchard possible';
+  }
+  return null;
+}
+
+/**
  * The name of a wind of the Léman, by its direction, speed and hour (lot 2
  * of the bulletins, 7/12/2026). With the fetch of the wind over the lake,
  * the light breezes get their names: the rebat by day, blowing from the
  * open lake; the morget by night, down from the land on the shore of Rolle.
+ * In summer the séchard, the bornan and the môlan come first (lot 5).
  * @param hour - The hour.
  * @param hour.from - Where the wind comes from, degrees.
  * @param hour.wind - Mean wind, knots.
  * @param hour.hour - Local hour.
  * @param hour.fetchKm - Its fetch over the lake, km, when known.
  * @param hour.place - The point, when known.
+ * @param hour.month - The local month, 1 to 12, when known.
+ * @param hour.storm - A storm is possible that hour.
+ * @param hour.cloud - The cloud cover, %, when known.
+ * @param hour.pressure - The pressure at sea level, hPa, when known.
  * @returns The name, or null.
  */
 export function lemanWind(hour: {
@@ -411,9 +480,15 @@ export function lemanWind(hour: {
   hour: number;
   fetchKm?: number | null;
   place?: { lat: number; lon: number } | null;
+  month?: number | null;
+  storm?: boolean;
+  cloud?: number | null;
+  pressure?: number | null;
 }): string | null {
   const { from, wind, fetchKm, place } = hour;
   if (from == null || wind == null) return null;
+  const local = lemanLocalWind({ ...hour, from, wind });
+  if (local) return local;
   if (wind < 7 && fetchKm != null) {
     if (hour.hour >= 12 && hour.hour <= 18 && fetchKm >= 4) {
       return 'rebat possible';

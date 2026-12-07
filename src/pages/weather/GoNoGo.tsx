@@ -80,6 +80,8 @@ import { zoneKindOf } from '../../model/zoneBulletin.ts';
 import { state, toast } from '../../state/index.ts';
 import { store } from '../../storage/store.ts';
 
+import { AiPrompt } from './AiPrompt.tsx';
+
 /** The route planned, by its id ('' : none, the point of the zone). */
 const ROUTE_KEY = 'navin.gngRoute';
 /** Departure (local, `YYYY-MM-DDTHH:MM`) and speed planned, per route. */
@@ -367,12 +369,18 @@ export function GoNoGo() {
           />
           <div className="gng-actions">
             <AiPrompt
-              text={
-                promptOf(data, days, boatWords) +
-                (route && onRoute && !('error' in onRoute)
-                  ? routePrompt(route.name, onRoute)
-                  : '')
-              }
+              choices={[
+                {
+                  key: 'gonogo',
+                  label: 'Prompt pour une IA',
+                  text:
+                    promptOf(data, days, boatWords) +
+                    (route && onRoute && !('error' in onRoute)
+                      ? routePrompt(route.name, onRoute)
+                      : ''),
+                },
+              ]}
+              how="Copiée. Ouvrez une IA gratuite (la demande y est déjà, sauf Gemini où elle se colle), pour une contre-analyse de t, J1, J2, J3 :"
             />
             <Button
               className="btn"
@@ -950,90 +958,6 @@ function Measure({
         />
       </WithUnit>
     </div>
-  );
-}
-
-/** The free AIs the prompt can open in, with its text when they take it. */
-const AIS: ReadonlyArray<readonly [string, (text: string) => string]> = [
-  ['ChatGPT', (text) => `https://chatgpt.com/?q=${encodeURIComponent(text)}`],
-  ['Claude', (text) => `https://claude.ai/new?q=${encodeURIComponent(text)}`],
-  [
-    'Le Chat (Mistral)',
-    (text) => `https://chat.mistral.ai/chat?q=${encodeURIComponent(text)}`,
-  ],
-  ['Gemini', () => 'https://gemini.google.com/app'],
-];
-
-/**
- * The prompt for a counter-analysis by any AI: copied, and opened in the AI
- * chosen (Gemini: pasted by hand).
- * @param props - The text.
- * @param props.text - The prompt.
- * @returns The block.
- */
-function AiPrompt({ text }: { text: string }) {
-  const tr = useTr();
-  const [open, setOpen] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast('Prompt copié');
-    } catch {
-      toast('Copie impossible : sélectionnez le texte');
-    }
-  };
-  return (
-    <>
-      <Button
-        className="btn"
-        data-gng="prompt"
-        onClick={() => {
-          buzz();
-          setOpen(!open);
-          void copy();
-        }}
-      >
-        {tr('Prompt pour une IA')}
-      </Button>
-      {open ? (
-        <div className="gng-prompt" data-gng="prompt-box">
-          <p className="bd-how">
-            {tr(
-              'Copié. Ouvrez une IA gratuite (le texte y est déjà, sauf Gemini où il se colle), pour une contre-analyse de t, J1, J2, J3 :',
-            )}
-          </p>
-          <div className="gng-actions">
-            {AIS.map(([name, url]) => (
-              <a
-                key={name}
-                className="btn"
-                href={url(text)}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {name}
-              </a>
-            ))}
-            {typeof navigator.share === 'function' ? (
-              <Button
-                className="btn"
-                onClick={() => {
-                  void navigator.share({ text }).catch(() => undefined);
-                }}
-              >
-                {tr('Autre app…')}
-              </Button>
-            ) : null}
-          </div>
-          <textarea
-            className="text gng-prompt-text"
-            readOnly
-            value={text}
-            rows={8}
-          />
-        </div>
-      ) : null}
-    </>
   );
 }
 

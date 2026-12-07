@@ -129,6 +129,37 @@ test('the words of the barometer, the winds and the storms', () => {
       place: { lat: 46.2, lon: 6.16 },
     }),
   ).toBe('brise de terre de nuit');
+  // The local winds of the Léman as Corban described them (7/12/2026).
+  const nyon = { lat: 46.3, lon: 6.2 };
+  const sun = { cloud: 10, pressure: 1024, month: 7, place: nyon };
+  expect(lemanWind({ from: 50, wind: 6, hour: 12, ...sun })).toBe(
+    'séchard possible',
+  );
+  // Not in winter, not under the clouds, not off the Petit-Lac, not after 16:00.
+  expect(lemanWind({ from: 50, wind: 6, hour: 12, ...sun, month: 12 })).toBe(
+    'bise',
+  );
+  expect(lemanWind({ from: 50, wind: 6, hour: 12, ...sun, cloud: 70 })).toBe(
+    'bise',
+  );
+  expect(lemanWind({ from: 50, wind: 6, hour: 12, ...sun, place: rolle })).toBe(
+    'bise',
+  );
+  expect(lemanWind({ from: 50, wind: 6, hour: 17, ...sun })).toBe('bise');
+  const storm = { month: 7, storm: true };
+  expect(
+    lemanWind({ from: 160, wind: 10, hour: 18, place: rolle, ...storm }),
+  ).toBe('bornan possible');
+  expect(
+    lemanWind({ from: 160, wind: 10, hour: 18, place: nyon, ...storm }),
+  ).toBe('môlan possible');
+  // A storm wind from the west, or a south-east wind without a storm.
+  expect(
+    lemanWind({ from: 250, wind: 10, hour: 21, place: rolle, ...storm }),
+  ).toBe('vent (SO à O)');
+  expect(
+    lemanWind({ from: 150, wind: 10, hour: 18, place: rolle, month: 7 }),
+  ).toBe('vaudaire possible');
   expect(convectionWords(1600, -150)).toContain('verrouillée');
   expect(convectionWords(800, -20)).toContain('zone tampon');
   expect(convectionWords(100, 0)).toBe('atmosphère stable');

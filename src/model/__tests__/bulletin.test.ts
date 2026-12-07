@@ -36,8 +36,8 @@ const calm: Make = (hour) => ({
   ocean_current_direction: 60,
 });
 
-function dataOf(make: Make): BulletinData {
-  const t = Array.from({ length: 120 }, (_, hour) => NOW + hour * HOUR);
+function dataOf(make: Make, start = NOW): BulletinData {
+  const t = Array.from({ length: 120 }, (_, hour) => start + hour * HOUR);
   const v: Record<string, Array<number | null>> = {};
   for (const [index] of t.entries()) {
     for (const [name, value] of Object.entries(make(index))) {
@@ -45,7 +45,7 @@ function dataOf(make: Make): BulletinData {
     }
   }
   return {
-    at: NOW,
+    at: start,
     src: 'ECMWF IFS 0,25° (via Open-Meteo)',
     offset: 3600,
     t,
@@ -250,6 +250,61 @@ test('lake: no word of the sea, gusts in km/h, the lights of MeteoSwiss, the cho
   expect(one.periods[0]?.lines[1]).toMatch(
     /^Rafales : 14 à 36 nd \(26 à 67 km\/h\), seuil de tempête \(33 nd\) vers /u,
   );
+});
+
+/** A summer storm from 16:00 local, the wind turning to the south-south-east. */
+const summerStorm: Make = (hour) => ({
+  ...calm(hour),
+  wind_speed_10m: hour >= 2 && hour <= 5 ? 14 : 6,
+  wind_direction_10m: hour >= 2 ? 160 : 230,
+  cape: hour >= 2 && hour <= 5 ? 1500 : 0,
+  convective_inhibition: 0,
+  precipitation: hour >= 2 && hour <= 5 ? 3 : 0,
+  wave_height: null,
+  wind_wave_height: null,
+  swell_wave_height: null,
+  ocean_current_velocity: null,
+});
+
+test('Léman in summer: the storms bring the bornan on the Grand-Lac, the môlan on the Petit-Lac', () => {
+  // Wednesday 15/7/2027, 12:00 UTC; a storm from 16:00 local.
+  const start = Date.UTC(2027, 6, 15, 12);
+  const lake = (lat: number, lon: number): Bulletin => {
+    const data = dataOf(summerStorm, start);
+    return buildBulletin({
+      kind: 'lac',
+      lat,
+      lon,
+      data,
+      hours: hoursOf(data),
+      limits,
+      course: null,
+      now: start,
+      gradient: null,
+      lakeAlerts: null,
+      fetchKm: () => 12,
+      analysis: null,
+    });
+  };
+  const rolle = lake(46.46, 6.338);
+  const grand = rolle.avis.find((line) => line.theme === 'orages');
+  expect(grand?.text).toContain(
+    'bornan possible, rafales jusqu’à 40 nd (74 km/h)',
+  );
+  expect(words(grand?.text ?? '')).toBeLessThanOrEqual(15);
+  expect(rolle.periods[0]?.lines[0]).toMatch(/^Vent : Bornan possible, S/u);
+  const nyon = lake(46.3, 6.2);
+  const petit = nyon.avis.find((line) => line.theme === 'orages');
+  expect(petit?.text).toContain('môlan possible, parfois tempétueux');
+  expect(nyon.periods[0]?.lines[0]).toMatch(/^Vent : Môlan possible, S/u);
+  // In November, the same storm says nothing of them.
+  const late = bulletin(summerStorm, {
+    kind: 'lac',
+    lat: 46.46,
+    lon: 6.338,
+    fetchKm: () => 12,
+  });
+  expect(allText(late)).not.toMatch(/bornan|môlan/u);
 });
 
 test('lake: the gusts of the warnings of MeteoSwiss light the GoNoGo (Q4)', () => {

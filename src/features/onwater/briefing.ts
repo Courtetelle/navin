@@ -3,6 +3,7 @@ import { fmtDateTime, fmtHourAt, fmtWeekday, pad } from '../../lib/format.ts';
 import { openMeteoFetch } from '../../lib/openMeteo.ts';
 import { bft, compassPoint } from '../../lib/wind.ts';
 import { degreeOfHeight } from '../../model/beaufortDouglas.ts';
+import { roundedPlace } from '../../model/bulletinAi.ts';
 import type { DayVerdict, Hour, Thresholds } from '../../model/goNoGo.ts';
 import {
   corrected,
@@ -51,6 +52,7 @@ const WEATHER_VARS = [
   'precipitation',
   'temperature_2m',
   'dew_point_2m',
+  'cloud_cover',
 ];
 const SEA_VARS = [
   'wave_height',
@@ -590,7 +592,8 @@ export function promptOf(
     });
   return [
     'Tu es un prévisionniste marine expérimenté. Fais une contre-analyse indépendante de la prévision ci-dessous pour une sortie en voilier, en français, sans inventer de données.',
-    `Point : ${data.name} (${fr(data.lat, 3)}, ${fr(data.lon, 3)}). Source : ${data.src}, lue le ${fmtDateTime(new Date(data.at))}${utcMark()}.`,
+    // Never the exact position of the boat (rule F5 of the bulletins).
+    `Point : vers ${roundedPlace(data.lat, data.lon)} (à 0,1° près). Source : ${data.src}, lue le ${fmtDateTime(new Date(data.at))}${utcMark()}.`,
     `Bateau et seuils : ${boat}. Fenêtre de navigation : ${pad(WINDOW.from)}:00 à ${pad(WINDOW.to)}:00, heure locale.`,
     '',
     'Prévision toutes les 3 h (heure locale) : date heure | vent moyen nd | direction ° | rafales nd | Hs m | période s | pression hPa | CAPE J/kg',
