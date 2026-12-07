@@ -25,6 +25,20 @@ import {
   promptOf,
   readBriefing,
 } from '../../features/onwater/briefing.ts';
+import type { BoatSettings } from '../../features/onwater/forecastBoat.ts';
+import {
+  BOAT_WHY,
+  REF,
+  boatName,
+  boatSettings,
+  chooseBoat,
+  chosenBoatId,
+  forecastBoat,
+  keepBoatSettings,
+  keepCourse,
+  limitsOf,
+  typedCourse,
+} from '../../features/onwater/forecastBoat.ts';
 import { scalePoint } from '../../features/onwater/pointSea.ts';
 import type {
   RouteBriefing,
@@ -55,26 +69,17 @@ import {
 import { compassPoint } from '../../lib/wind.ts';
 import { parseTyped } from '../../model/beaufortDouglas.ts';
 import { inInland } from '../../model/contacts.ts';
-import type { BoatProfile, Thresholds } from '../../model/goNoGo.ts';
-import {
-  NOGO_WIND_MAX,
-  REFERENCE,
-  TIDE_RULES,
-  boatKindOf,
-  boatLength,
-  thresholdsOf,
-} from '../../model/goNoGo.ts';
+import type { Thresholds } from '../../model/goNoGo.ts';
+import { NOGO_WIND_MAX, REFERENCE, TIDE_RULES } from '../../model/goNoGo.ts';
 import { isBoatPolar } from '../../model/polars.ts';
 import { isRealPolar } from '../../model/realPolar.ts';
 import type { Boat } from '../../model/recordTypes.ts';
 import type { NavRoute } from '../../model/routes.ts';
 import { routeNm } from '../../model/routes.ts';
-import { boatById, state, toast } from '../../state/index.ts';
+import { zoneKindOf } from '../../model/zoneBulletin.ts';
+import { state, toast } from '../../state/index.ts';
 import { store } from '../../storage/store.ts';
 
-const BOAT_KEY = 'navin.gngBoat';
-const PROFILES_KEY = 'navin.gngProfiles';
-const COURSE_KEY = 'navin.gngCourse';
 /** The route planned, by its id ('' : none, the point of the zone). */
 const ROUTE_KEY = 'navin.gngRoute';
 /** Departure (local, `YYYY-MM-DDTHH:MM`) and speed planned, per route. */
@@ -84,12 +89,6 @@ interface RoutePlan {
   depart: string;
   speed: number;
 }
-/** The reference boat, chosen when no boat of the list is. */
-const REF = 'ref';
-
-type Settings = Pick<BoatProfile, 'smallCrew'>;
-const DEFAULT_SETTINGS: Settings = { smallCrew: false };
-
 const fr = (value: number, digits = 0) =>
   (Math.round(value * 10 ** digits) / 10 ** digits)
     .toString()
@@ -127,88 +126,6 @@ function planOf(route: NavRoute, plans: Record<string, RoutePlan>): RoutePlan {
 }
 
 /**
- * The boat of the cruise in progress: a cruise open, with its boat, whose
- * dates (when given) hold today.
- * @returns The boat, or undefined.
- */
-function cruiseBoat(): Boat | undefined {
-  const cruise = state.data.cruise.value;
-  if (!cruise?.boatId) return undefined;
-  const today = new Date().toISOString().slice(0, 10);
-  const { du, au } = cruise.info ?? {};
-  const from = typeof du === 'string' && du ? du : '';
-  const to = typeof au === 'string' && au ? au : '';
-  if ((from && from > today) || (to && to < today)) return undefined;
-  return boatById(cruise.boatId);
-}
-
-/**
- * The thresholds of a boat (the reference one when undefined): category and
- * kind from its sheet, crew from the settings of this page.
- * @param boat - The boat.
- * @param settings - Its settings here.
- * @returns The thresholds.
- */
-function limitsOf(boat: Boat | undefined, settings: Settings): Thresholds {
-  const sheet = boatKindOf(boat?.info);
-  const profile: BoatProfile = {
-    loa: boat ? boatLength(boat.info) : 13.6,
-    ce: sheet.ce,
-    kind: sheet.kind ?? 'monocoque',
-    smallCrew: settings.smallCrew,
-  };
-  return thresholdsOf(profile);
-}
-
-/**
- * The days of the go / no-go as this page gives them (same boat, settings,
- * course and point), for a summary elsewhere: 'asking' while no boat is
- * chosen, 'reading', or null without forecast.
- * @returns The days, or the state.
- */
-function useGoNoGoDays(): BriefingDay[] | 'asking' | 'reading' | null {
-  useSignals();
-  const boats = state.data.boats.value;
-  const fromCruise = cruiseBoat();
-  const chosen = store.get<string>(BOAT_KEY, '');
-  const boat = fromCruise ?? (chosen === REF ? undefined : boatById(chosen));
-  const asking = !fromCruise && !boat && (chosen !== REF || boats.length > 0);
-  const [point] = useState(() => scalePoint(null));
-  const lake = point.kind === 'zone-lake' || inInland(point);
-  const [data, setData] = useState<BriefingData | null | 'reading'>('reading');
-  useEffect(() => {
-    let closed = false;
-    void readBriefing(point, lake)
-      .catch(() => null)
-      .then((found) => {
-        if (!closed) setData(found);
-      });
-    return () => {
-      closed = true;
-    };
-  }, [point, lake]);
-  if (asking) return 'asking';
-  if (data === 'reading') return 'reading';
-  if (!data) return null;
-  const settings =
-    store.get<Record<string, Settings>>(PROFILES_KEY, {})[boat?.id ?? REF] ??
-    DEFAULT_SETTINGS;
-  const course = parseTyped(store.get<string>(COURSE_KEY, ''));
-  return briefingDays(
-    data,
-    limitsOf(boat, settings),
-    course == null ? null : course % 360,
-    keptMeasure(),
-  );
-}
-
-function boatName(boat: Boat | undefined): string {
-  if (!boat) return 'Dufour 445 Grand Large (bateau de référence, 13,6 m)';
-  const loa = boatLength(boat.info);
-  return `${boat.info.boat || 'Bateau sans nom'}${boat.info.model ? ` (${boat.info.model})` : ''}${loa ? `, ${fr(loa, 1)} m` : ''}`;
-}
-
-/**
  * The go / no-go of the next days at the point (the zone chosen with NavIn,
  * else the GPS), for the boat of the cruise in progress, else the boat chosen
  * in the list: a light per day with its reasons and its sentences, by rules
@@ -221,27 +138,25 @@ export function GoNoGo() {
   useSignals();
   const tr = useTr();
   const boats = state.data.boats.value;
-  const fromCruise = cruiseBoat();
-  const [chosen, setChosen] = useState(() => store.get<string>(BOAT_KEY, ''));
-  const boat = fromCruise ?? (chosen === REF ? undefined : boatById(chosen));
-  // The reference boat only while NavIn has no boat of its own.
-  const asking = !fromCruise && !boat && (chosen !== REF || boats.length > 0);
-  const boatKey = boat?.id ?? REF;
-  const [profiles, setProfiles] = useState(() =>
-    store.get<Record<string, Settings>>(PROFILES_KEY, {}),
-  );
-  const settings = profiles[boatKey] ?? DEFAULT_SETTINGS;
-  const limits = limitsOf(boat, settings);
-  const setSettings = (next: Partial<Settings>) => {
-    buzz();
-    const all = { ...profiles, [boatKey]: { ...settings, ...next } };
-    store.set(PROFILES_KEY, all);
-    setProfiles(all);
-  };
-  const [course, setCourse] = useState(() => store.get<string>(COURSE_KEY, ''));
-  const courseDeg = parseTyped(course);
   const [point] = useState(() => scalePoint(null));
   const lake = point.kind === 'zone-lake' || inInland(point);
+  const kind = zoneKindOf(point, lake);
+  // Rule B5: the boat of the cruise in the zone, else the one chosen for
+  // this water, else the last one with a trace in the zone, else the
+  // reference. The list opens only when « Changer de bateau » is touched.
+  const [, setChoice] = useState(() => chosenBoatId(kind));
+  const [asking, setAsking] = useState(false);
+  const { boat, why } = forecastBoat(point, kind);
+  const [settings, setSettingsState] = useState(() => boatSettings(boat));
+  const limits = limitsOf(boat, settings);
+  const setSettings = (next: Partial<BoatSettings>) => {
+    buzz();
+    const all = { ...settings, ...next };
+    keepBoatSettings(boat, all);
+    setSettingsState(all);
+  };
+  const [course, setCourse] = useState(typedCourse);
+  const courseDeg = parseTyped(course);
   const routes = state.data.routes.value.toSorted((a, b) =>
     b.mod.localeCompare(a.mod),
   );
@@ -333,32 +248,26 @@ export function GoNoGo() {
           boats={boats}
           onChoose={(id) => {
             buzz();
-            store.set(BOAT_KEY, id);
-            setChosen(id);
+            chooseBoat(kind, id);
+            setChoice(id);
+            setAsking(false);
+            const next = forecastBoat(point, kind).boat;
+            setSettingsState(boatSettings(next));
           }}
         />
       ) : (
         <section className="gng-boat" data-gng="boat">
           <p>
             <b>{tr(`⛵ ${boatName(boat)}`)}</b>
-            <small>
-              {tr(
-                fromCruise
-                  ? 'bateau de la croisière en cours'
-                  : boat
-                    ? 'choisi dans la liste des bateaux'
-                    : 'seuils de référence, à corriger',
-              )}
-            </small>
+            <small>{tr(BOAT_WHY[why])}</small>
           </p>
-          {fromCruise ? null : (
+          {why === 'croisiere' ? null : (
             <Button
               className="btn"
               data-gng="change-boat"
               onClick={() => {
                 buzz();
-                store.set(BOAT_KEY, '');
-                setChosen('');
+                setAsking(true);
               }}
             >
               {tr('Changer de bateau')}
@@ -400,7 +309,7 @@ export function GoNoGo() {
                   value={course}
                   onChange={(event) => {
                     setCourse(event.target.value);
-                    store.set(COURSE_KEY, event.target.value);
+                    keepCourse(event.target.value);
                   }}
                 />
               </NumberField>
@@ -788,10 +697,11 @@ function limitsWords(limits: Thresholds): string {
 }
 
 /**
- * Out of a cruise, the boat is chosen in the list of the boats of NavIn.
+ * Out of a cruise, the boat can be chosen for this water in the list of the
+ * boats of NavIn; « Automatique » gives the choice back to NavIn (rule B5).
  * @param props - The boats and the choice.
  * @param props.boats - The boats.
- * @param props.onChoose - Choose one (its id, or the reference boat).
+ * @param props.onChoose - Choose one (its id, `ref`, or '' for NavIn).
  * @returns The block.
  */
 function BoatChooser({
@@ -807,9 +717,18 @@ function BoatChooser({
       <h2>{tr('Pour quel bateau ?')}</h2>
       <p className="bd-how">
         {tr(
-          'Aucune croisière en cours : choisissez le bateau, ses seuils en dépendent.',
+          'Aucune croisière en cours dans cette zone : choisissez le bateau de ce plan d’eau, ses seuils en dépendent.',
         )}
       </p>
+      <Button
+        className="btn big"
+        data-gng-boat="auto"
+        onClick={() => onChoose('')}
+      >
+        {tr(
+          'Automatique : le dernier bateau qui a enregistré une trace dans la zone',
+        )}
+      </Button>
       {boats.map((one) => (
         <Button
           key={one.id}
@@ -820,16 +739,9 @@ function BoatChooser({
           {tr(`⛵ ${boatName(one)}`)}
         </Button>
       ))}
-      {boats.length === 0 ? (
-        // No boat in NavIn yet: the reference one, until one is added.
-        <Button
-          className="btn"
-          data-gng-boat={REF}
-          onClick={() => onChoose(REF)}
-        >
-          {tr('Aucun bateau dans NavIn : seuils du Dufour 445 Grand Large')}
-        </Button>
-      ) : null}
+      <Button className="btn" data-gng-boat={REF} onClick={() => onChoose(REF)}>
+        {tr('Seuils du bateau de référence, le Dufour 445 Grand Large')}
+      </Button>
     </section>
   );
 }
@@ -1301,69 +1213,5 @@ async function shareBriefing(
     },
     `NavIn-briefing-${data.name.replaceAll(/[^\w-]+/g, '-')}`,
     format,
-  );
-}
-
-/**
- * The go / no-go in one button, for the forecast page: today's light, or the
- * lights of the next days; touched, the go / no-go page.
- * @param props - The part and the action.
- * @param props.part - Today, or the next days.
- * @param props.onOpen - Open the go / no-go page.
- * @returns The button.
- */
-export function GoNoGoLink({
-  part,
-  onOpen,
-}: {
-  part: 'today' | 'next';
-  onOpen: () => void;
-}) {
-  const tr = useTr();
-  const days = useGoNoGoDays();
-  const today = Array.isArray(days) ? days.find((day) => day.rank === 0) : null;
-  const next = Array.isArray(days) ? days.filter((day) => day.rank > 0) : [];
-  const words =
-    days === 'asking'
-      ? 'choisissez le bateau pour voir le feu'
-      : days === 'reading'
-        ? 'lecture de la prévision…'
-        : days === null
-          ? 'prévision indisponible pour le moment'
-          : part === 'today'
-            ? today
-              ? today.verdict.reasons.join(', ') ||
-                `rien au-dessus des seuils de ${pad(WINDOW.from)}:00 à ${pad(WINDOW.to)}:00`
-              : `la fenêtre de ${pad(WINDOW.from)}:00 à ${pad(WINDOW.to)}:00 est passée`
-            : next
-                .map(
-                  (day) =>
-                    `${dayName(day.date)} ${LIGHTS[day.verdict.light].sign}`,
-                )
-                .join(' · ');
-  const title =
-    part === 'today'
-      ? today
-        ? `GoNoGo aujourd’hui : ${LIGHTS[today.verdict.light].word}`
-        : 'GoNoGo aujourd’hui'
-      : 'GoNoGo des jours suivants';
-  return (
-    <Button
-      type="button"
-      className="btn page-link"
-      data-page-link={part === 'today' ? 'gonogo-today' : 'gonogo'}
-      onClick={onOpen}
-    >
-      <span className="page-link-ico" aria-hidden="true">
-        {part === 'today' && today ? LIGHTS[today.verdict.light].sign : '🚦'}
-      </span>
-      <span className="page-link-txt">
-        <b>{tr(title)}</b>
-        <small>{tr(words)}</small>
-      </span>
-      <span className="page-link-go" aria-hidden="true">
-        ›
-      </span>
-    </Button>
   );
 }

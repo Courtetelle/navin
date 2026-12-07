@@ -1,0 +1,270 @@
+/* eslint-disable camelcase -- the names of the variables of Open-Meteo */
+import { expect, test } from 'vitest';
+
+import type { Bulletin, BulletinInput } from '../bulletin.ts';
+import { buildBulletin } from '../bulletin.ts';
+import type { Hour } from '../goNoGo.ts';
+import { thresholdsOf } from '../goNoGo.ts';
+import type { BulletinData } from '../zoneBulletin.ts';
+
+// Sunday 22/11/2026, 08:00 UTC (09:00 at Saint-Quay).
+const NOW = Date.UTC(2026, 10, 22, 8);
+const HOUR = 3_600_000;
+
+type Make = (hour: number) => Record<string, number | null>;
+
+const calm: Make = (hour) => ({
+  wind_speed_10m: 8,
+  wind_direction_10m: 230,
+  wind_gusts_10m: 12,
+  pressure_msl: 1018,
+  precipitation: 0,
+  cape: 0,
+  convective_inhibition: 0,
+  temperature_2m: 10 + (hour % 24 > 12 ? 2 : 0),
+  dew_point_2m: 5,
+  wave_height: 1.2,
+  wave_period: 8,
+  wind_wave_height: 0.4,
+  wind_wave_period: 3,
+  wind_wave_direction: 230,
+  swell_wave_height: 1,
+  swell_wave_period: 10,
+  swell_wave_direction: 280,
+  ocean_current_velocity: 1.5,
+  ocean_current_direction: 60,
+});
+
+function dataOf(make: Make): BulletinData {
+  const t = Array.from({ length: 120 }, (_, hour) => NOW + hour * HOUR);
+  const v: Record<string, Array<number | null>> = {};
+  for (const [index] of t.entries()) {
+    for (const [name, value] of Object.entries(make(index))) {
+      (v[name] ??= []).push(value);
+    }
+  }
+  return {
+    at: NOW,
+    src: 'ECMWF IFS 0,25° (via Open-Meteo)',
+    offset: 3600,
+    t,
+    v,
+  };
+}
+
+/** The hours as the go / no-go reads them (no measure typed at sea). */
+function hoursOf(data: BulletinData): Hour[] {
+  const at = (name: string, index: number) => data.v[name]?.[index] ?? null;
+  return data.t.map((t, index) => {
+    const current = at('ocean_current_velocity', index);
+    return {
+      t,
+      windKn: at('wind_speed_10m', index),
+      windFrom: at('wind_direction_10m', index),
+      gustKn: at('wind_gusts_10m', index),
+      hs: at('wave_height', index),
+      period: at('wave_period', index),
+      windSeaHs: at('wind_wave_height', index),
+      windSeaSteep: 0,
+      windSeaDir: at('wind_wave_direction', index),
+      swellHs: at('swell_wave_height', index),
+      swellDir: at('swell_wave_direction', index),
+      cape: at('cape', index),
+      cin: at('convective_inhibition', index),
+      pressure: at('pressure_msl', index),
+      rain: at('precipitation', index),
+      currentKn: current == null ? null : current / 1.852,
+      currentToward: at('ocean_current_direction', index),
+    };
+  });
+}
+
+function bulletin(make: Make, over: Partial<BulletinInput> = {}): Bulletin {
+  const data = dataOf(make);
+  return buildBulletin({
+    kind: 'manche',
+    lat: 48.652,
+    lon: -2.831,
+    data,
+    hours: hoursOf(data),
+    limits: thresholdsOf({
+      loa: 13.6,
+      ce: '',
+      kind: 'monocoque',
+      smallCrew: false,
+    }),
+    course: null,
+    now: NOW,
+    gradient: null,
+    lakeAlerts: null,
+    fetchKm: null,
+    ...over,
+  });
+}
+
+const words = (line: string): number => line.split(/\s+/u).length;
+
+const allText = (one: Bulletin): string =>
+  [
+    ...one.avis.map((line) => line.text),
+    ...(one.official ?? []).map((line) => line.text),
+    ...one.periods.flatMap((period) => [...period.lines, ...period.steps]),
+    ...one.days.map((day) => day.text),
+    ...one.situation,
+    ...one.missing,
+  ].join(' ');
+
+test('calm: no warning, three periods of fixed rubrics, unrolled every 2 h', () => {
+  const one = bulletin(calm);
+  expect(one.avis).toStrictEqual([]);
+  expect(one.periods.map((period) => period.span)).toStrictEqual([
+    '0–6 h',
+    '6–12 h',
+    '12–24 h',
+  ]);
+  const [first] = one.periods;
+  expect(first?.lines.map((line) => line.split(' :', 1)[0])).toStrictEqual([
+    'Vent',
+    'Mer',
+    'Courant',
+    'Temps',
+  ]);
+  expect(first?.lines.length).toBeLessThanOrEqual(4);
+  expect(one.periods.map((period) => period.steps.length)).toStrictEqual([
+    3, 3, 6,
+  ]);
+  expect(first?.lines[0]).toBe('Vent : SO 3 (8 nd).');
+  expect(first?.lines[1]).toContain('peu agitée (1,2 m) ; houle O 1 m, 10 s');
+  expect(first?.lines[2]).toContain('vers ENE');
+  expect(first?.lines[3]).toBe('Temps : sec.');
+  expect(one.frise).toHaveLength(24);
+  expect(one.days.length).toBeGreaterThanOrEqual(3);
+  expect(one.days.length).toBeLessThanOrEqual(4);
+  expect(one.today?.light).toBe('go');
+  expect(one.old).toBe(false);
+});
+
+test('force 7 in 3 h: a red warning of wind, imminent, in 15 words at most', () => {
+  const one = bulletin((hour) => ({
+    ...calm(hour),
+    wind_speed_10m: hour >= 3 ? 30 : 12,
+    wind_gusts_10m: hour >= 3 ? 40 : 18,
+  }));
+  const [first] = one.avis;
+  expect(first?.gravity).toBe('nogo');
+  expect(first?.theme).toBe('vent');
+  expect(first?.text).toMatch(
+    /^Vent, imminent : SO 7 \(30 nd\), rafales 40 nd dès /u,
+  );
+  for (const line of one.avis) expect(words(line.text)).toBeLessThanOrEqual(15);
+  expect(one.today?.light).toBe('nogo');
+  expect(one.periods[0]?.lines[0]).toContain(
+    'fraîchissant 7 en fin de période',
+  );
+});
+
+test('warnings by gravity, then delay, then theme; three at most', () => {
+  const one = bulletin((hour) => ({
+    ...calm(hour),
+    // Rain soon, fog later, wind past the red threshold tomorrow.
+    precipitation: hour >= 7 && hour <= 9 ? 3 : 0,
+    temperature_2m: hour >= 14 && hour <= 16 ? 6 : 10,
+    dew_point_2m: hour >= 14 && hour <= 16 ? 5.5 : 5,
+    wind_speed_10m: hour >= 30 && hour <= 34 ? 30 : 8,
+    wind_gusts_10m: hour >= 30 && hour <= 34 ? 38 : 12,
+  }));
+  expect(one.avis.map((line) => line.gravity)).toStrictEqual([
+    'nogo',
+    'attention',
+    'attention',
+  ]);
+  expect(one.avis.map((line) => line.theme)).toStrictEqual([
+    'vent',
+    'pluie',
+    'visibilite',
+  ]);
+  expect(one.avis[1]?.text).toMatch(/^Pluie, bientôt : 9 mm en 3 h dès /u);
+  expect(one.avis[2]?.text).toMatch(/^Visibilité, plus tard : /u);
+  expect(one.avis[0]?.text).toMatch(/^Vent, dem\. : /u);
+});
+
+test('wind against current: said in the period, and a warning past the thresholds', () => {
+  const one = bulletin((hour) => ({
+    ...calm(hour),
+    wind_speed_10m: 22,
+    wind_gusts_10m: 26,
+    wind_direction_10m: 230,
+    // 2,5 nd going where the wind comes from.
+    ocean_current_velocity: 4.6,
+    ocean_current_direction: 230,
+  }));
+  expect(one.periods[0]?.lines[2]).toContain('vent contre courant');
+  expect(one.avis.some((line) => line.theme === 'courants')).toBe(true);
+});
+
+test('lake: no word of the sea, gusts in km/h, the lights of MeteoSwiss, the chop', () => {
+  const one = bulletin(
+    (hour) => ({
+      ...calm(hour),
+      wind_speed_10m: hour >= 2 ? 26 : 10,
+      wind_gusts_10m: hour >= 2 ? 36 : 14,
+      wind_direction_10m: 50,
+      wave_height: null,
+      wind_wave_height: null,
+      swell_wave_height: null,
+      ocean_current_velocity: null,
+    }),
+    {
+      kind: 'lac',
+      lat: 46.46,
+      lon: 6.338,
+      fetchKm: () => 12,
+      lakeAlerts: [
+        {
+          name: 'Grand Lac',
+          level: 2,
+          onset: NOW - HOUR,
+          expires: NOW + 6 * HOUR,
+        },
+      ],
+    },
+  );
+  const text = allText(one);
+  for (const sea of [/\bmer\b/iu, /houle/iu, /marée/iu, /\bBMS\b/u]) {
+    expect(text).not.toMatch(sea);
+  }
+  expect(one.official?.[0]?.text).toContain('avis de vent fort, en vigueur');
+  expect(one.avis[0]?.text).toContain('km/h');
+  expect(
+    one.periods[0]?.lines.map((line) => line.split(' :', 1)[0]),
+  ).toStrictEqual(['Vent', 'Plan d’eau', 'Temps']);
+  expect(one.periods[0]?.lines[0]).toMatch(/^Vent : Bise, NE/u);
+});
+
+test('Mediterranean: the mistral named, no current rubric', () => {
+  const one = bulletin(
+    (hour) => ({
+      ...calm(hour),
+      wind_speed_10m: 22,
+      wind_direction_10m: 310,
+    }),
+    { kind: 'med', lat: 43, lon: 6.2 },
+  );
+  expect(one.periods[0]?.lines[0]).toMatch(/^Vent : Mistral, NO 6/u);
+  expect(
+    one.periods[0]?.lines.map((line) => line.split(' :', 1)[0]),
+  ).toStrictEqual(['Vent', 'Mer', 'Temps']);
+});
+
+test('the delay words, and an old forecast said old', () => {
+  const at = (from: number) =>
+    bulletin((hour) => ({
+      ...calm(hour),
+      wind_speed_10m: hour >= from && hour <= from + 3 ? 30 : 8,
+      wind_gusts_10m: hour >= from && hour <= from + 3 ? 38 : 12,
+    })).avis[0]?.text ?? '';
+  expect(at(0)).toMatch(/^Vent, maintenant : .*nd\.$/u);
+  expect(at(8)).toMatch(/^Vent, bientôt : /u);
+  expect(at(15)).toMatch(/^Vent, plus tard : /u);
+  expect(bulletin(calm, { now: NOW + 7 * HOUR }).old).toBe(true);
+});
