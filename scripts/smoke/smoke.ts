@@ -231,6 +231,9 @@ async function tightButtons(page: Page): Promise<string[]> {
         ({ element, box }) =>
           box.width > 0 &&
           box.height > 0 &&
+          // Inside a folded volet (`details`), a button is not shown even
+          // though the browser still gives it a box.
+          element.checkVisibility() &&
           !element.closest('.help-i, .swipe-row, .sw-menu'),
       );
     const tight: string[] = [];
