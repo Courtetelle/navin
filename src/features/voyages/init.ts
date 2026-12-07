@@ -7,9 +7,13 @@ import {
   startTraceVoyage,
   state,
   traceCutTimes,
+  traceVoyagesVersion,
 } from '../../state/index.ts';
 import { store } from '../../storage/store.ts';
+import { savedRoutings } from '../map/routingState.ts';
+import { traceListVersion } from '../map/traceList.ts';
 
+import { numberRecords } from './numbering.ts';
 import { openIsLake } from './voyageWords.ts';
 
 // The back button of an outing goes to « Sorties lacustres ».
@@ -37,4 +41,22 @@ effect(() => {
       ...traceCutTimes(id),
     ]);
   }
+});
+
+// Every cruise, outing, trace, route, routing and mark is numbered (F16),
+// a moment after each change of them; once all are, nothing is written.
+let numbering: ReturnType<typeof setTimeout> | undefined;
+effect(() => {
+  const seen = [
+    state.data.voyageStore.value,
+    state.data.routes.value,
+    state.data.marks.value,
+    state.data.index.value,
+    savedRoutings.value,
+    traceListVersion.value,
+    traceVoyagesVersion.value,
+  ];
+  if (seen.length === 0) return;
+  clearTimeout(numbering);
+  numbering = setTimeout(numberRecords, 1500);
 });

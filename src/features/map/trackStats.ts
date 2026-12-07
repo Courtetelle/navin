@@ -1,9 +1,10 @@
 import { distNM } from '../../lib/geo.ts';
 import { sunEvents } from '../../lib/sun.ts';
+import { coded } from '../../model/numbering.ts';
 import type { CrewSet } from '../../model/recordTypes.ts';
 import type { Cruise } from '../../model/types.ts';
 import type { TrackPoint } from '../../state/index.ts';
-import { loadTrack, state, traceNames } from '../../state/index.ts';
+import { loadTrack, state, traceKey, traceNames } from '../../state/index.ts';
 import { store } from '../../storage/store.ts';
 
 /** Statistics of a track (legacy `trackStats`). */
@@ -176,6 +177,7 @@ export function traceSheet(track: readonly TrackPoint[]): TraceSheet {
 export function allLakeTracks(): LakeTrack[] {
   const tracks: LakeTrack[] = [];
   const names = traceNames();
+  const codes = state.data.voyageStore.value.traceCodes;
   for (const meta of state.data.index.value) {
     const track = store.get<TrackPoint[]>(`ldb.track.${meta.id}`, []);
     const starts = store
@@ -187,14 +189,17 @@ export function allLakeTracks(): LakeTrack[] {
       if (part.length < 2) continue;
       const several = bounds.length > 1;
       const cruise = store.get<Cruise | null>(`ldb.cruise.${meta.id}`, null);
-      const title = cruise
-        ? traceTitle(cruise, (part[0] as TrackPoint)[0])
-        : meta.name;
+      const first = (part[0] as TrackPoint)[0];
+      const title = cruise ? traceTitle(cruise, first) : meta.name;
+      const id = several ? `${meta.id}#${rank}` : meta.id;
+      // Its code heads its name, « C27-01 T3 · … » (F16).
+      const code = codes?.[traceKey(meta.id, first)];
+      const own =
+        names[id] ??
+        (several && !code ? `${title} · trace ${rank + 1}` : title);
       tracks.push({
-        id: several ? `${meta.id}#${rank}` : meta.id,
-        name:
-          names[several ? `${meta.id}#${rank}` : meta.id] ??
-          (several ? `${title} · trace ${rank + 1}` : title),
+        id,
+        name: code ? coded(code, own) : own,
         track: part,
         cruise,
       });

@@ -1,6 +1,7 @@
 import { produce } from 'immer';
 
 import { uid } from '../lib/format.ts';
+import { coded, freeOf, mergedTops } from '../model/numbering.ts';
 import type { Cruise } from '../model/types.ts';
 import type {
   Voyage,
@@ -13,6 +14,7 @@ import {
   blankVoyage,
   cleanVoyageStore,
   mergedStores,
+  voyageCode,
   voyageNavInfo,
   voyagePhotoIds,
 } from '../model/voyages.ts';
@@ -97,16 +99,24 @@ export function createVoyage(
   active: boolean,
   lake = false,
 ): Voyage {
-  const voyage = blankVoyage(data.voyageStore.value.list, {
+  const { list, tops } = data.voyageStore.value;
+  const voyage = blankVoyage(list, {
     id: uid(),
     sections,
     now: new Date(),
     newId: uid,
     lake,
+    tops: tops ?? {},
   });
   updateVoyageStore((draft) => {
     draft.list.push(voyage);
     if (active) draft.active = voyage.id;
+    // Its rank is never given again (F16).
+    const prefix = voyage.code?.replace(/\d+$/u, '') ?? '';
+    const rank = Number(voyage.code?.slice(prefix.length) ?? 0);
+    if (prefix && rank > 0) {
+      draft.tops = mergedTops(draft.tops, { [prefix]: rank });
+    }
   });
   openVoyage(voyage.id);
   return voyage;
@@ -132,9 +142,11 @@ export function patchVoyage(id: string, recipe: (draft: Voyage) => void): void {
  * @param name - The new name.
  */
 export function renameVoyage(id: string, name: string): void {
-  if (!name.trim()) return;
+  if (!freeOf(name)) return;
   patchVoyage(id, (draft) => {
-    draft.name = name.trim();
+    // The code stays at the head of the name (F16).
+    const code = voyageCode(draft);
+    draft.name = code ? coded(code, name) : name.trim();
   });
 }
 

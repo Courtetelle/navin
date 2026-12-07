@@ -1,5 +1,6 @@
 import { produce } from 'immer';
 
+import { coded } from '../model/numbering.ts';
 import type { Mark } from '../model/types.ts';
 import { store } from '../storage/store.ts';
 
@@ -158,7 +159,11 @@ export function renameMark(id: string, text: string): void {
   updateMarks((marks) => {
     const found = marks.find((mark) => mark.id === id);
     if (!found) return;
-    found.name = text.trim() || markName(found.n);
+    // A numbered mark keeps its code at the head of its name (F16).
+    found.name =
+      typeof found.code === 'string'
+        ? coded(found.code, text)
+        : text.trim() || markName(found.n);
     found.note = '';
   });
 }

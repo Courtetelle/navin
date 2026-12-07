@@ -300,17 +300,20 @@ test('the crew of the cruise is a saved crew, and goes to the backup', () => {
   expect(crewSections()).toHaveLength(0);
 });
 
-test('new cruises are numbered after the last one, with the year', () => {
+test('new cruises are coded after the last one in the year (F16)', () => {
   load('empty');
   const first = createVoyage(['crew', 'contracts', 'docs'], false);
-  renameVoyage(first.id, '12 Croatie');
+  expect(first.name).toBe('C26-01 · Nouvelle croisière');
+  renameVoyage(first.id, 'Croatie');
+  // The code stays at the head of the name.
+  expect(state.data.voyageStore.value.list[0]?.name).toBe('C26-01 · Croatie');
   updateVoyages((voyages) => {
     const card = voyages.categories[0]?.cards[0];
     if (card) card.tel = '+385 1 234';
   });
   const second = createVoyage(['contracts'], true);
 
-  expect(second.name).toBe('13 Nouvelle croisière 2026');
+  expect(second.name).toBe('C26-02 · Nouvelle croisière');
   expect(second.sections).toStrictEqual(['contracts']);
   expect(second.categories.map((cat) => cat.id)).toStrictEqual([
     'courtiers',
@@ -382,7 +385,7 @@ test('a restoration adds the cruises of another device', () => {
 
   expect(
     state.data.voyageStore.value.list.map((voyage) => voyage.name),
-  ).toStrictEqual(['Ici', '2 Là-bas']);
+  ).toStrictEqual(['C26-01 · Ici', '2 Là-bas']);
   expect(state.data.voyageStore.value.active).toBe('other');
 });
 
@@ -528,15 +531,15 @@ test('a document keeps its remarks', () => {
   expect(kept?.docs[0]?.note).toBe('Caution 2 000 €');
 });
 
-test('a lake outing is named « yy·01_ », numbered in its year, and has its contract', () => {
+test('a lake outing is coded « S26-01 », numbered in its year, and has its contract', () => {
   const sea = createVoyage(['contracts'], false);
   const lake = createVoyage(['contracts', 'docs'], false, true);
 
   expect(sea.lake).toBeUndefined();
   expect(lake.lake).toBe(true);
-  expect(lake.name).toMatch(/^\d\d·01_Sortie$/u);
+  expect(lake.name).toMatch(/^S\d\d-01 · Sortie$/u);
   const second = createVoyage(['docs'], false, true);
-  expect(second.name).toMatch(/·02_Sortie$/u);
+  expect(second.name).toMatch(/^S\d\d-02 · Sortie$/u);
   expect(contractKindsOf(lake).map((kind) => kind.id)).toStrictEqual([
     'proprio',
   ]);

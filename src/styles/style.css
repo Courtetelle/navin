@@ -16334,6 +16334,10 @@ button.trash-line {
 .data-tiles .btn:has(.voy-tile-box) {
   position: relative;
 }
+/* The code stays before the free name being written (F16). */
+.voy-code {
+  white-space: nowrap;
+}
 .voy-title-input.text {
   min-width: 0;
   width: min(100%, 520px);

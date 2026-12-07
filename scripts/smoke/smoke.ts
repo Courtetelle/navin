@@ -1549,7 +1549,8 @@ async function marksShare(page: Page, theme: string): Promise<void> {
     );
   });
   await reloadOnMap(page);
-  await page.waitForTimeout(1500);
+  // The numbering gives the mark its code a moment after (F16).
+  await page.waitForTimeout(2500);
   // « Marques » opens from a long press on the pin of the rail.
   await longPress(page, '.rail-pin');
   check(
@@ -1574,10 +1575,11 @@ async function marksShare(page: Page, theme: string): Promise<void> {
   await page.waitForTimeout(300);
   check(
     theme,
-    'marks: no chevron, a long press changes the text in place',
+    'marks: no chevron, a long press changes the text in place, its code kept (F16)',
     (await page.locator('.mark-item summary').count()) === 0 &&
-      (await page.locator('.mark-item .b-nm').first().textContent()) ===
-        'Bouée verte',
+      /^H\d\d M\d+ · Bouée verte$/u.test(
+        (await page.locator('.mark-item .b-nm').first().textContent()) ?? '',
+      ),
   );
   await page.locator('.mark-item .mark-head').first().click();
   await page.waitForTimeout(800);

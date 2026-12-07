@@ -174,8 +174,8 @@ function VoyageList({ lake }: { lake: boolean }) {
         sort="voyages"
         helps={[
           lake
-            ? 'Une fiche par sortie sur le lac : bateau, propriétaire, équipage, documents, et ce qui est enregistré pendant qu’elle est active (navigations avec traces et photos, routes, routages). Le nom est automatique (« 3 Nouvelle sortie 2026 ») et se change dans la sortie.'
-            : 'Une fiche par croisière en location : équipage, contrats, documents, et ce qui est enregistré pendant qu’elle est active (navigations avec traces et photos, routes, routages). Le nom est automatique (« 13 Nouvelle croisière 2026 ») et se change dans la croisière.',
+            ? 'Une fiche par sortie sur le lac : bateau, propriétaire, équipage, documents, et ce qui est enregistré pendant qu’elle est active (navigations avec traces et photos, routes, routages). Son code est automatique (« S26-03 · Sortie ») et relie ses traces, routes, routages et marques (« S26-03 T1 ») ; le nom qui le suit se change dans la sortie.'
+            : 'Une fiche par croisière en location : équipage, contrats, documents, et ce qui est enregistré pendant qu’elle est active (navigations avec traces et photos, routes, routages). Son code est automatique (« C27-01 · Nouvelle croisière ») et relie ses traces, routes, routages et marques (« C27-01 R2 ») ; le nom qui le suit se change dans la croisière.',
         ]}
       >
         {lake ? '🏞 Sorties lacustres' : '⛵ Croisières maritimes'}
