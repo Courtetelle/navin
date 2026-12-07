@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 import type { Bulletin, BulletinInput } from '../bulletin.ts';
 import { buildBulletin } from '../bulletin.ts';
 import type { Hour } from '../goNoGo.ts';
-import { thresholdsOf } from '../goNoGo.ts';
+import { lakeLimits, thresholdsOf } from '../goNoGo.ts';
 import type { BulletinData } from '../zoneBulletin.ts';
 
 // Sunday 22/11/2026, 08:00 UTC (09:00 at Saint-Quay).
@@ -79,6 +79,13 @@ function hoursOf(data: BulletinData): Hour[] {
   });
 }
 
+const limits = thresholdsOf({
+  loa: 13.6,
+  ce: '',
+  kind: 'monocoque',
+  smallCrew: false,
+});
+
 function bulletin(make: Make, over: Partial<BulletinInput> = {}): Bulletin {
   const data = dataOf(make);
   return buildBulletin({
@@ -87,12 +94,7 @@ function bulletin(make: Make, over: Partial<BulletinInput> = {}): Bulletin {
     lon: -2.831,
     data,
     hours: hoursOf(data),
-    limits: thresholdsOf({
-      loa: 13.6,
-      ce: '',
-      kind: 'monocoque',
-      smallCrew: false,
-    }),
+    limits,
     course: null,
     now: NOW,
     gradient: null,
@@ -233,12 +235,68 @@ test('lake: no word of the sea, gusts in km/h, the lights of MeteoSwiss, the cho
   for (const sea of [/\bmer\b/iu, /houle/iu, /marée/iu, /\bBMS\b/u]) {
     expect(text).not.toMatch(sea);
   }
-  expect(one.official?.[0]?.text).toContain('avis de vent fort, en vigueur');
+  expect(one.official?.[0]?.text).toBe(
+    'Feux d’avis MétéoSuisse, Grand Lac : vent fort (40 éclats/min), en vigueur, jusqu’à 15:00.',
+  );
   expect(one.avis[0]?.text).toContain('km/h');
   expect(
     one.periods[0]?.lines.map((line) => line.split(' :', 1)[0]),
-  ).toStrictEqual(['Vent', 'Plan d’eau', 'Temps']);
+  ).toStrictEqual(['Vent', 'Rafales', 'Plan d’eau', 'Temps']);
   expect(one.periods[0]?.lines[0]).toMatch(/^Vent : Bise, NE/u);
+  // The gusts in their own rubric, not in the wind.
+  expect(one.periods[0]?.lines[0]).not.toContain('rafales');
+  expect(one.periods[0]?.lines[1]).toMatch(
+    /^Rafales : 14 à 36 nd \(26 à 67 km\/h\), seuil de tempête \(33 nd\) vers /u,
+  );
+});
+
+test('lake: the gusts of the warnings of MeteoSwiss light the GoNoGo (Q4)', () => {
+  const lake = (gust: number) =>
+    bulletin(
+      (hour) => ({
+        ...calm(hour),
+        wind_speed_10m: 12,
+        wind_gusts_10m: gust,
+        wave_height: null,
+        wind_wave_height: null,
+        swell_wave_height: null,
+        ocean_current_velocity: null,
+      }),
+      {
+        kind: 'lac',
+        lat: 46.46,
+        lon: 6.338,
+        fetchKm: () => 12,
+        lakeAlerts: [],
+        limits: lakeLimits(limits),
+      },
+    );
+  expect(lake(24).avis).toStrictEqual([]);
+  expect(lake(27).avis[0]?.gravity).toBe('prudence');
+  expect(lake(34).avis[0]?.gravity).toBe('nogo');
+  // At sea, the same 27 knots of gusts pass under the threshold of the boat.
+  expect(
+    bulletin((hour) => ({
+      ...calm(hour),
+      wind_speed_10m: 12,
+      wind_gusts_10m: 27,
+    })).avis,
+  ).toStrictEqual([]);
+});
+
+test('Mediterranean: the labé named, a short sea said short', () => {
+  const one = bulletin(
+    (hour) => ({
+      ...calm(hour),
+      wind_speed_10m: 20,
+      wind_direction_10m: 225,
+      wave_height: 1.3,
+      wave_period: 5,
+    }),
+    { kind: 'med', lat: 43, lon: 6.2 },
+  );
+  expect(one.periods[0]?.lines[0]).toMatch(/^Vent : Labé, SO 5/u);
+  expect(one.periods[0]?.lines[1]).toContain('courte et creuse');
 });
 
 test('Mediterranean: the mistral named, no current rubric', () => {

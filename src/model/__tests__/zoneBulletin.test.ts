@@ -106,6 +106,25 @@ test('the words of the barometer, the winds and the storms', () => {
   expect(lemanWind({ from: 45, wind: 15, hour: 10 })).toBe('bise');
   expect(lemanWind({ from: 320, wind: 15, hour: 20 })).toBe('joran possible');
   expect(provenceWind({ from: 320, wind: 25, hour: 12 })).toBe('mistral');
+  expect(provenceWind({ from: 225, wind: 18, hour: 12 })).toBe('labé');
+  // The breezes of the Léman, by their fetch: rebat by day from the open
+  // lake, morget by night down from the land at Rolle.
+  const rolle = { lat: 46.46, lon: 6.338 };
+  expect(
+    lemanWind({ from: 190, wind: 5, hour: 15, fetchKm: 12, place: rolle }),
+  ).toBe('rebat possible');
+  expect(
+    lemanWind({ from: 340, wind: 4, hour: 23, fetchKm: 0.5, place: rolle }),
+  ).toBe('morget possible');
+  expect(
+    lemanWind({
+      from: 340,
+      wind: 4,
+      hour: 23,
+      fetchKm: 0.5,
+      place: { lat: 46.2, lon: 6.16 },
+    }),
+  ).toBe('brise de terre de nuit');
   expect(convectionWords(1600, -150)).toContain('verrouillée');
   expect(convectionWords(800, -20)).toContain('zone tampon');
   expect(convectionWords(100, 0)).toBe('atmosphère stable');

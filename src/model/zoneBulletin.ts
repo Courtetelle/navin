@@ -367,14 +367,57 @@ export function situationLines(input: SituationInput): {
 
 // ── 3 · Wind ─────────────────────────────────────────────────────────────
 
-/** The name of a wind of the Léman, by its direction, speed and hour. */
+/**
+ * The north shore of the Grand Lac between Nyon and Morges, Rolle in the
+ * middle: where the night breeze down from the Jura is the morget.
+ * @param place - The point.
+ * @param place.lat - Latitude.
+ * @param place.lon - Longitude.
+ * @returns Whether it is there.
+ */
+export function onMorgetShore(place: { lat: number; lon: number }): boolean {
+  return (
+    onLeman(place) && place.lat > 46.42 && place.lon > 6.22 && place.lon < 6.56
+  );
+}
+
+/**
+ * The name of a wind of the Léman, by its direction, speed and hour (lot 2
+ * of the bulletins, 7/12/2026). With the fetch of the wind over the lake,
+ * the light breezes get their names: the rebat by day, blowing from the
+ * open lake; the morget by night, down from the land on the shore of Rolle.
+ * @param hour - The hour.
+ * @param hour.from - Where the wind comes from, degrees.
+ * @param hour.wind - Mean wind, knots.
+ * @param hour.hour - Local hour.
+ * @param hour.fetchKm - Its fetch over the lake, km, when known.
+ * @param hour.place - The point, when known.
+ * @returns The name, or null.
+ */
 export function lemanWind(hour: {
   from: number | null;
   wind: number | null;
   hour: number;
+  fetchKm?: number | null;
+  place?: { lat: number; lon: number } | null;
 }): string | null {
-  const { from, wind } = hour;
+  const { from, wind, fetchKm, place } = hour;
   if (from == null || wind == null) return null;
+  if (wind < 7 && fetchKm != null) {
+    if (hour.hour >= 12 && hour.hour <= 18 && fetchKm >= 4) {
+      return 'rebat possible';
+    }
+    const night = hour.hour >= 20 || hour.hour <= 7;
+    if (
+      night &&
+      fetchKm < 2 &&
+      place &&
+      onMorgetShore(place) &&
+      inSector(from, 280, 40)
+    ) {
+      return 'morget possible';
+    }
+  }
   if (wind < 5) {
     return hour.hour >= 10 && hour.hour <= 18
       ? 'brise thermique de jour'
@@ -391,7 +434,10 @@ export function lemanWind(hour: {
   return null;
 }
 
-/** The name of a wind of Provence, by its direction and speed. */
+/**
+ * The name of a wind of Provence, by its direction and speed: brise de mer,
+ * mistral, labé (south-west), vent d’est.
+ */
 export function provenceWind(hour: {
   from: number | null;
   wind: number | null;
@@ -408,6 +454,7 @@ export function provenceWind(hour: {
     return 'brise de mer';
   }
   if (wind >= 12 && inSector(from, 270, 350)) return 'mistral';
+  if (wind >= 12 && inSector(from, 200, 250)) return 'labé';
   if (wind >= 10 && inSector(from, 40, 140)) return 'vent d’est';
   return null;
 }

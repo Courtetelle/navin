@@ -132,6 +132,38 @@ export function thresholdsOf(boat: BoatProfile): Thresholds {
 }
 
 /**
+ * The gusts of the lake warnings of MeteoSwiss (Q4 of the bulletins, Corban
+ * 3/12/2026): orange from the strong wind warning, red from the storm
+ * warning, knots.
+ */
+export const LAKE_GUSTS: Pair = [25, 33];
+
+const lakeCap = ([orange, red]: Pair): Pair => [
+  Math.min(orange, LAKE_GUSTS[0]),
+  Math.min(red, LAKE_GUSTS[1]),
+];
+
+/**
+ * The thresholds on a lake (Q4): the gusts fall without warning there, so the
+ * lights of MeteoSwiss are the mark of all. Orange from gusts of 25 knots,
+ * red from 33 knots, whatever the gap with the mean wind; a boat whose own
+ * limits are lower keeps them. The no-go at 27 knots of mean wind stays.
+ * @param limits - The thresholds of the boat.
+ * @returns The thresholds on a lake.
+ */
+export function lakeLimits(limits: Thresholds): Thresholds {
+  return {
+    ...limits,
+    gust: {
+      pres: lakeCap(limits.gust.pres),
+      travers: lakeCap(limits.gust.travers),
+      portant: lakeCap(limits.gust.portant),
+    },
+    gustGap: 0,
+  };
+}
+
+/**
  * The point of sail of a course in a wind.
  * @param course - Course, degrees, or null (no route: close-hauled, the most
  * careful).
