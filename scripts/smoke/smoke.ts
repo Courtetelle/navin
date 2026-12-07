@@ -3487,6 +3487,55 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
       });
     },
   );
+  // Lot 3: the analysis of the large scales near each test zone, and the
+  // last run of the model as Open-Meteo publishes it.
+  const madeAt = new Date(Date.now() - 2 * 3_600_000).toISOString();
+  const zoneAt = (court: string, lat: number, lon: number) => ({
+    nom: court,
+    court,
+    lat,
+    lon,
+    versions: [
+      {
+        id: 'smoke',
+        label: 'smoke',
+        at: madeAt,
+        path: `${court}/smoke/index.html`,
+        auto: true,
+        jours: [],
+        situation: {
+          valid: madeAt,
+          run: '2026120618',
+          hemisphere: [
+            `Courant-jet de 120 nd à 250 hPa (≈ 10 400 m) à 250 km de ${court}.`,
+          ],
+          europe: [`Dépression la plus proche 998 hPa à 600 km de ${court}.`],
+          centres: [],
+        },
+      },
+    ],
+  });
+  await page.route(/analyse\/v\/index\.json/u, (route) =>
+    route.fulfill({
+      json: {
+        zones: {
+          'saint-quay': zoneAt('Saint-Quay', 48.652, -2.831),
+          porquerolles: zoneAt('Porquerolles', 43, 6.202),
+          rolle: zoneAt('Rolle', 46.46, 6.338),
+        },
+      },
+    }),
+  );
+  await page.route(/api\.open-meteo\.com\/data\/.+\/meta\.json/u, (route) =>
+    route.fulfill({
+      /* eslint-disable camelcase -- the names of the file of Open-Meteo */
+      json: {
+        last_run_initialisation_time: Math.floor(Date.now() / 1000) - 6 * 3600,
+        last_run_availability_time: Math.floor(Date.now() / 1000) - 3 * 3600,
+      },
+      /* eslint-enable camelcase */
+    }),
+  );
   await page.locator('.rail-weather').click();
   await page.waitForTimeout(400);
   await page.locator('[data-wx="forecast"]').click();
@@ -3494,6 +3543,34 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
     .locator('[data-bl="prevision"]')
     .waitFor({ timeout: 15_000 })
     .catch(() => null);
+  await page
+    .locator('[data-bl-run]')
+    .waitFor({ timeout: 15_000 })
+    .catch(() => null);
+  check(
+    theme,
+    'Bulletin › Situation: one line per scale, from the hemisphere to the zone, with the analysis they come from',
+    await page.evaluate(() => {
+      const scales = [
+        ...document.querySelectorAll('[data-bl="situation"] [data-bl-scale]'),
+      ].map((line) => (line as HTMLElement).dataset.blScale);
+      return (
+        scales[0] === 'hemisphere' &&
+        scales[1] === 'europe' &&
+        scales.includes('zone') &&
+        !!document.querySelector('[data-bl="situation"] [data-bl-analysis]')
+      );
+    }),
+  );
+  check(
+    theme,
+    'Bulletin › Fiabilité et sources: forecast against measured and the hour of the run',
+    (await page.locator('[data-bl="pied"] [data-bl-measured]').count()) === 1 &&
+      (
+        (await page.locator('[data-bl="pied"] [data-bl-run]').textContent()) ??
+        ''
+      ).includes('run de'),
+  );
   const narrow = () =>
     page.evaluate(
       () =>
@@ -3502,7 +3579,7 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
     );
   check(
     theme,
-    'Bulletin: Avis, Prévision, Situation, Sources, in that order',
+    'Bulletin: Avis, Prévision, Situation, Fiabilité et sources, in that order',
     await page.evaluate(
       () =>
         [...document.querySelectorAll('.bl > section[data-bl]')]
@@ -3569,6 +3646,8 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
   await page.locator('[data-bl-view="texte"]').click();
   await page.waitForTimeout(200);
   await page.unroute(/open-meteo\.com\/v1\/(?:forecast|marine)/);
+  await page.unroute(/analyse\/v\/index\.json/u);
+  await page.unroute(/api\.open-meteo\.com\/data\/.+\/meta\.json/u);
 }
 
 async function routeByHand(page: Page, theme: string): Promise<void> {

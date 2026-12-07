@@ -63,7 +63,8 @@ function input(over: Partial<SituationInput>): SituationInput {
 
 test('the barometer and its tendency, said shortly', () => {
   const { lines } = situationLines(input({}));
-  expect(lines[0]).toMatch(/^Baromètre 1018 hPa, stationnaire/u);
+  expect(lines[0]?.scale).toBe('zone');
+  expect(lines[0]?.text).toMatch(/^Baromètre 1018 hPa, stationnaire/u);
 });
 
 test('a trough: the pressure dips and the wind veers', () => {
@@ -73,9 +74,11 @@ test('a trough: the pressure dips and the wind veers', () => {
     wind_direction_10m: hour < 20 ? 210 : 300,
     wind_speed_10m: 15,
   }));
-  expect(situationLines(input({ data: trough })).lines.join(' ')).toContain(
-    'Talweg',
-  );
+  expect(
+    situationLines(input({ data: trough }))
+      .lines.map((line) => line.text)
+      .join(' '),
+  ).toContain('Talweg');
 });
 
 test('lake: the gradient of the bise; its pressures said when unread', () => {
@@ -88,7 +91,8 @@ test('lake: the gradient of the bise; its pressures said when unread', () => {
       },
     }),
   );
-  expect(lake.lines.join(' ')).toContain('bise forte');
+  const bise = lake.lines.find((line) => line.text.includes('bise forte'));
+  expect(bise?.scale).toBe('region');
   expect(situationLines(input({ kind: 'lac' })).missing.join(' ')).toContain(
     'Zurich',
   );

@@ -1,3 +1,5 @@
+import { distKm } from '../lib/geo.ts';
+
 /** The analysis from the hemisphere down to the bay, kept in NavIn for offline. */
 export const ANALYSIS = {
   /** Where it is about. */
@@ -37,6 +39,44 @@ export interface AnalysisVersion {
   claude?: boolean;
   /** Lights and strongest values of each day (read by the page itself). */
   jours?: unknown[];
+  /** The lines of the large scales for the bulletin (since lot 3). */
+  situation?: AnalysisSituation;
+}
+
+/** A low or a high at sea level, near the zone of the analysis. */
+export interface AnalysisCentre {
+  type: 'D' | 'A';
+  hpa: number;
+  /** Where it is, said by a known place. */
+  lieu: string;
+  lat: number;
+  lon: number;
+  /** Distance to the zone, km. */
+  km: number;
+}
+
+/**
+ * What the analysis says of the large scales, written by its scripts with
+ * fixed words (H7): the jet of each day when it passes within 300 km
+ * (hemisphere), the axis of a trough or a ridge, the nearest low and high,
+ * a cold drop (Europe), each placed by a known place (rule 13).
+ */
+export interface AnalysisSituation {
+  /** ISO time of the hemispheric map, UTC. */
+  valid: string | null;
+  /** IFS run read, `AAAAMMJJHH`. */
+  run: string | null;
+  hemisphere: string[];
+  europe: string[];
+  centres: AnalysisCentre[];
+}
+
+/** One day of the analysis at its reference point (ICON-EU, 7 h to 18 h). */
+export interface AnalysisDay {
+  /** `AAAA-MM-JJ`. */
+  date: string;
+  /** Strongest mean wind, knots. */
+  windKn: number;
 }
 
 /** One zone and its versions, newest first. */
@@ -125,6 +165,11 @@ export function parseIndex(raw: unknown): AnalysisIndex | null {
         typeof version.at === 'string' &&
         !version.path.includes('//'),
     );
+    for (const version of versions) {
+      const situation = parseSituation(version.situation);
+      if (situation) version.situation = situation;
+      else delete version.situation;
+    }
     if (versions.length === 0) continue;
     zones[id] = {
       nom: zone.nom ?? id,
@@ -181,6 +226,95 @@ export function dispatchInputs(
     lon: target.lon.toFixed(4),
     nom: (target.nom ?? '').slice(0, 60),
   };
+}
+
+const texts = (value: unknown): string[] =>
+  Array.isArray(value)
+    ? value.filter((line): line is string => typeof line === 'string')
+    : [];
+
+/**
+ * The large scales of a version, kept only when well formed.
+ * @param raw - `situation` of the version.
+ * @returns It, or null.
+ */
+export function parseSituation(raw: unknown): AnalysisSituation | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const value = raw as Record<string, unknown>;
+  const centres = Array.isArray(value.centres)
+    ? value.centres.filter(
+        (centre): centre is AnalysisCentre =>
+          !!centre &&
+          typeof centre === 'object' &&
+          ((centre as AnalysisCentre).type === 'D' ||
+            (centre as AnalysisCentre).type === 'A') &&
+          Number.isFinite((centre as AnalysisCentre).hpa) &&
+          typeof (centre as AnalysisCentre).lieu === 'string' &&
+          Number.isFinite((centre as AnalysisCentre).km),
+      )
+    : [];
+  return {
+    valid: typeof value.valid === 'string' ? value.valid : null,
+    run: typeof value.run === 'string' ? value.run : null,
+    hemisphere: texts(value.hemisphere),
+    europe: texts(value.europe),
+    centres,
+  };
+}
+
+/**
+ * The days of a version: the strongest mean wind at its reference point.
+ * @param version - The version.
+ * @returns The days that carry one.
+ */
+export function analysisDays(version: AnalysisVersion): AnalysisDay[] {
+  return (version.jours ?? []).flatMap((day) => {
+    const { date } = (day ?? {}) as { date?: unknown };
+    const windKn = (day as Record<string, unknown> | null)?.vent_kn;
+    return typeof date === 'string' && typeof windKn === 'number'
+      ? [{ date, windKn }]
+      : [];
+  });
+}
+
+/** The large scales are read from an analysis made closer than this (km). */
+export const SITUATION_KM = 250;
+/** Its winds are compared with the bulletin closer than this (km). */
+export const COMPARE_KM = 30;
+
+/** The newest analysis near a point, for the bulletin. */
+export interface NearAnalysis {
+  /** Short name of its zone. */
+  place: string;
+  /** Distance from the point to the zone, km. */
+  km: number;
+  version: AnalysisVersion;
+  /** Epoch ms when it was made. */
+  at: number;
+}
+
+/**
+ * The newest version of the nearest zone of the list, within `SITUATION_KM`.
+ * @param index - The list of the versions.
+ * @param lat - Latitude of the point.
+ * @param lon - Longitude of the point.
+ * @returns It, or null.
+ */
+export function analysisNear(
+  index: AnalysisIndex,
+  lat: number,
+  lon: number,
+): NearAnalysis | null {
+  let best: NearAnalysis | null = null;
+  for (const zone of Object.values(index.zones)) {
+    if (!Number.isFinite(zone.lat) || !Number.isFinite(zone.lon)) continue;
+    const version = zone.versions.find((one) => !one.claude);
+    if (!version) continue;
+    const far = distKm(lat, lon, zone.lat, zone.lon);
+    if (far > SITUATION_KM || (best && far >= best.km)) continue;
+    best = { place: zone.court, km: far, version, at: Date.parse(version.at) };
+  }
+  return best;
 }
 
 /** A zone of the list serves a point closer than this (km). */

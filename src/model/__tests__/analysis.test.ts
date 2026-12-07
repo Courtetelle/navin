@@ -1,6 +1,9 @@
+/* eslint-disable camelcase -- the names of the analysis (vent_kn) */
 import { describe, expect, it } from 'vitest';
 
 import {
+  analysisDays,
+  analysisNear,
   checkGithubKey,
   dispatchAnalysis,
   dispatchInputs,
@@ -226,5 +229,82 @@ describe('checkGithubKey', () => {
       throw new Error('offline');
     }) as unknown as typeof fetch;
     expect(await checkGithubKey('k', down)).toEqual({ ok: null, end: null });
+  });
+});
+
+describe('the large scales for the bulletin (lot 3)', () => {
+  it('keeps the situation of a version when well formed, drops it else', () => {
+    const index = parseIndex({
+      zones: {
+        rolle: {
+          nom: 'Rolle, Léman',
+          court: 'Rolle',
+          lat: 46.46,
+          lon: 6.338,
+          versions: [
+            {
+              ...version('b', '2026-12-07T08:00+01:00'),
+              jours: [{ date: '2026-12-07', vent_kn: 9 }, { date: 3 }],
+              situation: {
+                valid: '2026-12-07T12:00:00',
+                run: '2026120618',
+                hemisphere: ['Jet.', 4],
+                europe: ['Dépression.'],
+                centres: [
+                  {
+                    type: 'D',
+                    hpa: 1002,
+                    lieu: 'sur Gênes',
+                    lat: 44,
+                    lon: 9,
+                    km: 300,
+                  },
+                  { type: 'X', hpa: 1, lieu: '', km: 1 },
+                ],
+              },
+            },
+            { ...version('a', '2026-12-06T08:00+01:00'), situation: 'non' },
+          ],
+        },
+      },
+    });
+    const [last, before] = index?.zones.rolle?.versions ?? [];
+    expect(last?.situation?.hemisphere).toStrictEqual(['Jet.']);
+    expect(last?.situation?.centres.map((centre) => centre.type)).toStrictEqual(
+      ['D'],
+    );
+    expect(last ? analysisDays(last) : []).toStrictEqual([
+      { date: '2026-12-07', windKn: 9 },
+    ]);
+    expect(before?.situation).toBeUndefined();
+  });
+
+  it('takes the newest version of the nearest zone within 250 km', () => {
+    const index = parseIndex({
+      zones: {
+        'saint-quay': {
+          court: 'Saint-Quay',
+          lat: 48.652,
+          lon: -2.831,
+          versions: [version('sq', '2026-12-07T08:00+01:00')],
+        },
+        rolle: {
+          court: 'Rolle',
+          lat: 46.46,
+          lon: 6.338,
+          versions: [
+            { ...version('c', '2026-11-20T23:00+01:00'), claude: true },
+            version('r', '2026-12-07T07:00+01:00'),
+          ],
+        },
+      },
+    });
+    if (!index) throw new Error('index');
+    const near = analysisNear(index, 46.51, 6.63);
+    expect(near?.place).toBe('Rolle');
+    expect(near?.version.id).toBe('r');
+    expect(near?.km).toBeGreaterThan(20);
+    expect(near?.at).toBe(Date.parse('2026-12-07T07:00+01:00'));
+    expect(analysisNear(index, 43, 6.2)).toBeNull();
   });
 });

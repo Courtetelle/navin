@@ -1,6 +1,7 @@
 /* eslint-disable camelcase -- the names of the variables of Open-Meteo */
 import { expect, test } from 'vitest';
 
+import type { NearAnalysis } from '../analysis.ts';
 import type { Bulletin, BulletinInput } from '../bulletin.ts';
 import { buildBulletin } from '../bulletin.ts';
 import type { Hour } from '../goNoGo.ts';
@@ -100,6 +101,7 @@ function bulletin(make: Make, over: Partial<BulletinInput> = {}): Bulletin {
     gradient: null,
     lakeAlerts: null,
     fetchKm: null,
+    analysis: null,
     ...over,
   });
 }
@@ -112,7 +114,7 @@ const allText = (one: Bulletin): string =>
     ...(one.official ?? []).map((line) => line.text),
     ...one.periods.flatMap((period) => [...period.lines, ...period.steps]),
     ...one.days.map((day) => day.text),
-    ...one.situation,
+    ...one.situation.map((line) => line.text),
     ...one.missing,
   ].join(' ');
 
@@ -325,4 +327,88 @@ test('the delay words, and an old forecast said old', () => {
   expect(at(8)).toMatch(/^Vent, bientôt : /u);
   expect(at(15)).toMatch(/^Vent, plus tard : /u);
   expect(bulletin(calm, { now: NOW + 7 * HOUR }).old).toBe(true);
+});
+
+/** An analysis of Saint-Quay made at a time, with its days. */
+function analysisAt(
+  at: number,
+  km: number,
+  jours: Array<Record<string, number | string>>,
+): NearAnalysis {
+  return {
+    place: 'Saint-Quay',
+    km,
+    at,
+    version: {
+      id: 'v',
+      label: 'v',
+      at: new Date(at).toISOString(),
+      path: 'saint-quay/v/index.html',
+      auto: true,
+      jours,
+      situation: {
+        valid: '2026-11-22T12:00:00',
+        run: '2026112118',
+        hemisphere: [
+          'Dim. 22 midi : courant-jet de 120 nd à 250 hPa (≈ 10 400 m) à 250 km de Saint-Quay, au nord de La Corogne.',
+        ],
+        europe: [
+          'Dépression la plus proche 998 hPa à 600 km à l’ouest de Brest.',
+        ],
+        centres: [],
+      },
+    },
+  };
+}
+
+test('situation: one line per scale, the large ones from the analysis, its age said (A4, E1)', () => {
+  const near = analysisAt(NOW - 2 * HOUR, 3, []);
+  const one = bulletin(calm, { analysis: near });
+  expect(one.situation.map((line) => line.scale)).toStrictEqual([
+    'hemisphere',
+    'europe',
+    'zone',
+  ]);
+  expect(one.situation[0]?.text).toContain('courant-jet de 120 nd');
+  expect(one.analysisNote).toBe(
+    'Hémisphère et Europe : analyse de Saint-Quay, faite à 07:00 (ECMWF IFS 21/11 18 UTC).',
+  );
+  const old = bulletin(calm, { analysis: analysisAt(NOW - 8 * HOUR, 40, []) });
+  expect(old.analysisNote).toContain('à 40 km');
+  expect(old.analysisNote).toContain('ancienne, plus de 6 h');
+  const stale = bulletin(calm, {
+    analysis: analysisAt(NOW - 30 * HOUR, 3, []),
+  });
+  expect(stale.situation.every((line) => line.scale === 'zone')).toBe(true);
+  expect(stale.missing.join(' ')).toContain('trop ancienne');
+  const none = bulletin(calm);
+  expect(none.analysisNote).toBeNull();
+  expect(none.missing.join(' ')).toContain(
+    'aucune analyse lue à moins de 250 km',
+  );
+});
+
+test('fiabilité: the strongest wind against ICON-EU of the analysis, uncertain beyond 8 knots (E4)', () => {
+  const agree = bulletin(calm, {
+    analysis: analysisAt(NOW - HOUR, 3, [
+      { date: '2026-11-23', vent_kn: 10 },
+      { date: '2026-11-24', vent_kn: 6 },
+    ]),
+  });
+  expect(agree.agreement).toBe(
+    'Fiabilité : vent moyen maximal de 8 h à 18 h, ECMWF IFS 0,25° (via Open-Meteo) contre DWD ICON-EU (analyse de Saint-Quay) : d’accord les 2 jours comparés, écart de 2 nd au plus.',
+  );
+  expect(agree.days.every((day) => day.uncertain === null)).toBe(true);
+  const apart = bulletin(calm, {
+    analysis: analysisAt(NOW - HOUR, 3, [{ date: '2026-11-23', vent_kn: 19 }]),
+  });
+  expect(apart.agreement).toContain('incertain lun. (8 contre 19 nd)');
+  expect(apart.days.find((day) => day.date === '2026-11-23')?.uncertain).toBe(
+    'incertain, 8 à 19 nd selon les modèles',
+  );
+  // Too far from the analysis: no comparison.
+  const far = bulletin(calm, {
+    analysis: analysisAt(NOW - HOUR, 60, [{ date: '2026-11-23', vent_kn: 19 }]),
+  });
+  expect(far.agreement).toBeNull();
 });

@@ -14779,6 +14779,21 @@ body.route-on .slide-handle.sh-bot {
   margin: 0.3em 0;
   overflow-wrap: anywhere;
 }
+/* Lot 3: the Situation block, one line per scale, named in bold (A4); the
+   foot, the agreement of the models, forecast against measured, the run (A7). */
+.bl-scales b {
+  margin-right: 0.3em;
+}
+.bl-foot-line {
+  margin: 0.4em 0;
+  font-size: var(--fs-text);
+  overflow-wrap: anywhere;
+}
+/* E4: a day where the models disagree, said in words. */
+.bl-uncertain {
+  font-style: normal;
+  font-weight: var(--fw-bold);
+}
 .bl-sign {
   flex: 0 0 auto;
 }
