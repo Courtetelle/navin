@@ -3645,6 +3645,38 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
   );
   await page.locator('[data-bl-view="texte"]').click();
   await page.waitForTimeout(200);
+  // Lot 3, H1: the wind of a period opens its « pourquoi », without
+  // unrolling the period; the back button says where it goes.
+  await page.locator('[data-bl-why^="p"]').first().click();
+  await page
+    .locator('[data-why="title"]')
+    .waitFor({ timeout: 10_000 })
+    .catch(() => null);
+  check(
+    theme,
+    'Bulletin › a line of wind opens its « pourquoi »: the wind, what makes it, back to Prévisions',
+    (await page.locator('[data-why="centres"] h2').count()) === 1 &&
+      /^(?:Vent de |[A-ZÉ])/u.test(
+        (await page.locator('#navtop h1').first().textContent()) ?? '',
+      ) &&
+      (await page.locator('#navBack .nav-back-name').textContent()) ===
+        'Prévisions',
+  );
+  check(
+    theme,
+    'Bulletin › pourquoi: the page is no wider than the screen',
+    await narrow(),
+  );
+  await page.locator('#navBack').click();
+  await page
+    .locator('[data-bl="prevision"]')
+    .waitFor({ timeout: 10_000 })
+    .catch(() => null);
+  check(
+    theme,
+    'Bulletin › pourquoi › back: the bulletin again',
+    (await page.locator('[data-bl="prevision"]').count()) === 1,
+  );
   await page.unroute(/open-meteo\.com\/v1\/(?:forecast|marine)/);
   await page.unroute(/analyse\/v\/index\.json/u);
   await page.unroute(/api\.open-meteo\.com\/data\/.+\/meta\.json/u);

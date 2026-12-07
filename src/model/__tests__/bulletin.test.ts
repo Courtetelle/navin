@@ -412,3 +412,25 @@ test('fiabilité: the strongest wind against ICON-EU of the analysis, uncertain 
   });
   expect(far.agreement).toBeNull();
 });
+
+test('pourquoi (H1): each period, each day and each warning of wind carry their wind', () => {
+  const windy = bulletin((hour) => ({
+    ...calm(hour),
+    wind_speed_10m: hour < 30 ? 22 : 8,
+    wind_gusts_10m: hour < 30 ? 32 : 12,
+  }));
+  expect(windy.periods[0]?.wind).toStrictEqual({
+    t: NOW,
+    from: 230,
+    kn: 22,
+    name: null,
+  });
+  const avis = windy.avis.find((line) => line.theme === 'vent');
+  expect(avis?.wind?.kn).toBe(22);
+  expect(
+    windy.avis
+      .filter((line) => line.theme !== 'vent')
+      .every((line) => line.wind === null),
+  ).toBe(true);
+  expect(windy.days[0]?.wind?.from).toBe(230);
+});
