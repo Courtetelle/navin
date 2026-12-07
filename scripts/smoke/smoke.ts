@@ -3394,11 +3394,13 @@ async function routingWeather(page: Page, theme: string): Promise<void> {
       (await page.locator('#rtgBar').count()) === 0,
   );
   await openRoutings(page);
+  // The numbering codes it a moment after it is kept (F16).
+  await page.waitForTimeout(2000);
   check(
     theme,
-    'and the routing is kept in Routages, named « Routage » with its date',
+    'and the routing is kept in Routages, coded after its route (« C26-01 R1.1 ») with its date (F16)',
     (await page.locator('#rtgSaved [data-routing]').count()) > 0 &&
-      /^Routage \d/u.test(
+      /^[CSH]\d\d(?:-\d\d)? R\d+\.\d+ · \d/u.test(
         (
           (await page
             .locator('#rtgSaved [data-routing] .b-nm')
@@ -3411,7 +3413,7 @@ async function routingWeather(page: Page, theme: string): Promise<void> {
           .locator('#rtgSaved [data-routing] small')
           .first()
           .textContent()) ?? ''
-      ).includes('Route'),
+      ).includes('Arrivée'),
   );
   check(
     theme,
