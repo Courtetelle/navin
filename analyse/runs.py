@@ -36,12 +36,9 @@ def ifs(need_step=90):
 
 
 def icon_eu():
-    """Dernier run ICON-EU complet (jusqu'à +120 h)."""
-    best = None
-    for h in ('00', '06', '12', '18'):
-        runs = set(re.findall(r'single-level_(\d{10})_120_U_10M', _ls(f'https://opendata.dwd.de/weather/nwp/icon-eu/grib/{h}/u_10m/')))
-        if runs: best = max([best] + list(runs)) if best else max(runs)
-    return best
+    """Dernier run ICON-EU complet (jusqu'à +120 h), à la nouvelle adresse du DWD (7/12/2026, voir icon.py)."""
+    import icon
+    return icon.latest()
 
 
 def ewam():

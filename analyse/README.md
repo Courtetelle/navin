@@ -17,3 +17,4 @@ python3 -I analyse/run.py --store /tmp/store --lat 48.7167 --lon -2.75
 ```
 
 - `pluie.py` : pluie prévue heure par heure (ICON-EU, 48 h) pour la carte LiveMétéo, dans `pluie/`, publiée sous `analyse/v/pluie/`.
+- `icon.py` : ICON-EU à l'adresse du DWD en vigueur depuis le 7/12/2026 (`/weather/nwp/v1/m/icon-eu/…`, grille native), remis sur l'ancienne grille régulière de 0,0625° pour `pluie.py`, `runs.py` et `bin/local.py`.

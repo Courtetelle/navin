@@ -25,6 +25,8 @@ from matplotlib.colors import ListedColormap, BoundaryNorm
 import cartopy.crs as ccrs, cartopy.feature as cfeat
 from scipy.ndimage import gaussian_filter, minimum_filter, maximum_filter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(1, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import icon  # ICON-EU à sa nouvelle adresse, remis sur la grille régulière (7/12/2026)
 from geo import situer, situer_local
 import reperes  # points des zones d'essai sur toutes les cartes (Corban, 9/11/2026)
 
@@ -113,11 +115,11 @@ def dwd(kind, V, var):
     if kind == 'icon':
         s = step(V, r_icon)
         if s < 0 or s > ICON_MAX or (s > 78 and s % 3): return (kind, V, var), None
-        u = f'https://opendata.dwd.de/weather/nwp/icon-eu/grib/{RI[8:]}/{var.lower()}/icon-eu_europe_regular-lat-lon_single-level_{RI}_{s:03d}_{var}.grib2.bz2'
-    else:
-        s = step(V, r_ewam)
-        if s < 0 or s > EWAM_MAX: return (kind, V, var), None
-        u = f'https://opendata.dwd.de/weather/maritime/wave_models/ewam/grib/{RE[8:]}/{var.lower()}/EWAM_{var}_{RE}_{s:03d}.grib2.bz2'
+        raw = get(icon.url(var, RI, s))
+        return (kind, V, var), ((s, crop(*icon.regular(raw, RI), LOC, 0.3)) if raw else None)
+    s = step(V, r_ewam)
+    if s < 0 or s > EWAM_MAX: return (kind, V, var), None
+    u = f'https://opendata.dwd.de/weather/maritime/wave_models/ewam/grib/{RE[8:]}/{var.lower()}/EWAM_{var}_{RE}_{s:03d}.grib2.bz2'
     raw = get(u)
     return (kind, V, var), ((s, crop(*grid(bz2.decompress(raw)), LOC, 0.3)) if raw else None)
 
