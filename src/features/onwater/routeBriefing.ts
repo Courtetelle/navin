@@ -33,6 +33,8 @@ import { store } from '../../storage/store.ts';
 
 import type { BriefingData, SeaMeasure } from './briefing.ts';
 import {
+  CURRENT_VARS,
+  KMH_PER_KNOT,
   LIGHTS,
   briefingOf,
   briefingUrls,
@@ -49,10 +51,6 @@ export interface Current {
   /** Knots. */
   kn: number;
 }
-
-/** The currents asked of the sea model (km/h, where they go). */
-const CURRENT_VARS = ['ocean_current_velocity', 'ocean_current_direction'];
-const KMH_PER_KNOT = 1.852;
 
 /** At most this many places are read along a route (one request). */
 export const MOST_ROUTE_PLACES = 8;

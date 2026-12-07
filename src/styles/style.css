@@ -1651,6 +1651,12 @@ dl.vocab dd {
   --north: #d40000;
   /* The blue arrow of the boat (red at night, as all the rest). */
   --boat: #1677ff;
+  /* The lights of the forecast for the boat: go, prudence, no-go, and the
+     yellow of a warning to keep an eye on (bulletin, go / no-go). */
+  --lt-go: #2e9e44;
+  --lt-prudence: #f08c00;
+  --lt-nogo: #d6336c;
+  --lt-attention: #ffd400;
 }
 :root[data-theme='night'] {
   --bg: #000000;
@@ -1672,6 +1678,11 @@ dl.vocab dd {
   --shadow: none;
   --north: #ff4040;
   --boat: #ff4040;
+  /* The lights at night: three reds, from the darkest to the brightest. */
+  --lt-go: var(--hair);
+  --lt-prudence: var(--muted);
+  --lt-nogo: var(--fg);
+  --lt-attention: var(--primary);
 }
 @media screen {
   body {
@@ -9438,54 +9449,9 @@ body.has-navtop #view > h1.live-title,
   font-size: 20px;
 }
 .wx-fc h2,
-.wx-checks h2,
-.wx-links h2 {
+.wx-checks h2 {
   margin: 18px 0 6px;
   font-size: 20px;
-}
-.wx-scale {
-  display: flex;
-  margin: 8px 0 4px;
-  border-radius: var(--r-small);
-  overflow: hidden;
-}
-.wx-scale span {
-  flex: 1;
-  padding: 2px 0;
-  font-size: 11px;
-  font-weight: 700;
-  text-align: center;
-}
-:root[data-theme='night'] .wx-scale {
-  filter: brightness(0.7);
-}
-.wx-strip {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 4px;
-}
-.wx-hour {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 4px 0 6px;
-  border-radius: var(--r-btn);
-  line-height: 1.1;
-}
-.wx-hour .wx-h {
-  font-size: 12px;
-  opacity: 0.85;
-}
-.wx-hour i {
-  font-style: normal;
-  font-weight: 900;
-  font-size: 18px;
-}
-.wx-hour b {
-  font-size: 22px;
-}
-.wx-hour small {
-  font-size: 13px;
 }
 .wx-list {
   list-style: none;
@@ -9524,9 +9490,6 @@ body.has-navtop #view > h1.live-title,
   font-weight: 700;
   color: var(--ok);
 }
-:root[data-theme='night'] .wx-hour {
-  filter: brightness(0.7);
-}
 :root[data-theme='night'] .wx-check.on .wx-box {
   background: var(--fg);
   border-color: var(--fg);
@@ -9563,9 +9526,6 @@ body.nav-search:not(.trk-mode) #searchBtn {
   background: var(--btn);
   color: var(--btn-fg);
   cursor: pointer;
-}
-.wx-links a.btn {
-  text-decoration: none;
 }
 
 /* Tablet in landscape (iPad, Sailproof SP10X): the live map on the left,
@@ -11717,54 +11677,6 @@ html:root body header.topbar nav.topnav .top-tab.tab-sos.active .tb-sos text {
   text-align: center;
 }
 
-/* The forecast of the PréP: one card per moment, in the colour of its wind */
-.prep-fc {
-  margin-left: 28px;
-}
-.prep-fc-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 8px;
-}
-.prep-fc-card {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 10px 12px;
-  border-radius: var(--r-btn);
-  line-height: 1.15;
-}
-.prep-fc-when {
-  font-size: 15px;
-  font-weight: 800;
-}
-.prep-fc-wind {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.prep-fc-wind i {
-  font-style: normal;
-  font-weight: 900;
-  font-size: 24px;
-  display: inline-block;
-}
-.prep-fc-wind b {
-  font-size: 34px;
-}
-.prep-fc-wind small {
-  font-size: 15px;
-  font-weight: 700;
-}
-.prep-fc-more {
-  font-size: 14px;
-  font-weight: 600;
-}
-:root[data-theme='night'] .prep-fc-card {
-  filter: brightness(0.7);
-}
-
 /* The live stations on the NavIn map: a band at the top right, its ✕ takes
    them away */
 .live-chip {
@@ -12892,9 +12804,6 @@ html body .lx-modal .ck-ask-box {
 :root[data-theme='night'] .site-link-pill {
   background: #6a0000;
   color: var(--fg);
-}
-.wx-links .site-link {
-  margin-bottom: 12px;
 }
 .btn.site-link-reset {
   width: 100%;
@@ -14143,13 +14052,13 @@ h1.menu-title {
   padding: 0.2em 0 0.2em 0.7em;
 }
 .gng-day.gng-go {
-  border-left-color: #2e9e44;
+  border-left-color: var(--lt-go);
 }
 .gng-day.gng-prudence {
-  border-left-color: #f08c00;
+  border-left-color: var(--lt-prudence);
 }
 .gng-day.gng-nogo {
-  border-left-color: #d6336c;
+  border-left-color: var(--lt-nogo);
 }
 .gng-day h3 {
   margin: 0 0 0.3em;
@@ -14817,60 +14726,198 @@ body.route-on .slide-handle.sh-bot {
   color: #000;
 }
 
-/* Météo › Prévisions › Bulletin de la zone: five levels, tables scrolled
-   sideways inside their box only, never the page. */
-.wx-bulletin h2 {
-  margin: 18px 0 6px;
-  font-size: 20px;
-}
-.wx-bulletin h3 {
-  margin: 14px 0 4px;
-  font-size: 18px;
-}
-.zb-level {
-  margin: 10px 0 14px;
-  padding: 8px 10px;
-  border-left: 4px solid var(--accent, #1e88e5);
-  border-radius: var(--r-small);
-  background: var(--card, rgba(127, 127, 127, 0.08));
-}
-.zb-level[data-zb-level='1'] {
-  border-left-color: #e53935;
-}
-.zb-lines {
-  margin: 4px 0;
-  padding-left: 18px;
-}
-.zb-lines li {
-  margin: 3px 0;
+/* Météo › Prévisions: the bulletin of the zone in four blocks (Avis,
+   Prévision, Situation, Sources). The frieze scrolls sideways inside its
+   box only, never the page; on the phone it comes in from the right. */
+.bl-point b,
+.bl-point small,
+.bl-boat b,
+.bl-boat small {
+  display: block;
   overflow-wrap: anywhere;
 }
-.zb-missing {
-  margin: 6px 0;
+.bl-point small,
+.bl-boat small,
+.bl-unroll,
+.bl-none {
+  font-weight: var(--fw-normal);
+  color: var(--muted);
+}
+.bl-block {
+  margin: 0 0 1.4em;
+}
+.bl-block[data-bl='prevision'] {
+  overflow-x: clip;
+}
+.bl-missing {
+  margin: 0.4em 0;
   font-size: var(--fs-text);
   font-weight: var(--fw-normal);
   overflow-wrap: anywhere;
 }
-.zb-links {
+.bl-avis,
+.bl-days,
+.bl-lines {
+  margin: 0.4em 0 0.8em;
+  padding: 0;
+  list-style: none;
+}
+.bl-avis li,
+.bl-days li {
+  display: flex;
+  gap: 0.5em;
+  margin: 0.4em 0;
+  padding: 0.3em 0 0.3em 0.6em;
+  border-left: 6px solid var(--hair);
+  overflow-wrap: anywhere;
+}
+.bl-lines li {
+  margin: 0.3em 0;
+  overflow-wrap: anywhere;
+}
+.bl-sign {
+  flex: 0 0 auto;
+}
+.bl-avis li[data-bl-gravity='attention'] {
+  border-left-color: var(--lt-attention);
+}
+.bl-avis li[data-bl-gravity='prudence'],
+.bl-days li[data-bl-light='prudence'] {
+  border-left-color: var(--lt-prudence);
+}
+.bl-avis li[data-bl-gravity='nogo'],
+.bl-days li[data-bl-light='nogo'] {
+  border-left-color: var(--lt-nogo);
+}
+.bl-days li[data-bl-light='go'] {
+  border-left-color: var(--lt-go);
+}
+.bl-block .page-links {
+  margin: 0.6em 0;
+}
+.bl-title-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 6px 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
 }
-.zb-more h3 {
-  flex-basis: 100%;
+.bl-switch {
+  display: flex;
+  gap: 0.4em;
 }
-.zb-scroll {
-  max-width: 100%;
-  overflow-x: auto;
+.bl-period {
+  margin: 0.5em 0;
+  padding: 0.5em 0.8em;
+  border: 1px solid var(--hair);
+  border-radius: var(--r-btn);
+  background: var(--card);
 }
-.zb-tbl {
-  min-width: 100%;
+.bl-period summary {
+  display: grid;
+  gap: 0.2em;
+  min-height: 48px;
+  cursor: pointer;
+}
+.bl-span {
+  font-size: var(--fs-sub);
+}
+.bl-line {
+  overflow-wrap: anywhere;
+}
+.bl-unroll {
   font-size: var(--fs-small);
 }
-.zb-tbl th,
-.zb-tbl td {
+.bl-steps {
+  margin: 0.5em 0 0;
+  padding-left: 1.1em;
+}
+.bl-steps li {
+  margin: 0.3em 0;
+  overflow-wrap: anywhere;
+}
+.bl-frise-scroll {
+  max-width: 100%;
+  margin: 0.5em 0;
+  overflow-x: auto;
+  border: 1px solid var(--hair);
+  border-radius: var(--r-btn);
+  background: var(--card);
+}
+.bl-frise {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+}
+.bl-frise th,
+.bl-frise td {
+  padding: 4px 6px;
+  text-align: center;
   white-space: nowrap;
+  border-top: 1px solid var(--hair);
+}
+.bl-frise thead th {
+  border-top: 0;
+}
+.bl-frise thead small {
+  display: block;
+  font-weight: var(--fw-normal);
+  color: var(--muted);
+}
+.bl-frise .bl-fr-name {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  text-align: left;
+  background: var(--card);
+  border-right: 1px solid var(--hair);
+}
+.bl-frise .bl-lt-go {
+  background: color-mix(in srgb, var(--lt-go) 18%, transparent);
+}
+.bl-frise .bl-lt-prudence {
+  background: color-mix(in srgb, var(--lt-prudence) 28%, transparent);
+}
+.bl-frise .bl-lt-nogo {
+  background: color-mix(in srgb, var(--lt-nogo) 30%, transparent);
+}
+.bl-arrow {
+  display: inline-block;
+  margin-right: 2px;
+  font-style: normal;
+}
+.bl-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0.6em 0;
+}
+.bl-more summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 559px) {
+  .bl-frise-scroll {
+    animation: bl-from-right 0.25s ease-out;
+  }
+}
+@keyframes bl-from-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bl-frise-scroll {
+    animation: none;
+  }
 }
 
 /* Packets of buttons (Corban, 22/11). The phone held upright: one row at the

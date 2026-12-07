@@ -71,9 +71,12 @@ const KIND_TEXT: Readonly<Record<ScalePoint['kind'], string>> = {
  * version stays available, chosen by date and time. When the point has no
  * recent version (zone moved, new place), NavIn asks for one by itself if a
  * GitHub key is kept, else « Relancer » opens the workflow page.
+ * @param props - Where it is shown.
+ * @param props.nested - Inside the Situation block of the bulletin: no title
+ *   nor long help of its own.
  * @returns The section.
  */
-export function AnalysisLinks() {
+export function AnalysisLinks({ nested = false }: { nested?: boolean }) {
   useSignals();
   const tr = useTr();
   const [point, setPoint] = useState<ScalePoint>(() => scalePoint(null));
@@ -164,7 +167,7 @@ export function AnalysisLinks() {
 
   return (
     <section className="wx-analysis" data-analysis={old ? 'old' : 'fresh'}>
-      <h2>{tr('Situation générale')}</h2>
+      {nested ? null : <h2>{tr('Situation générale')}</h2>}
       <p className="keep-help">
         {tr(
           'De l’hémisphère au local : jets, fronts, échelle régionale, vent, vagues et courants toutes les 3 h, cartes avec annotations par boutons. NAVIn la refait seul à chaque nouveau run ECMWF ou DWD ; cartes, chiffres et texte sont produits par des scripts, sans IA.',

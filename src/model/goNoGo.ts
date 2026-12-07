@@ -197,7 +197,7 @@ export const TIDE_RULES = {
 export type Course = number | null | ((hour: Hour) => number | null);
 
 /** One criterion passed at one hour. */
-interface Hit {
+export interface Hit {
   /** Which criterion. */
   key: string;
   level: 'prudence' | 'nogo';
@@ -405,6 +405,23 @@ export function hourLight(
       hour.windFrom,
     ),
   };
+}
+
+/**
+ * The criteria passed at one hour, for the warnings of the bulletin.
+ * @param hour - The hour.
+ * @param allHours - All the hours, for the fall of pressure (same objects).
+ * @param limits - The thresholds of the boat.
+ * @param course - Planned course, degrees, or null, or one per hour.
+ * @returns The criteria passed.
+ */
+export function hourHits(
+  hour: Hour,
+  allHours: readonly Hour[],
+  limits: Thresholds,
+  course: Course,
+): Hit[] {
+  return hitsAt(hour, allHours.indexOf(hour), allHours, limits, course);
 }
 
 function tideHits(hits: Hit[], hour: Hour): void {

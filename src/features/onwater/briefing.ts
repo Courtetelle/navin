@@ -75,6 +75,16 @@ const LIGHT_VARS = [
   'cape',
 ];
 
+/** The currents asked of the sea model (km/h, where they go). */
+export const CURRENT_VARS = [
+  'ocean_current_velocity',
+  'ocean_current_direction',
+] as const;
+/** Kilometres per hour in one knot. */
+export const KMH_PER_KNOT = 1.852;
+/** Days read at a point: the bulletin speaks of the days up to J+4. */
+const POINT_DAYS = 5;
+
 const FULL_KEY = 'navin.wxPacket';
 const LIGHT_KEY = 'navin.wxPacketLight';
 const MEASURE_KEY = 'navin.wxMeasure';
@@ -180,7 +190,8 @@ export async function readJson(url: string): Promise<unknown> {
 }
 
 /**
- * Read 4 days of hourly weather (and sea, off the lakes) at a point.
+ * Read 5 days of hourly weather at a point (and, off the lakes, the sea and
+ * the currents): today and J+1 to J+4 for the bulletin and the go / no-go.
  * @param point - The point.
  * @param point.lat - Latitude.
  * @param point.lon - Longitude.
@@ -192,7 +203,10 @@ export async function readBriefing(
   point: { lat: number; lon: number; name: string },
   lake: boolean,
 ): Promise<BriefingData | null> {
-  const urls = briefingUrls([point], lake);
+  // At sea, the currents too (tide included where the model has it): the
+  // wind against the current of the go / no-go and of the bulletin.
+  const extra = lake ? [] : CURRENT_VARS;
+  const urls = briefingUrls([point], lake, POINT_DAYS, extra);
   const [weather, sea] = await Promise.all([
     readJson(urls.weather).catch(() => null),
     urls.sea ? readJson(urls.sea).catch(() => null) : null,
@@ -202,6 +216,8 @@ export async function readBriefing(
     sea as Record<string, unknown> | null,
     point,
     urls.swiss,
+    Date.now(),
+    extra,
   );
 }
 
@@ -341,6 +357,7 @@ export function hoursOf(
     t,
     measure?.hs == null ? null : { value: measure.hs, t: measure.t },
   );
+  const currentKmh = at('ocean_current_velocity');
   return t.map((time, index) => {
     const windSeaHs = at('wind_wave_height')[index] ?? null;
     const windSeaPeriod = at('wind_wave_period')[index] ?? null;
@@ -361,6 +378,9 @@ export function hoursOf(
       cin: at('convective_inhibition')[index] ?? null,
       pressure: at('pressure_msl')[index] ?? null,
       rain: at('precipitation')[index] ?? null,
+      currentKn:
+        currentKmh[index] == null ? null : currentKmh[index] / KMH_PER_KNOT,
+      currentToward: at('ocean_current_direction')[index] ?? null,
     };
   });
 }
