@@ -121,7 +121,7 @@ function LayerBeside({ children }: { children: ReactNode }) {
       <div className="bl-beside-bulletin" data-bl-beside="bulletin">
         <Bulletin />
       </div>
-      <div className="bl-beside-layer" data-bl-beside="layer">
+      <div className="bl-beside-layer" data-bl-beside="layer" data-page-root>
         {children}
       </div>
     </div>

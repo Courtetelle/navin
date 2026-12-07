@@ -34,8 +34,8 @@ interface PageNavButtonProps extends Omit<
 /**
  * The page's own « ◀ word » button (legacy `pageBack`, nav.js:38): the nav bar
  * back button shows its text and runs it; when it is a direct child of
- * `#view` before any heading or section, it gets `nav-dup` (hidden by the CSS,
- * the nav bar replaces it).
+ * `#view` (or of a column marked `data-page-root`) before any heading or
+ * section, it gets `nav-dup` (hidden by the CSS, the nav bar replaces it).
  * @param props - Button props.
  * @returns The page button.
  */
@@ -120,7 +120,8 @@ function RelayedButton({
       kind === 'validate' ||
       (shown &&
         label.trim().startsWith('◀') &&
-        element?.parentElement?.id === 'view' &&
+        element &&
+        pageRoot(element.parentElement) &&
         !headingBefore(element))
     ) {
       duplicates.value = new Set([...duplicates.value, id]);
@@ -150,6 +151,16 @@ function RelayedButton({
       {children ?? label}
     </Button>
   );
+}
+
+/**
+ * The page is drawn straight in `#view`, or in a column that stands for it
+ * (`data-page-root`: the layer beside the bulletin on X sideways, rule H5).
+ * @param parent - The parent of the page button.
+ * @returns It holds the page.
+ */
+function pageRoot(parent: HTMLElement | null): boolean {
+  return parent?.id === 'view' || parent?.dataset.pageRoot !== undefined;
 }
 
 function headingBefore(element: HTMLElement): boolean {

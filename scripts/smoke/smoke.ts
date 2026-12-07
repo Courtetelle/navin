@@ -3819,6 +3819,12 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
     return (
       !!left.querySelector('[data-bl="prevision"]') &&
       !!right.querySelector('[data-plan="plan"]') &&
+      // The back of the layer is the one of the nav bar, not a second one.
+      [...right.querySelectorAll('button')].every(
+        (button) =>
+          !button.textContent?.trim().startsWith('◀') ||
+          !button.checkVisibility(),
+      ) &&
       a.right <= b.left + 1 &&
       a.width > 200 &&
       b.width > 200
@@ -3834,7 +3840,7 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
     .catch(() => null);
   check(
     theme,
-    'Bulletin › X sideways: the layer in the right column, the bulletin beside it opens its lines there (H5)',
+    'Bulletin › X sideways: the layer in the right column, its back in the nav bar only, the bulletin beside it opens its lines there (H5)',
     beside &&
       (await page
         .locator('[data-bl-beside="layer"] [data-why="title"]')
