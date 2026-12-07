@@ -14738,10 +14738,14 @@ body.route-on .slide-handle.sh-bot {
 }
 .bl-point small,
 .bl-boat small,
-.bl-unroll,
-.bl-none {
+.bl-unroll {
   font-weight: var(--fw-normal);
   color: var(--muted);
+}
+/* A2: « Aucun avis » in green (red at night, as all the rest). */
+.bl-none {
+  font-weight: var(--fw-bold);
+  color: var(--ok);
 }
 .bl-block {
   margin: 0 0 1.4em;

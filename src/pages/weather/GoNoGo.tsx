@@ -148,7 +148,7 @@ export function GoNoGo() {
   const [asking, setAsking] = useState(false);
   const { boat, why } = forecastBoat(point, kind);
   const [settings, setSettingsState] = useState(() => boatSettings(boat));
-  const limits = limitsOf(boat, settings);
+  const limits = limitsOf(boat, settings, kind);
   const setSettings = (next: Partial<BoatSettings>) => {
     buzz();
     const all = { ...settings, ...next };

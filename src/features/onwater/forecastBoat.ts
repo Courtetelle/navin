@@ -1,7 +1,12 @@
 import { distKm } from '../../lib/geo.ts';
 import { parseTyped } from '../../model/beaufortDouglas.ts';
 import type { BoatProfile, Thresholds } from '../../model/goNoGo.ts';
-import { boatKindOf, boatLength, thresholdsOf } from '../../model/goNoGo.ts';
+import {
+  boatKindOf,
+  boatLength,
+  lakeLimits,
+  thresholdsOf,
+} from '../../model/goNoGo.ts';
 import type { Boat, Cruise } from '../../model/types.ts';
 import type { ZoneKind } from '../../model/zoneBulletin.ts';
 import { onLeman, zoneKindOf } from '../../model/zoneBulletin.ts';
@@ -244,14 +249,17 @@ export function plannedCourse(): number | null {
 }
 
 /**
- * The thresholds of a boat, with its settings.
+ * The thresholds of a boat, with its settings, on the water of the zone: on
+ * a lake, the gusts of the warnings of MeteoSwiss (Q4).
  * @param boat - The boat, or undefined for the reference.
  * @param settings - Its settings.
+ * @param kind - The kind of the zone.
  * @returns The thresholds.
  */
 export function limitsOf(
   boat: Boat | undefined,
   settings: BoatSettings,
+  kind: ZoneKind,
 ): Thresholds {
   const sheet = boatKindOf(boat?.info);
   const profile: BoatProfile = {
@@ -260,7 +268,8 @@ export function limitsOf(
     kind: sheet.kind ?? 'monocoque',
     smallCrew: settings.smallCrew,
   };
-  return thresholdsOf(profile);
+  const limits = thresholdsOf(profile);
+  return kind === 'lac' ? lakeLimits(limits) : limits;
 }
 
 /**

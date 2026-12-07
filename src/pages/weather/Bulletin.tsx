@@ -183,7 +183,7 @@ export function Bulletin() {
         lon: point.lon,
         data,
         hours: hoursOf(data, keptMeasure()),
-        limits: limitsOf(boat, boatSettings(boat)),
+        limits: limitsOf(boat, boatSettings(boat), kind),
         course: plannedCourse(),
         now,
         gradient: read === 'reading' ? null : read.gradient,
@@ -307,11 +307,9 @@ export function Bulletin() {
           </p>
         ))}
         <div className="bl-links">
-          {profile.links
-            .filter((id) => id !== profile.officialLink)
-            .map((id) => (
-              <SiteLink key={id} id={id} />
-            ))}
+          {profile.links.map((id) => (
+            <SiteLink key={id} id={id} />
+          ))}
         </div>
         <div className="page-links">
           <PageLink
@@ -327,9 +325,11 @@ export function Bulletin() {
 }
 
 /**
- * Block 1: the warnings by gravity then delay, the light of the day for the
- * boat (touched, the go / no-go) and the official bulletin one tap away.
- * Without a forecast, it says so and the official bulletin stays.
+ * Block 1: at its head, what is official (B6, E3): the lights of MeteoSwiss
+ * read on the lakes, the BMS in force and the vigilance one tap away at
+ * sea, the warnings of MeteoSwiss on the lakes; then our warnings by
+ * gravity then delay, and the light of the day for the boat (touched, the
+ * go / no-go). Without a forecast, it says so and the official links stay.
  * @param props - The block.
  * @param props.bulletin - The bulletin, or null (none to write).
  * @param props.profile - The profile of the water.
@@ -372,6 +372,11 @@ function AvisBlock({
           ))}
         </ul>
       ) : null}
+      <div className="bl-links" data-bl="head">
+        {profile.head.map((id) => (
+          <SiteLink key={id} id={id} />
+        ))}
+      </div>
       {bulletin && avis.length === 0 ? (
         <p className="bl-none" data-bl="none">
           {tr('Aucun avis')}
@@ -421,7 +426,6 @@ function AvisBlock({
           </span>
         </Button>
       </div>
-      <SiteLink id={profile.officialLink} />
     </section>
   );
 }
