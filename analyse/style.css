@@ -65,6 +65,31 @@ header {
   display: grid;
   gap: 6px;
 }
+/* Retour à NavIn (A5, H5) : toujours visible en haut à gauche */
+.back-app {
+  position: sticky;
+  top: max(8px, env(safe-area-inset-top, 0px));
+  z-index: 5;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 6px 16px 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--fg);
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
+}
+.back-app svg {
+  width: 20px;
+  height: 28px;
+  color: var(--sea);
+  transform: scaleX(-1);
+}
 .eyebrow {
   font-family: var(--mono);
   font-size: 0.78rem;
@@ -124,13 +149,6 @@ section {
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 18px;
-}
-.essentiel {
-  display: grid;
-  gap: 8px;
-}
-.essentiel li {
-  max-width: 68ch;
 }
 ul {
   margin: 0;

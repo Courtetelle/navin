@@ -1,4 +1,29 @@
 (function () {
+  // Retour à NavIn, toujours visible (A5, H5) : l'onglet ouvert par NavIn se
+  // ferme et rend NavIn ; venu de NavIn dans la même fenêtre, on y revient ;
+  // sinon, l'adresse de NavIn, qui rouvre son dernier écran.
+  var back = document.getElementById('back-app');
+  if (back) {
+    back.addEventListener('click', function (event) {
+      var from = document.referrer;
+      var app =
+        from &&
+        from.indexOf(location.origin) === 0 &&
+        from.indexOf('/analyse/v/') === -1;
+      if (app && history.length > 1) {
+        event.preventDefault();
+        history.back();
+        return;
+      }
+      if (history.length <= 1) {
+        event.preventDefault();
+        window.close();
+        setTimeout(function () {
+          location.href = back.href;
+        }, 300);
+      }
+    });
+  }
   function press(group, btn) {
     group.forEach(function (b) {
       b.setAttribute('aria-pressed', String(b === btn));
@@ -20,20 +45,23 @@
       });
     });
   });
-  // Régional, local, courants : jour + annotations
-  ['reg', 'loc', 'cur'].forEach(function (k) {
+  // Hémisphère, régional, local, courants : jour + annotations, montrées
+  // par défaut (G3) ; le jour J de l'hémisphère est fig/nh_annot.webp
+  ['nh', 'reg', 'loc', 'cur'].forEach(function (k) {
     var days = all('button[data-day="' + k + '"]');
     var ann = document.querySelector('button[data-ann="' + k + '"]');
     var img = document.getElementById('img-' + k);
     if (!days.length || !img) return;
-    var state = { v: days[0].dataset.v, a: false };
+    var state = {
+      v: days[0].dataset.v,
+      a: !ann || ann.getAttribute('aria-pressed') === 'true',
+    };
     function draw() {
       img.src =
         'fig/' +
         k +
         '_' +
-        state.v +
-        '_' +
+        (state.v ? state.v + '_' : '') +
         (state.a ? 'annot' : 'base') +
         '.webp';
     }

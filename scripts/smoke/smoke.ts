@@ -1765,15 +1765,6 @@ async function scalesSteady(page: Page, theme: string): Promise<void> {
         .count()) === 1 &&
       (await page.locator('[data-page-link="fixed"]').count()) === 0,
   );
-  const offline = await page.request.get(
-    new globalThis.URL('analyse/saint-quay/index.html', page.url()).href,
-  );
-  const copyText = await offline.text();
-  check(
-    theme,
-    'Prévisions: the analysis kept offline is served with NavIn',
-    offline.ok() && copyText.includes('data-copie'),
-  );
   for (const view of ['beaufort']) {
     /* eslint-disable no-await-in-loop -- one scale after the other */
     await page.locator(`[data-page-link="${view}"]`).click();

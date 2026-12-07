@@ -106,7 +106,7 @@ export function GithubKeyRow() {
       <KeyAccount id="github" name="GitHub" url="https://github.com/login" />
       <HelpText>
         {tr(
-          'Facultatif. Une clé GitHub « à droits fins », limitée au dépôt navin (Actions : lecture et écriture). Avec elle, Météo › Prévisions › Situation générale demande seule l’analyse quand la zone de Paramétrages change ou quand la dernière a plus de 6 h. Sans elle, « Faire l’analyse de ce lieu » ouvre la page GitHub de l’analyse. Elle part dans la sauvegarde complète et la synchronisation, jamais dans un partage.',
+          'Facultatif. Une clé GitHub « à droits fins », limitée au dépôt navin (Actions : lecture et écriture). Avec elle, « Analyse complète » (Météo › Prévisions › Situation) demande seule l’analyse quand la zone de Paramétrages change ou quand la dernière a plus de 6 h. Sans elle, « Faire l’analyse de ce lieu » ouvre la page GitHub de l’analyse. Elle part dans la sauvegarde complète et la synchronisation, jamais dans un partage.',
         )}
       </HelpText>
     </div>

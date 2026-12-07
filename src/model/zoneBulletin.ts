@@ -544,16 +544,3 @@ export function provenceWind(hour: {
   if (wind >= 10 && inSector(from, 40, 140)) return 'vent d’est';
   return null;
 }
-
-/** The balance of CAPE and CIN, with Corban's classes. */
-export function convectionWords(cape: number, cin: number | null): string {
-  const lock = cin == null ? null : Math.abs(cin);
-  if (cape < 300) return 'atmosphère stable';
-  if (cape >= 1500 && lock != null && lock > 100) {
-    return 'énergie forte mais verrouillée : orage violent si le verrou saute';
-  }
-  if (cape >= 500 && lock != null && lock < 50) {
-    return 'zone tampon : orages faciles à déclencher';
-  }
-  return 'instabilité modérée';
-}

@@ -211,7 +211,7 @@ export function Bulletin() {
           <summary>
             {tr('🗺 Analyse complète, de l’hémisphère à la zone')}
           </summary>
-          <AnalysisLinks nested />
+          <AnalysisLinks />
         </details>
       </section>
       <section className="bl-block" data-bl="pied">
