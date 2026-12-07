@@ -2,6 +2,7 @@ import { signal } from '@preact/signals-react';
 
 import type { LatLon } from '../../lib/geo.ts';
 import { distNM, rad } from '../../lib/geo.ts';
+import { coded, withoutOldNumber } from '../../model/numbering.ts';
 import type { RoutePoint } from '../../model/routes.ts';
 import type { RoutingResult } from '../../model/sailRouting.ts';
 import { routingTurns } from '../../model/sailRouting.ts';
@@ -310,6 +311,11 @@ export interface SavedRouting {
    * @default undefined
    */
   voyage?: string;
+  /**
+   * Its code, also at the head of its name: « C27-01 R2.1 » (F16).
+   * @default undefined
+   */
+  code?: string;
 }
 
 function isSaved(value: unknown): value is SavedRouting {
@@ -342,8 +348,23 @@ function changed(item: SavedRouting): SavedRouting {
 export function saveRouting(routing: SavedRouting): void {
   const known = savedRoutings.peek().find((item) => item.id === routing.id);
   const voyage = known ? known.voyage : activeVoyageId();
+  // Kept again (another hour): it keeps its code (F16).
+  const again = known?.code
+    ? {
+        ...routing,
+        code: known.code,
+        ...(known.route ? { route: known.route } : {}),
+        shown: {
+          ...routing.shown,
+          name: coded(
+            known.code,
+            withoutOldNumber(routing.shown.name, 'routing'),
+          ),
+        },
+      }
+    : routing;
   keepList([
-    changed(voyage ? { ...routing, voyage } : routing),
+    changed(voyage ? { ...again, voyage } : again),
     ...savedRoutings.peek().filter((item) => item.id !== routing.id),
   ]);
 }
@@ -384,6 +405,29 @@ export function setRoutingVoyage(id: string, voyage: string | undefined): void {
       if (item.id !== id) return item;
       const { voyage: _old, ...rest } = item;
       return changed(voyage ? { ...rest, voyage } : rest);
+    }),
+  );
+}
+
+/**
+ * Give routings their codes and names (F16).
+ * @param next - The code, name and route name of each routing changed.
+ */
+export function codeRoutings(
+  next: ReadonlyMap<string, { code: string; name: string; route: string }>,
+): void {
+  if (next.size === 0) return;
+  keepList(
+    savedRoutings.peek().map((item) => {
+      const set = next.get(item.id);
+      if (!set) return item;
+      const { route: _old, ...rest } = item;
+      return changed({
+        ...rest,
+        code: set.code,
+        shown: { ...item.shown, name: set.name },
+        ...(set.route ? { route: set.route } : {}),
+      });
     }),
   );
 }

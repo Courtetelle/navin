@@ -1,6 +1,8 @@
 import type { LatLon } from '../lib/geo.ts';
 import { bearing, distNM } from '../lib/geo.ts';
 
+import { codeOf } from './numbering.ts';
+
 /** A point of a route. */
 export interface RoutePoint {
   lat: number;
@@ -210,7 +212,7 @@ export function routeLabel(
     )
     .replace(/\s*·\s*$/u, '')
     .trim();
-  if (/^Route \d+\b/u.test(name)) return name;
+  if (/^Route \d+\b/u.test(name) || codeOf(name)) return name;
   const rank = routes.findIndex((item) => item.id === route.id) + 1;
   return rank > 0 ? `Route ${rank} · ${name || 'sans nom'}` : name;
 }

@@ -97,7 +97,7 @@ export function traceOrigin(track: LakeTrack): {
  * it was recorded in, else the one of its navigation.
  * @returns The traces, newest first.
  */
-function classedTraces(): Array<{
+export function classedTraces(): Array<{
   track: LakeTrack;
   voyage: string | undefined;
 }> {

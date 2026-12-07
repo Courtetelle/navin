@@ -1,0 +1,134 @@
+import { expect, test } from 'vitest';
+
+import type { RecordIn, RoutingIn, VoyageIn } from '../numberPlan.ts';
+import { numberPlan } from '../numberPlan.ts';
+
+const cruise: VoyageIn = {
+  id: 'v1',
+  name: '13 Nouvelle croisière 2026',
+  created: '2026-11-24T10:00:00Z',
+};
+const outing: VoyageIn = {
+  id: 'v2',
+  name: '26·03_Sortie Rolle',
+  created: '2026-11-30T10:00:00Z',
+  lake: true,
+};
+const routes: RecordIn[] = [
+  { id: 'r1', name: 'Route 1', at: '2026-11-25T10:00:00Z', voyage: 'v1' },
+  {
+    id: 'r2',
+    name: 'Portrieux → Bréhat',
+    at: '2026-11-26T10:00:00Z',
+    voyage: 'v1',
+  },
+  { id: 'r3', name: 'Route 3', at: '2026-11-27T10:00:00Z' },
+];
+const routings: RoutingIn[] = [
+  {
+    id: 'g1',
+    name: 'Routage 26/11 14:00',
+    at: '2026-11-26T12:00:00Z',
+    voyage: 'v1',
+    routeId: 'r2',
+    route: 'Route 2 · Portrieux → Bréhat',
+  },
+];
+const marks: RecordIn[] = [
+  { id: 'm1', name: 'M007', at: '2026-11-25T11:00:00Z', voyage: 'v2' },
+  { id: 'm2', name: 'Bouée devant Morges', at: '2026-11-25T12:00:00Z' },
+];
+
+const plan = () =>
+  numberPlan({
+    voyages: [cruise, outing],
+    routes,
+    routings,
+    marks,
+    traces: [
+      { key: 'n1@200', time: 200, voyage: 'v1' },
+      { key: 'n1@100', time: 100, voyage: 'v1' },
+    ],
+    tops: undefined,
+    traceCodes: undefined,
+  });
+
+test('every record gets its code, its free name after it (F16)', () => {
+  const out = plan();
+  expect(out.voyages.get('v1')).toEqual({
+    code: 'C26-01',
+    name: 'C26-01 · Nouvelle croisière 2026',
+  });
+  // The outing keeps its rank of before.
+  expect(out.voyages.get('v2')).toEqual({
+    code: 'S26-03',
+    name: 'S26-03 · Sortie Rolle',
+  });
+  expect(out.routes.get('r1')?.name).toBe('C26-01 R1');
+  expect(out.routes.get('r2')?.name).toBe('C26-01 R2 · Portrieux → Bréhat');
+  // Out of any cruise: the year it was made.
+  expect(out.routes.get('r3')?.name).toBe('H26 R1');
+  expect(out.routings.get('g1')).toEqual({
+    code: 'C26-01 R2.1',
+    name: 'C26-01 R2.1 · 26/11 14:00',
+    route: 'Portrieux → Bréhat',
+  });
+  expect(out.marks.get('m1')?.name).toBe('S26-03 M01');
+  expect(out.marks.get('m2')?.name).toBe('H26 M01 · Bouée devant Morges');
+  expect(out.traceCodes).toEqual({
+    'n1@100': 'C26-01 T1',
+    'n1@200': 'C26-01 T2',
+  });
+});
+
+test('once numbered, nothing changes', () => {
+  const out = plan();
+  const again = numberPlan({
+    voyages: [cruise, outing].map((voyage) => ({
+      ...voyage,
+      ...out.voyages.get(voyage.id),
+    })),
+    routes: routes.map((route) => ({ ...route, ...out.routes.get(route.id) })),
+    routings: routings.map((routing) => ({
+      ...routing,
+      ...out.routings.get(routing.id),
+    })),
+    marks: marks.map((mark) => ({ ...mark, ...out.marks.get(mark.id) })),
+    traces: [
+      { key: 'n1@200', time: 200, voyage: 'v1' },
+      { key: 'n1@100', time: 100, voyage: 'v1' },
+    ],
+    tops: out.tops ?? undefined,
+    traceCodes: out.traceCodes ?? undefined,
+  });
+  expect(again.voyages.size).toBe(0);
+  expect(again.routes.size).toBe(0);
+  expect(again.routings.size).toBe(0);
+  expect(again.marks.size).toBe(0);
+  expect(again.traceCodes).toBeNull();
+  expect(again.tops).toBeNull();
+});
+
+test('a name changed without its code keeps the code', () => {
+  const out = numberPlan({
+    voyages: [{ ...cruise, code: 'C26-01', name: 'C26-01 · Bretagne' }],
+    routes: [
+      {
+        id: 'r1',
+        name: 'Vers Bréhat',
+        code: 'C26-01 R4',
+        at: '2026-11-25T10:00:00Z',
+        voyage: 'v1',
+      },
+    ],
+    routings: [],
+    marks: [],
+    traces: [],
+    tops: { 'C26-': 1, 'C26-01 R': 4 },
+    traceCodes: undefined,
+  });
+  expect(out.routes.get('r1')).toEqual({
+    code: 'C26-01 R4',
+    name: 'C26-01 R4 · Vers Bréhat',
+  });
+});

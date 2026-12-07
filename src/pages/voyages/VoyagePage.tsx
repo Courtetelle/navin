@@ -23,6 +23,8 @@ import {
 } from '../../features/voyages/voyageTiles.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
+import { freeOf } from '../../model/numbering.ts';
+import { voyageCode } from '../../model/voyages.ts';
 import { PageBack } from '../../shell/navbar/PageBack.tsx';
 import { go } from '../../shell/router.ts';
 import {
@@ -44,7 +46,9 @@ export function VoyagePage() {
   const tr = useTr();
   const voyage = state.data.voyages.value;
   const isActive = state.data.voyageStore.value.active === voyage.id;
-  const [name, setName] = useState(voyage.name);
+  // Only the free name is written; the code stays (F16).
+  const code = voyageCode(voyage);
+  const [name, setName] = useState(freeOf(voyage.name));
   const { editing, validate } = useChapterEdit();
   // A lake outing comes from « Sorties lacustres », a cruise from « Croisières maritimes ».
   const list = voyage.lake
@@ -62,11 +66,11 @@ export function VoyagePage() {
   );
   const shown = tiles.filter((tile) => tile.on).map((tile) => tile.key);
   const saveName = () => {
-    if (name.trim() && name.trim() !== voyage.name) {
+    if (freeOf(name) && freeOf(name) !== freeOf(voyage.name)) {
       renameVoyage(voyage.id, name);
       toast(`${Word} renommée`);
     } else {
-      setName(voyage.name);
+      setName(freeOf(voyage.name));
     }
   };
   const back = (
@@ -96,8 +100,9 @@ export function VoyagePage() {
       <PageTitle titleText={voyage.name} sort="voyage">
         <span className="voy-title">
           <VoyageMedal voyage={voyage} active={isActive} />
+          {/* The name is changed right in the title (Corban, 29/11). */}
+          {editing && code ? <span className="voy-code">{code}</span> : null}
           {editing ? (
-            // The name is changed right in the title (Corban, 29/11).
             <input
               id="voyName"
               className="text voy-title-input"

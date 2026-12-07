@@ -5,6 +5,18 @@
  * `ldb.voyages`, the files in the photo database.
  */
 
+import type { RankTops } from './numbering.ts';
+import {
+  cleanCodes,
+  cleanTops,
+  codeOf,
+  coded,
+  mergedCodes,
+  mergedTops,
+  numbered,
+  yearOf,
+} from './numbering.ts';
+
 /** A person to reach about a contract (agent, base manager, assistance…). */
 export interface VoyagePerson {
   id: string;
@@ -757,6 +769,11 @@ export interface Voyage extends Voyages {
    * @default undefined
    */
   lake?: boolean;
+  /**
+   * Its code, also at the head of its name: « C27-01 », « S26-14 » (F16).
+   * @default undefined
+   */
+  code?: string;
 }
 
 /** All the cruises, and the active one. */
@@ -772,6 +789,17 @@ export interface VoyageStore {
    * @default undefined
    */
   v?: number;
+  /**
+   * Highest rank given under each prefix of code (« C27- », « C27-01 R »),
+   * so that a rank is never given twice (F16).
+   * @default undefined
+   */
+  tops?: RankTops;
+  /**
+   * The code of each trace (`cruise@time`), « C27-01 T3 » (F16).
+   * @default undefined
+   */
+  traceCodes?: Record<string, string>;
 }
 
 /** Version of {@link VoyageStore} written now. */
@@ -819,7 +847,23 @@ export function cleanVoyage(raw: unknown): Voyage | null {
     created: text(value.created),
     sections: cleanSections(value.sections),
     ...(value.lake === true ? { lake: true } : {}),
+    ...(text(value.code) && codeOf(text(value.code)) === text(value.code)
+      ? { code: text(value.code) }
+      : {}),
   };
+}
+
+/**
+ * The numbering of a store, read again.
+ * @param value - Untrusted store.
+ * @returns Its tops and trace codes, when any.
+ */
+function cleanNumbering(
+  value: Record<string, unknown>,
+): Pick<VoyageStore, 'tops' | 'traceCodes'> {
+  const tops = cleanTops(value.tops);
+  const traceCodes = cleanCodes(value.traceCodes);
+  return { ...(tops ? { tops } : {}), ...(traceCodes ? { traceCodes } : {}) };
 }
 
 /**
@@ -846,6 +890,7 @@ export function cleanVoyageStore(raw: unknown): VoyageStore | null {
       active: list.some((voyage) => voyage.id === active) ? active : null,
       mod: text(value.mod),
       v: VOYAGE_STORE_V,
+      ...cleanNumbering(value),
     };
   }
   const single = cleanVoyages(raw);
@@ -886,14 +931,40 @@ export function nextVoyageNum(list: readonly Voyage[]): number {
 }
 
 /**
- * A new cruise: its number and automatic name, the sections chosen, empty,
- * with the four contracts empty.
+ * The prefix of the code of a cruise or outing made at a time (F16).
+ * @param lake - A lake outing.
+ * @param time - When it was made.
+ * @returns « C27- » or « S26- ».
+ */
+export function voyagePrefix(lake: boolean, time: string | number): string {
+  return `${lake ? 'S' : 'C'}${yearOf(time)}-`;
+}
+
+/**
+ * The code of a cruise: the one it keeps, else the one at the head of its
+ * name.
+ * @param voyage - The cruise.
+ * @returns « C27-01 », or undefined.
+ */
+export function voyageCode(
+  voyage: Pick<Voyage, 'code' | 'name'>,
+): string | undefined {
+  const code = voyage.code ?? codeOf(voyage.name);
+  return code && /^[CS]\d\d-\d+$/u.test(code) ? code : undefined;
+}
+
+/**
+ * A new cruise: its code and automatic name (« C26-03 · Nouvelle
+ * croisière », « S26-14 · Sortie »), the sections chosen, empty, with the
+ * four contracts empty.
  * @param list - The cruises kept.
  * @param options - Id, sections chosen and time.
  * @param options.id - Its id.
  * @param options.sections - Sections ticked.
  * @param options.now - Creation time.
  * @param options.newId - Makes the ids of its contracts.
+ * @param options.lake - A lake outing.
+ * @param options.tops - Highest ranks given, never given again.
  * @returns The cruise.
  */
 export function blankVoyage(
@@ -904,60 +975,49 @@ export function blankVoyage(
     now,
     newId,
     lake = false,
+    tops = {},
   }: {
     id: string;
     sections: readonly VoyageSectionKey[];
     now: Date;
     newId: () => string;
     lake?: boolean;
+    tops?: Readonly<RankTops>;
   },
 ): Voyage {
   // Cruises and outings are numbered apart.
-  const num = nextVoyageNum(list.filter((item) => Boolean(item.lake) === lake));
+  const same = list.filter((item) => Boolean(item.lake) === lake);
+  const num = nextVoyageNum(same);
+  const prefix = voyagePrefix(lake, now.getTime());
+  const { codes } = numbered(
+    [
+      ...same
+        .filter((item) => voyageCode(item)?.startsWith(prefix))
+        .map((item) => ({
+          key: item.id,
+          time: 0,
+          prefix,
+          current: voyageCode(item),
+        })),
+      { key: id, time: 1, prefix },
+    ],
+    tops,
+    2,
+  );
+  const code = codes.get(id) ?? `${prefix}01`;
   const base = defaultVoyages();
   return {
     ...base,
     categories: contractCategories([], newId),
     id,
     num,
-    name: lake
-      ? lakeOutingName(list, now)
-      : `${num} Nouvelle croisière ${now.getFullYear()}`,
+    code,
+    name: coded(code, lake ? 'Sortie' : 'Nouvelle croisière'),
     created: now.toISOString(),
     sections: ALL_SECTIONS.filter((key) => sections.includes(key)),
     mod: now.toISOString(),
     ...(lake ? { lake: true } : {}),
   };
-}
-
-const pad2 = (value: number) => String(value).padStart(2, '0');
-
-/**
- * The name of a new lake outing (Corban, 30/11): « 26·01_Sortie », its
- * year then its number in the year, from 01 each year, after the outings
- * of that year (also those named « L 26.11.27·01_ » before).
- * @param list - The cruises and outings kept.
- * @param now - Its date.
- * @returns The name, its text after « _ » to change.
- */
-export function lakeOutingName(list: readonly Voyage[], now: Date): string {
-  const year = now.getFullYear();
-  const yy = pad2(year % 100);
-  let last = 0;
-  for (const voyage of list) {
-    if (!voyage.lake) continue;
-    const said = /^(?:L )?(?<yy>\d\d)(?:\.\d\d\.\d\d)?·(?<n>\d+)/u.exec(
-      voyage.name,
-    );
-    if (said?.groups?.yy === yy) {
-      last = Math.max(last, Number(said.groups.n));
-    }
-  }
-  const sameYear = list.filter(
-    (voyage) => voyage.lake && new Date(voyage.created).getFullYear() === year,
-  ).length;
-  const next = Math.max(last, sameYear) + 1;
-  return `${yy}·${pad2(next)}_Sortie`;
 }
 
 /**
@@ -997,7 +1057,17 @@ export function mergedStores(
     newer.active && list.some((voyage) => voyage.id === newer.active)
       ? newer.active
       : null;
-  return { list, active, mod: newer.mod, v: VOYAGE_STORE_V };
+  // Numbering: the highest ranks of both, a trace keeps the lower code.
+  const tops = mergedTops(kept.tops, received.tops);
+  const traceCodes = mergedCodes(kept.traceCodes, received.traceCodes);
+  return {
+    list,
+    active,
+    mod: newer.mod,
+    v: VOYAGE_STORE_V,
+    ...(Object.keys(tops).length > 0 ? { tops } : {}),
+    ...(Object.keys(traceCodes).length > 0 ? { traceCodes } : {}),
+  };
 }
 
 /**
