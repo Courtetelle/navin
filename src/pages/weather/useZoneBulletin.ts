@@ -5,6 +5,7 @@
 
 import { useEffect, useState } from 'react';
 
+import { keepAnalysis } from '../../features/onwater/analysisKeep.ts';
 import type { BriefingData } from '../../features/onwater/briefing.ts';
 import {
   hoursOf,
@@ -103,6 +104,8 @@ function useRead(point: ScalePoint, lake: boolean): Read | 'reading' {
             )?.km ?? null
         : null;
       if (data) {
+        // H6: the analysis of the layers kept for the next time off the network.
+        if (analysis) void keepAnalysis(analysis.version.path);
         setRead({ data, live: true, gradient, fetchKm, analysis });
         return;
       }

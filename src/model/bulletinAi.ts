@@ -9,7 +9,8 @@
  */
 
 import { MAP_SCALE_NAMES } from './analysisMaps.ts';
-import type { Bulletin, Gravity } from './bulletin.ts';
+import type { Bulletin } from './bulletin.ts';
+import { GRAVITY_WORDS } from './bulletin.ts';
 import type { Thresholds } from './goNoGo.ts';
 
 /** The two uses of the button (F3). */
@@ -40,12 +41,6 @@ export interface AiInput {
   /** The official sources of the zone, with their address. */
   sources: ReadonlyArray<{ label: string; url: string }>;
 }
-
-const GRAVITY_WORD: Readonly<Record<Gravity, string>> = {
-  attention: 'à surveiller',
-  prudence: 'prudence',
-  nogo: 'no-go',
-};
 
 const fr = (value: number, digits = 0): string =>
   (Math.round(value * 10 ** digits) / 10 ** digits)
@@ -142,7 +137,7 @@ export function aiRequest(input: AiInput): string {
   lines.push('', 'Avis de NavIn :');
   if (bulletin.avis.length === 0) lines.push('- aucun');
   for (const one of bulletin.avis) {
-    lines.push(`- ${GRAVITY_WORD[one.gravity]} : ${one.text}`);
+    lines.push(`- ${GRAVITY_WORDS[one.gravity].toLowerCase()} : ${one.text}`);
   }
   if (bulletin.moreAvis > 0) {
     lines.push(`- et ${bulletin.moreAvis} de plus, moins graves`);

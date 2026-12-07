@@ -10,6 +10,7 @@ import { PageBack } from '../../shell/navbar/PageBack.tsx';
 import { usePathTrail } from '../../shell/navbar/pathTrail.ts';
 
 import { AnalysisMap } from './AnalysisMap.tsx';
+import { KeptNote } from './KeptNote.tsx';
 import { STALE_MS, useMapMarks, useMaps } from './useAnalysisMaps.ts';
 import { useZoneBulletin } from './useZoneBulletin.ts';
 import {
@@ -99,6 +100,7 @@ export function WindPlan({ arg }: { arg: string }) {
     const when = `${fmtWhen(plan.valid, now)}${utcMark()}`;
     body = (
       <>
+        <KeptNote near={found} now={now} />
         <p className="bl-why-title" data-plan="title">
           <b>{tr(plan.title)}</b>
           {tr(`, ${when}`)}

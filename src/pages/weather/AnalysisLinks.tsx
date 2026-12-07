@@ -2,12 +2,8 @@ import { useSignals } from '@preact/signals-react/runtime';
 import { useEffect, useState } from 'react';
 
 import { RefreshButton } from '../../components/shared/RefreshButton.tsx';
-import {
-  askedAt,
-  markAsked,
-  readKey,
-  writeKey,
-} from '../../features/onwater/analysisFollow.ts';
+import { askedAt, markAsked } from '../../features/onwater/analysisFollow.ts';
+import { keepAnalysis } from '../../features/onwater/analysisKeep.ts';
 import { githubKey } from '../../features/onwater/githubKey.ts';
 import type { ScalePoint } from '../../features/onwater/pointSea.ts';
 import { scalePoint } from '../../features/onwater/pointSea.ts';
@@ -29,30 +25,7 @@ import {
 import { go } from '../../shell/router.ts';
 import { state } from '../../state/index.ts';
 
-const KEPT_KEY = 'navin-analyse-kept';
-
 const base = (): string => import.meta.env.BASE_URL;
-
-/**
- * Keep the newest version of a zone on the phone: its page and maps go to
- * the service worker's analysis cache when fetched once.
- * @param path - Path of its page, relative to `analyse/v/`.
- */
-async function keepOffline(path: string): Promise<void> {
-  if (readKey(KEPT_KEY).split('|').includes(path)) return;
-  const dir = path.slice(0, path.lastIndexOf('/') + 1);
-  const listing = await fetch(`${base()}${VERSIONS_DIR}${dir}files.json`);
-  if (!listing.ok) return;
-  const files = (await listing.json()) as unknown;
-  if (!Array.isArray(files)) return;
-  for (const file of files) {
-    if (typeof file !== 'string' || file.includes('..')) continue;
-    // eslint-disable-next-line no-await-in-loop -- one after the other, gently on a phone connection
-    await fetch(`${base()}${VERSIONS_DIR}${dir}${file}`).catch(() => null);
-  }
-  const kept = [path, ...readKey(KEPT_KEY).split('|').filter(Boolean)];
-  writeKey(KEPT_KEY, kept.slice(0, 6).join('|'));
-}
 
 const KIND_TEXT: Readonly<Record<ScalePoint['kind'], string>> = {
   'zone-sea': 'lieu de la zone mer choisie dans Paramétrages',
@@ -115,7 +88,7 @@ export function AnalysisLinks() {
     setNow(at);
     const id = zoneForPoint(found, here.lat, here.lon, servingKm(here));
     const latest = id ? found.zones[id]?.versions[0] : undefined;
-    if (latest) void keepOffline(latest.path).catch(() => null);
+    if (latest) void keepAnalysis(latest.path);
     if (shouldAsk(latest ? latest.at : null, askedAt(here), at)) {
       void ask(here, githubKey(), true);
     }

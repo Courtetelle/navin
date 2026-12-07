@@ -14,6 +14,7 @@ import { PageBack } from '../../shell/navbar/PageBack.tsx';
 import { usePathTrail } from '../../shell/navbar/pathTrail.ts';
 
 import { AnalysisMap } from './AnalysisMap.tsx';
+import { KeptNote } from './KeptNote.tsx';
 import { STALE_MS, useMapMarks, useMaps } from './useAnalysisMaps.ts';
 import { useZoneBulletin } from './useZoneBulletin.ts';
 import {
@@ -272,6 +273,7 @@ export function BulletinWhy({ line }: { line: string }) {
     <>
       {head}
       <div className="wx-page wx-one bl bl-why-page" data-why-line={line}>
+        {near ? <KeptNote near={near} now={now} /> : null}
         <WhyLines why={why} />
         {near ? (
           <WhyPlans near={near} wind={wind} line={line} now={now} />
