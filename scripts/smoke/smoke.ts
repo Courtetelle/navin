@@ -3649,13 +3649,18 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
         ''
       ).includes('run de'),
   );
-  // F2 to F6 (lot 5): « Complément IA » last in the bulletin, two uses, the
-  // request copied and shown, never the exact position; greyed off the network.
-  const iaLast = await page.evaluate(
-    () =>
-      document.querySelector('[data-bl="pied"]')?.lastElementChild ===
-      document.querySelector('[data-bl="pied"] > details[data-bl="ia"]'),
-  );
+  // F2 to F6 (lot 5): « Complément IA » last in the bulletin before
+  // « Partager » (G5, lot 7), two uses, the request copied and shown, never
+  // the exact position; greyed off the network.
+  const iaLast = await page.evaluate(() => {
+    const foot = document.querySelector('[data-bl="pied"]');
+    const share = foot?.lastElementChild;
+    return (
+      share?.matches('button[data-bl="share"]') === true &&
+      share.previousElementSibling ===
+        document.querySelector('[data-bl="pied"] > details[data-bl="ia"]')
+    );
+  });
   await page.locator('[data-bl="ia"] > summary').click();
   const uses = await page
     .locator('[data-bl="ia"] [data-ai-use]')
@@ -3675,7 +3680,7 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
       .catch(() => null)) ?? '';
   check(
     theme,
-    'Bulletin › Complément IA: last in the bulletin, Relire and Chercher l’exceptionnel, the request copied without the exact position (F2, F3, F5)',
+    'Bulletin › Complément IA: last in the bulletin before Partager, Relire and Chercher l’exceptionnel, the request copied without the exact position (F2, F3, F5, G5)',
     iaLast &&
       uses === 'relire,exceptionnel' &&
       asked.includes('Relis ce bulletin') &&
@@ -3737,8 +3742,12 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
   );
   check(
     theme,
-    'Bulletin: the tendency, day by day, up to J+4',
-    (await page.locator('[data-bl="days"] li').count()) >= 3,
+    'Bulletin: the tendency, day by day, up to J+4, each light with its word (G4)',
+    (await page.locator('[data-bl="days"] li').count()) >= 3 &&
+      (await page.locator('[data-bl="days"] li').count()) ===
+        (await page.locator('[data-bl="days"] li .bl-grav').count()) &&
+      (await page.locator('[data-bl="list"] li').count()) ===
+        (await page.locator('[data-bl="list"] li .bl-grav').count()),
   );
   check(
     theme,

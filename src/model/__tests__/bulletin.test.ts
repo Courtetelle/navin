@@ -106,7 +106,9 @@ function bulletin(make: Make, over: Partial<BulletinInput> = {}): Bulletin {
   });
 }
 
-const words = (line: string): number => line.split(/\s+/u).length;
+/** Words of a line (C2): a lone sign, such as « : », is not a word. */
+const words = (line: string): number =>
+  line.split(/\s+/u).filter((one) => /[\p{L}\p{N}]/u.test(one)).length;
 
 const allText = (one: Bulletin): string =>
   [
@@ -158,7 +160,7 @@ test('force 7 in 3 h: a red warning of wind, imminent, in 15 words at most', () 
   expect(first?.gravity).toBe('nogo');
   expect(first?.theme).toBe('vent');
   expect(first?.text).toMatch(
-    /^Vent, imminent : SO 7 \(30 nd\), rafales 40 nd dès /u,
+    /^Vent, imminent : SO 7 \(30 nd\), rafales 40 nd dès 12:00, durable\.$/u,
   );
   for (const line of one.avis) expect(words(line.text)).toBeLessThanOrEqual(15);
   expect(one.today?.light).toBe('nogo');
@@ -187,9 +189,15 @@ test('warnings by gravity, then delay, then theme; three at most', () => {
     'pluie',
     'visibilite',
   ]);
-  expect(one.avis[1]?.text).toMatch(/^Pluie, bientôt : 9 mm en 3 h dès /u);
-  expect(one.avis[2]?.text).toMatch(/^Visibilité, plus tard : /u);
-  expect(one.avis[0]?.text).toMatch(/^Vent, dem\. : /u);
+  // Each says its start and its end (B7); the day is not said twice.
+  expect(one.avis[1]?.text).toBe('Pluie, bientôt : 9 mm en 3 h, 16:00–19:00.');
+  expect(one.avis[2]?.text).toMatch(
+    /^Visibilité, plus tard : .*, 23:00–dem\. 02:00\.$/u,
+  );
+  expect(one.avis[0]?.text).toBe(
+    'Vent, dem. : SO 7 (30 nd), rafales 38 nd, 15:00–20:00.',
+  );
+  for (const line of one.avis) expect(words(line.text)).toBeLessThanOrEqual(15);
 });
 
 test('wind against current: said in the period, and a warning past the thresholds', () => {
@@ -378,7 +386,7 @@ test('the delay words, and an old forecast said old', () => {
       wind_speed_10m: hour >= from && hour <= from + 3 ? 30 : 8,
       wind_gusts_10m: hour >= from && hour <= from + 3 ? 38 : 12,
     })).avis[0]?.text ?? '';
-  expect(at(0)).toMatch(/^Vent, maintenant : .*nd\.$/u);
+  expect(at(0)).toMatch(/^Vent, maintenant : .*nd jusqu’à 13:00\.$/u);
   expect(at(8)).toMatch(/^Vent, bientôt : /u);
   expect(at(15)).toMatch(/^Vent, plus tard : /u);
   expect(bulletin(calm, { now: NOW + 7 * HOUR }).old).toBe(true);
@@ -411,6 +419,7 @@ function analysisAt(
           'Dépression la plus proche 998 hPa à 600 km à l’ouest de Brest.',
         ],
         centres: [],
+        gouttes: [],
       },
     },
   };
@@ -488,4 +497,71 @@ test('pourquoi (H1): each period, each day and each warning of wind carry their 
       .every((line) => line.wind === null),
   ).toBe(true);
   expect(windy.days[0]?.wind?.from).toBe(230);
+});
+
+/** The same analysis, with a confirmed cold drop. */
+function withDrop(
+  near: NearAnalysis,
+  drop: { lat: number; lon: number; niveau: number },
+): NearAnalysis {
+  const { situation } = near.version;
+  if (!situation) return near;
+  return {
+    ...near,
+    version: {
+      ...near.version,
+      situation: {
+        ...situation,
+        gouttes: [{ valid: '2026-11-23T12:00:00', ...drop }],
+      },
+    },
+  };
+}
+
+/** Storms tomorrow, from 14:00 to 17:00 UTC. */
+const stormsTomorrow: Make = (hour) => ({
+  ...calm(hour),
+  ...(hour >= 30 && hour <= 33
+    ? { cape: 900, convective_inhibition: -10, precipitation: 1 }
+    : {}),
+});
+
+test('a cold drop is a warning only when it triggers something here within 72 h (B4)', () => {
+  const near = analysisAt(NOW - 2 * HOUR, 3, []);
+  // Level 3: 400 km to the south-west, slow; storms in its hours.
+  const close = withDrop(near, { lat: 46.2, lon: -6.8, niveau: 3 });
+  const one = bulletin(stormsTomorrow, { analysis: close });
+  const cold = one.avis.find((line) => line.theme === 'gouttefroide');
+  expect(cold?.gravity).toBe('prudence');
+  expect(cold?.text).toBe(
+    'Goutte froide, dem. : cœur 400 km SO, orages possibles, 15:00–19:00.',
+  );
+  expect(words(cold?.text ?? '')).toBeLessThanOrEqual(15);
+  // Nothing triggered: it stays in the Situation.
+  const quiet = bulletin(calm, { analysis: close });
+  expect(quiet.avis.some((line) => line.theme === 'gouttefroide')).toBe(false);
+  // Too far, or an analysis too old to trust.
+  const far = withDrop(near, { lat: 35, lon: -10, niveau: 1 });
+  expect(
+    bulletin(stormsTomorrow, { analysis: far }).avis.some(
+      (line) => line.theme === 'gouttefroide',
+    ),
+  ).toBe(false);
+  const old = withDrop(analysisAt(NOW - 25 * HOUR, 3, []), {
+    lat: 46.2,
+    lon: -6.8,
+    niveau: 3,
+  });
+  expect(
+    bulletin(stormsTomorrow, { analysis: old }).avis.some(
+      (line) => line.theme === 'gouttefroide',
+    ),
+  ).toBe(false);
+  // A lower level: attention.
+  const level1 = withDrop(near, { lat: 46.2, lon: -6.8, niveau: 1 });
+  expect(
+    bulletin(stormsTomorrow, { analysis: level1 }).avis.find(
+      (line) => line.theme === 'gouttefroide',
+    )?.gravity,
+  ).toBe('attention');
 });

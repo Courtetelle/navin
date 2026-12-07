@@ -18,6 +18,7 @@ import { PageBack } from '../../shell/navbar/PageBack.tsx';
 import { usePathTrail } from '../../shell/navbar/pathTrail.ts';
 
 import { AnalysisMap } from './AnalysisMap.tsx';
+import { KeptNote } from './KeptNote.tsx';
 import { STALE_MS, useMapMarks, useMaps } from './useAnalysisMaps.ts';
 import { useZoneBulletin } from './useZoneBulletin.ts';
 import {
@@ -125,6 +126,7 @@ export function AnnotatedMaps({ arg }: { arg: string }) {
     const when = day ? `${fmtWhen(day.valid, now)}${utcMark()}` : '';
     body = (
       <>
+        <KeptNote near={found} now={now} />
         <div className="bl-maps-bar">
           <div className="bl-switch" role="group" aria-label={tr('Échelle')}>
             {MAP_SCALES.map((one) => (

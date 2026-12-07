@@ -14793,6 +14793,11 @@ body.route-on .slide-handle.sh-bot {
 .bl-sign {
   flex: 0 0 auto;
 }
+/* G4: the word of the gravity, read even when the night makes all lights red. */
+.bl-grav {
+  font-variant: small-caps;
+  letter-spacing: 0.02em;
+}
 .bl-avis li[data-bl-gravity='attention'] {
   border-left-color: var(--lt-attention);
 }

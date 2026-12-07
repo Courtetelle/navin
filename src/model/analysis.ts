@@ -53,6 +53,19 @@ export interface AnalysisSituation {
   hemisphere: string[];
   europe: string[];
   centres: AnalysisCentre[];
+  /** The cold drops confirmed near the zone, at noon UTC of each day (B4). */
+  gouttes: AnalysisColdDrop[];
+}
+
+/** A cold drop confirmed by the analysis (cold core at 500 hPa, `gf_auto.py`). */
+export interface AnalysisColdDrop {
+  /** ISO time, UTC. */
+  valid: string;
+  /** Its core. */
+  lat: number;
+  lon: number;
+  /** Corban's level of alert, 0 to 3 (3: under 500 km to the W or SW, slow). */
+  niveau: number;
 }
 
 /** One day of the analysis at its reference point (ICON-EU, 7 h to 18 h). */
@@ -190,12 +203,24 @@ export function parseSituation(raw: unknown): AnalysisSituation | null {
           Number.isFinite((centre as AnalysisCentre).km),
       )
     : [];
+  const gouttes = Array.isArray(value.gouttes)
+    ? value.gouttes.filter(
+        (drop): drop is AnalysisColdDrop =>
+          !!drop &&
+          typeof drop === 'object' &&
+          typeof (drop as AnalysisColdDrop).valid === 'string' &&
+          Number.isFinite((drop as AnalysisColdDrop).lat) &&
+          Number.isFinite((drop as AnalysisColdDrop).lon) &&
+          Number.isFinite((drop as AnalysisColdDrop).niveau),
+      )
+    : [];
   return {
     valid: typeof value.valid === 'string' ? value.valid : null,
     run: typeof value.run === 'string' ? value.run : null,
     hemisphere: texts(value.hemisphere),
     europe: texts(value.europe),
     centres,
+    gouttes,
   };
 }
 

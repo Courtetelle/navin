@@ -15,7 +15,7 @@ Un seul bulletin par zone, en tête de Météo › Prévisions, qui remplace tou
 1. **Avis** : ce qui est officiel d'abord (feux d'avis MétéoSuisse, BMS et vigilance en mer), puis 0 à 3 avis de NavIn classés par gravité et délai, le feu GoNoGo du jour ; sinon « Aucun avis ».
 2. **Prévision** : par période glissante, avec les rubriques du plan d'eau, en Texte ou en Frise de 24 h ; puis la tendance jour par jour jusqu'à J+4.
 3. **Situation** : une ligne par échelle (Hémisphère, Europe, Région, Zone), puis « Analyse complète ».
-4. **Fiabilité et sources** : accord des modèles, prévu contre mesuré, heure du run, bateau des seuils, sources et liens officiels, puis « Complément IA », en dernier.
+4. **Fiabilité et sources** : accord des modèles, prévu contre mesuré, heure du run, bateau des seuils, sources et liens officiels, puis « Complément IA », et « Partager » en dernier.
 
 Derrière chaque ligne, des couches plus profondes (section H) : « pourquoi » (couche 2), puis plan et coupe du vent régional ou cartes annotées (couche 3).
 
@@ -58,10 +58,10 @@ Chaque règle est à « Oui » (choix de Corban du 3/12). Les précisions de Cor
 - **B1** Trois gravités, celles du GoNoGo : 🟡 à surveiller, 🟠 prudence, 🔴 no-go.
 - **B2** Quatre mots de délai : maintenant (déjà là), imminent (moins de 6 h), bientôt (6 à 12 h), plus tard (12 à 24 h) ; au-delà, le jour.
 - **B3** Ordre des avis : gravité, puis délai ; à égalité, vent, orages et grains, mer (cambrure, mer croisée), courants (vent contre courant), visibilité, pluie, goutte froide. Le même ordre partout (Q5).
-- **B4** Goutte froide en avis seulement si le cœur froid est confirmé et qu'elle déclenche quelque chose sur la zone dans les 72 h ; sinon une ligne dans Situation.
+- **B4** Goutte froide en avis seulement si le cœur froid est confirmé et qu'elle déclenche quelque chose sur la zone dans les 72 h ; sinon une ligne dans Situation. NavIn lit les gouttes froides confirmées de l'analyse la plus proche (moins de 24 h, `gouttes` de `summary.json`, écrites par `gf_auto.py`), à moins de 1 500 km du point ; dans les 12 h autour de chaque carte de midi, il cherche dans sa prévision, dans l'ordre de B3, un vent qui passe les seuils de prudence du bateau, des orages, puis de fortes pluies (4 mm en 3 h). Avis « à surveiller », « prudence » au niveau 3 de Corban (cœur à moins de 500 km à l'ouest ou au sud-ouest, lent) : « Goutte froide, dem. : cœur 400 km SO, orages possibles, 15:00–19:00. »
 - **B5** No-go dès 27 nd de vent moyen (force 7), quel que soit le bateau (`NOGO_WIND_MAX`). Les seuils sont ceux du bateau de la croisière ou de la sortie active dans la zone ; sinon du dernier bateau qui a enregistré une trace dans la zone ; le Dufour 445 de référence seulement si aucune trace n'y a jamais été faite. Le pied du bulletin nomme ce bateau.
 - **B6** Un avis officiel en cours passe toujours en tête, même si les modèles disent moins.
-- **B7** Chaque avis dit aussi sa fin (« fin du vent fort vers 18:00 »).
+- **B7** Chaque avis dit aussi sa fin, en aussi peu de mots que C2 le permet : « jusqu'à 13:00 » s'il est déjà là, « 14:00–20:00 », « dem. 02:00–08:00 », « 22:00–dem. 04:00 » ; « dès 14:00, durable » s'il dure au-delà des 48 h lues. La fin est l'heure qui suit la dernière où son thème tient encore, une heure calme pardonnée ; le jour n'est pas redit après son mot de délai.
 
 ### C. Concision et mots
 
@@ -94,7 +94,7 @@ Chaque règle est à « Oui » (choix de Corban du 3/12). Les précisions de Cor
 ### F. Complément IA
 
 - **F1** Le bulletin est complet sans IA.
-- **F2** Le volet « 🤖 Complément IA » est le dernier élément du bulletin ; il ne s'ouvre jamais tout seul.
+- **F2** Le volet « 🤖 Complément IA » est le dernier élément du bulletin avant « Partager » ; il ne s'ouvre jamais tout seul.
 - **F3** Deux usages : « Relire » (incohérences, oubli, valeur proche d'un seuil) et « Chercher l'exceptionnel » (vigilances, avis urgents, BMS en cours, tempête nommée, épisode méditerranéen, avis des lacs, zone fermée ; chaque point avec sa source, son lien et son heure ; jamais un BMS ancien).
 - **F4** Avec la façon a) de Q6, la réponse reste dans l'IA choisie et ne touche ni au bulletin ni au GoNoGo. Un cadre IA dans NavIn ne viendra qu'avec la façon c), si Corban la demande.
 - **F5** Ce qui part : les chiffres du bulletin, la zone à 0,1° près (environ 10 km), l'heure, les seuils du bateau sans son nom, les sources officielles. Jamais l'équipage, la croisière, le nom du bateau ni sa position exacte ; pour un point GPS, pas de nom. Le prompt du GoNoGo suit la même règle.
@@ -105,8 +105,8 @@ Chaque règle est à « Oui » (choix de Corban du 3/12). Les précisions de Cor
 - **G1** Maquette A (texte officiel) de base, avec le choix Texte | Frise dans Prévision (Q7, section 4).
 - **G2** Police A− / A+, aucun texte qui déborde.
 - **G3** Cartes annotées par défaut ; un bouton « Annotations » les masque. Sur chaque carte : le lieu de la zone consultée, toujours, avec son nom ; et le bateau (signe de la carte de navigation), dès qu'une trace s'enregistre ou que le GPS est sur un plan d'eau, partout où il tombe dans le cadre.
-- **G4** La nuit, tout est rouge ; la gravité se lit aussi par le mot (à surveiller, prudence, no-go), pas seulement par la couleur.
-- **G5** Partager en dernier : texte court du bulletin, prêt pour WhatsApp ou la VHF.
+- **G4** La nuit, tout est rouge ; la gravité se lit aussi par le mot, écrit après le feu de chaque avis (À surveiller, Prudence, No-go) et de chaque jour de la tendance (Go, Prudence, No-go), pas seulement par la couleur.
+- **G5** « 📤 Partager » en dernier, sous le Complément IA : le bulletin court, en image (WhatsApp) ou en PDF comme tout « Partager » de NavIn : les avis avec leur gravité en mots, le feu du jour, les périodes, la tendance et la source ; la Situation, le pied et les couches restent dans NavIn (`src/pages/weather/bulletinShare.ts`).
 - **G6** Contrôle des styles (`docs/STYLE.md`) avant chaque PR ; pas d'icône sur un bouton d'action (B9).
 
 ### H. Couches successives
@@ -116,19 +116,14 @@ Chaque règle est à « Oui » (choix de Corban du 3/12). Les précisions de Cor
 - **H3** Navigation du guide de style : le retour (icône bleue et nom) remonte d'une couche ; le chemin « Prévisions › Bise › Plan et coupe » sous le titre permet de sauter à n'importe quel niveau ; « Prévisions » ramène le bulletin là où on l'a quitté. Pas de ✕.
 - **H4** Plans et coupes des vents régionaux, seulement en couche 3 : bise, joran, vaudaire, fœhn, mistral, tramontane, vent d'est (Q9). Chaque vent est décrit depuis son vrai lieu d'origine : l'axe de la coupe part de la source de l'air (l'anticyclone qui la pousse), puis suit le couloir jusqu'à sa sortie, jamais la ligne droite A–D ; A et D situés par des lieux, altitudes avec les hPa.
 - **H5** Sur X couché, la couche s'ouvre dans la colonne de droite ; le bulletin reste à gauche.
-- **H6** Hors réseau, les couches viennent du dernier run téléchargé, avec son heure.
+- **H6** Hors réseau, les couches viennent du dernier run téléchargé, avec son heure. Dès que le bulletin lit sa prévision en ligne, il garde sur l'appareil toute la version de l'analyse qu'il lit (page, cartes annotées, plans et coupes : `src/features/onwater/analysisKeep.ts`) ; hors réseau, chaque couche le dit en tête : « Hors réseau : cartes gardées sur l'appareil, analyse de Rolle faite à 19:46 ».
 - **H7** Les couches sont calculées par les scripts, sans IA, avec les mêmes mots fixes que le bulletin.
 
-### Pas encore en place (au 7/12/2026)
+### Pas encore en place
 
-Ces règles sont à « Oui » mais pas encore dans le code. Chacune s'ajoute avec son test, et cette liste se met à jour dans la même PR.
+Ces règles sont à « Oui » mais pas encore dans le code. Chacune s'ajoute avec son test, et cette liste se met à jour dans la même PR. B4, B7, G4, G5 et H6 sont faites depuis le lot 7 (7/12/2026).
 
-- **B4** : la goutte froide n'est pas encore un avis ; elle n'apparaît que dans la Situation, quand l'analyse la confirme.
-- **B7** : les avis disent leur début, pas encore leur fin.
-- **D5** : les recommandations de navigation restent dans les Alertes fixes ; le bulletin n'en donne pas encore.
-- **G4** : la gravité d'un avis se lit par son feu ; le mot n'est pas encore écrit à côté.
-- **G5** : le bulletin n'a pas encore son texte court à partager.
-- **H6** : hors réseau, les cartes annotées et les plans et coupes ne sont pas encore gardés sur l'appareil.
+- **D5** : les recommandations de navigation attendent leur fiche par bassin (Saint-Quay, Porquerolles, Morges), rédigée avec ses sources et validée par Corban avant tout code (son choix du 7/12).
 - Cartes annotées : les fronts et les jets ne sont pas encore tracés sur les cartes de la visionneuse (ils sont dans l'Analyse complète).
 
 ## 4. Décisions de Corban

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { PageLink } from '../../components/shared/PageLink.tsx';
+import { ShareButton } from '../../components/shared/ShareButton.tsx';
 import { SiteLink } from '../../components/shared/SiteLink.tsx';
 import type { BriefingData } from '../../features/onwater/briefing.ts';
 import { LIGHTS } from '../../features/onwater/briefing.ts';
@@ -25,6 +26,7 @@ import type {
   Bulletin as BulletinText,
   Gravity,
 } from '../../model/bulletin.ts';
+import { GRAVITY_WORDS } from '../../model/bulletin.ts';
 import { AI_USES, aiRequest } from '../../model/bulletinAi.ts';
 import type { ModelRun } from '../../model/bulletinFoot.ts';
 import { measuredLine, runLine } from '../../model/bulletinFoot.ts';
@@ -36,6 +38,7 @@ import { store } from '../../storage/store.ts';
 
 import { AiPrompt } from './AiPrompt.tsx';
 import { AnalysisLinks } from './AnalysisLinks.tsx';
+import { shareBulletin } from './bulletinShare.ts';
 import { useZoneBulletin } from './useZoneBulletin.ts';
 import { openMaps, openWhy } from './whyLink.ts';
 
@@ -148,6 +151,8 @@ export function Bulletin() {
                 {bulletin.days.map((day, index) => {
                   const text = (
                     <>
+                      <b className="bl-grav">{tr(LIGHTS[day.light].word)}</b>
+                      {' · '}
                       <b>{tr(day.label)}</b> {tr(day.text)}
                       {day.uncertain ? (
                         <em className="bl-uncertain" data-bl-uncertain>
@@ -282,6 +287,14 @@ export function Bulletin() {
             </div>
           </details>
         ) : null}
+        {bulletin && data ? (
+          <ShareButton
+            data-bl="share"
+            onShare={(format) =>
+              shareBulletin(bulletin, point.name, data, format)
+            }
+          />
+        ) : null}
       </section>
     </div>
   );
@@ -399,6 +412,23 @@ function WhyLine({
 }
 
 /**
+ * The word of a gravity before its line (G4): at night the three lights are
+ * red, the word still tells them apart.
+ * @param props - The gravity.
+ * @param props.gravity - The gravity.
+ * @returns The word and its separator.
+ */
+function GravityWord({ gravity }: { gravity: Gravity }) {
+  const tr = useTr();
+  return (
+    <>
+      <b className="bl-grav">{tr(GRAVITY_WORDS[gravity])}</b>
+      {' · '}
+    </>
+  );
+}
+
+/**
  * Block 1: at its head, what is official (B6, E3): the lights of MeteoSwiss
  * read on the lakes, the BMS in force and the vigilance one tap away at
  * sea, the warnings of MeteoSwiss on the lakes; then our warnings by
@@ -441,7 +471,10 @@ function AvisBlock({
               <span className="bl-sign" aria-hidden="true">
                 {SIGN[line.gravity]}
               </span>
-              <span>{tr(line.text)}</span>
+              <span>
+                <GravityWord gravity={line.gravity} />
+                {tr(line.text)}
+              </span>
             </li>
           ))}
         </ul>
@@ -463,11 +496,14 @@ function AvisBlock({
               <span className="bl-sign" aria-hidden="true">
                 {SIGN[line.gravity]}
               </span>
-              {line.wind ? (
-                <WhyLine line={`a${index}`}>{tr(line.text)}</WhyLine>
-              ) : (
-                <span>{tr(line.text)}</span>
-              )}
+              <span>
+                <GravityWord gravity={line.gravity} />
+                {line.wind ? (
+                  <WhyLine line={`a${index}`}>{tr(line.text)}</WhyLine>
+                ) : (
+                  tr(line.text)
+                )}
+              </span>
             </li>
           ))}
         </ul>

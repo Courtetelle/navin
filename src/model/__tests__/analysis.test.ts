@@ -255,6 +255,10 @@ describe('the large scales for the bulletin (lot 3)', () => {
                   },
                   { type: 'X', hpa: 1, lieu: '', km: 1 },
                 ],
+                gouttes: [
+                  { valid: '2026-12-08T12:00:00', lat: 43, lon: 2, niveau: 2 },
+                  { valid: '2026-12-09T12:00:00', lat: 'loin', niveau: 0 },
+                ],
               },
             },
             { ...version('a', '2026-12-06T08:00+01:00'), situation: 'non' },
@@ -267,6 +271,10 @@ describe('the large scales for the bulletin (lot 3)', () => {
     expect(last?.situation?.centres.map((centre) => centre.type)).toStrictEqual(
       ['D'],
     );
+    // B4: the cold drops confirmed near the zone, the ill-formed left out.
+    expect(last?.situation?.gouttes).toStrictEqual([
+      { valid: '2026-12-08T12:00:00', lat: 43, lon: 2, niveau: 2 },
+    ]);
     expect(last ? analysisDays(last) : []).toStrictEqual([
       { date: '2026-12-07', windKn: 9 },
     ]);

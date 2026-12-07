@@ -17,6 +17,7 @@
 
 import { utcMark } from '../lib/clockMode.ts';
 import { fmtHourAt, fmtWeekday, fmtWhen } from '../lib/format.ts';
+import { bearing, distNM } from '../lib/geo.ts';
 import { bft, compassPoint, kmh } from '../lib/wind.ts';
 
 import type { NearAnalysis } from './analysis.ts';
@@ -47,6 +48,13 @@ import {
 /** The three gravities of a warning, those of the go / no-go (B1). */
 export type Gravity = 'attention' | 'prudence' | 'nogo';
 
+/** The word of each gravity, written beside its light (G4: all red at night). */
+export const GRAVITY_WORDS: Readonly<Record<Gravity, string>> = {
+  attention: 'À surveiller',
+  prudence: 'Prudence',
+  nogo: 'No-go',
+};
+
 /** The themes of the warnings, in their order at equal gravity (B3). */
 export const THEMES = [
   'vent',
@@ -55,6 +63,7 @@ export const THEMES = [
   'courants',
   'visibilite',
   'pluie',
+  'gouttefroide',
 ] as const;
 /** A theme of the warnings. */
 export type Theme = (typeof THEMES)[number];
@@ -416,6 +425,86 @@ function gustWords(input: BulletinInput, gust: number, upTo = ''): string {
 
 // ── Avis ────────────────────────────────────────────────────────────────
 
+/** The criteria the go / no-go finds in an hour. */
+type Hits = ReturnType<typeof hourHits>;
+
+/**
+ * Whether the theme of a warning still holds at an hour (B7).
+ * @param theme - The theme.
+ * @param row - The hour.
+ * @param hits - What the go / no-go finds in it.
+ * @returns Whether it does.
+ */
+function holds(theme: Theme, row: Row, hits: Hits): boolean {
+  if (hits.some((hit) => THEME_OF_KEY[hit.key] === theme)) return true;
+  const rain = row.hour.rain ?? 0;
+  if (theme === 'orages') return stormy(row.hour) && rain >= 0.2;
+  if (theme === 'visibilite') return foggy(row);
+  if (theme === 'pluie') return rain >= 0.2;
+  return false;
+}
+
+/**
+ * The end of a warning (B7): the hour after the last one where its theme
+ * still holds, one quiet hour forgiven.
+ * @param theme - The theme.
+ * @param scanned - The hours scanned.
+ * @param hits - What the go / no-go finds in each.
+ * @param from - The index of its hour.
+ * @returns Epoch ms, or null when it lasts beyond the hours scanned.
+ */
+function endOf(
+  theme: Theme,
+  scanned: readonly Row[],
+  hits: readonly Hits[],
+  from: number,
+): number | null {
+  let last = from;
+  for (let index = from + 1; index < scanned.length; index++) {
+    const row = scanned[index];
+    const next = scanned[index + 1];
+    if (row && holds(theme, row, hits[index] ?? [])) last = index;
+    else if (!next || !holds(theme, next, hits[index + 1] ?? [])) break;
+  }
+  const end = scanned[last];
+  return last >= scanned.length - 1 || !end ? null : end.t + HOUR;
+}
+
+/** The hour of a time of the forecast (`dem. 14:00` → `14:00`). */
+const hourOfWhen = (words: string): string => words.slice(-5);
+/** Its day (`dem. 14:00` → `dem.`), '' today. */
+const dayOfWhen = (words: string): string => words.slice(0, -5).trim();
+
+/**
+ * When a warning starts and ends (B2, B7), in as few words as C2 allows:
+ * « jusqu’à 20:00 » when it is already there, « 14:00–20:00 », « dem.
+ * 02:00–08:00 », « 22:00–dem. 04:00 »; « dès 14:00, durable » when it lasts
+ * beyond the hours scanned. The day is not said again after its delay word.
+ * @param input - What the bulletin is made from.
+ * @param delay - Its delay word.
+ * @param start - Its start, epoch ms.
+ * @param end - Its end, or null.
+ * @returns The words, starting with their separator.
+ */
+function spanWords(
+  input: BulletinInput,
+  delay: string,
+  start: number,
+  end: number | null,
+): string {
+  const at = (t: number) => fmtWhen(t, input.now, input.data.offset);
+  const mark = utcMark();
+  if (delay === 'maintenant') {
+    return end == null ? ', durable' : ` jusqu’à ${at(end)}${mark}`;
+  }
+  const dayWord = !['imminent', 'bientôt', 'plus tard'].includes(delay);
+  const from = dayWord ? hourOfWhen(at(start)) : at(start);
+  if (end == null) return ` dès ${from}${mark}, durable`;
+  const to =
+    dayOfWhen(at(end)) === dayOfWhen(at(start)) ? hourOfWhen(at(end)) : at(end);
+  return `, ${from}–${to}${mark}`;
+}
+
 interface Found {
   gravity: Gravity;
   row: Row;
@@ -479,6 +568,9 @@ function avisDetail(
       return 'brume ou brouillard possible';
     case 'pluie':
       return 'pluie forte';
+    // Written whole by coldDropAvis, from the analysis (B4).
+    case 'gouttefroide':
+      return 'goutte froide';
     default:
       return '';
   }
@@ -516,7 +608,100 @@ const THEME_WORD: Readonly<Record<Theme, string>> = {
   courants: 'Courant',
   visibilite: 'Visibilité',
   pluie: 'Pluie',
+  gouttefroide: 'Goutte froide',
 };
+
+/** A cold drop is a warning when it triggers something this soon (B4). */
+const COLD_DROP_HOURS = 72;
+/** The hours of a cold drop: this close to its map at noon UTC. */
+const COLD_DROP_SPAN = 12 * HOUR;
+/** Farther than this, a cold drop is not of the zone (`gf_auto.py`). */
+const COLD_DROP_KM = 1500;
+
+/**
+ * What a cold drop triggers in the forecast of its hours, in the order of
+ * B3: a strong wind (past the boat's prudence), storms, heavy rain.
+ * @param input - What the bulletin is made from.
+ * @param hours - The hours of the cold drop.
+ * @returns The words, the first and the end of it, or null when nothing.
+ */
+function coldTrigger(
+  input: BulletinInput,
+  hours: readonly Row[],
+): { what: string; start: number; end: number } | null {
+  const strong = hours.filter((row) =>
+    hourHits(row.hour, input.hours, input.limits, input.course).some(
+      (hit) => hit.key === 'wind' || hit.key === 'gust',
+    ),
+  );
+  const storms = hours.filter(
+    (row) => stormy(row.hour) && (row.hour.rain ?? 0) >= 0.2,
+  );
+  const rains = hours.filter(
+    (row, index) =>
+      (row.hour.rain ?? 0) >= 0.2 &&
+      hours
+        .slice(index, index + 3)
+        .reduce((sum, one) => sum + (one.hour.rain ?? 0), 0) >= 4,
+  );
+  for (const [what, found] of [
+    ['vent fort', strong],
+    ['orages possibles', storms],
+    ['fortes pluies', rains],
+  ] as const) {
+    const first = found[0];
+    const last = found.at(-1);
+    if (first && last) return { what, start: first.t, end: last.t + HOUR };
+  }
+  return null;
+}
+
+/**
+ * The warning of a cold drop (B4): only one whose cold core is confirmed by
+ * the analysis (less than 24 h old), less than 1 500 km away, and that
+ * triggers a strong wind, storms or heavy rain here within 72 h; otherwise
+ * it stays a line of the Situation. Attention, or prudence at Corban's
+ * level 3 (core under 500 km to the west or south-west, slow).
+ * @param input - What the bulletin is made from.
+ * @param rows - All the hours of the forecast.
+ * @returns The warning, or null.
+ */
+function coldDropAvis(input: BulletinInput, rows: readonly Row[]): Avis | null {
+  const near = input.analysis;
+  if (!near || input.now - near.at > ANALYSIS_STALE_MS) return null;
+  const point = { lat: input.lat, lon: input.lon };
+  let best: Avis | null = null;
+  for (const drop of near.version.situation?.gouttes ?? []) {
+    const valid = Date.parse(
+      /(?:Z|[+-]\d\d:?\d\d)$/u.test(drop.valid) ? drop.valid : `${drop.valid}Z`,
+    );
+    const km = distNM(point, drop) * 1.852;
+    if (!Number.isFinite(valid) || km >= COLD_DROP_KM) continue;
+    const hours = rows.filter(
+      (row) =>
+        row.t >= input.now &&
+        row.t < input.now + COLD_DROP_HOURS * HOUR &&
+        Math.abs(row.t - valid) <= COLD_DROP_SPAN,
+    );
+    const trigger = coldTrigger(input, hours);
+    if (!trigger) continue;
+    const gravity: Gravity = drop.niveau >= 3 ? 'prudence' : 'attention';
+    const start = Math.max(trigger.start, input.now);
+    if (best && (RANK[best.gravity] > RANK[gravity] || best.t <= start)) {
+      continue;
+    }
+    const delay = delayWords(input, start);
+    const where = `${fr(Math.round(km / 50) * 50)} km ${compassPoint(bearing(point, drop))}`;
+    best = {
+      gravity,
+      theme: 'gouttefroide',
+      t: start,
+      text: `Goutte froide, ${delay} : cœur ${where}, ${trigger.what}${spanWords(input, delay, start, trigger.end)}.`,
+      wind: null,
+    };
+  }
+  return best;
+}
 
 function avisOf(
   input: BulletinInput,
@@ -559,7 +744,8 @@ function avisOf(
   const all = [...found.entries()].map(([theme, one]): Avis => {
     const start = Math.max(one.row.t, input.now);
     const delay = delayWords(input, start);
-    const at = delay === 'maintenant' ? '' : ` dès ${when(input, start)}`;
+    const end = endOf(theme, scanned, hits, scanned.indexOf(one.row));
+    const at = spanWords(input, delay, start, end);
     const word = theme === 'mer' ? profile.seaWord : THEME_WORD[theme];
     let detail = avisDetail(input, theme, one);
     if (theme === 'pluie') {
@@ -576,6 +762,8 @@ function avisOf(
       wind: theme === 'vent' ? windOf(input, one.row) : null,
     };
   });
+  const cold = coldDropAvis(input, rows);
+  if (cold) all.push(cold);
   all.sort(
     (a, b) =>
       RANK[b.gravity] - RANK[a.gravity] ||

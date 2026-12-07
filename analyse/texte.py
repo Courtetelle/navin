@@ -391,10 +391,18 @@ def centres():
     return out
 
 
+def gouttes():
+    """Les gouttes froides confirmées (cœur froid, gf_auto.py) à moins de 1 500 km de la zone, à 12 UTC de chaque jour,
+    avec le niveau d'alerte de Corban : NavIn en fait un avis seulement si elles déclenchent quelque chose dans sa
+    prévision (règle B4 des bulletins, lot 7)."""
+    return [dict(valid=g['valid'], lat=round(g['centre'][0], 2), lon=round(g['centre'][1], 2), km=g['km'], lieu=g['lieu'],
+                 niveau=g['niveau']) for g in (GF or {}).get('echeances', []) if g['zone'] in (NAME, Z['court'])]
+
+
 # Bloc Situation de NavIn (recadrage des bulletins, lot 3) : une ligne par échelle, seulement si elle explique le temps
 # de la zone (A4, règles 13 à 15) ; les échelles région et zone sont écrites par NavIn.
 SITUATION = dict(valid=NH['valid'] if NH else None, run=RUNS.get('ifs'), hemisphere=jets_proches(),
-                 europe=[phrase(x) for x in ge_court], centres=centres())
+                 europe=[phrase(x) for x in ge_court], centres=centres(), gouttes=gouttes())
 summary = dict(id=VID, zone=ZID, at=GEN.isoformat(timespec='minutes'), label=f"{GEN.day:02d}/{GEN.month:02d} {hh(GEN)}",
                runs=RUNS, jours=[dict(date=j['date'], feu=j['feu'], vent_kn=j['vent_kn'], rafales_kn=j['rafales_kn'], hs_m=j.get('hs_m')) for j in JOURS],
                type=LOC['type'], nom=Z['nom'], situation=SITUATION)
