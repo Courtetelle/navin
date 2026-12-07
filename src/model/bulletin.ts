@@ -5,8 +5,11 @@
  * Avis (0 to 3 lines, by gravity then delay), Prévision (periods of 0–6 h,
  * 6–12 h and 12–24 h with the fixed rubrics of the water, each unrolled in
  * steps of 2 h; a frieze of 24 h; one line per day up to J+4), Situation
- * (what the barometer and the gradients tell at the point) and the foot
- * (sources, what NavIn could not read). The words follow the official
+ * (lot 3: one line per scale, the hemisphere and Europe from the analysis
+ * of the workflow, the region and the zone from the gradients and the
+ * barometer) and the foot (lot 3: the agreement of the models, forecast
+ * against measured, the hour of the run, the sources, what NavIn could not
+ * read). The words follow the official
  * marine bulletins: figures first, a fixed lexicon (fraîchissant,
  * mollissant, s'orientant…), nothing explained in the text. The thresholds
  * are those of the boat of rule B5, the same as the go / no-go.
@@ -16,6 +19,8 @@ import { utcMark } from '../lib/clockMode.ts';
 import { fmtHourAt, fmtWeekday, fmtWhen } from '../lib/format.ts';
 import { bft, compassPoint, kmh } from '../lib/wind.ts';
 
+import type { NearAnalysis } from './analysis.ts';
+import { COMPARE_KM, analysisDays } from './analysis.ts';
 import { degreeOfHeight } from './beaufortDouglas.ts';
 import type { BulletinProfile, FriseRow } from './bulletinProfiles.ts';
 import { PROFILES } from './bulletinProfiles.ts';
@@ -26,6 +31,7 @@ import type {
   BulletinData,
   Gradient,
   LakeAlert,
+  SituationLine,
   ZoneKind,
 } from './zoneBulletin.ts';
 import {
@@ -112,6 +118,8 @@ export interface DayLine {
   label: string;
   light: Light;
   text: string;
+  /** The models disagree on the strongest wind (E4): the range, or null. */
+  uncertain: string | null;
 }
 
 /** The bulletin. */
@@ -128,7 +136,12 @@ export interface Bulletin {
   periods: Period[];
   frise: FriseColumn[];
   days: DayLine[];
-  situation: string[];
+  /** One or more lines per scale, from the hemisphere to the zone (A4). */
+  situation: SituationLine[];
+  /** Which analysis the large scales come from, and its age (E1). */
+  analysisNote: string | null;
+  /** The agreement of the models on the strongest wind (E4), or null. */
+  agreement: string | null;
   /** What NavIn could not read, said once, at the foot. */
   missing: string[];
   /** The forecast is older than 6 h. */
@@ -151,6 +164,8 @@ export interface BulletinInput {
   lakeAlerts: LakeAlert[] | null;
   /** The fetch (km) of a wind coming from a direction, null without map. */
   fetchKm: ((from: number) => number | null) | null;
+  /** The newest analysis near the point, or null (none, or not read). */
+  analysis: NearAnalysis | null;
 }
 
 /** Hours scanned for the warnings. */
@@ -164,6 +179,12 @@ const HOUR = 3_600_000;
 const WINDOW = { from: 8, to: 18 } as const;
 /** Days of tendency after today (J+1 to J+4). */
 const DAYS_AFTER = 4;
+/** An analysis older than this is said old (E1). */
+const ANALYSIS_OLD_MS = 6 * HOUR;
+/** Older than this, its lines are not shown any more. */
+const ANALYSIS_STALE_MS = 24 * HOUR;
+/** Two models further apart than this on the wind are said to disagree (E4). */
+const DISAGREE_KN = 8;
 
 /** Douglas degree → the words of the official bulletins. */
 const DOUGLAS_WORDS = [
@@ -897,9 +918,143 @@ function daysOf(input: BulletinInput, rows: readonly Row[]): DayLine[] {
       label: `${fmtWeekday(noon, input.data.offset)} ${Number(date.slice(8))}`,
       light: verdict.light,
       text: parts.join(' ; '),
+      uncertain: uncertainOf(input, date, top.hour.windKn),
     });
   }
   return lines;
+}
+
+/**
+ * The analysis of the large scales, when it is near enough to compare its
+ * wind with the bulletin and recent enough to be read.
+ * @param input - What the bulletin is made from.
+ * @returns It, or null.
+ */
+function comparable(input: BulletinInput): NearAnalysis | null {
+  const near = input.analysis;
+  return near &&
+    near.km <= COMPARE_KM &&
+    input.now - near.at <= ANALYSIS_STALE_MS
+    ? near
+    : null;
+}
+
+/**
+ * A day where the forecast of the bulletin and ICON-EU of the analysis
+ * differ by more than 8 knots on the strongest mean wind (E4).
+ * @param input - What the bulletin is made from.
+ * @param date - The day, `YYYY-MM-DD`.
+ * @param windKn - The strongest mean wind of the bulletin that day.
+ * @returns « incertain, 12 à 22 nd selon les modèles », or null.
+ */
+function uncertainOf(
+  input: BulletinInput,
+  date: string,
+  windKn: number,
+): string | null {
+  const near = comparable(input);
+  const other = near
+    ? analysisDays(near.version).find((day) => day.date === date)
+    : undefined;
+  if (!other || Math.abs(other.windKn - windKn) <= DISAGREE_KN) return null;
+  const low = Math.min(other.windKn, windKn);
+  const high = Math.max(other.windKn, windKn);
+  return `incertain, ${fr(low)} à ${fr(high)} nd selon les modèles`;
+}
+
+/**
+ * The foot, fiabilité (E4): the strongest mean wind of each day of the
+ * analysis (DWD ICON-EU at its point at sea) against the bulletin.
+ * @param input - What the bulletin is made from.
+ * @param rows - The hours.
+ * @returns The line, or null when no analysis is near enough.
+ */
+function agreementOf(
+  input: BulletinInput,
+  rows: readonly Row[],
+): string | null {
+  const near = comparable(input);
+  if (!near) return null;
+  const pairs = analysisDays(near.version).flatMap((day) => {
+    const top = strongest(windowOf(rows, day.date))?.hour.windKn;
+    return top == null ? [] : [{ day, top }];
+  });
+  if (pairs.length === 0) return null;
+  const label = (date: string) =>
+    fmtWeekday(
+      Date.parse(`${date}T12:00:00Z`) - input.data.offset * 1000,
+      input.data.offset,
+    );
+  const apart = pairs.filter(
+    ({ day, top }) => Math.abs(day.windKn - top) > DISAGREE_KN,
+  );
+  const gap = Math.max(
+    ...pairs.map(({ day, top }) => Math.abs(day.windKn - top)),
+  );
+  const head = `Fiabilité : vent moyen maximal de ${WINDOW.from} h à ${WINDOW.to} h, ${input.data.src} contre DWD ICON-EU (analyse de ${near.place})`;
+  if (apart.length === 0) {
+    return `${head} : d’accord ${pairs.length > 1 ? `les ${pairs.length} jours comparés` : 'le jour comparé'}, écart de ${fr(gap)} nd au plus.`;
+  }
+  return `${head} : incertain ${apart
+    .map(
+      ({ day, top }) =>
+        `${label(day.date)} (${fr(top)} contre ${fr(day.windKn)} nd)`,
+    )
+    .join(', ')}, écart de plus de ${DISAGREE_KN} nd.`;
+}
+
+/**
+ * The Situation block (A4): the hemisphere and Europe from the analysis
+ * (each structure placed by a known place, rules 13 to 15), then the region
+ * and the zone from the gradients and the barometer.
+ * @param input - What the bulletin is made from.
+ * @param local - The lines of the region and the zone.
+ * @returns The lines, and the note on the analysis.
+ */
+function situationOf(
+  input: BulletinInput,
+  local: readonly SituationLine[],
+): { lines: SituationLine[]; note: string | null; missing: string[] } {
+  const near = input.analysis;
+  const large = near?.version.situation;
+  if (!near || !large) {
+    return {
+      lines: [...local],
+      note: null,
+      missing: [
+        near
+          ? `Hémisphère et Europe : la dernière analyse de ${near.place} n’a pas encore ces lignes ; « Analyse complète » pour la voir.`
+          : 'Hémisphère et Europe : aucune analyse lue à moins de 250 km ; « Analyse complète » pour en demander une.',
+      ],
+    };
+  }
+  const age = input.now - near.at;
+  const when = fmtWhen(near.at, input.now, input.data.offset);
+  if (age > ANALYSIS_STALE_MS) {
+    return {
+      lines: [...local],
+      note: null,
+      missing: [
+        `Hémisphère et Europe : la dernière analyse de ${near.place} date de ${when}, trop ancienne ; « Analyse complète » pour la refaire.`,
+      ],
+    };
+  }
+  const run = large.run
+    ? ` (ECMWF IFS ${large.run.slice(6, 8)}/${large.run.slice(4, 6)} ${large.run.slice(8)} UTC)`
+    : '';
+  const far = near.km >= 5 ? `, à ${fr(near.km)} km` : '';
+  return {
+    lines: [
+      ...large.hemisphere.map((text) => ({
+        scale: 'hemisphere' as const,
+        text,
+      })),
+      ...large.europe.map((text) => ({ scale: 'europe' as const, text })),
+      ...local,
+    ],
+    note: `Hémisphère et Europe : analyse de ${near.place}${far}, faite à ${when}${utcMark()}${run}${age > ANALYSIS_OLD_MS ? ' ; ancienne, plus de 6 h' : ''}.`,
+    missing: [],
+  };
 }
 
 function missingOf(input: BulletinInput, rows: readonly Row[]): string[] {
@@ -943,12 +1098,13 @@ function missingOf(input: BulletinInput, rows: readonly Row[]): string[] {
 export function buildBulletin(input: BulletinInput): Bulletin {
   const rows = rowsOf(input);
   const { avis, more } = avisOf(input, rows);
-  const situation = situationLines({
+  const local = situationLines({
     kind: input.kind,
     data: input.data,
     now: input.now,
     gradient: input.gradient,
   });
+  const situation = situationOf(input, local.lines);
   return {
     kind: input.kind,
     profile: PROFILES[input.kind],
@@ -960,7 +1116,13 @@ export function buildBulletin(input: BulletinInput): Bulletin {
     frise: friseOf(input, rows),
     days: daysOf(input, rows),
     situation: situation.lines,
-    missing: [...situation.missing, ...missingOf(input, rows)],
+    analysisNote: situation.note,
+    agreement: agreementOf(input, rows),
+    missing: [
+      ...local.missing,
+      ...situation.missing,
+      ...missingOf(input, rows),
+    ],
     old: input.now - input.data.at > OLD_MS,
   };
 }

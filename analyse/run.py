@@ -100,7 +100,8 @@ def build(store, zid, Z, L, auto):
     summ = jload(os.path.join(W, 'summary.json'), {})
     t = np_
     entry = dict(id=vid, label=f"{JC[t.weekday()]} {t.day:02d}/{t.month:02d} {t.hour} h {t.minute:02d} · IFS {L['ifs'][6:8]}/{L['ifs'][4:6]} {L['ifs'][8:]} UTC, ICON {L['icon'][8:]} UTC",
-                 at=t.isoformat(timespec='minutes'), path=f'{zid}/{vid}/index.html', auto=auto, runs=L, jours=summ.get('jours', []), type=summ.get('type'))
+                 at=t.isoformat(timespec='minutes'), path=f'{zid}/{vid}/index.html', auto=auto, runs=L, jours=summ.get('jours', []), type=summ.get('type'),
+                 situation=summ.get('situation'))
     idx = jload(os.path.join(store, 'index.json'), {'zones': {}})
     zz = idx['zones'].setdefault(zid, dict(nom=Z['nom'], court=Z['court'], lat=Z['lat'], lon=Z['lon'], versions=[]))
     zz.update(nom=Z['nom'], court=Z['court'], lat=Z['lat'], lon=Z['lon'])

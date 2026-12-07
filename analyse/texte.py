@@ -2,7 +2,7 @@
 à partir des chiffres (aucune donnée inventée ; ce qui manque est dit, avec un lien pour aller le voir).
 Usage : python3 -I texte.py <dossier de travail> <zone_id> <version_id> '<zone json>' '<runs json>' [<résumé version précédente json>]
 Écrit <dossier>/index.html et <dossier>/summary.json."""
-import os, sys, json, math, html, datetime as dt
+import os, re, sys, json, math, html, datetime as dt
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bin'))
@@ -423,8 +423,44 @@ small.ev{{color:var(--nogo);white-space:normal}}
 </html>
 """
 open(os.path.join(W, 'index.html'), 'w', encoding='utf-8').write(doc)
+
+
+def phrase(s):
+    """Une ligne de « L'essentiel » en texte simple pour NavIn : sans balises, majuscule, point final."""
+    s = html.unescape(re.sub(r'<[^>]+>', '', s)).strip()
+    return (s[0].upper() + s[1:] + ('' if s.endswith('.') else '.')) if s else s
+
+
+def jets_proches():
+    """Hémisphère, pour le bloc Situation de NavIn : le jet de chaque jour étudié, s'il passe à moins de 300 km (règle 15)."""
+    out = []
+    key = NAME if JET and any(NAME in c['points'] for c in JET['cartes']) else None
+    for c in (JET['cartes'] if key else []):
+        V = utc(c['valid']); jp = c['points'][key].get('jet_proche')
+        if paris(V).date() not in DAYS or not jp or jp['km'] > 300: continue
+        where = f"au-dessus de {NAME}" if jp['km'] <= 100 else f"à {nb(jp['km'])} km de {NAME}, {jp['lieu']}"
+        out.append(f"{jour(V, True).capitalize()} midi : courant-jet de {jp['kn']} nd à 250 hPa (≈ 10 400 m) {where}.")
+    return out
+
+
+def centres():
+    """Les dépressions et anticyclones au sol les plus proches (Europe et Atlantique proche), pour la couche « pourquoi »."""
+    if not NH: return []
+    eu = lambda c: 30 <= c['lat'] <= 72 and -45 <= c['lon'] <= 35
+    out = []
+    for kind, key, n in (('D', 'depressions', 3), ('A', 'anticyclones', 2)):
+        near = sorted([c for c in NH[key] if eu(c)], key=lambda c: dist(ZP[0], ZP[1], c['lat'], c['lon']))[:n]
+        out += [dict(type=kind, hpa=c['val'], lieu=c['lieu'], lat=round(c['lat'], 2), lon=round(c['lon'], 2),
+                     km=int(round(dist(ZP[0], ZP[1], c['lat'], c['lon']) / 10) * 10)) for c in near]
+    return out
+
+
+# Bloc Situation de NavIn (recadrage des bulletins, lot 3) : une ligne par échelle, seulement si elle explique le temps
+# de la zone (A4, règles 13 à 15) ; les échelles région et zone sont écrites par NavIn.
+SITUATION = dict(valid=NH['valid'] if NH else None, run=RUNS.get('ifs'), hemisphere=jets_proches(),
+                 europe=[phrase(x) for x in ge_court], centres=centres())
 summary = dict(id=VID, zone=ZID, at=GEN.isoformat(timespec='minutes'), label=f"{GEN.day:02d}/{GEN.month:02d} {hh(GEN)}",
                runs=RUNS, jours=[dict(date=j['date'], feu=j['feu'], vent_kn=j['vent_kn'], rafales_kn=j['rafales_kn'], hs_m=j.get('hs_m')) for j in JOURS],
-               type=LOC['type'], nom=Z['nom'])
+               type=LOC['type'], nom=Z['nom'], situation=SITUATION)
 json.dump(summary, open(os.path.join(W, 'summary.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print('page ok', len(doc))

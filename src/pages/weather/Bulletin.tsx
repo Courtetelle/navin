@@ -12,6 +12,13 @@ import {
   keptPackets,
   readBriefing,
 } from '../../features/onwater/briefing.ts';
+import type { Measured } from '../../features/onwater/bulletinFoot.ts';
+import {
+  MEASURED_KM,
+  modelOfSource,
+  readMeasured,
+  readModelRun,
+} from '../../features/onwater/bulletinFoot.ts';
 import {
   BOAT_WHY,
   boatName,
@@ -29,22 +36,26 @@ import { lakeSpot, warningsNear } from '../../features/onwater/lakeWarnings.ts';
 import type { ScalePoint } from '../../features/onwater/pointSea.ts';
 import { scalePoint } from '../../features/onwater/pointSea.ts';
 import { farFromShore, shoreGrid } from '../../features/onwater/shoreFar.ts';
+import { windConfig } from '../../features/onwater/windWatch.ts';
 import { readGradient } from '../../features/onwater/zoneGradient.ts';
 import { useTr } from '../../i18n/useTr.ts';
-import { showsUtc, utcMark } from '../../lib/clockMode.ts';
+import { showsUtc } from '../../lib/clockMode.ts';
 import { buzz } from '../../lib/dom.ts';
-import { fmtHourAt } from '../../lib/format.ts';
 import { distKm } from '../../lib/geo.ts';
+import type { NearAnalysis } from '../../model/analysis.ts';
+import { analysisNear, readIndex } from '../../model/analysis.ts';
 import type {
   Bulletin as BulletinText,
   Gravity,
 } from '../../model/bulletin.ts';
 import { buildBulletin } from '../../model/bulletin.ts';
+import type { ModelRun } from '../../model/bulletinFoot.ts';
+import { measuredLine, runLine } from '../../model/bulletinFoot.ts';
 import type { BulletinProfile } from '../../model/bulletinProfiles.ts';
 import { FRISE_LABELS, PROFILES } from '../../model/bulletinProfiles.ts';
 import { inInland } from '../../model/contacts.ts';
 import { fetchOf } from '../../model/fetchWaves.ts';
-import type { Gradient } from '../../model/zoneBulletin.ts';
+import type { Gradient, Scale } from '../../model/zoneBulletin.ts';
 import { onLeman, zoneKindOf } from '../../model/zoneBulletin.ts';
 import { go } from '../../shell/router.ts';
 import { store } from '../../storage/store.ts';
@@ -58,7 +69,17 @@ interface Read {
   live: boolean;
   gradient: Gradient | null;
   fetchKm: ((from: number) => number | null) | null;
+  /** The newest analysis near the point (large scales), or null. */
+  analysis: NearAnalysis | null;
 }
+
+/** The names of the scales of the Situation block (A4). */
+const SCALES: ReadonlyArray<[Scale, string]> = [
+  ['hemisphere', 'Hémisphère'],
+  ['europe', 'Europe'],
+  ['region', 'Région'],
+  ['zone', 'Zone'],
+];
 
 /** Text or frieze, kept on the device. */
 type View = 'texte' | 'frise';
@@ -123,8 +144,10 @@ function useRead(point: ScalePoint, lake: boolean): Read | 'reading' {
       readBriefing(point, lake).catch(() => null),
       readGradient(kind),
       lake ? shoreGrid().catch(() => null) : Promise.resolve(null),
-    ]).then(([data, gradient, grid]) => {
+      readIndex(import.meta.env.BASE_URL),
+    ]).then(([data, gradient, grid, index]) => {
       if (closed) return;
+      const analysis = index ? analysisNear(index, point.lat, point.lon) : null;
       const fetchKm = grid
         ? (from: number) =>
             fetchOf(
@@ -135,7 +158,7 @@ function useRead(point: ScalePoint, lake: boolean): Read | 'reading' {
             )?.km ?? null
         : null;
       if (data) {
-        setRead({ data, live: true, gradient, fetchKm });
+        setRead({ data, live: true, gradient, fetchKm, analysis });
         return;
       }
       const kept = keptPackets();
@@ -144,7 +167,7 @@ function useRead(point: ScalePoint, lake: boolean): Read | 'reading' {
         packet && distKm(packet.lat, packet.lon, point.lat, point.lon) < 30
           ? packet
           : null;
-      setRead({ data: near, live: false, gradient, fetchKm });
+      setRead({ data: near, live: false, gradient, fetchKm, analysis });
     });
     return () => {
       closed = true;
@@ -155,7 +178,8 @@ function useRead(point: ScalePoint, lake: boolean): Read | 'reading' {
 
 /**
  * The forecast of the zone (recadrage des bulletins, lot 1): one bulletin in
- * four fixed blocks, Avis, Prévision, Situation, Sources, for the place of
+ * four fixed blocks, Avis, Prévision, Situation, Fiabilité et sources (lot
+ * 3: the scales of the situation and the foot), for the place of
  * the zone chosen in Paramétrages (sea or lake), else the GPS. Written by
  * the rules of NavIn, without AI, with the thresholds of the boat of rule B5.
  * @returns The screen content.
@@ -189,6 +213,7 @@ export function Bulletin() {
         gradient: read === 'reading' ? null : read.gradient,
         lakeAlerts: trouble ? null : lakeAlertsAt(warnings, point),
         fetchKm: read === 'reading' ? null : read.fetchKm,
+        analysis: read === 'reading' ? null : read.analysis,
       })
     : null;
   const choose = (next: View) => {
@@ -264,6 +289,11 @@ export function Bulletin() {
                     </span>
                     <span>
                       <b>{tr(day.label)}</b> {tr(day.text)}
+                      {day.uncertain ? (
+                        <em className="bl-uncertain" data-bl-uncertain>
+                          {tr(` · ${day.uncertain}`)}
+                        </em>
+                      ) : null}
                     </span>
                   </li>
                 ))}
@@ -275,11 +305,24 @@ export function Bulletin() {
       <section className="bl-block" data-bl="situation">
         <h2>{tr('Situation')}</h2>
         {bulletin && bulletin.situation.length > 0 ? (
-          <ul className="bl-lines">
-            {bulletin.situation.map((line) => (
-              <li key={line}>{tr(line)}</li>
-            ))}
+          <ul className="bl-lines bl-scales">
+            {SCALES.map(([scale, name]) => {
+              const lines = bulletin.situation.filter(
+                (line) => line.scale === scale,
+              );
+              return lines.length > 0 ? (
+                <li key={scale} data-bl-scale={scale}>
+                  <b>{tr(name)}</b>{' '}
+                  {lines.map((line) => tr(line.text)).join(' ')}
+                </li>
+              ) : null;
+            })}
           </ul>
+        ) : null}
+        {bulletin?.analysisNote ? (
+          <p className="keep-help" data-bl-analysis>
+            {tr(bulletin.analysisNote)}
+          </p>
         ) : null}
         <details className="bl-more" data-bl="analysis">
           <summary>
@@ -289,7 +332,13 @@ export function Bulletin() {
         </details>
       </section>
       <section className="bl-block" data-bl="pied">
-        <h2>{tr('Sources')}</h2>
+        <h2>{tr('Fiabilité et sources')}</h2>
+        {bulletin?.agreement ? (
+          <p className="bl-foot-line" data-bl-agreement>
+            {tr(bulletin.agreement)}
+          </p>
+        ) : null}
+        {data ? <FootReads point={point} lake={lake} data={data} /> : null}
         <p className="bl-boat" data-bl-boat={why}>
           <b>{tr(`⛵ Seuils : ${boatName(boat)}`)}</b>
           <small>{tr(BOAT_WHY[why])}</small>
@@ -297,7 +346,7 @@ export function Bulletin() {
         {data ? (
           <p className="keep-help" data-bl-source>
             {tr(
-              `PRÉVISION, pas une mesure : ${data.src}, lue à ${fmtHourAt(data.at, data.offset)}${utcMark()}${showsUtc() ? '' : ' (heure locale du lieu)'} ; écrite par les règles de NavIn, sans IA. Unités : vent en nœuds (nd) et force Beaufort${profile.kmh ? ', rafales aussi en km/h' : ''}, ${kind === 'lac' ? 'clapot en centimètres' : 'mer et houle en mètres, périodes en secondes'}${kind === 'manche' ? ', courant en nœuds' : ''}, pluie en millimètres.`,
+              `PRÉVISION, pas une mesure : ${data.src}, écrite par les règles de NavIn, sans IA. Heures ${showsUtc() ? 'en UTC' : 'locales du lieu'}. Unités : vent en nœuds (nd) et force Beaufort${profile.kmh ? ', rafales aussi en km/h' : ''}, ${kind === 'lac' ? 'clapot en centimètres' : 'mer et houle en mètres, périodes en secondes'}${kind === 'manche' ? ', courant en nœuds' : ''}, pluie en millimètres.`,
             )}
           </p>
         ) : null}
@@ -321,6 +370,62 @@ export function Bulletin() {
         </div>
       </section>
     </div>
+  );
+}
+
+/**
+ * The foot read over the network (A7): forecast against measured at the
+ * nearest station on the water, and the hour of the run of the model.
+ * @param props - The foot.
+ * @param props.point - The point of the bulletin.
+ * @param props.lake - On a lake.
+ * @param props.data - The forecast.
+ * @returns The lines.
+ */
+function FootReads({
+  point,
+  lake,
+  data,
+}: {
+  point: ScalePoint;
+  lake: boolean;
+  data: BriefingData;
+}) {
+  const tr = useTr();
+  const [measured, setMeasured] = useState<Measured | null | 'reading'>(
+    'reading',
+  );
+  const [run, setRun] = useState<ModelRun | null | 'reading'>('reading');
+  const [now] = useState(() => Date.now());
+  useEffect(() => {
+    let closed = false;
+    void readMeasured(point, lake, windConfig().mfKey, now).then((found) => {
+      if (!closed) setMeasured(found);
+    });
+    void readModelRun(modelOfSource(data.src), now).then((found) => {
+      if (!closed) setRun(found);
+    });
+    return () => {
+      closed = true;
+    };
+  }, [point, lake, data.src, now]);
+  return (
+    <>
+      <p className="bl-foot-line" data-bl-measured>
+        {tr(
+          measured === 'reading'
+            ? 'Prévu contre mesuré : lecture des stations…'
+            : measured
+              ? measuredLine(measured.station, measured.points, data, now)
+              : `Prévu contre mesuré : aucune station sur l’eau à moins de ${MEASURED_KM} km, comparaison impossible.`,
+        )}
+      </p>
+      {run === 'reading' ? null : (
+        <p className="bl-foot-line" data-bl-run>
+          {tr(runLine(data.src, run, data.at, now, data.offset))}
+        </p>
+      )}
+    </>
   );
 }
 

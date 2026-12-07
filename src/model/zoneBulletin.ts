@@ -51,6 +51,15 @@ export interface SituationInput {
   gradient: Gradient | null;
 }
 
+/** The scales of the Situation block, from the largest (A4). */
+export type Scale = 'hemisphere' | 'europe' | 'region' | 'zone';
+
+/** One line of the Situation block. */
+export interface SituationLine {
+  scale: Scale;
+  text: string;
+}
+
 /** Hours of forecast the bulletin speaks of. */
 export const BULLETIN_HOURS = 48;
 
@@ -275,12 +284,14 @@ function nearestIndex(times: readonly number[], t: number): number {
  * @returns The lines, and what could not be read.
  */
 export function situationLines(input: SituationInput): {
-  lines: string[];
+  lines: SituationLine[];
   missing: string[];
 } {
   const { kind, now, data, gradient } = input;
   const hours = hoursOf(data, now);
-  const lines: string[] = [];
+  const lines: SituationLine[] = [];
+  const zone = (text: string) => lines.push({ scale: 'zone', text });
+  const region = (text: string) => lines.push({ scale: 'region', text });
   const missing: string[] = [];
   const first = hours.find((hour) => hour.p != null);
   const in3 = hours[3]?.p;
@@ -293,7 +304,7 @@ export function situationLines(input: SituationInput): {
       );
     }
     const fast = in24 != null && Math.abs(in24 - first.p) >= 10;
-    lines.push(
+    zone(
       `${parts.join(', ')} : ${regimeWords(first.p)}${fast ? ', évolution rapide' : ''}.`,
     );
   } else {
@@ -301,7 +312,7 @@ export function situationLines(input: SituationInput): {
   }
   const trough = troughOf(hours);
   if (trough) {
-    lines.push(
+    zone(
       `Talweg ou front froid probable vers ${whenLocal(trough.t, now, data.offset)} : creux de pression à ${fr(trough.p ?? 0)} hPa, vent tournant à droite.`,
     );
   }
@@ -310,7 +321,7 @@ export function situationLines(input: SituationInput): {
     'p',
   );
   if (!trough && minP?.p != null && first?.p != null && -minP.p < first.p - 4) {
-    lines.push(
+    zone(
       `Baisse jusqu’à ${fr(-minP.p)} hPa vers ${whenLocal(minP.t, now, data.offset)} : dépression ou perturbation en approche.`,
     );
   }
@@ -331,10 +342,10 @@ export function situationLines(input: SituationInput): {
               : diff <= -3
                 ? 'flux d’ouest à sud-ouest sur le Plateau'
                 : 'gradient faible : place aux brises et aux effets locaux';
-        lines.push(`Zurich − Genève : ${signed(diff, 1)} hPa, ${words}.`);
+        region(`Zurich − Genève : ${signed(diff, 1)} hPa, ${words}.`);
       }
       if (lu != null && zh != null && lu - zh >= 4) {
-        lines.push(
+        region(
           `Lugano − Zurich : ${signed(lu - zh, 1)} hPa, fœhn du sud possible (vaudaire sur le Haut-Lac).`,
         );
       }
@@ -345,12 +356,12 @@ export function situationLines(input: SituationInput): {
         gradient.p.genes?.[Math.min(at + 12, gradient.t.length - 1)];
       if (genoa != null && first?.p != null) {
         const diff = first.p - genoa;
-        lines.push(
+        region(
           `Gênes ${fr(genoa)} hPa (${signed(-diff)} par rapport au point)${diff >= 4 ? ' : dépression du golfe de Gênes, mistral favorisé' : ''}.`,
         );
       }
       if (genoa != null && later != null && genoa - later >= 4) {
-        lines.push(
+        region(
           `Creusement dans le golfe de Gênes : −${fr(genoa - later)} hPa en 12 h, mistral à surveiller.`,
         );
       }
