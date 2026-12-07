@@ -3658,6 +3658,52 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
         ''
       ).includes('run de'),
   );
+  // F2 to F6 (lot 5): « Complément IA » last in the bulletin, two uses, the
+  // request copied and shown, never the exact position; greyed off the network.
+  const iaLast = await page.evaluate(
+    () =>
+      document.querySelector('[data-bl="pied"]')?.lastElementChild ===
+      document.querySelector('[data-bl="pied"] > details[data-bl="ia"]'),
+  );
+  await page.locator('[data-bl="ia"] > summary').click();
+  const uses = await page
+    .locator('[data-bl="ia"] [data-ai-use]')
+    .evaluateAll((buttons) =>
+      buttons.map((button) => (button as HTMLElement).dataset.aiUse).join(','),
+    );
+  await page.locator('[data-ai-use="relire"]').click();
+  const asked =
+    (await page
+      .locator('[data-ai-box="relire"] textarea')
+      .inputValue()
+      .catch(() => '')) ?? '';
+  const claude =
+    (await page
+      .locator('[data-ai-box="relire"] a', { hasText: 'Claude' })
+      .getAttribute('href')
+      .catch(() => null)) ?? '';
+  check(
+    theme,
+    'Bulletin › Complément IA: last in the bulletin, Relire and Chercher l’exceptionnel, the request copied without the exact position (F2, F3, F5)',
+    iaLast &&
+      uses === 'relire,exceptionnel' &&
+      asked.includes('Relis ce bulletin') &&
+      asked.includes('(à 0,1° près)') &&
+      !/\d[.,]\d{3}/u.test(asked) &&
+      claude.startsWith('https://claude.ai/new?q='),
+  );
+  await page.context().setOffline(true);
+  await page.waitForTimeout(200);
+  check(
+    theme,
+    'Bulletin › Complément IA: off the network, the buttons greyed with the reason (F6)',
+    (await page.locator('[data-ai-use="relire"]').isDisabled()) &&
+      (await page.locator('[data-bl="ia"] [data-ai-offline]').count()) === 1 &&
+      (await page.locator('[data-ai-box]').count()) === 0,
+  );
+  await page.context().setOffline(false);
+  await page.waitForTimeout(200);
+  await page.locator('[data-bl="ia"] > summary').click();
   const narrow = () =>
     page.evaluate(
       () =>

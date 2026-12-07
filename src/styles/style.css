@@ -14080,10 +14080,6 @@ h1.menu-title {
   gap: 0.5em;
   margin: 0.6em 0;
 }
-.gng-prompt-text {
-  width: 100%;
-  font-size: var(--fs-small);
-}
 .gng-limits summary {
   cursor: pointer;
   font-weight: var(--fw-normal);
@@ -16967,4 +16963,21 @@ button.trash-line {
   html body.nav-plain:not(.trk-mode) .pick-dock {
     bottom: calc(var(--rb-bottom) + var(--rb-h) + 10px);
   }
+}
+/* Complément IA (recadrage des bulletins, lot 5) : la demande copiée */
+.ai-prompt {
+  width: 100%;
+}
+.ai-prompt a.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: inherit;
+}
+textarea.ai-prompt-text {
+  font-size: var(--fs-small);
+}
+.ai-offline {
+  width: 100%;
 }

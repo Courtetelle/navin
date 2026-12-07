@@ -35,6 +35,7 @@ import type { Bulletin as BulletinText } from '../../model/bulletin.ts';
 import { buildBulletin } from '../../model/bulletin.ts';
 import { inInland } from '../../model/contacts.ts';
 import { fetchOf } from '../../model/fetchWaves.ts';
+import type { Thresholds } from '../../model/goNoGo.ts';
 import type { Gradient } from '../../model/zoneBulletin.ts';
 import { onLeman, zoneKindOf } from '../../model/zoneBulletin.ts';
 
@@ -130,6 +131,8 @@ export interface ZoneBulletin {
   bulletin: BulletinText | null;
   boat: ReturnType<typeof forecastBoat>['boat'];
   why: ReturnType<typeof forecastBoat>['why'];
+  /** The thresholds of that boat. */
+  limits: Thresholds;
   now: number;
 }
 
@@ -151,6 +154,7 @@ export function useZoneBulletin(): ZoneBulletin {
   const { boat, why } = forecastBoat(point, kind);
   const { warnings, trouble } = lakeWarnState.value;
   const data = read === 'reading' ? null : read.data;
+  const limits = limitsOf(boat, boatSettings(boat), kind);
   const bulletin: BulletinText | null = data
     ? buildBulletin({
         kind,
@@ -158,7 +162,7 @@ export function useZoneBulletin(): ZoneBulletin {
         lon: point.lon,
         data,
         hours: hoursOf(data, keptMeasure()),
-        limits: limitsOf(boat, boatSettings(boat), kind),
+        limits,
         course: plannedCourse(),
         now,
         gradient: read === 'reading' ? null : read.gradient,
@@ -167,5 +171,5 @@ export function useZoneBulletin(): ZoneBulletin {
         analysis: read === 'reading' ? null : read.analysis,
       })
     : null;
-  return { point, lake, kind, read, data, bulletin, boat, why, now };
+  return { point, lake, kind, read, data, bulletin, boat, why, limits, now };
 }

@@ -25,13 +25,16 @@ import type {
   Bulletin as BulletinText,
   Gravity,
 } from '../../model/bulletin.ts';
+import { AI_USES, aiRequest } from '../../model/bulletinAi.ts';
 import type { ModelRun } from '../../model/bulletinFoot.ts';
 import { measuredLine, runLine } from '../../model/bulletinFoot.ts';
 import type { BulletinProfile } from '../../model/bulletinProfiles.ts';
 import { FRISE_LABELS, PROFILES } from '../../model/bulletinProfiles.ts';
 import { go } from '../../shell/router.ts';
+import { siteShown } from '../../state/siteLinks.ts';
 import { store } from '../../storage/store.ts';
 
+import { AiPrompt } from './AiPrompt.tsx';
 import { AnalysisLinks } from './AnalysisLinks.tsx';
 import { useZoneBulletin } from './useZoneBulletin.ts';
 import { openMaps, openWhy } from './whyLink.ts';
@@ -71,7 +74,7 @@ function openGoNoGo() {
 export function Bulletin() {
   useSignals();
   const tr = useTr();
-  const { point, lake, kind, read, data, bulletin, boat, why } =
+  const { point, lake, kind, read, data, bulletin, boat, why, limits, now } =
     useZoneBulletin();
   const [view, setView] = useState<View>(() =>
     store.get<View>(VIEW_KEY, 'texte') === 'frise' ? 'frise' : 'texte',
@@ -248,9 +251,57 @@ export function Bulletin() {
             sub="le vent et la mer lus ensemble, avec l’outil de lecture combinée"
           />
         </div>
+        {bulletin && data ? (
+          <details className="bl-more" data-bl="ia">
+            <summary>{tr('🤖 Complément IA')}</summary>
+            <p className="keep-help">
+              {tr(
+                'Un regard extérieur, à la demande. NavIn copie la demande : les chiffres du bulletin, la zone à 10 km près et l’heure, sans équipage, croisière ni bateau. Vous l’ouvrez dans une IA, où la réponse reste : elle ne change ni ce bulletin ni le GoNoGo.',
+              )}
+            </p>
+            <div className="gng-actions">
+              <AiPrompt
+                choices={AI_USES.map(({ use, label }) => ({
+                  key: use,
+                  label,
+                  text: aiRequest({
+                    use,
+                    bulletin,
+                    zone: point.kind.startsWith('zone') ? point.name : null,
+                    lat: point.lat,
+                    lon: point.lon,
+                    now,
+                    offset: data.offset,
+                    src: data.src,
+                    limits,
+                    sources: sourcesOf(profile),
+                  }),
+                }))}
+                how="Copiée. Ouvrez une IA (la demande y est déjà, sauf Gemini où elle se colle) :"
+              />
+            </div>
+          </details>
+        ) : null}
       </section>
     </div>
   );
+}
+
+/**
+ * The official sources of a profile, as shown in NavIn (those taken away
+ * in Données › Sites Internet are left out).
+ * @param profile - The profile.
+ * @returns Their text and address.
+ */
+function sourcesOf(
+  profile: BulletinProfile,
+): Array<{ label: string; url: string }> {
+  return [...profile.head, ...profile.links].flatMap((id) => {
+    const shown = siteShown(id);
+    return shown && !shown.hidden
+      ? [{ label: shown.label, url: shown.url }]
+      : [];
+  });
 }
 
 /**

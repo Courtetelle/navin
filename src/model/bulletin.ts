@@ -38,6 +38,7 @@ import type {
 import {
   lemanWind,
   onLeman,
+  onPetitLac,
   provenceWind,
   situationLines,
   turn,
@@ -246,6 +247,8 @@ interface Row {
   date: string;
   temp: number | null;
   dew: number | null;
+  /** Cloud cover, %. */
+  cloud: number | null;
   swellPeriod: number | null;
   /** Chop of a lake, from the wind and the fetch: cm and s, or null. */
   chop: { cm: number; s: number } | null;
@@ -276,6 +279,7 @@ function rowsOf(input: BulletinInput): Row[] {
       date: local.toISOString().slice(0, 10),
       temp: value(data, 'temperature_2m', index),
       dew: value(data, 'dew_point_2m', index),
+      cloud: value(data, 'cloud_cover', index),
       swellPeriod: value(data, 'swell_wave_period', index),
       chop: sea ? { cm: sea.hs * 100, s: sea.period } : null,
     });
@@ -360,6 +364,9 @@ function minOf(
   return kept.length > 0 ? Math.min(...kept) : null;
 }
 
+/** The local month of a row, 1 to 12. */
+const monthOf = (row: Row): number => Number(row.date.slice(5, 7));
+
 /** The name of a regional wind, on the Léman and in Provence. */
 function windName(input: BulletinInput, row: Row): string | null {
   const hour = {
@@ -373,7 +380,15 @@ function windName(input: BulletinInput, row: Row): string | null {
       input.fetchKm && row.hour.windFrom != null
         ? input.fetchKm(row.hour.windFrom)
         : null;
-    const name = lemanWind({ ...hour, fetchKm, place: input });
+    const name = lemanWind({
+      ...hour,
+      fetchKm,
+      place: input,
+      month: monthOf(row),
+      storm: stormy(row.hour),
+      cloud: row.cloud,
+      pressure: row.hour.pressure,
+    });
     // The « vent » of the Léman says nothing more than its direction.
     return name === 'vent (SO à O)' ? null : name;
   }
@@ -394,9 +409,9 @@ function windOf(input: BulletinInput, row: Row | null): WhyWind | null {
 }
 
 /** The gusts said in km/h too, on the lakes (Q3). */
-function gustWords(input: BulletinInput, gust: number): string {
+function gustWords(input: BulletinInput, gust: number, upTo = ''): string {
   const profile = PROFILES[input.kind];
-  return `rafales ${fr(gust)} nd${profile.kmh ? ` (${fr(kmh(gust))} km/h)` : ''}`;
+  return `rafales ${upTo}${fr(gust)} nd${profile.kmh ? ` (${fr(kmh(gust))} km/h)` : ''}`;
 }
 
 // ── Avis ────────────────────────────────────────────────────────────────
@@ -438,7 +453,7 @@ function avisDetail(
       return `${from}${bft(hour.windKn)} (${fr(hour.windKn)} nd)${gust}`;
     }
     case 'orages':
-      return STORM_WORDS[input.kind];
+      return stormWords(input, row);
     case 'mer': {
       if (input.kind === 'lac') return 'clapot fort';
       const parts = [
@@ -475,6 +490,24 @@ const STORM_WORDS: Readonly<Record<ZoneKind, string>> = {
   med: 'orages possibles, grains violents',
   lac: 'orages possibles, front de rafales soudain',
 };
+
+/**
+ * What a storm brings: on the Léman in summer, the wind of the storms of
+ * the place, as Corban described them (7/12/2026): the môlan on the
+ * Petit-Lac, the bornan on the Grand-Lac down to the Haut-Lac.
+ * @param input - What the bulletin is made from.
+ * @param row - The hour of the storm.
+ * @returns The words.
+ */
+function stormWords(input: BulletinInput, row: Row): string {
+  const month = monthOf(row);
+  if (input.kind === 'lac' && onLeman(input) && month >= 6 && month <= 8) {
+    return onPetitLac(input)
+      ? 'môlan possible, parfois tempétueux'
+      : `bornan possible, ${gustWords(input, 40, 'jusqu’à ')}`;
+  }
+  return STORM_WORDS[input.kind];
+}
 
 const THEME_WORD: Readonly<Record<Theme, string>> = {
   vent: 'Vent',
