@@ -14844,6 +14844,53 @@ body.route-on .slide-handle.sh-bot {
 .bl-line {
   overflow-wrap: anywhere;
 }
+/* H1 (lot 3): a line of wind opens its layer « pourquoi »: underlined, ›. */
+.bl-why {
+  display: inline;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.bl-why.bl-line {
+  display: block;
+  padding: 0.3em 0;
+}
+.bl-why-go {
+  color: var(--primary);
+  font-weight: var(--fw-bold);
+}
+.bl-why-title {
+  margin: 0.4em 0 1em;
+  font-size: var(--fs-sub);
+}
+.bl-why-map {
+  margin: 0.4em 0;
+}
+.bl-why-map img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-small);
+}
+.bl-why-map figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em;
+  align-items: center;
+  margin-top: 0.5em;
+}
+.bl-why-map figcaption small {
+  color: var(--muted);
+}
 .bl-unroll {
   font-size: var(--fs-small);
 }

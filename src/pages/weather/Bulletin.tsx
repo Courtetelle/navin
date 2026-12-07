@@ -1,17 +1,12 @@
 import { useSignals } from '@preact/signals-react/runtime';
+import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { PageLink } from '../../components/shared/PageLink.tsx';
 import { SiteLink } from '../../components/shared/SiteLink.tsx';
 import type { BriefingData } from '../../features/onwater/briefing.ts';
-import {
-  LIGHTS,
-  hoursOf,
-  keptMeasure,
-  keptPackets,
-  readBriefing,
-} from '../../features/onwater/briefing.ts';
+import { LIGHTS } from '../../features/onwater/briefing.ts';
 import type { Measured } from '../../features/onwater/bulletinFoot.ts';
 import {
   MEASURED_KM,
@@ -19,59 +14,27 @@ import {
   readMeasured,
   readModelRun,
 } from '../../features/onwater/bulletinFoot.ts';
-import {
-  BOAT_WHY,
-  boatName,
-  boatSettings,
-  forecastBoat,
-  limitsOf,
-  plannedCourse,
-} from '../../features/onwater/forecastBoat.ts';
-import {
-  lakeWarnState,
-  readLakeWarnings,
-} from '../../features/onwater/lakeWarnWatch.ts';
-import type { LakeWarning } from '../../features/onwater/lakeWarnings.ts';
-import { lakeSpot, warningsNear } from '../../features/onwater/lakeWarnings.ts';
+import { BOAT_WHY, boatName } from '../../features/onwater/forecastBoat.ts';
 import type { ScalePoint } from '../../features/onwater/pointSea.ts';
-import { scalePoint } from '../../features/onwater/pointSea.ts';
-import { farFromShore, shoreGrid } from '../../features/onwater/shoreFar.ts';
 import { windConfig } from '../../features/onwater/windWatch.ts';
-import { readGradient } from '../../features/onwater/zoneGradient.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { showsUtc } from '../../lib/clockMode.ts';
 import { buzz } from '../../lib/dom.ts';
-import { distKm } from '../../lib/geo.ts';
-import type { NearAnalysis } from '../../model/analysis.ts';
-import { analysisNear, readIndex } from '../../model/analysis.ts';
 import type {
   Bulletin as BulletinText,
   Gravity,
 } from '../../model/bulletin.ts';
-import { buildBulletin } from '../../model/bulletin.ts';
 import type { ModelRun } from '../../model/bulletinFoot.ts';
 import { measuredLine, runLine } from '../../model/bulletinFoot.ts';
 import type { BulletinProfile } from '../../model/bulletinProfiles.ts';
 import { FRISE_LABELS, PROFILES } from '../../model/bulletinProfiles.ts';
-import { inInland } from '../../model/contacts.ts';
-import { fetchOf } from '../../model/fetchWaves.ts';
-import type { Gradient, Scale } from '../../model/zoneBulletin.ts';
-import { onLeman, zoneKindOf } from '../../model/zoneBulletin.ts';
+import type { Scale } from '../../model/zoneBulletin.ts';
 import { go } from '../../shell/router.ts';
 import { store } from '../../storage/store.ts';
 
 import { AnalysisLinks } from './AnalysisLinks.tsx';
-
-/** What was read for the bulletin. */
-interface Read {
-  data: BriefingData | null;
-  /** Read now; false: the packet kept on the device. */
-  live: boolean;
-  gradient: Gradient | null;
-  fetchKm: ((from: number) => number | null) | null;
-  /** The newest analysis near the point (large scales), or null. */
-  analysis: NearAnalysis | null;
-}
+import { useZoneBulletin } from './useZoneBulletin.ts';
+import { openWhy } from './whyLink.ts';
 
 /** The names of the scales of the Situation block (A4). */
 const SCALES: ReadonlyArray<[Scale, string]> = [
@@ -100,80 +63,9 @@ const KIND_TEXT: Readonly<Record<ScalePoint['kind'], string>> = {
   cross: 'point de la croix',
 };
 
-/**
- * The lit and coming warnings of MeteoSwiss on the lake of the point.
- * @param warnings - All warnings read.
- * @param point - The point.
- * @returns Those of its lake.
- */
-function lakeAlertsAt(
-  warnings: readonly LakeWarning[],
-  point: ScalePoint,
-): LakeWarning[] {
-  if (onLeman(point)) return warningsNear(warnings, point);
-  return warnings.filter((warning) => {
-    const spot = lakeSpot(warning.name);
-    return (
-      spot != null && distKm(spot.lat, spot.lon, point.lat, point.lon) < 25
-    );
-  });
-}
-
 function openGoNoGo() {
   buzz();
   go('weather', 'gonogo');
-}
-
-/**
- * Read the forecast of the point (the same as the go / no-go, kept 30
- * minutes), the pressures of the regional winds and, on a lake, the shores
- * for the chop; offline, the packet kept on the device.
- * @param point - The point.
- * @param lake - On a lake.
- * @returns What was read, or 'reading'.
- */
-function useRead(point: ScalePoint, lake: boolean): Read | 'reading' {
-  const kind = zoneKindOf(point, lake);
-  const [read, setRead] = useState<Read | 'reading'>('reading');
-  useEffect(() => {
-    let closed = false;
-    if (kind === 'lac' && lakeWarnState.peek().at === 0) {
-      void readLakeWarnings();
-    }
-    void Promise.all([
-      readBriefing(point, lake).catch(() => null),
-      readGradient(kind),
-      lake ? shoreGrid().catch(() => null) : Promise.resolve(null),
-      readIndex(import.meta.env.BASE_URL),
-    ]).then(([data, gradient, grid, index]) => {
-      if (closed) return;
-      const analysis = index ? analysisNear(index, point.lat, point.lon) : null;
-      const fetchKm = grid
-        ? (from: number) =>
-            fetchOf(
-              (lat, lon) => farFromShore(grid, lat, lon),
-              point.lat,
-              point.lon,
-              from,
-            )?.km ?? null
-        : null;
-      if (data) {
-        setRead({ data, live: true, gradient, fetchKm, analysis });
-        return;
-      }
-      const kept = keptPackets();
-      const packet = kept.full ?? kept.light;
-      const near =
-        packet && distKm(packet.lat, packet.lon, point.lat, point.lon) < 30
-          ? packet
-          : null;
-      setRead({ data: near, live: false, gradient, fetchKm, analysis });
-    });
-    return () => {
-      closed = true;
-    };
-  }, [point, lake, kind]);
-  return read;
 }
 
 /**
@@ -187,35 +79,11 @@ function useRead(point: ScalePoint, lake: boolean): Read | 'reading' {
 export function Bulletin() {
   useSignals();
   const tr = useTr();
-  const [point] = useState<ScalePoint>(() => scalePoint(null));
-  const lake = point.kind === 'zone-lake' || inInland(point);
-  const kind = zoneKindOf(point, lake);
-  const read = useRead(point, lake);
-  // The hour of the bulletin: when the screen opened.
-  const [now] = useState(() => Date.now());
+  const { point, lake, kind, read, data, bulletin, boat, why } =
+    useZoneBulletin();
   const [view, setView] = useState<View>(() =>
     store.get<View>(VIEW_KEY, 'texte') === 'frise' ? 'frise' : 'texte',
   );
-  // The boats and the cruise are read through signals: a change redraws.
-  const { boat, why } = forecastBoat(point, kind);
-  const { warnings, trouble } = lakeWarnState.value;
-  const data = read === 'reading' ? null : read.data;
-  const bulletin: BulletinText | null = data
-    ? buildBulletin({
-        kind,
-        lat: point.lat,
-        lon: point.lon,
-        data,
-        hours: hoursOf(data, keptMeasure()),
-        limits: limitsOf(boat, boatSettings(boat), kind),
-        course: plannedCourse(),
-        now,
-        gradient: read === 'reading' ? null : read.gradient,
-        lakeAlerts: trouble ? null : lakeAlertsAt(warnings, point),
-        fetchKm: read === 'reading' ? null : read.fetchKm,
-        analysis: read === 'reading' ? null : read.analysis,
-      })
-    : null;
   const choose = (next: View) => {
     buzz();
     store.set(VIEW_KEY, next);
@@ -282,21 +150,30 @@ export function Bulletin() {
             <>
               <h3>{tr('Tendance, de 08:00 à 18:00')}</h3>
               <ul className="bl-days" data-bl="days">
-                {bulletin.days.map((day) => (
-                  <li key={day.date} data-bl-light={day.light}>
-                    <span className="bl-sign" aria-hidden="true">
-                      {LIGHTS[day.light].sign}
-                    </span>
-                    <span>
+                {bulletin.days.map((day, index) => {
+                  const text = (
+                    <>
                       <b>{tr(day.label)}</b> {tr(day.text)}
                       {day.uncertain ? (
                         <em className="bl-uncertain" data-bl-uncertain>
                           {tr(` · ${day.uncertain}`)}
                         </em>
                       ) : null}
-                    </span>
-                  </li>
-                ))}
+                    </>
+                  );
+                  return (
+                    <li key={day.date} data-bl-light={day.light}>
+                      <span className="bl-sign" aria-hidden="true">
+                        {LIGHTS[day.light].sign}
+                      </span>
+                      {day.wind ? (
+                        <WhyLine line={`d${index}`}>{text}</WhyLine>
+                      ) : (
+                        <span>{text}</span>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </>
           ) : null}
@@ -430,6 +307,44 @@ function FootReads({
 }
 
 /**
+ * A line that opens its layer « pourquoi » (H1): underlined, with ›. In the
+ * head of a period, the rest of the head still unrolls its steps.
+ * @param props - The line.
+ * @param props.line - `p0`, `a1`, `d2`…
+ * @param props.block - On a line of its own.
+ * @param props.children - Its text.
+ * @returns The button.
+ */
+function WhyLine({
+  line,
+  block = false,
+  children,
+}: {
+  line: string;
+  block?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      className={block ? 'bl-why bl-line' : 'bl-why'}
+      data-bl-why={line}
+      onClick={(event) => {
+        // Inside the head of a period: open the layer, not the steps.
+        event.preventDefault();
+        event.stopPropagation();
+        openWhy(line);
+      }}
+    >
+      {children}
+      <span className="bl-why-go" aria-hidden="true">
+        {' ›'}
+      </span>
+    </button>
+  );
+}
+
+/**
  * Block 1: at its head, what is official (B6, E3): the lights of MeteoSwiss
  * read on the lakes, the BMS in force and the vigilance one tap away at
  * sea, the warnings of MeteoSwiss on the lakes; then our warnings by
@@ -489,12 +404,16 @@ function AvisBlock({
       ) : null}
       {avis.length > 0 ? (
         <ul className="bl-avis" data-bl="list">
-          {avis.map((line) => (
+          {avis.map((line, index) => (
             <li key={line.theme} data-bl-gravity={line.gravity}>
               <span className="bl-sign" aria-hidden="true">
                 {SIGN[line.gravity]}
               </span>
-              <span>{tr(line.text)}</span>
+              {line.wind ? (
+                <WhyLine line={`a${index}`}>{tr(line.text)}</WhyLine>
+              ) : (
+                <span>{tr(line.text)}</span>
+              )}
             </li>
           ))}
         </ul>
@@ -545,7 +464,7 @@ function Periods({ bulletin }: { bulletin: BulletinText }) {
   const tr = useTr();
   return (
     <div className="bl-periods" data-bl="texte">
-      {bulletin.periods.map((period) => (
+      {bulletin.periods.map((period, index) => (
         <details
           key={period.span}
           className="bl-period"
@@ -553,11 +472,18 @@ function Periods({ bulletin }: { bulletin: BulletinText }) {
         >
           <summary>
             <b className="bl-span">{tr(`${period.span} · ${period.label}`)}</b>
-            {period.lines.map((line) => (
-              <span key={line} className="bl-line">
-                {tr(line)}
-              </span>
-            ))}
+            {period.lines.map((line, place) =>
+              // The first line is the wind: it opens its « pourquoi » (H1).
+              place === 0 && period.wind ? (
+                <WhyLine key={line} line={`p${index}`} block>
+                  {tr(line)}
+                </WhyLine>
+              ) : (
+                <span key={line} className="bl-line">
+                  {tr(line)}
+                </span>
+              ),
+            )}
             <small className="bl-unroll">{tr('par pas de 2 h')}</small>
           </summary>
           <ul className="bl-steps">

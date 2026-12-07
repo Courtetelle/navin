@@ -34,11 +34,13 @@ import {
 import { showLiveAround } from '../tracker/liveOnMap.ts';
 
 import { Bulletin } from './Bulletin.tsx';
+import { BulletinWhy } from './BulletinWhy.tsx';
 import { FixedAlerts } from './FixedAlerts.tsx';
 import { FixedGpsSort } from './FixedGpsSort.tsx';
 import { GoNoGo } from './GoNoGo.tsx';
 import { LakeWarnings } from './LakeWarnings.tsx';
 import { LightningAlert } from './LightningAlert.tsx';
+import { WHY } from './whyLink.ts';
 
 function toggle(id: string): void {
   buzz();
@@ -74,6 +76,9 @@ export function WeatherPage({ arg }: PageProps) {
   if (arg === LAKE_LIGHTS) return <LakeLightsPage />;
   if (arg === FIXED) return <FixedAlertsPage />;
   if (arg === GONOGO) return <GoNoGoPage />;
+  if (typeof arg === 'string' && arg.startsWith(WHY)) {
+    return <BulletinWhy line={arg.slice(WHY.length)} />;
+  }
   return <WeatherMenu />;
 }
 

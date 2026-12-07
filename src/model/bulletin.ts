@@ -24,6 +24,7 @@ import { COMPARE_KM, analysisDays } from './analysis.ts';
 import { degreeOfHeight } from './beaufortDouglas.ts';
 import type { BulletinProfile, FriseRow } from './bulletinProfiles.ts';
 import { PROFILES } from './bulletinProfiles.ts';
+import type { WhyWind } from './bulletinWhy.ts';
 import { fetchSea } from './fetchWaves.ts';
 import type { Hour, Light, Thresholds } from './goNoGo.ts';
 import { LAKE_GUSTS, dayVerdict, hourHits, hourLight } from './goNoGo.ts';
@@ -65,6 +66,8 @@ export interface Avis {
   t: number;
   /** The line, at most 15 words. */
   text: string;
+  /** A warning of wind: the wind its « pourquoi » speaks of (H1). */
+  wind: WhyWind | null;
 }
 
 /** An official warning in force or to come (the lights of MeteoSwiss). */
@@ -83,6 +86,8 @@ export interface Period {
   lines: string[];
   /** The same, every 2 h. */
   steps: string[];
+  /** The strongest wind of the period, for its « pourquoi » (H1). */
+  wind: WhyWind | null;
 }
 
 /** One hour of the frieze. */
@@ -120,6 +125,8 @@ export interface DayLine {
   text: string;
   /** The models disagree on the strongest wind (E4): the range, or null. */
   uncertain: string | null;
+  /** The strongest wind of the day, for its « pourquoi » (H1). */
+  wind: WhyWind | null;
 }
 
 /** The bulletin. */
@@ -373,6 +380,19 @@ function windName(input: BulletinInput, row: Row): string | null {
   return null;
 }
 
+/**
+ * The wind of an hour, as the layer « pourquoi » reads it.
+ * @param input - What the bulletin is made from.
+ * @param row - The hour.
+ * @returns The wind, or null without one.
+ */
+function windOf(input: BulletinInput, row: Row | null): WhyWind | null {
+  const from = row?.hour.windFrom;
+  const kn = row?.hour.windKn;
+  if (!row || from == null || kn == null) return null;
+  return { t: row.t, from, kn, name: windName(input, row) };
+}
+
 /** The gusts said in km/h too, on the lakes (Q3). */
 function gustWords(input: BulletinInput, gust: number): string {
   const profile = PROFILES[input.kind];
@@ -520,6 +540,7 @@ function avisOf(
       theme,
       t: start,
       text: `${word}, ${delay} : ${detail}${at}.`,
+      wind: theme === 'vent' ? windOf(input, one.row) : null,
     };
   });
   all.sort(
@@ -804,6 +825,7 @@ function periodsOf(input: BulletinInput, rows: readonly Row[]): Period[] {
       label: `${when(input, first.t)} → ${when(input, last.t + HOUR)}`,
       lines: periodLines(input, part),
       steps,
+      wind: windOf(input, strongest(part)),
     });
   }
   return periods;
@@ -919,6 +941,7 @@ function daysOf(input: BulletinInput, rows: readonly Row[]): DayLine[] {
       light: verdict.light,
       text: parts.join(' ; '),
       uncertain: uncertainOf(input, date, top.hour.windKn),
+      wind: windOf(input, top),
     });
   }
   return lines;
