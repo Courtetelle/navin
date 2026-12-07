@@ -231,6 +231,9 @@ async function tightButtons(page: Page): Promise<string[]> {
         ({ element, box }) =>
           box.width > 0 &&
           box.height > 0 &&
+          // Inside a folded volet (`details`), a button is not shown even
+          // though the browser still gives it a box.
+          element.checkVisibility() &&
           !element.closest('.help-i, .swipe-row, .sw-menu'),
       );
     const tight: string[] = [];
@@ -1719,15 +1722,12 @@ async function scalesSteady(page: Page, theme: string): Promise<void> {
   await page.waitForTimeout(600);
   check(
     theme,
-    'Prévisions: now, next hours, next days, general situation, bulletin of the zone, sources, in that order',
+    'Prévisions: one bulletin, Avis, Situation, Sources in that order (the forecast between Avis and Situation once read)',
     await page.evaluate(() => {
       const order = [
-        '.wx-now',
-        '.wx-fc',
-        '.wx-days',
-        '.wx-analysis',
-        '.wx-bulletin',
-        '.wx-links',
+        '.bl [data-bl="avis"]',
+        '.bl [data-bl="situation"]',
+        '.bl [data-bl="pied"]',
       ].map((selector) => document.querySelector(selector));
       for (let at = 1; at < order.length; at += 1) {
         const before = order[at - 1];
@@ -1747,10 +1747,11 @@ async function scalesSteady(page: Page, theme: string): Promise<void> {
   );
   check(
     theme,
-    'Prévisions: go / no-go of today and of the next days, the analysis of the place of the zone or of the GPS (no list of zones; versions by date, refresh, rerun), the BMS of the zone and the tides of the SHOM; no fixed alerts here',
-    (await page.locator('[data-page-link="gonogo-today"]').count()) === 1 &&
-      (await page.locator('[data-page-link="gonogo"]').count()) === 1 &&
-      (await page.locator('[data-analysis-point]').count()) === 1 &&
+    'Prévisions: one GoNoGo, the analysis of the place of the zone or of the GPS folded in Situation (no list of zones; versions by date, refresh, rerun), the official bulletin of the zone in Avis; no fixed alerts here',
+    (await page.locator('[data-page-link="gonogo"]').count()) === 1 &&
+      (await page
+        .locator('[data-bl="analysis"] [data-analysis-point]')
+        .count()) === 1 &&
       (await page.locator('[data-analysis="refresh"]').count()) === 1 &&
       (await page.locator('[data-analysis="rerun"]').count()) === 1 &&
       (await page.locator('[data-analysis-zone]').count()) === 0 &&
@@ -1759,7 +1760,7 @@ async function scalesSteady(page: Page, theme: string): Promise<void> {
         1 &&
       (await page
         .locator(
-          '.wx-links [data-site-link="wx-bms-manche"], .wx-links [data-site-link="wx-bms-provence"], .wx-links [data-site-link="wx-meteoswiss"]',
+          '[data-bl="avis"] [data-site-link="wx-bms-manche"], [data-bl="avis"] [data-site-link="wx-bms-provence"], [data-bl="avis"] [data-site-link="wx-meteoswiss"]',
         )
         .count()) === 1 &&
       (await page.locator('[data-page-link="fixed"]').count()) === 0,
@@ -1799,7 +1800,7 @@ async function scalesSteady(page: Page, theme: string): Promise<void> {
     check(
       theme,
       `${view}: its ◀ comes back to the forecast it was opened from`,
-      (await page.locator('.wx-links').count()) === 1,
+      (await page.locator('.bl [data-bl="pied"]').count()) === 1,
     );
     /* eslint-enable no-await-in-loop */
   }
@@ -3432,7 +3433,7 @@ async function routingWeather(page: Page, theme: string): Promise<void> {
  */
 function bulletinAnswer(marine: boolean) {
   const start = Math.floor(Date.now() / 3_600_000) * 3_600_000 - 3_600_000;
-  const time = Array.from({ length: 96 }, (_, hour) =>
+  const time = Array.from({ length: 120 }, (_, hour) =>
     new Date(start + hour * 3_600_000).toISOString().slice(0, 16),
   );
   const series = (value: (hour: number) => number) =>
@@ -3450,6 +3451,8 @@ function bulletinAnswer(marine: boolean) {
         swell_wave_period: series(() => 11),
         swell_wave_direction: series(() => 280),
         wave_direction: series(() => 270),
+        ocean_current_velocity: series((hour) => 1 + (hour % 6) / 2),
+        ocean_current_direction: series((hour) => (hour % 12 < 6 ? 60 : 240)),
       }
     : {
         time,
@@ -3468,9 +3471,10 @@ function bulletinAnswer(marine: boolean) {
   /* eslint-enable camelcase */
 }
 
-// Prévisions › Bulletin de la zone: Open-Meteo answered here, the five
-// levels in order, every table with its units at the head and the foot,
-// the official links of level 1, and no page wider than the screen.
+// Prévisions, the bulletin of the zone: Open-Meteo answered here, the four
+// blocks in order, the three periods unrolled by steps of 2 h, the frieze
+// of 24 h with its units, the official bulletin in Avis, the tendency to
+// J+4, and no page wider than the screen in either view.
 async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
   await page.route(
     /open-meteo\.com\/v1\/(?:forecast|marine)/,
@@ -3487,53 +3491,83 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
   await page.waitForTimeout(400);
   await page.locator('[data-wx="forecast"]').click();
   await page
-    .locator('[data-zb-level="5"]')
+    .locator('[data-bl="prevision"]')
     .waitFor({ timeout: 15_000 })
     .catch(() => null);
+  const narrow = () =>
+    page.evaluate(
+      () =>
+        (document.scrollingElement?.scrollWidth ?? 0) <=
+        globalThis.innerWidth + 1,
+    );
   check(
     theme,
-    'Bulletin de la zone: alerts, situation, wind, sea, weather, in that order',
+    'Bulletin: Avis, Prévision, Situation, Sources, in that order',
     await page.evaluate(
       () =>
-        [...document.querySelectorAll('.wx-bulletin [data-zb-level]')]
-          .map((level) => (level as HTMLElement).dataset.zbLevel)
-          .join('') === '12345',
+        [...document.querySelectorAll('.bl > section[data-bl]')]
+          .map((block) => (block as HTMLElement).dataset.bl)
+          .join(',') === 'avis,prevision,situation,pied',
     ),
   );
   check(
     theme,
-    'Bulletin de la zone: every table has its units at the head and at the foot',
+    'Bulletin: the official bulletin is one tap away in Avis',
+    (await page
+      .locator(
+        '[data-bl="avis"] [data-site-link^="wx-bms"], [data-bl="avis"] [data-site-link="wx-meteoswiss"]',
+      )
+      .count()) === 1,
+  );
+  await page.locator('[data-bl-view="texte"]').click();
+  await page.waitForTimeout(300);
+  check(
+    theme,
+    'Bulletin › Texte: three periods, 0–6, 6–12 and 12–24 h, each unrolled by steps of 2 h',
     await page.evaluate(() => {
-      const tables = [...document.querySelectorAll('.wx-bulletin table')];
+      const periods = [...document.querySelectorAll('[data-bl-period]')];
       return (
-        tables.length >= 3 &&
-        tables.every(
-          (table) =>
-            table.querySelector('thead')?.textContent ===
-              table.querySelector('tfoot')?.textContent &&
-            (table.querySelector('thead')?.textContent ?? '').includes('('),
-        )
+        periods
+          .map((one) => (one as HTMLElement).dataset.blPeriod)
+          .join(',') === '0–6 h,6–12 h,12–24 h' &&
+        periods.every((one) => one.querySelectorAll('.bl-steps li').length > 0)
       );
     }),
   );
   check(
     theme,
-    'Bulletin de la zone: the official bulletin is one tap away at level 1',
-    (await page
-      .locator(
-        '[data-zb-level="1"] [data-site-link^="wx-bms"], [data-zb-level="1"] [data-site-link="wx-meteoswiss"]',
-      )
-      .count()) === 1,
+    'Bulletin: the tendency, day by day, up to J+4',
+    (await page.locator('[data-bl="days"] li').count()) >= 3,
   );
   check(
     theme,
-    'Bulletin de la zone: the page is no wider than the screen',
-    await page.evaluate(
-      () =>
-        (document.scrollingElement?.scrollWidth ?? 0) <=
-        globalThis.innerWidth + 1,
-    ),
+    'Bulletin › Texte: the page is no wider than the screen',
+    await narrow(),
   );
+  await page.locator('[data-bl-view="frise"]').click();
+  await page.waitForTimeout(500);
+  check(
+    theme,
+    'Bulletin › Frise: 24 hours, every row named with its unit, coloured by the light of the hour',
+    await page.evaluate(() => {
+      const table = document.querySelector('[data-bl="frise"] table');
+      if (!table) return false;
+      const names = [...table.querySelectorAll('tbody th.bl-fr-name')];
+      return (
+        table.querySelectorAll('thead th').length === 25 &&
+        names.length >= 4 &&
+        names.every((name) => /\(.+\)/u.test(name.textContent ?? '')) &&
+        table.querySelectorAll('td[class^="bl-lt-"]').length > 0
+      );
+    }),
+  );
+  check(
+    theme,
+    'Bulletin › Frise: it scrolls inside its box, the page is no wider than the screen',
+    await narrow(),
+  );
+  await page.locator('[data-bl-view="texte"]').click();
+  await page.waitForTimeout(200);
   await page.unroute(/open-meteo\.com\/v1\/(?:forecast|marine)/);
 }
 

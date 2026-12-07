@@ -10,10 +10,10 @@ import { describe, expect, it } from 'vitest';
  * ceiling here too, so that it cannot grow back.
  */
 
-/** Ceilings counted on main after #89 (2/12/2026). */
-const HEX = 265;
-/** Colours written in the stylesheet, all uses (lot 4b, 4/12/2026). */
-const HEX_USES = 854;
+/** Ceilings counted on main after #89 (2/12/2026), lowered by the bulletin (7/12). */
+const HEX = 263;
+/** Colours written in the stylesheet, all uses (bulletin, 7/12/2026). */
+const HEX_USES = 853;
 const BACK_LABELS = 35;
 const EFFACER = 0;
 /** Double taps left, all for actions that destroy nothing (rule C7). */

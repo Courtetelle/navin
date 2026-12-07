@@ -1,0 +1,915 @@
+/*
+ * The bulletin of a zone (recadrage des bulletins, lot 1, Corban 3/12/2026),
+ * written by rules and without AI, in four fixed blocks read from the top:
+ * Avis (0 to 3 lines, by gravity then delay), Prévision (periods of 0–6 h,
+ * 6–12 h and 12–24 h with the fixed rubrics of the water, each unrolled in
+ * steps of 2 h; a frieze of 24 h; one line per day up to J+4), Situation
+ * (what the barometer and the gradients tell at the point) and the foot
+ * (sources, what NavIn could not read). The words follow the official
+ * marine bulletins: figures first, a fixed lexicon (fraîchissant,
+ * mollissant, s'orientant…), nothing explained in the text. The thresholds
+ * are those of the boat of rule B5, the same as the go / no-go.
+ */
+
+import { utcMark } from '../lib/clockMode.ts';
+import { fmtHourAt, fmtWeekday, fmtWhen } from '../lib/format.ts';
+import { bft, compassPoint, kmh } from '../lib/wind.ts';
+
+import { degreeOfHeight } from './beaufortDouglas.ts';
+import type { BulletinProfile, FriseRow } from './bulletinProfiles.ts';
+import { PROFILES } from './bulletinProfiles.ts';
+import { fetchSea } from './fetchWaves.ts';
+import type { Hour, Light, Thresholds } from './goNoGo.ts';
+import { dayVerdict, hourHits, hourLight } from './goNoGo.ts';
+import type {
+  BulletinData,
+  Gradient,
+  LakeAlert,
+  ZoneKind,
+} from './zoneBulletin.ts';
+import {
+  lemanWind,
+  onLeman,
+  provenceWind,
+  situationLines,
+  turn,
+} from './zoneBulletin.ts';
+
+/** The three gravities of a warning, those of the go / no-go (B1). */
+export type Gravity = 'attention' | 'prudence' | 'nogo';
+
+/** The themes of the warnings, in their order at equal gravity (B3). */
+export const THEMES = [
+  'vent',
+  'orages',
+  'mer',
+  'courants',
+  'visibilite',
+  'pluie',
+] as const;
+/** A theme of the warnings. */
+export type Theme = (typeof THEMES)[number];
+
+/** One warning. */
+export interface Avis {
+  gravity: Gravity;
+  theme: Theme;
+  /** When it starts, epoch ms. */
+  t: number;
+  /** The line, at most 15 words. */
+  text: string;
+}
+
+/** An official warning in force or to come (the lights of MeteoSwiss). */
+export interface OfficialAvis {
+  gravity: Gravity;
+  text: string;
+}
+
+/** One period of the forecast. */
+export interface Period {
+  /** « 0–6 h », « 6–12 h », « 12–24 h ». */
+  span: string;
+  /** From when to when. */
+  label: string;
+  /** The rubrics of the water, at most 4 lines. */
+  lines: string[];
+  /** The same, every 2 h. */
+  steps: string[];
+}
+
+/** One hour of the frieze. */
+export interface FriseColumn {
+  t: number;
+  /** The hour, `14:00`. */
+  head: string;
+  /** The day, on the first hour of a new day (`dem.`, `sam.`), else ''. */
+  day: string;
+  /** The light of the hour for the boat. */
+  light: Light;
+  /** Where the wind comes from, degrees, or null. */
+  windFrom: number | null;
+  /** Where the current goes, degrees, or null. */
+  currentToward: number | null;
+  /** The values, by row. */
+  cells: Readonly<Record<FriseRow, string>>;
+}
+
+/** The light of the sailing day. */
+export interface DayLight {
+  /** « aujourd’hui », or « dem. » once today's window is over. */
+  label: string;
+  light: Light;
+  reasons: string[];
+}
+
+/** One line of tendency, for a day after today. */
+export interface DayLine {
+  /** `YYYY-MM-DD`, local. */
+  date: string;
+  /** « lun. 8 ». */
+  label: string;
+  light: Light;
+  text: string;
+}
+
+/** The bulletin. */
+export interface Bulletin {
+  kind: ZoneKind;
+  profile: BulletinProfile;
+  /** The warnings, at most 3, by gravity, delay, theme. */
+  avis: Avis[];
+  /** Warnings found beyond the 3 shown. */
+  moreAvis: number;
+  /** The official warnings read (lakes), null when they could not be read. */
+  official: OfficialAvis[] | null;
+  today: DayLight | null;
+  periods: Period[];
+  frise: FriseColumn[];
+  days: DayLine[];
+  situation: string[];
+  /** What NavIn could not read, said once, at the foot. */
+  missing: string[];
+  /** The forecast is older than 6 h. */
+  old: boolean;
+}
+
+/** What the bulletin is made from. */
+export interface BulletinInput {
+  kind: ZoneKind;
+  lat: number;
+  lon: number;
+  data: BulletinData;
+  /** The hours as the go / no-go reads them (same order as `data.t`). */
+  hours: readonly Hour[];
+  limits: Thresholds;
+  course: number | null;
+  now: number;
+  gradient: Gradient | null;
+  /** Warnings of MeteoSwiss on the lake: null when they could not be read. */
+  lakeAlerts: LakeAlert[] | null;
+  /** The fetch (km) of a wind coming from a direction, null without map. */
+  fetchKm: ((from: number) => number | null) | null;
+}
+
+/** Hours scanned for the warnings. */
+const AVIS_HOURS = 48;
+/** At most this many warnings are shown (A2). */
+const AVIS_MOST = 3;
+/** Older than this, the forecast is said old. */
+const OLD_MS = 6 * 3_600_000;
+const HOUR = 3_600_000;
+/** The sailing window of a day, local hours (the same as the go / no-go). */
+const WINDOW = { from: 8, to: 18 } as const;
+/** Days of tendency after today (J+1 to J+4). */
+const DAYS_AFTER = 4;
+
+/** Douglas degree → the words of the official bulletins. */
+const DOUGLAS_WORDS = [
+  'calme',
+  'ridée',
+  'belle',
+  'peu agitée',
+  'agitée',
+  'forte',
+  'très forte',
+  'grosse',
+  'très grosse',
+  'énorme',
+] as const;
+
+const RANK: Readonly<Record<Gravity, number>> = {
+  attention: 0,
+  prudence: 1,
+  nogo: 2,
+};
+
+/** The theme of each criterion of the go / no-go. */
+const THEME_OF_KEY: Readonly<Record<string, Theme>> = {
+  wind: 'vent',
+  gust: 'vent',
+  fall: 'vent',
+  ce: 'vent',
+  cape: 'orages',
+  hs: 'mer',
+  short: 'mer',
+  steep: 'mer',
+  cross: 'mer',
+  tide: 'courants',
+};
+
+const fr = (value: number, digits = 0): string =>
+  (Math.round(value * 10 ** digits) / 10 ** digits)
+    .toString()
+    .replace('.', ',')
+    .replace('-', '−');
+
+const range = (low: string, high: string): string =>
+  low === high ? low : `${low} à ${high}`;
+
+/** One hour of the bulletin. */
+interface Row {
+  t: number;
+  hour: Hour;
+  /** Local hour 0–23. */
+  localHour: number;
+  /** Local date, `YYYY-MM-DD`. */
+  date: string;
+  temp: number | null;
+  dew: number | null;
+  swellPeriod: number | null;
+  /** Chop of a lake, from the wind and the fetch: cm and s, or null. */
+  chop: { cm: number; s: number } | null;
+}
+
+function value(data: BulletinData, name: string, index: number): number | null {
+  const found = data.v[name]?.[index];
+  return found == null || !Number.isFinite(found) ? null : found;
+}
+
+function rowsOf(input: BulletinInput): Row[] {
+  const { data, hours, now, fetchKm, kind } = input;
+  const rows: Row[] = [];
+  for (const [index, t] of data.t.entries()) {
+    const hour = hours[index];
+    if (!hour || t <= now - HOUR) continue;
+    const local = new Date(t + data.offset * 1000);
+    const km =
+      kind === 'lac' && fetchKm && hour.windFrom != null
+        ? fetchKm(hour.windFrom)
+        : null;
+    const sea =
+      km != null && hour.windKn != null ? fetchSea(hour.windKn, km) : null;
+    rows.push({
+      t,
+      hour,
+      localHour: local.getUTCHours(),
+      date: local.toISOString().slice(0, 10),
+      temp: value(data, 'temperature_2m', index),
+      dew: value(data, 'dew_point_2m', index),
+      swellPeriod: value(data, 'swell_wave_period', index),
+      chop: sea ? { cm: sea.hs * 100, s: sea.period } : null,
+    });
+  }
+  return rows;
+}
+
+/** A time of the forecast, `14:00`, `dem. 14:00` (rule F3), with « UTC ». */
+function when(input: BulletinInput, t: number): string {
+  return `${fmtWhen(t, input.now, input.data.offset)}${utcMark()}`;
+}
+
+/** The delay words of B2, from the time a warning starts. */
+function delayWords(input: BulletinInput, t: number): string {
+  const ahead = t - input.now;
+  if (ahead <= HOUR) return 'maintenant';
+  if (ahead < 6 * HOUR) return 'imminent';
+  if (ahead < 12 * HOUR) return 'bientôt';
+  if (ahead < 24 * HOUR) return 'plus tard';
+  const words = fmtWhen(t, input.now, input.data.offset);
+  return words.includes(' ') ? (words.split(' ', 1)[0] ?? words) : words;
+}
+
+const douglas = (hs: number): string =>
+  DOUGLAS_WORDS[degreeOfHeight(hs)] ?? 'énorme';
+
+const stormy = (hour: Hour): boolean =>
+  (hour.cape ?? 0) >= 500 && (hour.cin == null || hour.cin > -50);
+
+const foggy = (row: Row): boolean =>
+  row.temp != null &&
+  row.dew != null &&
+  row.temp - row.dew <= 1 &&
+  (row.hour.rain ?? 0) < 0.2;
+
+/**
+ * The row where a value is the highest.
+ * @param rows - The rows.
+ * @param pick - The value of a row, or null.
+ * @returns The row, or null when no row has a value.
+ */
+function topBy(
+  rows: readonly Row[],
+  pick: (row: Row) => number | null | undefined,
+): Row | null {
+  let best: Row | null = null;
+  let high = -Infinity;
+  for (const row of rows) {
+    const found = pick(row);
+    if (found != null && found > high) {
+      best = row;
+      high = found;
+    }
+  }
+  return best;
+}
+
+function strongest(rows: readonly Row[]): Row | null {
+  let best: Row | null = null;
+  for (const row of rows) {
+    if (row.hour.windKn == null) continue;
+    if (!best || (best.hour.windKn ?? 0) < row.hour.windKn) best = row;
+  }
+  return best;
+}
+
+function maxOf(
+  values: ReadonlyArray<number | null | undefined>,
+): number | null {
+  const kept = values.filter(
+    (one): one is number => one != null && Number.isFinite(one),
+  );
+  return kept.length > 0 ? Math.max(...kept) : null;
+}
+
+function minOf(
+  values: ReadonlyArray<number | null | undefined>,
+): number | null {
+  const kept = values.filter(
+    (one): one is number => one != null && Number.isFinite(one),
+  );
+  return kept.length > 0 ? Math.min(...kept) : null;
+}
+
+/** The name of a regional wind, on the Léman and in Provence. */
+function windName(input: BulletinInput, row: Row): string | null {
+  const hour = {
+    from: row.hour.windFrom,
+    wind: row.hour.windKn,
+    hour: row.localHour,
+  };
+  if (input.kind === 'med') return provenceWind(hour);
+  if (input.kind === 'lac' && onLeman(input)) {
+    const name = lemanWind(hour);
+    // The « vent » of the Léman says nothing more than its direction.
+    return name === 'vent (SO à O)' ? null : name;
+  }
+  return null;
+}
+
+/** The gusts said in km/h too, on the lakes (Q3). */
+function gustWords(input: BulletinInput, gust: number): string {
+  const profile = PROFILES[input.kind];
+  return `rafales ${fr(gust)} nd${profile.kmh ? ` (${fr(kmh(gust))} km/h)` : ''}`;
+}
+
+// ── Avis ────────────────────────────────────────────────────────────────
+
+interface Found {
+  gravity: Gravity;
+  row: Row;
+  keys: Set<string>;
+}
+
+function keep(
+  found: Map<Theme, Found>,
+  theme: Theme,
+  gravity: Gravity,
+  row: Row,
+  key: string,
+): void {
+  const known = found.get(theme);
+  if (!known || RANK[gravity] > RANK[known.gravity]) {
+    found.set(theme, { gravity, row, keys: new Set([key]) });
+  } else if (known.gravity === gravity && known.row === row) {
+    known.keys.add(key);
+  }
+}
+
+function avisDetail(
+  input: BulletinInput,
+  theme: Theme,
+  { row, keys }: Found,
+): string {
+  const { hour } = row;
+  switch (theme) {
+    case 'vent': {
+      if (hour.windKn == null) return 'vent fort';
+      const from =
+        hour.windFrom == null ? '' : `${compassPoint(hour.windFrom)} `;
+      const gust =
+        hour.gustKn == null ? '' : `, ${gustWords(input, hour.gustKn)}`;
+      return `${from}${bft(hour.windKn)} (${fr(hour.windKn)} nd)${gust}`;
+    }
+    case 'orages':
+      return 'orages possibles, rafales sous grains';
+    case 'mer': {
+      if (input.kind === 'lac') return 'clapot fort';
+      const parts = [
+        hour.hs == null
+          ? 'mer formée'
+          : `${douglas(hour.hs)} (${fr(hour.hs, 1)} m)`,
+      ];
+      if (keys.has('steep') || keys.has('short')) {
+        parts.push('courte et creuse');
+      }
+      if (keys.has('cross')) parts.push('croisée');
+      return parts.join(', ');
+    }
+    case 'courants':
+      return keys.has('tide') &&
+        hour.currentKn != null &&
+        hour.windFrom != null &&
+        hour.currentToward != null &&
+        Math.abs(turn(hour.windFrom, hour.currentToward)) <= 45
+        ? `vent contre courant (${fr(hour.currentKn, 1)} nd)`
+        : `courant fort (${fr(hour.currentKn ?? 0, 1)} nd)`;
+    case 'visibilite':
+      return 'brume ou brouillard possible';
+    case 'pluie':
+      return 'pluie forte';
+    default:
+      return '';
+  }
+}
+
+const THEME_WORD: Readonly<Record<Theme, string>> = {
+  vent: 'Vent',
+  orages: 'Orages',
+  mer: 'Mer',
+  courants: 'Courant',
+  visibilite: 'Visibilité',
+  pluie: 'Pluie',
+};
+
+function avisOf(
+  input: BulletinInput,
+  rows: readonly Row[],
+): { avis: Avis[]; more: number } {
+  const scanned = rows.slice(0, AVIS_HOURS);
+  const hits = scanned.map((row) =>
+    hourHits(row.hour, input.hours, input.limits, input.course),
+  );
+  const found = new Map<Theme, Found>();
+  for (const [index, row] of scanned.entries()) {
+    const here = hits[index] ?? [];
+    const before = hits[index - 1] ?? [];
+    const after = hits[index + 1] ?? [];
+    for (const hit of here) {
+      const theme = THEME_OF_KEY[hit.key];
+      if (!theme) continue;
+      // Like the go / no-go: a criterion counts when it lasts two hours;
+      // one hour alone is said, as an attention.
+      const lasting =
+        hit.key === 'ce' ||
+        before.some((other) => other.key === hit.key) ||
+        after.some((other) => other.key === hit.key);
+      keep(found, theme, lasting ? hit.level : 'attention', row, hit.key);
+    }
+    if (stormy(row.hour) && (row.hour.rain ?? 0) >= 0.2) {
+      keep(found, 'orages', 'attention', row, 'cape');
+    }
+    if (foggy(row)) keep(found, 'visibilite', 'attention', row, 'fog');
+    // 4 mm or more in 3 h, said from the first hour of rain.
+    if ((row.hour.rain ?? 0) >= 0.2) {
+      let rain3 = 0;
+      for (const one of scanned.slice(index, index + 3)) {
+        rain3 += one.hour.rain ?? 0;
+      }
+      if (rain3 >= 4) keep(found, 'pluie', 'attention', row, 'rain');
+    }
+  }
+  const profile = PROFILES[input.kind];
+  const all = [...found.entries()].map(([theme, one]): Avis => {
+    const start = Math.max(one.row.t, input.now);
+    const delay = delayWords(input, start);
+    const at = delay === 'maintenant' ? '' : ` dès ${when(input, start)}`;
+    const word = theme === 'mer' ? profile.seaWord : THEME_WORD[theme];
+    let detail = avisDetail(input, theme, one);
+    if (theme === 'pluie') {
+      const rain = scanned
+        .filter((row) => row.t >= one.row.t && row.t < one.row.t + 3 * HOUR)
+        .reduce((sum, row) => sum + (row.hour.rain ?? 0), 0);
+      detail = `${fr(rain)} mm en 3 h`;
+    }
+    return {
+      gravity: one.gravity,
+      theme,
+      t: start,
+      text: `${word}, ${delay} : ${detail}${at}.`,
+    };
+  });
+  all.sort(
+    (a, b) =>
+      RANK[b.gravity] - RANK[a.gravity] ||
+      a.t - b.t ||
+      THEMES.indexOf(a.theme) - THEMES.indexOf(b.theme),
+  );
+  return {
+    avis: all.slice(0, AVIS_MOST),
+    more: Math.max(0, all.length - AVIS_MOST),
+  };
+}
+
+function officialOf(input: BulletinInput): OfficialAvis[] | null {
+  if (input.kind !== 'lac') return [];
+  if (input.lakeAlerts == null) return null;
+  return input.lakeAlerts
+    .filter((alert) => alert.expires > input.now && alert.level >= 2)
+    .map((alert) => {
+      const storm = alert.level >= 3;
+      const from =
+        alert.onset <= input.now
+          ? 'en vigueur'
+          : `dès ${when(input, alert.onset)}`;
+      return {
+        gravity: storm ? 'nogo' : 'prudence',
+        text: `MétéoSuisse, ${alert.name} : avis de ${storm ? 'tempête' : 'vent fort'}, ${from}, jusqu’à ${when(input, alert.expires)}.`,
+      };
+    });
+}
+
+// ── Prévision ───────────────────────────────────────────────────────────
+
+/** The wind of a period: « SO 4 à 5 (12 à 18 nd), rafales 22 nd, … ». */
+function windPhrase(input: BulletinInput, rows: readonly Row[]): string {
+  const known = rows.filter((row) => row.hour.windKn != null);
+  const top = strongest(known);
+  if (top?.hour.windKn == null) return 'non disponible';
+  const winds = known.map((row) => row.hour.windKn ?? 0);
+  const forces = winds.map((wind) => bft(wind));
+  const lowKn = Math.min(...winds);
+  const highKn = Math.max(...winds);
+  const lowF = Math.min(...forces);
+  const highF = Math.max(...forces);
+  const forceWords = range(String(lowF), String(highF));
+  const knWords = `${range(fr(lowKn), fr(highKn))} nd`;
+  if (highKn < 4) return `variable ${forceWords} (${knWords})`;
+  const name = windName(input, top);
+  const from =
+    top.hour.windFrom == null ? '' : `${compassPoint(top.hour.windFrom)} `;
+  const parts = [
+    `${name ? `${name[0]?.toUpperCase()}${name.slice(1)}, ` : ''}${from}${forceWords} (${knWords})`,
+  ];
+  const gust = maxOf(known.map((row) => row.hour.gustKn));
+  if (gust != null && gust >= highKn + 5) parts.push(gustWords(input, gust));
+  const third = Math.max(1, Math.ceil(forces.length / 3));
+  const mean = (list: readonly number[]) =>
+    list.reduce((sum, one) => sum + one, 0) / Math.max(1, list.length);
+  const early = mean(forces.slice(0, third));
+  const lateForces = forces.slice(-third);
+  const late = mean(lateForces);
+  if (late - early >= 1) {
+    parts.push(`fraîchissant ${Math.max(...lateForces)} en fin de période`);
+  } else if (early - late >= 1) {
+    parts.push(`mollissant ${Math.min(...lateForces)} en fin de période`);
+  }
+  const first = known[0]?.hour;
+  const last = known.at(-1)?.hour;
+  if (
+    first?.windFrom != null &&
+    last?.windFrom != null &&
+    (first.windKn ?? 0) >= 6 &&
+    (last.windKn ?? 0) >= 6 &&
+    Math.abs(turn(first.windFrom, last.windFrom)) >= 45
+  ) {
+    parts.push(`s’orientant ${compassPoint(last.windFrom)}`);
+  }
+  if (known.some((row) => stormy(row.hour))) parts.push('rafales sous grains');
+  return parts.join(', ');
+}
+
+/** The sea of a period: « peu agitée à agitée (0,9 à 1,6 m) ; houle O 1,2 m, 10 s ». */
+function seaPhrase(rows: readonly Row[]): string | null {
+  const low = minOf(rows.map((row) => row.hour.hs));
+  const high = maxOf(rows.map((row) => row.hour.hs));
+  if (low == null || high == null) return null;
+  const short = rows.some(
+    (row) =>
+      (row.hour.windSeaSteep ?? 0) >= 2 && (row.hour.windSeaHs ?? 0) >= 0.8,
+  );
+  const parts = [
+    `${range(douglas(low), douglas(high))} (${range(fr(low, 1), fr(high, 1))} m)${short ? ', courte et creuse' : ''}`,
+  ];
+  const swell = topBy(rows, (row) => row.hour.swellHs);
+  if (swell?.hour.swellHs != null && swell.hour.swellHs >= 0.3) {
+    const from =
+      swell.hour.swellDir == null
+        ? ''
+        : `${compassPoint(swell.hour.swellDir)} `;
+    const period =
+      swell.swellPeriod == null ? '' : `, ${fr(swell.swellPeriod)} s`;
+    parts.push(`houle ${from}${fr(swell.hour.swellHs, 1)} m${period}`);
+  }
+  return parts.join(' ; ');
+}
+
+/** The current of a period, from the sea model. */
+function currentPhrase(
+  input: BulletinInput,
+  rows: readonly Row[],
+): string | null {
+  const top = topBy(rows, (row) => row.hour.currentKn);
+  if (top?.hour.currentKn == null) return null;
+  const toward =
+    top.hour.currentToward == null
+      ? ''
+      : ` vers ${compassPoint(top.hour.currentToward)}`;
+  const parts = [`jusqu’à ${fr(top.hour.currentKn, 1)} nd${toward}`];
+  const against = rows.find(
+    (row) =>
+      row.hour.currentKn != null &&
+      row.hour.currentKn >= 1 &&
+      (row.hour.windKn ?? 0) >= 15 &&
+      row.hour.windFrom != null &&
+      row.hour.currentToward != null &&
+      Math.abs(turn(row.hour.windFrom, row.hour.currentToward)) <= 45,
+  );
+  if (against) parts.push(`vent contre courant vers ${when(input, against.t)}`);
+  return parts.join(' ; ');
+}
+
+/** The chop of a lake in a period, from the wind and the fetch. */
+function chopPhrase(rows: readonly Row[]): string | null {
+  const top = topBy(rows, (row) => row.chop?.cm);
+  if (!top?.chop) return null;
+  if (top.chop.cm < 5) return 'plat à ridé';
+  return `clapot jusqu’à ${fr(top.chop.cm)} cm, ${fr(top.chop.s, 1)} s`;
+}
+
+/** The weather of a period, with the visibility when the air is saturated. */
+function weatherPhrase(input: BulletinInput, rows: readonly Row[]): string {
+  const rain = rows.reduce((sum, row) => sum + (row.hour.rain ?? 0), 0);
+  const wet = rain >= 0.2;
+  let words: string;
+  if (!wet) {
+    words = 'sec';
+  } else if (rows.some((row) => stormy(row.hour))) {
+    words = `averses orageuses possibles (${fr(rain, 1)} mm)`;
+  } else if (rain < 2) {
+    words = `pluie faible (${fr(rain, 1)} mm)`;
+  } else if (rain < 10) {
+    words = `pluie (${fr(rain, 1)} mm)`;
+  } else {
+    words = `fortes pluies (${fr(rain)} mm)`;
+  }
+  const fog = rows.find(foggy);
+  if (fog) {
+    words += ` ; visibilité réduite, brume ou brouillard possible vers ${when(input, fog.t)}`;
+  }
+  return words;
+}
+
+function periodLines(input: BulletinInput, rows: readonly Row[]): string[] {
+  const profile = PROFILES[input.kind];
+  const lines: string[] = [];
+  for (const rubric of profile.rubrics) {
+    if (rubric === 'vent') lines.push(`Vent : ${windPhrase(input, rows)}.`);
+    if (rubric === 'mer') {
+      const sea = seaPhrase(rows);
+      if (sea) lines.push(`Mer : ${sea}.`);
+    }
+    if (rubric === 'courant') {
+      const current = currentPhrase(input, rows);
+      if (current) lines.push(`Courant : ${current}.`);
+    }
+    if (rubric === 'plan') {
+      const chop = chopPhrase(rows);
+      if (chop) lines.push(`Plan d’eau : ${chop}.`);
+    }
+    if (rubric === 'temps') {
+      lines.push(`Temps : ${weatherPhrase(input, rows)}.`);
+    }
+  }
+  return lines;
+}
+
+/** One step of 2 h: « 14:00 · SO 5 (17 nd), raf. 23 · mer 1,2 m · … ». */
+function stepLine(input: BulletinInput, rows: readonly Row[]): string {
+  const first = rows[0];
+  if (!first) return '';
+  const top = strongest(rows) ?? first;
+  const { hour } = top;
+  const parts = [when(input, first.t)];
+  if (hour.windKn != null) {
+    const from = hour.windFrom == null ? '' : `${compassPoint(hour.windFrom)} `;
+    const gust = maxOf(rows.map((row) => row.hour.gustKn));
+    parts.push(
+      `${from}${bft(hour.windKn)} (${fr(hour.windKn)} nd)${gust == null ? '' : `, raf. ${fr(gust)}`}`,
+    );
+  }
+  const profile = PROFILES[input.kind];
+  const hs = maxOf(rows.map((row) => row.hour.hs));
+  if (profile.rubrics.includes('mer') && hs != null) {
+    parts.push(`mer ${fr(hs, 1)} m`);
+  }
+  const current = rows.find((row) => row.hour.currentKn != null)?.hour;
+  if (profile.rubrics.includes('courant') && current?.currentKn != null) {
+    const toward =
+      current.currentToward == null
+        ? ''
+        : ` vers ${compassPoint(current.currentToward)}`;
+    parts.push(`courant ${fr(current.currentKn, 1)} nd${toward}`);
+  }
+  const chop = maxOf(rows.map((row) => row.chop?.cm));
+  if (profile.rubrics.includes('plan') && chop != null) {
+    parts.push(`clapot ${fr(chop)} cm`);
+  }
+  const rain = rows.reduce((sum, row) => sum + (row.hour.rain ?? 0), 0);
+  if (rain >= 0.2) parts.push(`pluie ${fr(rain, 1)} mm`);
+  return parts.join(' · ');
+}
+
+const SPANS = [
+  { span: '0–6 h', from: 0, to: 6 },
+  { span: '6–12 h', from: 6, to: 12 },
+  { span: '12–24 h', from: 12, to: 24 },
+] as const;
+
+function periodsOf(input: BulletinInput, rows: readonly Row[]): Period[] {
+  const periods: Period[] = [];
+  for (const { span, from, to } of SPANS) {
+    const part = rows.slice(from, to);
+    const first = part[0];
+    const last = part.at(-1);
+    if (!first || !last) continue;
+    const steps: string[] = [];
+    for (let index = 0; index < part.length; index += 2) {
+      steps.push(stepLine(input, part.slice(index, index + 2)));
+    }
+    periods.push({
+      span,
+      label: `${when(input, first.t)} → ${when(input, last.t + HOUR)}`,
+      lines: periodLines(input, part),
+      steps,
+    });
+  }
+  return periods;
+}
+
+function friseOf(input: BulletinInput, rows: readonly Row[]): FriseColumn[] {
+  const shown = rows.slice(0, 24);
+  return shown.map((row, index) => {
+    const { hour, chop, t, date } = row;
+    const previous = shown[index - 1];
+    const cells: Record<FriseRow, string> = {
+      vent: hour.windKn == null ? '–' : fr(hour.windKn),
+      bft: hour.windKn == null ? '–' : String(bft(hour.windKn)),
+      rafales: hour.gustKn == null ? '–' : fr(hour.gustKn),
+      mer: hour.hs == null ? '–' : fr(hour.hs, 1),
+      houle: hour.swellHs == null ? '–' : fr(hour.swellHs, 1),
+      courant: hour.currentKn == null ? '–' : fr(hour.currentKn, 1),
+      clapot: chop ? fr(chop.cm) : '–',
+      pluie: (hour.rain ?? 0) >= 0.1 ? fr(hour.rain ?? 0, 1) : '',
+    };
+    return {
+      t,
+      head: fmtHourAt(t, input.data.offset),
+      day:
+        previous && previous.date !== date
+          ? fmtWeekday(t, input.data.offset)
+          : '',
+      light: hourLight(hour, input.hours, input.limits, input.course).light,
+      windFrom: hour.windFrom,
+      currentToward: hour.currentToward ?? null,
+      cells,
+    };
+  });
+}
+
+function windowOf(rows: readonly Row[], date: string): Row[] {
+  return rows.filter(
+    (row) =>
+      row.date === date &&
+      row.localHour >= WINDOW.from &&
+      row.localHour <= WINDOW.to,
+  );
+}
+
+function todayOf(input: BulletinInput, rows: readonly Row[]): DayLight | null {
+  const dates = [...new Set(rows.map((row) => row.date))];
+  for (const [rank, date] of dates.slice(0, 2).entries()) {
+    const part = windowOf(rows, date);
+    if (part.every((row) => row.hour.windKn == null)) {
+      continue;
+    }
+    const verdict = dayVerdict(
+      part.map((row) => row.hour),
+      input.hours,
+      input.limits,
+      input.course,
+    );
+    return {
+      label: rank === 0 ? 'aujourd’hui' : 'dem.',
+      light: verdict.light,
+      reasons: verdict.reasons,
+    };
+  }
+  return null;
+}
+
+function daysOf(input: BulletinInput, rows: readonly Row[]): DayLine[] {
+  const profile = PROFILES[input.kind];
+  const today = new Date(input.now + input.data.offset * 1000)
+    .toISOString()
+    .slice(0, 10);
+  const dates = [...new Set(rows.map((row) => row.date))].filter(
+    (date) => date > today,
+  );
+  const lines: DayLine[] = [];
+  for (const date of dates.slice(0, DAYS_AFTER)) {
+    const part = windowOf(rows, date);
+    const top = strongest(part);
+    if (top?.hour.windKn == null) continue;
+    const verdict = dayVerdict(
+      part.map((row) => row.hour),
+      input.hours,
+      input.limits,
+      input.course,
+    );
+    const forces = part
+      .map((row) => row.hour.windKn)
+      .filter((wind): wind is number => wind != null)
+      .map((wind) => bft(wind));
+    const from =
+      top.hour.windFrom == null ? '' : `${compassPoint(top.hour.windFrom)} `;
+    const gust = maxOf(part.map((row) => row.hour.gustKn));
+    const parts = [
+      `${from}${range(String(Math.min(...forces)), String(Math.max(...forces)))}${gust == null ? '' : `, ${gustWords(input, gust)}`}`,
+    ];
+    if (profile.rubrics.includes('mer')) {
+      const low = minOf(part.map((row) => row.hour.hs));
+      const high = maxOf(part.map((row) => row.hour.hs));
+      if (low != null && high != null) {
+        parts.push(`mer ${range(fr(low, 1), fr(high, 1))} m`);
+      }
+    }
+    if (profile.rubrics.includes('plan')) {
+      const chop = maxOf(part.map((row) => row.chop?.cm));
+      if (chop != null) parts.push(`clapot jusqu’à ${fr(chop)} cm`);
+    }
+    const rain = part.reduce((sum, row) => sum + (row.hour.rain ?? 0), 0);
+    parts.push(rain >= 0.2 ? `pluie ${fr(rain, 1)} mm` : 'sec');
+    const noon = Date.parse(`${date}T12:00:00Z`) - input.data.offset * 1000;
+    lines.push({
+      date,
+      label: `${fmtWeekday(noon, input.data.offset)} ${Number(date.slice(8))}`,
+      light: verdict.light,
+      text: parts.join(' ; '),
+    });
+  }
+  return lines;
+}
+
+function missingOf(input: BulletinInput, rows: readonly Row[]): string[] {
+  const missing: string[] = [];
+  if (input.kind === 'lac') {
+    if (input.lakeAlerts == null) {
+      missing.push(
+        'Avis de MétéoSuisse pour les lacs non lus : ouvrez la carte des dangers.',
+      );
+    }
+    if (!input.fetchKm) {
+      missing.push('Carte des rives non chargée : clapot non calculé.');
+    }
+  } else {
+    missing.push(
+      'Texte du BMS en cours non lisible par NavIn : ouvrez le BMS côte de la zone.',
+    );
+    if (rows.every((row) => row.hour.hs == null)) {
+      missing.push('Modèle de vagues sans réponse pour ce point.');
+    }
+  }
+  if (input.kind === 'manche') {
+    missing.push(
+      'Marées (coefficient, heures et hauteurs) non lues par NavIn : voir le SHOM.',
+    );
+    if (rows.every((row) => row.hour.currentKn == null)) {
+      missing.push('Courants du modèle non lus pour ce point.');
+    }
+  }
+  missing.push(
+    'Visibilité : non fournie par le modèle, seulement la brume déduite de l’humidité.',
+  );
+  return missing;
+}
+
+/**
+ * The bulletin of the zone.
+ * @param input - What it is made from.
+ * @returns The bulletin.
+ */
+export function buildBulletin(input: BulletinInput): Bulletin {
+  const rows = rowsOf(input);
+  const { avis, more } = avisOf(input, rows);
+  const situation = situationLines({
+    kind: input.kind,
+    data: input.data,
+    now: input.now,
+    gradient: input.gradient,
+  });
+  return {
+    kind: input.kind,
+    profile: PROFILES[input.kind],
+    avis,
+    moreAvis: more,
+    official: officialOf(input),
+    today: todayOf(input, rows),
+    periods: periodsOf(input, rows),
+    frise: friseOf(input, rows),
+    days: daysOf(input, rows),
+    situation: situation.lines,
+    missing: [...situation.missing, ...missingOf(input, rows)],
+    old: input.now - input.data.at > OLD_MS,
+  };
+}

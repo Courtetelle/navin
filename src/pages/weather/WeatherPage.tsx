@@ -7,19 +7,14 @@ import { ExitIcon } from '../../components/shared/ExitIcon.tsx';
 import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import { MenuEntry } from '../../components/shared/MenuEntry.tsx';
 import { MenuSortButton } from '../../components/shared/MenuSortButton.tsx';
-import { PageLink } from '../../components/shared/PageLink.tsx';
 import { SettingsIcon } from '../../components/shared/SettingsIcon.tsx';
-import { SiteLink } from '../../components/shared/SiteLink.tsx';
 import { TitleInNav } from '../../components/shared/TitleInNav.tsx';
 import { bumpIn, inMenuOrder } from '../../features/data/dataOrder.ts';
 import { inSwissArea } from '../../features/map/index.ts';
 import { lastBoatSeen } from '../../features/map/trackerState.ts';
 import { bubbleBack } from '../../features/onwater/index.ts';
-import type { Forecast } from '../../features/tracking/index.ts';
-import { wxNext } from '../../features/tracking/index.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
-import { fmtTime } from '../../lib/format.ts';
 import type { WeatherCheck } from '../../model/weatherChecks.ts';
 import { exitOrigin } from '../../shell/exitOrigin.ts';
 import { PageBack } from '../../shell/navbar/PageBack.tsx';
@@ -36,22 +31,14 @@ import {
   wxChecks,
   wxTicked,
 } from '../../state/index.ts';
-import { boatPlace } from '../meteo/boatPlace.ts';
-import {
-  BEAUFORT_COLORS,
-  compassPoint,
-  scaleColors,
-} from '../meteo/liveText.ts';
 import { showLiveAround } from '../tracker/liveOnMap.ts';
 
-import { AnalysisLinks } from './AnalysisLinks.tsx';
+import { Bulletin } from './Bulletin.tsx';
 import { FixedAlerts } from './FixedAlerts.tsx';
 import { FixedGpsSort } from './FixedGpsSort.tsx';
-import { GoNoGo, GoNoGoLink } from './GoNoGo.tsx';
+import { GoNoGo } from './GoNoGo.tsx';
 import { LakeWarnings } from './LakeWarnings.tsx';
 import { LightningAlert } from './LightningAlert.tsx';
-import { PrepForecast } from './PrepForecast.tsx';
-import { ZoneBulletin } from './ZoneBulletin.tsx';
 
 function toggle(id: string): void {
   buzz();
@@ -73,9 +60,6 @@ function openBriefing() {
   buzz();
   go('weather', BRIEFING);
 }
-
-/** Hours of forecast shown. */
-const HOURS = 12;
 
 /**
  * The Météo screen of the NavIn menu: an entry to its two menus, the
@@ -183,11 +167,6 @@ function LakeLightsPage() {
 /** Argument of the screen for the GoNoGo. */
 const GONOGO = 'gonogo';
 
-function openGoNoGo() {
-  buzz();
-  go('weather', GONOGO);
-}
-
 /**
  * The GoNoGo of the next days, for the boat.
  * @returns The screen content.
@@ -218,15 +197,6 @@ function GoNoGoPage() {
 
 /** Argument of the screen for the fixed alerts. */
 const FIXED = 'fixed';
-
-/**
- * The boat in the Mediterranean (the BMS of Provence, no tides).
- * @returns Whether it is.
- */
-function inMediterranean(): boolean {
-  const { lat, lon } = boatPlace();
-  return lat > 30 && lat < 44.5 && lon > 2.9 && lon < 37;
-}
 
 function openFixed() {
   buzz();
@@ -324,7 +294,7 @@ function WeatherMenu() {
       key: 'forecast',
       ico: '📈',
       title: 'Prévisions',
-      sub: 'ici maintenant, dans 3 h, ce soir, demain matin ; les 12 prochaines heures, sources officielles, échelles',
+      sub: 'le bulletin de la zone : avis, prévision par périodes ou en frise, tendance jusqu’à J+4, situation et sources',
       open: openForecast,
     },
     {
@@ -423,8 +393,10 @@ function WeatherMenu() {
 }
 
 /**
- * The forecast of the next hours drawn simply, and the weather checks before
- * leaving, ticked for the day.
+ * Prévisions: the bulletin of the zone (recadrage des bulletins, lot 1);
+ * Briefing météo: the weather checks before leaving, ticked for the day.
+ * @param props - Which part.
+ * @param props.part - The forecast or the briefing.
  * @returns The screen content.
  */
 function ForecastPage({ part }: { part: 'forecast' | 'briefing' }) {
@@ -432,21 +404,6 @@ function ForecastPage({ part }: { part: 'forecast' | 'briefing' }) {
   const tr = useTr();
   const lake = isLake() || navZone() === 'lac';
   const tracking = state.view.tracking.value;
-  const [forecast, setForecast] = useState<Forecast | null | 'loading'>(
-    'loading',
-  );
-  useEffect(() => {
-    let closed = false;
-    const { lat, lon } = boatPlace();
-    void wxNext(lat, lon, HOURS)
-      .catch(() => null)
-      .then((found) => {
-        if (!closed) setForecast(found);
-      });
-    return () => {
-      closed = true;
-    };
-  }, []);
   const [editing, setEditing] = useState(false);
   const ticked = wxTicked();
   const checks = wxChecks(lake);
@@ -468,29 +425,10 @@ function ForecastPage({ part }: { part: 'forecast' | 'briefing' }) {
           {tr(part === 'forecast' ? '📈 Prévisions' : '✅ Briefing météo')}
         </h1>
       </TitleInNav>
-      <div className="wx-page wx-one">
-        {part === 'forecast' ? (
-          <section className="wx-now">
-            <h2>{tr('Maintenant')}</h2>
-            <GoNoGoLink part="today" onOpen={openGoNoGo} />
-            <PrepForecast />
-          </section>
-        ) : null}
-        {part === 'forecast' ? (
-          <section className="wx-fc">
-            <h2>{tr(`Prévision des ${HOURS} prochaines heures`)}</h2>
-            <ForecastStrip forecast={forecast} />
-          </section>
-        ) : null}
-        {part === 'forecast' ? (
-          <section className="wx-days">
-            <h2>{tr('Jours suivants')}</h2>
-            <GoNoGoLink part="next" onOpen={openGoNoGo} />
-          </section>
-        ) : null}
-        {part === 'forecast' ? <AnalysisLinks /> : null}
-        {part === 'forecast' ? <ZoneBulletin /> : null}
-        {part === 'briefing' ? (
+      {part === 'forecast' ? (
+        <Bulletin />
+      ) : (
+        <div className="wx-page wx-one">
           <section className="wx-checks">
             <div className="wx-checks-head">
               <h2>
@@ -541,95 +479,8 @@ function ForecastPage({ part }: { part: 'forecast' | 'briefing' }) {
               )}
             </p>
           </section>
-        ) : null}
-        {part === 'forecast' ? (
-          <section className="wx-links">
-            <h2>{tr('Sources et outils')}</h2>
-            {lake ? (
-              <SiteLink id="wx-meteoswiss" />
-            ) : (
-              <>
-                <SiteLink
-                  id={inMediterranean() ? 'wx-bms-provence' : 'wx-bms-manche'}
-                />
-                <SiteLink id="wx-mf-marine" />
-                {inMediterranean() ? null : <SiteLink id="wx-shom-marees" />}
-              </>
-            )}
-            <div className="page-links">
-              <PageLink
-                view="beaufort"
-                icon="🌬🌊"
-                label="Beaufort et Douglas"
-                sub="le vent et la mer lus ensemble, avec l’outil de lecture combinée"
-              />
-            </div>
-          </section>
-        ) : null}
-      </div>
-    </>
-  );
-}
-
-function ForecastStrip({
-  forecast,
-}: {
-  forecast: Forecast | null | 'loading';
-}) {
-  const tr = useTr();
-  if (forecast === 'loading') {
-    return <p className="keep-help">{tr('Lecture de la prévision…')}</p>;
-  }
-  if (!forecast || forecast.rows.length === 0) {
-    return (
-      <p className="keep-help">
-        {tr('Prévision indisponible : pas de réseau pour le moment.')}
-      </p>
-    );
-  }
-  return (
-    <>
-      <div className="wx-strip">
-        {forecast.rows.map((row) => {
-          const tws = row.tws ?? 0;
-          const gust = row.gust ?? null;
-          const { color, ink } = scaleColors(tws);
-          return (
-            <div
-              key={row.t}
-              className="wx-hour"
-              style={{ background: color, color: ink }}
-            >
-              <span className="wx-h">{fmtTime(new Date(row.t))}</span>
-              {row.twd == null ? null : (
-                <i
-                  style={{ transform: `rotate(${Math.round(row.twd)}deg)` }}
-                  title={compassPoint(row.twd)}
-                >
-                  ↓
-                </i>
-              )}
-              <b>{Math.round(tws)}</b>
-              {gust == null ? null : <small>{Math.round(gust)}</small>}
-            </div>
-          );
-        })}
-      </div>
-      <div className="wx-scale" aria-hidden="true">
-        {BEAUFORT_COLORS.map(([from, color]) => (
-          <span
-            key={from}
-            style={{ background: color, color: scaleColors(from).ink }}
-          >
-            {from}
-          </span>
-        ))}
-      </div>
-      <p className="keep-help">
-        {tr(
-          `${forecast.src} à la position du bateau : PRÉVISION, pas une mesure · couleur et chiffre en gras : vent moyen (échelle de Beaufort, nd) · en petit : rafales · la flèche montre où va le vent.`,
-        )}
-      </p>
+        </div>
+      )}
     </>
   );
 }
