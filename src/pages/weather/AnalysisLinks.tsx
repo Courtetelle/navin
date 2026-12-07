@@ -15,7 +15,6 @@ import { useTr } from '../../i18n/useTr.ts';
 import type { AnalysisIndex } from '../../model/analysis.ts';
 import {
   ANALYSIS_WORKFLOW_PAGE,
-  FALLBACK_INDEX,
   GITHUB_KEY_SETTING,
   VERSIONS_DIR,
   dispatchAnalysis,
@@ -71,16 +70,14 @@ const KIND_TEXT: Readonly<Record<ScalePoint['kind'], string>> = {
  * version stays available, chosen by date and time. When the point has no
  * recent version (zone moved, new place), NavIn asks for one by itself if a
  * GitHub key is kept, else « Relancer » opens the workflow page.
- * @param props - Where it is shown.
- * @param props.nested - Inside the Situation block of the bulletin: no title
- *   nor long help of its own.
+ * Shown in the Situation block of the bulletin, behind « Analyse complète ».
  * @returns The section.
  */
-export function AnalysisLinks({ nested = false }: { nested?: boolean }) {
+export function AnalysisLinks() {
   useSignals();
   const tr = useTr();
   const [point, setPoint] = useState<ScalePoint>(() => scalePoint(null));
-  const [index, setIndex] = useState<AnalysisIndex>(FALLBACK_INDEX);
+  const [index, setIndex] = useState<AnalysisIndex>({ zones: {} });
   const [versionId, setVersionId] = useState('');
   const [status, setStatus] = useState('');
   const kept = state.preferences.settings.value.windAlert?.[GITHUB_KEY_SETTING];
@@ -118,12 +115,8 @@ export function AnalysisLinks({ nested = false }: { nested?: boolean }) {
     setNow(at);
     const id = zoneForPoint(found, here.lat, here.lon, servingKm(here));
     const latest = id ? found.zones[id]?.versions[0] : undefined;
-    if (latest && !latest.claude) {
-      void keepOffline(latest.path).catch(() => null);
-    }
-    if (
-      shouldAsk(latest && !latest.claude ? latest.at : null, askedAt(here), at)
-    ) {
+    if (latest) void keepOffline(latest.path).catch(() => null);
+    if (shouldAsk(latest ? latest.at : null, askedAt(here), at)) {
       void ask(here, githubKey(), true);
     }
   }
@@ -167,10 +160,9 @@ export function AnalysisLinks({ nested = false }: { nested?: boolean }) {
 
   return (
     <section className="wx-analysis" data-analysis={old ? 'old' : 'fresh'}>
-      {nested ? null : <h2>{tr('Situation générale')}</h2>}
       <p className="keep-help">
         {tr(
-          'De l’hémisphère au local : jets, fronts, échelle régionale, vent, vagues et courants toutes les 3 h, cartes avec annotations par boutons. NAVIn la refait seul à chaque nouveau run ECMWF ou DWD ; cartes, chiffres et texte sont produits par des scripts, sans IA.',
+          'De l’hémisphère au local : jets, fronts, échelle régionale, vent, vagues et courants toutes les 3 h, cartes annotées par défaut, un bouton masque les annotations. NavIn la refait seul à chaque nouveau run ECMWF ou DWD ; cartes, chiffres et texte sont produits par des scripts, sans IA.',
         )}
       </p>
       <p className="keep-help" data-analysis-point={point.kind}>

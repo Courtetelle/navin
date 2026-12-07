@@ -16,7 +16,6 @@ import {
   shouldAsk,
   shouldFollowBoat,
   zoneForPoint,
-  zoneIds,
 } from '../analysis.ts';
 
 const version = (id: string, at: string) => ({
@@ -51,11 +50,6 @@ describe('analysis versions', () => {
     });
     expect(index?.zones['saint-quay']?.versions).toHaveLength(1);
     expect(index?.zones.empty).toBeUndefined();
-    expect(zoneIds(index ?? { zones: {} })).toStrictEqual([
-      'saint-quay',
-      'rolle',
-      'gps-48p700_m2p750',
-    ]);
     expect(parseIndex('nope')).toBeNull();
   });
 
@@ -292,10 +286,7 @@ describe('the large scales for the bulletin (lot 3)', () => {
           court: 'Rolle',
           lat: 46.46,
           lon: 6.338,
-          versions: [
-            { ...version('c', '2026-11-20T23:00+01:00'), claude: true },
-            version('r', '2026-12-07T07:00+01:00'),
-          ],
+          versions: [version('r', '2026-12-07T07:00+01:00')],
         },
       },
     });

@@ -14317,7 +14317,7 @@ body.route-on .slide-handle.sh-bot {
 :root[data-theme='night'] .topbar #routesBtn .routes-ico circle[fill='#fff'] {
   fill: #200000;
 }
-/* Prévisions › Situation générale: the copy kept offline, greyed when old */
+/* Prévisions › Situation › Analyse complète: the version kept offline, greyed when old */
 .wx-analysis .wx-analysis-old {
   opacity: 0.55;
 }

@@ -1,0 +1,220 @@
+# Bulletins météo de NavIn : les règles
+
+Ce fichier est le seul endroit où vivent les règles du bulletin météo de NavIn (règle M1, Corban, 2/12/2026). Il remplace, pour NavIn, la procédure des anciens bulletins (`PROCEDURE.md`) et leur prompt unique. Les anciens bulletins de Morges, Saint-Malo et Toulon restent en pause depuis le 13/11/2026 et gardent leur procédure dans les fichiers du projet ; ils ne repartent que si Corban le demande (ancienne règle 20).
+
+- Toute nouvelle consigne de Corban sur le bulletin s'ajoute ici, avec son test, dans la même pull request, puis dans la mémoire du projet (ancienne règle 11).
+- La présentation suit `docs/STYLE.md`, règle F17, et son « Contrôle à chaque nouvelle fonction ».
+- Pour ouvrir une nouvelle zone ou un nouveau bassin : [METHODE-ZONE.md](METHODE-ZONE.md).
+
+Origine : le recadrage des bulletins (prompt-doc du 2/12/2026, choix de Corban du 3/12, précisions du 4/12 et du 7/12), livré en six lots du 7/12/2026 (PR #111 à #118, puis ce fichier au lot 6).
+
+## 1. Le bulletin en bref
+
+Un seul bulletin par zone, en tête de Météo › Prévisions, qui remplace tout ce que Prévisions montrait avant (Q1). Il est écrit par les règles de NavIn, sans IA (F1), et se lit de haut en bas, du plus urgent au plus détaillé : on peut s'arrêter après le premier bloc et savoir s'il faut sortir.
+
+1. **Avis** : ce qui est officiel d'abord (feux d'avis MétéoSuisse, BMS et vigilance en mer), puis 0 à 3 avis de NavIn classés par gravité et délai, le feu GoNoGo du jour ; sinon « Aucun avis ».
+2. **Prévision** : par période glissante, avec les rubriques du plan d'eau, en Texte ou en Frise de 24 h ; puis la tendance jour par jour jusqu'à J+4.
+3. **Situation** : une ligne par échelle (Hémisphère, Europe, Région, Zone), puis « Analyse complète ».
+4. **Fiabilité et sources** : accord des modèles, prévu contre mesuré, heure du run, bateau des seuils, sources et liens officiels, puis « Complément IA », en dernier.
+
+Derrière chaque ligne, des couches plus profondes (section H) : « pourquoi » (couche 2), puis plan et coupe du vent régional ou cartes annotées (couche 3).
+
+Le point du bulletin est le lieu de la zone choisie dans Paramétrages (mer ou lac), sinon la position GPS récente (D3, `src/features/onwater/pointSea.ts`). Son profil (Manche et Atlantique, Méditerranée, Léman et lacs) se choisit seul d'après ce point (`zoneKindOf`, `src/model/zoneBulletin.ts`).
+
+## 2. Où est chaque chose dans le code
+
+| Partie                                                                     | Fichiers                                                                                             |
+| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Moteur du bulletin (avis, périodes, frise, tendance, situation, fiabilité) | `src/model/bulletin.ts` (`buildBulletin`)                                                            |
+| Profils des plans d'eau (rubriques, mots, avis officiels, liens, frise)    | `src/model/bulletinProfiles.ts`, liens dans `src/state/siteCatalog.ts`                               |
+| Vents nommés, situation, Léman et Provence                                 | `src/model/zoneBulletin.ts`                                                                          |
+| Prévu contre mesuré                                                        | `src/model/bulletinFoot.ts`                                                                          |
+| Couche « pourquoi »                                                        | `src/model/bulletinWhy.ts`, `src/pages/weather/BulletinWhy.tsx`                                      |
+| Cartes annotées, plan et coupe                                             | `src/model/analysisMaps.ts`, `src/pages/weather/AnnotatedMaps.tsx`, `src/pages/weather/WindPlan.tsx` |
+| Complément IA                                                              | `src/model/bulletinAi.ts`, `src/pages/weather/AiPrompt.tsx`                                          |
+| Seuils et feux (GoNoGo)                                                    | `src/model/goNoGo.ts`, bateau des seuils `src/features/onwater/forecastBoat.ts`                      |
+| Données (Open-Meteo, cache, paquet hors réseau)                            | `src/features/onwater/briefing.ts`, `src/pages/weather/useZoneBulletin.ts`                           |
+| Écran                                                                      | `src/pages/weather/Bulletin.tsx`, `src/pages/weather/WeatherPage.tsx`                                |
+| Analyse complète (cartes, jets, fronts, plans et coupes)                   | `analyse/` (workflow « Analyse météo », voir `analyse/README.md`)                                    |
+| Règles du Léman (écran Règles)                                             | `src/pages/rules/lemanRules.ts`                                                                      |
+
+## 3. Les règles
+
+Chaque règle est à « Oui » (choix de Corban du 3/12). Les précisions de Corban, section 4, priment sur le texte des règles.
+
+### A. Structure
+
+- **A1** Quatre blocs fixes, toujours dans cet ordre : Avis, Prévision, Situation, Fiabilité et sources.
+- **A2** Avis : 0 à 3 lignes, seulement ce qui dépasse un seuil, sinon « Aucun avis » en vert ; le feu GoNoGo du jour à côté. Au-delà de trois, une ligne renvoie au GoNoGo (« 2 autres seuils passés : voir le GoNoGo. »).
+- **A3** Prévision par période (0–6 h, 6–12 h, 12–24 h : Q2), les mêmes rubriques dans chaque période.
+- **A4** Situation : une ligne par échelle, seulement si elle explique le temps de la zone, chaque structure située par un lieu connu (« à 900 km à l'est de Saint-Jean de Terre-Neuve »). L'hémisphère et l'Europe viennent de l'analyse la plus proche (moins de 250 km) ; « ancienne » après 6 h, retirée après 24 h.
+- **A5** L'Analyse complète reste entière derrière « Analyse complète » (section 7).
+- **A6** Une seule frise horaire de 24 h ; une ligne de tendance par jour jusqu'à J+4 (de 08:00 à 18:00).
+- **A7** Pied : fiabilité, prévu contre mesuré de la station sur l'eau la plus proche, heure du run, liens officiels. Remplace le chapitre « Prévision précédente et observations ».
+- **A8** Maintenant, 12 prochaines heures et Bulletin de la zone ne sont plus dans Prévisions : ils sont dans le bulletin.
+
+### B. Importance et urgence
+
+- **B1** Trois gravités, celles du GoNoGo : 🟡 à surveiller, 🟠 prudence, 🔴 no-go.
+- **B2** Quatre mots de délai : maintenant (déjà là), imminent (moins de 6 h), bientôt (6 à 12 h), plus tard (12 à 24 h) ; au-delà, le jour.
+- **B3** Ordre des avis : gravité, puis délai ; à égalité, vent, orages et grains, mer (cambrure, mer croisée), courants (vent contre courant), visibilité, pluie, goutte froide. Le même ordre partout (Q5).
+- **B4** Goutte froide en avis seulement si le cœur froid est confirmé et qu'elle déclenche quelque chose sur la zone dans les 72 h ; sinon une ligne dans Situation.
+- **B5** No-go dès 27 nd de vent moyen (force 7), quel que soit le bateau (`NOGO_WIND_MAX`). Les seuils sont ceux du bateau de la croisière ou de la sortie active dans la zone ; sinon du dernier bateau qui a enregistré une trace dans la zone ; le Dufour 445 de référence seulement si aucune trace n'y a jamais été faite. Le pied du bulletin nomme ce bateau.
+- **B6** Un avis officiel en cours passe toujours en tête, même si les modèles disent moins.
+- **B7** Chaque avis dit aussi sa fin (« fin du vent fort vers 18:00 »).
+
+### C. Concision et mots
+
+- **C1** Phrases normées, chiffres d'abord : « O 5 à 6, rafales 30 nd, fraîchissant 7 cette nuit. »
+- **C2** Une ligne d'avis tient en 15 mots au plus ; une période en 4 lignes au plus.
+- **C3** Lexique fixe : fraîchissant, mollissant, s'orientant, revenant, temporairement, localement, sous grains, en fin de période.
+- **C4** Les explications vont dans la couche « pourquoi » ou le glossaire, jamais dans le texte du bulletin.
+- **C5** Vent en nœuds et Beaufort, mer en mètres et Douglas, courant en nœuds ; sur les lacs, rafales aussi en km/h (Q3). Les heures suivent l'horloge de NavIn : en UTC (en rouge) quand l'horloge est en UTC, sinon en heure locale du lieu ; écrites « 14:00 », « dem. 14:00 », « sam. 14:00 » (`fmtWhen`, `src/lib/format.ts`).
+- **C6** Unités toujours en haut de la frise (nom et unité de chaque ligne à gauche) ; répétées en bas seulement si la frise est plus haute que l'écran.
+- **C7** Niveaux en hPa suivis de leur altitude (« 500 hPa (≈ 5 600 m) »), seulement dans l'Analyse complète et les plans et coupes.
+- **C8** Écart à la normale (géopotentiel, CAPE, CIN) dans l'Analyse complète ; dans le bulletin, seulement s'il est anormal et change le temps de la zone.
+
+### D. Plans d'eau
+
+- **D1** Trois profils séparés : Léman et lacs, Manche et Atlantique, Méditerranée.
+- **D2** Le Léman n'emploie jamais les mots de la mer (« mer », « houle », « marée », « BMS ») : « plan d'eau », « vagues », « clapot », « feux d'avis ».
+- **D3** Le profil se choisit seul d'après la zone de Paramétrages ou le GPS.
+- **D4** Un nouveau bassin = un nouveau profil, sans toucher au moteur ([METHODE-ZONE.md](METHODE-ZONE.md)).
+- **D5** Recommandations de navigation par profil (allures, caps, zones agréables et à éviter), tirées des Alertes fixes et du vent prévu.
+
+### E. Données et honnêteté
+
+- **E1** Seulement des données à jour ; au-delà de 6 h, la ligne dit « ancienne », avec le lien vers la donnée du jour.
+- **E2** Aucune donnée inventée ; une source bloquée ou absente est dite (« non lu : … »), avec un bouton qui l'ouvre en un toucher.
+- **E3** Jamais de BMS ancien : NavIn ne lit pas le BMS, il donne le bouton du BMS en cours sur Météo-France.
+- **E4** Modèles en désaccord sur le vent (plus de 8 nd) : « incertain » et la fourchette, repris en gras dans la tendance du jour. Les modèles comparés : la prévision du bulletin et ICON-EU de l'analyse la plus proche.
+- **E5** Hors réseau, le bulletin s'écrit depuis le paquet gardé sur l'appareil (à moins de 30 km du point) et le dit ; au-delà de 6 h, la prévision est dite « ancienne ».
+- **E6** Prévision lue sur Open-Meteo (ECMWF IFS 0,25°, ou MeteoSwiss ICON-CH2 en Suisse, plus le modèle marin) ; gardée 30 min, et pause après un refus (429, `src/lib/openMeteo.ts`), pour le budget d'Open-Meteo. L'analyse est refaite à chaque nouveau run ECMWF ou DWD.
+
+### F. Complément IA
+
+- **F1** Le bulletin est complet sans IA.
+- **F2** Le volet « 🤖 Complément IA » est le dernier élément du bulletin ; il ne s'ouvre jamais tout seul.
+- **F3** Deux usages : « Relire » (incohérences, oubli, valeur proche d'un seuil) et « Chercher l'exceptionnel » (vigilances, avis urgents, BMS en cours, tempête nommée, épisode méditerranéen, avis des lacs, zone fermée ; chaque point avec sa source, son lien et son heure ; jamais un BMS ancien).
+- **F4** Avec la façon a) de Q6, la réponse reste dans l'IA choisie et ne touche ni au bulletin ni au GoNoGo. Un cadre IA dans NavIn ne viendra qu'avec la façon c), si Corban la demande.
+- **F5** Ce qui part : les chiffres du bulletin, la zone à 0,1° près (environ 10 km), l'heure, les seuils du bateau sans son nom, les sources officielles. Jamais l'équipage, la croisière, le nom du bateau ni sa position exacte ; pour un point GPS, pas de nom. Le prompt du GoNoGo suit la même règle.
+- **F6** Hors réseau, les boutons sont grisés, avec la raison.
+
+### G. Présentation
+
+- **G1** Maquette A (texte officiel) de base, avec le choix Texte | Frise dans Prévision (Q7, section 4).
+- **G2** Police A− / A+, aucun texte qui déborde.
+- **G3** Cartes annotées par défaut ; un bouton « Annotations » les masque. Sur chaque carte : le lieu de la zone consultée, toujours, avec son nom ; et le bateau (signe de la carte de navigation), dès qu'une trace s'enregistre ou que le GPS est sur un plan d'eau, partout où il tombe dans le cadre.
+- **G4** La nuit, tout est rouge ; la gravité se lit aussi par le mot (à surveiller, prudence, no-go), pas seulement par la couleur.
+- **G5** Partager en dernier : texte court du bulletin, prêt pour WhatsApp ou la VHF.
+- **G6** Contrôle des styles (`docs/STYLE.md`) avant chaque PR ; pas d'icône sur un bouton d'action (B9).
+
+### H. Couches successives
+
+- **H1** Chaque avis de vent, ligne de vent d'une période, jour de la tendance et ligne de la Situation est un lien (souligné, ›) vers la couche suivante.
+- **H2** « Cartes annotées » : Hémisphère, Europe, Région, Zone ; annotations par défaut, un bouton les masque ; ◀ ▶ d'un jour, jusqu'à J+4 (Q10) ; le lieu et le bateau selon G3.
+- **H3** Navigation du guide de style : le retour (icône bleue et nom) remonte d'une couche ; le chemin « Prévisions › Bise › Plan et coupe » sous le titre permet de sauter à n'importe quel niveau ; « Prévisions » ramène le bulletin là où on l'a quitté. Pas de ✕.
+- **H4** Plans et coupes des vents régionaux, seulement en couche 3 : bise, joran, vaudaire, fœhn, mistral, tramontane, vent d'est (Q9). Chaque vent est décrit depuis son vrai lieu d'origine : l'axe de la coupe part de la source de l'air (l'anticyclone qui la pousse), puis suit le couloir jusqu'à sa sortie, jamais la ligne droite A–D ; A et D situés par des lieux, altitudes avec les hPa.
+- **H5** Sur X couché, la couche s'ouvre dans la colonne de droite ; le bulletin reste à gauche.
+- **H6** Hors réseau, les couches viennent du dernier run téléchargé, avec son heure.
+- **H7** Les couches sont calculées par les scripts, sans IA, avec les mêmes mots fixes que le bulletin.
+
+### Pas encore en place (au 7/12/2026)
+
+Ces règles sont à « Oui » mais pas encore dans le code. Chacune s'ajoute avec son test, et cette liste se met à jour dans la même PR.
+
+- **B4** : la goutte froide n'est pas encore un avis ; elle n'apparaît que dans la Situation, quand l'analyse la confirme.
+- **B7** : les avis disent leur début, pas encore leur fin.
+- **D5** : les recommandations de navigation restent dans les Alertes fixes ; le bulletin n'en donne pas encore.
+- **G4** : la gravité d'un avis se lit par son feu ; le mot n'est pas encore écrit à côté.
+- **G5** : le bulletin n'a pas encore son texte court à partager.
+- **H6** : hors réseau, les cartes annotées et les plans et coupes ne sont pas encore gardés sur l'appareil.
+- Cartes annotées : les fronts et les jets ne sont pas encore tracés sur les cartes de la visionneuse (ils sont dans l'Analyse complète).
+
+## 4. Décisions de Corban
+
+| Point          | Décision                                                                                                                                                                                                                                                                                                     | Date       |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
+| Q1             | Bulletin en tête de Prévisions ; Prévisions est refondu : ce qui existait est fondu dans le bulletin ou supprimé.                                                                                                                                                                                            | 3/12       |
+| Q2             | Sans réponse : périodes glissantes 0–6 h, 6–12 h, 12–24 h, puis les jours.                                                                                                                                                                                                                                   | 3/12       |
+| Q3             | Nœuds et Beaufort partout ; sur les lacs, km/h entre parenthèses pour les rafales.                                                                                                                                                                                                                           | 3/12       |
+| Q4             | Sans réponse : au lac, prudence dès 25 nd de rafales (avis de vent fort), no-go dès 33 nd (avis de tempête) ou 27 nd de vent moyen (`lakeLimits`).                                                                                                                                                           | 3/12       |
+| Q5             | Sans réponse : le même ordre des thèmes partout.                                                                                                                                                                                                                                                             | 3/12       |
+| Q6             | a) « Copier la demande » : la demande se copie et s'ouvre dans l'IA choisie (ChatGPT, Claude, Le Chat la reçoivent déjà remplie, Gemini par collage). Plus tard, c) un workflow GitHub si la réponse doit arriver dans NavIn ; b) une clé API seulement si la vitesse compte plus que la sécurité de la clé. | 3/12, 7/12 |
+| Q7, G1         | Maquette A. Dans Prévision, le choix Texte ou Frise de 24 h (gardé sur l'appareil). En Texte, chaque période se déroule sur elle-même en pas de 2 h. En Frise sur le téléphone, elle arrive par la droite ; sur X couché, elle prend la colonne de droite.                                                   | 3/12       |
+| Q9             | Plans et coupes pour bise, mistral, tramontane, joran, vaudaire, vent d'est et fœhn.                                                                                                                                                                                                                         | 3/12       |
+| Q10            | Jour par jour : cartes annotées et visionneuse avancent d'un jour à toutes les échelles.                                                                                                                                                                                                                     | 7/12       |
+| Q11, G3        | Cartes annotées par défaut ; le lieu de la zone consultée toujours, et le bateau (GPS) dès qu'une trace s'enregistre ou que le GPS est sur un plan d'eau. Remplace les anciennes règles 7 et 18.                                                                                                             | 3/12, 4/12 |
+| A5             | Analyse plus explicite et concise ; avancer dans les jours de la carte hémisphérique ; un bouton pour revenir à tout moment à l'application.                                                                                                                                                                 | 3/12       |
+| B5             | Bateau des seuils : actif dans la zone, sinon le dernier qui y a enregistré une trace (exemple : Savannah sur le Léman). Plafond de 27 nd pour tous.                                                                                                                                                         | 4/12       |
+| C5             | Heures selon l'horloge maîtresse de NavIn.                                                                                                                                                                                                                                                                   | 3/12       |
+| C6             | Unités répétées en bas seulement si la frise est longue.                                                                                                                                                                                                                                                     | 3/12       |
+| D4             | Profils ajoutés par fichier du dépôt, remplis depuis la fiche de recherche ; un profil générique par famille ; pas d'éditeur dans NavIn.                                                                                                                                                                     | 3/12       |
+| H3             | Retour = icône bleue et nom ; chemin sous le titre ; pas de ✕.                                                                                                                                                                                                                                               | 3/12       |
+| H4             | Chaque vent régional décrit depuis son vrai lieu d'origine (la bise vient de plus loin que Zurich).                                                                                                                                                                                                          | 3/12       |
+| Vents du Léman | Séchard, bornan et môlan selon les définitions de Corban (section 5) ; séchard de force 1 à 3, soit jusqu'à 10 nd (19 km/h).                                                                                                                                                                                 | 7/12       |
+
+## 5. Le Léman : vents nommés
+
+Les mots viennent de `lemanWind` et `lemanLocalWind` (`src/model/zoneBulletin.ts`) ; l'écran Règles du Léman (`src/pages/rules/lemanRules.ts`) dit les mêmes définitions.
+
+- **Bise, joran, vaudaire, rebat, morget** : par secteur, force et heure (lot 2) ; bise, joran et vaudaire ont aussi leur plan et coupe (H4), comme le fœhn.
+- **Séchard** (« séchard possible ») : brise thermique de nord-est dans l'axe du lac, toutes ces conditions à la fois : Petit-Lac seulement (sud-ouest de la ligne Promenthoux–Yvoire : lat < 46,39 et lon < 6,32), de juin à août, de 10 h à 16 h, vent de 40 à 60°, force 1 à 3, couverture nuageuse ≤ 25 %, pression > 1 020 hPa.
+- **Bornan** : vent d'orage violent du sud au sud-est, par la vallée de la Dranse, sur le Grand-Lac (surtout entre Rolle et Lutry) jusqu'au Haut-Lac ; en été ; rafales soudaines de 30 à 40 nd.
+- **Môlan** : vent d'orage du sud au sud-est, depuis le Môle et la vallée de l'Arve, sur le Petit-Lac ; en été ; 8 à 15 nd selon MétéoSuisse, parfois tempétueux.
+- Bornan et môlan sont nommés quand le modèle prévoit un orage (CAPE ≥ 500 J/kg, CIN > −50) en été (juin à août), avec un vent de 135 à 180°. L'avis d'orage d'été dit « bornan possible, rafales jusqu'à 40 nd (74 km/h) » ou « môlan possible, parfois tempétueux ».
+- Ces vents sont locaux (thermique ou orage) : ils n'ont pas de plan et coupe. Aucun autre critère ne s'ajoute sans l'accord de Corban.
+
+## 6. Les trois profils côte à côte
+
+|                        | Léman et lacs (Rolle)                                        | Manche et Atlantique (Saint-Quay)                    | Méditerranée (Porquerolles)                                           |
+| ---------------------- | ------------------------------------------------------------ | ---------------------------------------------------- | --------------------------------------------------------------------- |
+| Avis officiels en tête | Feux d'avis MétéoSuisse, carte des dangers                   | BMS Cap de la Hague – Penmarc'h, vigilance           | BMS Port-Camargue – Saint-Raphaël, vigilance                          |
+| Rubriques              | Vent, Rafales, Plan d'eau, Temps                             | Vent, Mer, Courants, Temps                           | Vent, Mer, Temps                                                      |
+| Ce qui commande        | Les rafales et leur arrivée brutale                          | Le vent moyen, puis vent contre courant              | Le vent moyen et la mer courte                                        |
+| Vents nommés           | Bise, joran, vaudaire, rebat, morget, séchard, bornan, môlan | Aucun ; fronts, grains, brise thermique              | Mistral, vent d'est, labé, brise de mer ; tramontane pour information |
+| État de l'eau          | Clapot en cm, jamais de houle                                | Mer du vent en Douglas, houle, cambrure, mer croisée | Mer courte et creuse (cambrure forte dès 1 m), houle                  |
+| Seuils GoNoGo          | Q4 (rafales 25 et 33 nd)                                     | Seuils du bateau                                     | Seuils du bateau, plus mer courte (période de moins de 6 s)           |
+| Frise                  | Vent, Beaufort, Rafales, Clapot, Pluie                       | Vent, Beaufort, Rafales, Mer, Houle, Courant, Pluie  | Vent, Beaufort, Rafales, Mer, Houle, Pluie                            |
+
+## 7. L'Analyse complète
+
+Faite par le workflow « Analyse météo » (`analyse/`, sans IA), toutes les 30 minutes si ECMWF ou DWD ont publié un nouveau run, pour Saint-Quay, Porquerolles, Rolle et la position suivie du bateau ; ouverte depuis Prévisions › Situation › « Analyse complète ». Elle montre les causes, de l'hémisphère au local ; le vent, la mer, les avis et les feux du bateau sont dans le bulletin et le GoNoGo, pas dans l'analyse (lot 6 : son tableau des feux et son tableau horaire sont retirés).
+
+- Bouton « Prévisions » toujours visible en haut, qui revient à NavIn (A5, H3).
+- L'essentiel : seulement la grande échelle pertinente (jets, A et D, thalwegs et dorsales qui touchent la zone), chaque structure située par un lieu (anciennes règles 13 à 15).
+- Hémisphère Nord centré sur l'Europe, jours J à J+4, bouton des courants-jets (ancienne règle 12) ; Europe (cartes DWD et ses calques), Région, Zone, courants, goutte froide (deux cartes, sol et altitude, seulement si le cœur froid est confirmé : ancienne règle 6) ; plans et coupes des vents régionaux.
+- Annotations par défaut, bouton « Annotations » pour les masquer ; sur chaque carte, seulement le lieu de la zone (G3).
+- Niveaux en hPa avec leur altitude (C7), écarts à la normale (C8), unités sur chaque tableau, en haut et en bas (ancienne règle 4).
+
+## 8. Les 20 anciennes règles
+
+| N°  | Sujet                                             | Devient                                                                                                         |
+| --- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| 1   | Données à jour, sinon lien ; jamais de BMS ancien | E1, E3                                                                                                          |
+| 2   | Aucune donnée inventée                            | E2                                                                                                              |
+| 3   | Prévision précédente et observations              | Prévu contre mesuré au pied (A7)                                                                                |
+| 4   | Unités en haut et en bas des tableaux             | Frise (C6) ; Analyse complète                                                                                   |
+| 5   | Écart à la normale                                | Analyse complète ; au bulletin seulement si anormal (C8)                                                        |
+| 6   | Goutte froide : deux cartes, cœur froid confirmé  | Analyse complète ; avis selon B4                                                                                |
+| 7   | Cartes sans annotations par défaut                | Remplacée : annotations par défaut (G3)                                                                         |
+| 8   | Police A− / A+, rien ne déborde                   | G2                                                                                                              |
+| 9   | Recommandations de navigation                     | Par profil (D5)                                                                                                 |
+| 10  | Procédure, tests, artefacts à republier           | Le bulletin vit dans NavIn, ses tests et ce fichier ; les artefacts Morges, Saint-Malo, Toulon restent en pause |
+| 11  | Toute consigne reportée partout                   | Dans ce fichier, avec son test, et la mémoire du projet                                                         |
+| 12  | Carte hémisphérique, bouton des courants-jets     | Analyse complète                                                                                                |
+| 13  | Situer chaque structure par un lieu               | A4                                                                                                              |
+| 14  | L'essentiel commence par la grande échelle        | L'Avis passe d'abord ; la grande échelle devient la Situation                                                   |
+| 15  | Un paramètre seulement s'il est pertinent         | B3, C8                                                                                                          |
+| 16  | hPa suivi de l'altitude                           | Analyse complète (C7)                                                                                           |
+| 17  | Liens MétéoSuisse vérifiés                        | Gardée (test des liens)                                                                                         |
+| 18  | Morges, Saint-Malo, Toulon sur toutes les cartes  | Remplacée : lieu consulté et bateau (G3)                                                                        |
+| 19  | Plans et coupes des vents régionaux               | Couche 3 seulement (H4)                                                                                         |
+| 20  | Bulletins automatiques en pause                   | Inchangée                                                                                                       |
+
+## 9. Tests
+
+- Unitaires (`npx vitest run`) : `src/model/__tests__/bulletin.test.ts`, `zoneBulletin.test.ts`, `bulletinFoot.test.ts`, `bulletinWhy.test.ts`, `bulletinAi.test.ts`, `analysisMaps.test.ts`, `analysis.test.ts`, `goNoGo.test.ts`.
+- Garde des styles : `npx vitest run src/styles`.
+- Smoke (`npm run smoke`, aussi dans la CI) : `zoneBulletinSmoke` dans `scripts/smoke/smoke.ts` vérifie l'ordre des blocs, la Situation, le pied, le Complément IA et son état hors réseau, les périodes, la frise, les couches, le chemin, X couché et la largeur de la page.
+- Analyse : essai local décrit dans `analyse/README.md` ; après fusion, relancer le workflow pour les trois zones (`zone=toutes`).

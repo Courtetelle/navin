@@ -21,8 +21,6 @@ sys.path.insert(0, HERE)
 import zones, runs as R
 
 PARIS = ZoneInfo('Europe/Paris'); UTC = dt.timezone.utc
-CLAUDE = {'saint-quay': dict(id='claude-2026112023', label='20/11 23 h 00 · rédigée par Claude', at='2026-11-20T23:00+01:00',
-                             path='../saint-quay/index.html', auto=False, claude=True)}
 JC = ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.']
 
 
@@ -130,13 +128,7 @@ def build(store, zid, Z, L, auto):
         if G:
             g = max(G, key=lambda x: x['niveau'])
             sh(py + [os.path.join(BIN, 'gf_pair.py'), str(g['step']), str(g['centre'][0]), str(g['centre'][1])], W, env, log)
-    zs = jload(os.path.join(store, 'index.json'), {}).get('zones', {}).get(zid, {}).get('versions', [])
-    prev = next((v for v in zs if not v.get('claude')), None)
-    prev_s = ''
-    if prev:
-        p = os.path.join(store, os.path.dirname(prev['path']), 'summary.json')
-        if os.path.exists(p): prev_s = open(p, encoding='utf-8').read()
-    if not sh(py + [os.path.join(HERE, 'texte.py'), W, zid, vid, json.dumps(Z, ensure_ascii=False), json.dumps(L), prev_s], W, env, log):
+    if not sh(py + [os.path.join(HERE, 'texte.py'), W, zid, vid, json.dumps(Z, ensure_ascii=False), json.dumps(L)], W, env, log):
         print(open(log).read()[-3000:]); raise SystemExit(f'{zid} : page en échec')
     out = os.path.join(store, zid, vid); os.makedirs(os.path.join(out, 'fig'), exist_ok=True)
     html = open(os.path.join(W, 'index.html'), encoding='utf-8').read(); files = ['index.html', 'summary.json']
@@ -172,7 +164,7 @@ def prune(store):
     for zid, zz in list(idx['zones'].items()):
         keep, seen = [], set()
         gps = zid.startswith('gps-')
-        for i, v in enumerate([v for v in zz['versions'] if not v.get('claude')]):
+        for i, v in enumerate([v for v in zz['versions'] if not v.get('claude')]):  # la copie rédigée par Claude le 20/11 sort de la liste (lot 6)
             age = (now - dt.datetime.fromisoformat(v['at'])).days; day = v['at'][:10]
             ok = (i < 10 and age <= 30) if gps else (age < 3 or (day not in seen and age <= 60))
             seen.add(day)
@@ -180,7 +172,7 @@ def prune(store):
             else: shutil.rmtree(os.path.join(store, zid, v['id']), ignore_errors=True)
         if gps and not keep:
             del idx['zones'][zid]; shutil.rmtree(os.path.join(store, zid), ignore_errors=True); continue
-        zz['versions'] = keep + ([CLAUDE[zid]] if zid in CLAUDE else [])
+        zz['versions'] = keep
     # plafond de taille
     def size(): return sum(os.path.getsize(os.path.join(a, f)) for a, _, fs in os.walk(store) for f in fs)
     while size() > 700e6:

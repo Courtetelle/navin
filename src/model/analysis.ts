@@ -1,19 +1,5 @@
 import { distKm } from '../lib/geo.ts';
 
-/** The analysis from the hemisphere down to the bay, kept in NavIn for offline. */
-export const ANALYSIS = {
-  /** Where it is about. */
-  place: 'Saint-Quay-Portrieux',
-  /** When it was written, Paris time. */
-  at: '2026-11-20T23:00',
-  /** The model runs it reads. */
-  runs: 'ECMWF IFS 20/11 06 UTC, DWD ICON-EU et EWAM 20/11 12 UTC, Copernicus IBI 20/11',
-  /** The copy kept with NavIn. */
-  offline: 'analyse/saint-quay/index.html',
-  /** The version kept up to date, online. */
-  online: 'https://claude.ai/artifact/396CrWuSXA8FaX36D2Y7LA',
-} as const;
-
 /** The versions made by the workflow « Analyse météo », published with NavIn. */
 export const VERSIONS_DIR = 'analyse/v/';
 /** The repository whose workflow makes the analysis. */
@@ -35,8 +21,6 @@ export interface AnalysisVersion {
   path: string;
   /** Made because a new run was out (else asked by hand). */
   auto: boolean;
-  /** Written by Claude, before the workflow existed. */
-  claude?: boolean;
   /** Lights and strongest values of each day (read by the page itself). */
   jours?: unknown[];
   /** The lines of the large scales for the bulletin (since lot 3). */
@@ -94,38 +78,6 @@ export interface AnalysisIndex {
   zones: Record<string, AnalysisZone>;
 }
 
-/** What NavIn shows before the list is read (or when it cannot be). */
-export const FALLBACK_INDEX: AnalysisIndex = {
-  zones: {
-    'saint-quay': {
-      nom: 'Saint-Quay-Portrieux',
-      court: 'Saint-Quay',
-      lat: 48.6521,
-      lon: -2.83063,
-      versions: [
-        {
-          id: 'claude-2026112023',
-          label: '20/11 23 h 00 · rédigée par Claude',
-          at: '2026-11-20T23:00+01:00',
-          path: '../saint-quay/index.html',
-          auto: false,
-          claude: true,
-        },
-      ],
-    },
-  },
-};
-
-/** The test zones first, in this order, then the GPS points. */
-const ORDER = ['saint-quay', 'porquerolles', 'rolle'];
-
-/** The test zones that the workflow knows, even before their first version. */
-export const ZONE_NAMES: Readonly<Record<string, string>> = {
-  'saint-quay': 'Saint-Quay-Portrieux',
-  porquerolles: 'Porquerolles, Hyères et Toulon',
-  rolle: 'Rolle, Léman',
-};
-
 /**
  * Fetch the list of the versions published with NavIn.
  * @param base - Base URL of the app.
@@ -181,21 +133,6 @@ export function parseIndex(raw: unknown): AnalysisIndex | null {
   }
   const updated = (raw as { updated?: unknown }).updated;
   return { updated: typeof updated === 'string' ? updated : undefined, zones };
-}
-
-function rank(id: string): number {
-  const at = ORDER.indexOf(id);
-  return at === -1 ? ORDER.length : at;
-}
-
-/**
- * The zones to offer, test zones first.
- * @param index - The list of the versions.
- * @returns Zone ids.
- */
-export function zoneIds(index: AnalysisIndex): string[] {
-  const ids = Object.keys(index.zones);
-  return ids.toSorted((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 }
 
 /**
@@ -308,7 +245,7 @@ export function analysisNear(
   let best: NearAnalysis | null = null;
   for (const zone of Object.values(index.zones)) {
     if (!Number.isFinite(zone.lat) || !Number.isFinite(zone.lon)) continue;
-    const version = zone.versions.find((one) => !one.claude);
+    const version = zone.versions[0];
     if (!version) continue;
     const far = distKm(lat, lon, zone.lat, zone.lon);
     if (far > SITUATION_KM || (best && far >= best.km)) continue;
@@ -437,7 +374,7 @@ export function shouldFollowBoat(input: {
   if (now - askedBoat < FOLLOW_GAP_MS) return false;
   const id = zoneForPoint(index, point.lat, point.lon, BOAT_SAME_KM);
   const latest = id ? index.zones[id]?.versions[0] : undefined;
-  return shouldAsk(latest && !latest.claude ? latest.at : null, askedHere, now);
+  return shouldAsk(latest ? latest.at : null, askedHere, now);
 }
 
 /**

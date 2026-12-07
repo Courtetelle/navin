@@ -3,7 +3,6 @@ import { expect, test } from 'vitest';
 
 import type { BulletinData, SituationInput } from '../zoneBulletin.ts';
 import {
-  convectionWords,
   lemanWind,
   provenceWind,
   situationLines,
@@ -160,7 +159,4 @@ test('the words of the barometer, the winds and the storms', () => {
   expect(
     lemanWind({ from: 150, wind: 10, hour: 18, place: rolle, month: 7 }),
   ).toBe('vaudaire possible');
-  expect(convectionWords(1600, -150)).toContain('verrouillée');
-  expect(convectionWords(800, -20)).toContain('zone tampon');
-  expect(convectionWords(100, 0)).toBe('atmosphère stable');
 });

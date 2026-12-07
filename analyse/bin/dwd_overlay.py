@@ -19,6 +19,10 @@ import featlib
 from geo import dist, situer
 G=dict(c=10.0187,s=2.06890e-4,x0=1041.96,y0=-219.07,W=3271,dx=1634,dy=1180,ymax=1048,xmin=40,xmax=1630)
 SITES=[('Saint-Quay',48.652,-2.831,(-12,-26)),('Porquerolles',43.00,6.20,(10,6)),('Rolle',46.46,6.34,(10,-26))]
+# G3 (Corban, 4/12/2026) : seulement le lieu de la zone de l'analyse ; sans zone (essai local), les trois
+if os.environ.get('ZONE'):
+    _z=json.loads(os.environ['ZONE']); _d={n:o for n,_,_,o in SITES}
+    SITES=[(_z['court'],float(_z['lat']),float(_z['lon']),_d.get(_z['court'],(10,-26)))]
 PR=ccrs.NorthPolarStereo(central_longitude=G['c'],true_scale_latitude=60); PC=ccrs.PlateCarree()
 def xy(lat,lon,col,row,f):
     q=PR.transform_points(PC,np.atleast_1d(np.asarray(lon,float)),np.atleast_1d(np.asarray(lat,float)))
@@ -191,7 +195,7 @@ for key,(h0,step) in (('htp_036072',(36,12)),('htp_084120',(84,12))):
     # remplacer la figure simple par une figure à calques
     m=re.search(r'<figure><img src="'+re.escape(d['fichier'])+r'" alt="([^"]*)" loading="lazy"><figcaption>(.*?)</figcaption></figure>',html,re.S)
     if m:
-        cap=m.group(2)+(f" Calques ajoutés par-dessus la carte officielle, non modifiée : Saint-Quay-Portrieux, Porquerolles et Rolle (toujours affichés) ; "
+        cap=m.group(2)+(f" Calques ajoutés par-dessus la carte officielle, non modifiée : {', '.join(n for n,*_ in SITES)} (toujours affiché) ; "
              f"avec le bouton « Avec annotations », éléments remarquables calculés sur ECMWF IFS (run du {run:%d/%m %H} UTC, mêmes échéances) : "
              f"thalwegs (tirets bruns) et dorsales (orange) à 500 hPa à gauche, dépressions D et anticyclones A avec leur trajectoire depuis la première échéance à droite, "
              f"dépressions fermées à 500 hPa (B) et gouttes froides (GF, seulement si le cœur froid est confirmé).")
