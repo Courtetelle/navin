@@ -3526,6 +3526,56 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
       },
     }),
   );
+  // Lot 3c: the maps of the viewer, a plate carrée over the domain of NavIn
+  // (any point of the test zones falls inside), and a tiny image for each.
+  const mapDays = (count: number, hour: number) =>
+    Array.from({ length: count }, (_, day) => {
+      const at = new Date(Date.now() + day * 86_400_000);
+      at.setUTCHours(hour, 0, 0, 0);
+      const tag = at.toISOString().slice(0, 13).replaceAll(/\D/gu, '');
+      return {
+        valid: at.toISOString(),
+        annot: `fig/m_${tag}_annot.webp`,
+        base: `fig/m_${tag}_base.webp`,
+        geo: 0,
+      };
+    });
+  await page.route(/analyse\/v\/[^/]+\/smoke\/cartes\.json/u, (route) =>
+    route.fulfill({
+      json: {
+        scales: {
+          hemisphere: mapDays(5, 12),
+          europe: mapDays(5, 12),
+          region: mapDays(3, 15),
+          zone: mapDays(3, 15),
+        },
+        geo: [
+          {
+            w: 750,
+            h: 470,
+            frame: [0, 0, 750, 470],
+            lon0: -30,
+            lat0: 25,
+            dlon: 75,
+            dlat: 47,
+            nlon: 2,
+            nlat: 2,
+            x: [0, 750, 0, 750],
+            y: [470, 470, 0, 0],
+          },
+        ],
+      },
+    }),
+  );
+  await page.route(/analyse\/v\/[^/]+\/smoke\/fig\/.+\.webp/u, (route) =>
+    route.fulfill({
+      contentType: 'image/png',
+      body: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAIAAAA7ljmRAAAAFElEQVR4nGM8cecDAwwwMSABFA4AX9gCmmGJYy0AAAAASUVORK5CYII=',
+        'base64',
+      ),
+    }),
+  );
   await page.route(/api\.open-meteo\.com\/data\/.+\/meta\.json/u, (route) =>
     route.fulfill({
       /* eslint-disable camelcase -- the names of the file of Open-Meteo */
@@ -3667,6 +3717,46 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
     'Bulletin › pourquoi: the page is no wider than the screen',
     await narrow(),
   );
+  // Lot 3c: the regional map of the day of the wind, annotated, and the way
+  // to the viewer, whose back button goes up one layer (H3).
+  const whyTitle =
+    (await page.locator('#navtop h1').first().textContent()) ?? '';
+  await page
+    .locator('[data-why="map"] [data-map] img')
+    .waitFor({ timeout: 10_000 })
+    .catch(() => null);
+  check(
+    theme,
+    'Bulletin › pourquoi: the regional map of the day, annotated, opens the annotated maps',
+    (await page.locator('[data-why="map"] [data-map="annot"]').count()) === 1 &&
+      (await page.locator('[data-why-maps]').count()) === 1,
+  );
+  await page.locator('[data-why-maps]').click();
+  await page
+    .locator('[data-maps-scale="region"]')
+    .waitFor({ timeout: 10_000 })
+    .catch(() => null);
+  check(
+    theme,
+    'Bulletin › pourquoi › Cartes annotées: the region of the day, back to the wind',
+    (await page.locator('#navtop h1').first().textContent()) ===
+      'Cartes annotées' &&
+      (await page
+        .locator('[data-maps-scale="region"]')
+        .getAttribute('aria-pressed')) === 'true' &&
+      (await page.locator('#navBack .nav-back-name').textContent()) ===
+        whyTitle,
+  );
+  await page.locator('#navBack').click();
+  await page
+    .locator('[data-why="title"]')
+    .waitFor({ timeout: 10_000 })
+    .catch(() => null);
+  check(
+    theme,
+    'Bulletin › Cartes annotées › back: the layer « pourquoi » again',
+    (await page.locator('[data-why="title"]').count()) === 1,
+  );
   await page.locator('#navBack').click();
   await page
     .locator('[data-bl="prevision"]')
@@ -3677,8 +3767,53 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
     'Bulletin › pourquoi › back: the bulletin again',
     (await page.locator('[data-bl="prevision"]').count()) === 1,
   );
+  // H1, H2: each scale of the Situation opens its annotated maps, day by
+  // day, with the annotations on by default and a button that hides them.
+  await page.locator('[data-bl-maps="hemisphere"]').click();
+  await page
+    .locator('[data-map] img')
+    .waitFor({ timeout: 10_000 })
+    .catch(() => null);
+  const day = () => page.locator('[data-maps-day]').textContent();
+  const firstDay = await day();
+  await page.locator('[data-maps-step="1"]').click();
+  await page.waitForTimeout(200);
+  const nextDay = await day();
+  await page.locator('[data-maps-scale="europe"]').click();
+  await page.waitForTimeout(200);
+  const europeOn =
+    (await page
+      .locator('[data-maps-scale="europe"]')
+      .getAttribute('aria-pressed')) === 'true';
+  await page.locator('[data-map-annot]').click();
+  await page.waitForTimeout(200);
+  check(
+    theme,
+    'Situation › Cartes annotées: four scales, ◀ ▶ through the days, annotations on and hidden by a button',
+    (await page.locator('[data-maps-scale]').count()) === 4 &&
+      !!firstDay &&
+      !!nextDay &&
+      firstDay !== nextDay &&
+      europeOn &&
+      (await day()) === nextDay &&
+      (await page.locator('[data-map="base"]').count()) === 1 &&
+      (await page.locator('#navBack .nav-back-name').textContent()) ===
+        'Prévisions',
+  );
+  check(
+    theme,
+    'Situation › Cartes annotées: the page is no wider than the screen',
+    await narrow(),
+  );
+  await page.locator('#navBack').click();
+  await page
+    .locator('[data-bl="prevision"]')
+    .waitFor({ timeout: 10_000 })
+    .catch(() => null);
   await page.unroute(/open-meteo\.com\/v1\/(?:forecast|marine)/);
   await page.unroute(/analyse\/v\/index\.json/u);
+  await page.unroute(/analyse\/v\/[^/]+\/smoke\/cartes\.json/u);
+  await page.unroute(/analyse\/v\/[^/]+\/smoke\/fig\/.+\.webp/u);
   await page.unroute(/api\.open-meteo\.com\/data\/.+\/meta\.json/u);
 }
 

@@ -8,10 +8,11 @@
 DIR est le dossier des versions (branche « analyses » du dépôt), publié avec NAVIn sous analyse/v/ :
   DIR/index.json                   liste des versions par zone (menus déroulants)
   DIR/state.json                   derniers runs traités par zone
-  DIR/<zone>/<version>/index.html  version complète (page, cartes en WebP, summary.json, files.json)
+  DIR/<zone>/<version>/index.html  version complète (page, cartes en WebP, summary.json, files.json, cartes.json)
+  cartes.json : les cartes de la visionneuse de NavIn par échelle et par jour, avec leur géoréférencement (lot 3c)
 Conservation : toutes les versions des 3 derniers jours, puis la dernière de chaque jour pendant 60 jours ;
 points GPS : 10 versions et 30 jours ; plafond total 700 Mo (les plus anciennes partent d'abord)."""
-import argparse, datetime as dt, glob, json, os, shutil, subprocess, sys, tempfile
+import argparse, concurrent.futures as cf, datetime as dt, glob, json, os, re, shutil, subprocess, sys, tempfile
 from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__)); BIN = os.path.join(HERE, 'bin')
@@ -55,6 +56,33 @@ def to_webp(src, dst):
     im.save(dst, 'WEBP', quality=78, method=5)
 
 
+SCALES = (('hemisphere', 'nh'), ('europe', 'eu'), ('region', 'reg'), ('zone', 'loc'))
+
+
+def cartes(W):
+    """Les cartes de la visionneuse de NavIn : par échelle, chaque jour (heure UTC de validité) avec ses fichiers avec et
+    sans annotations et l'indice de son géoréférencement (fig/<nom>.geo.json de reperes.py, les identiques une seule fois)."""
+    nh = jload(os.path.join(W, 'data', 'nh_analyse.json'), {})
+    geo, keys, out = [], {}, {}
+    for scale, pre in SCALES:
+        days = {}
+        for f in sorted(glob.glob(os.path.join(W, 'fig', pre + '_*.png'))):
+            b = os.path.basename(f)[:-4]
+            m = re.fullmatch(pre + r'_(?:(\d{10})_)?(annot|base)', b)
+            if not m: continue
+            tag = m.group(1) or (dt.datetime.fromisoformat(nh['valid']).strftime('%Y%m%d%H') if pre == 'nh' and nh.get('valid') else None)
+            if not tag: continue
+            d = days.setdefault(tag, dict(valid=f'{tag[:4]}-{tag[4:6]}-{tag[6:8]}T{tag[8:]}:00Z'))
+            d[m.group(2)] = f'fig/{b}.webp'
+            g = jload(f[:-4] + '.geo.json', None)
+            if g and 'geo' not in d:
+                k = json.dumps(g, sort_keys=True)
+                if k not in keys: keys[k] = len(geo); geo.append(g)
+                d['geo'] = keys[k]
+        out[scale] = [days[t] for t in sorted(days)]
+    return dict(scales=out, geo=geo)
+
+
 def build(store, zid, Z, L, auto):
     now = dt.datetime.now(UTC); np_ = now.astimezone(PARIS); DAYS = days_for(np_)
     vid = now.strftime('%Y%m%d%H%M')
@@ -66,6 +94,9 @@ def build(store, zid, Z, L, auto):
     if Z['court'] not in ('Saint-Quay', 'Porquerolles', 'Rolle'): env['EXTRA_SITE'] = f"{Z['court']};{Z['lat']};{Z['lon']}"
     log = os.path.join(W, 'log.txt'); py = [sys.executable, '-I']
     sh(py + [os.path.join(BIN, 'nh_analyse.py')], W, env, log)
+    # les jours suivants de l'hémisphère et de l'Europe, jusqu'à J+4 (visionneuse de NavIn, règle H2), en parallèle
+    more = [dict(env, TARGET=(DAYS[0] + dt.timedelta(days=k)).isoformat(), NH_TAG='1') for k in range(1, 5)]
+    with cf.ThreadPoolExecutor(4) as ex: list(ex.map(lambda e: sh(py + [os.path.join(BIN, 'nh_analyse.py')], W, e, log), more))
     sh(py + [os.path.join(BIN, 'jet_nh.py')], W, env, log)
     if sh(py + [os.path.join(BIN, 'dwd.py')], W, env, log): sh(py + [os.path.join(BIN, 'dwd_overlay.py')], W, env, log)
     if not sh(py + [os.path.join(BIN, 'local.py')], W, env, log, 3600):
@@ -91,7 +122,8 @@ def build(store, zid, Z, L, auto):
         print(open(log).read()[-3000:]); raise SystemExit(f'{zid} : page en échec')
     out = os.path.join(store, zid, vid); os.makedirs(os.path.join(out, 'fig'), exist_ok=True)
     html = open(os.path.join(W, 'index.html'), encoding='utf-8').read(); files = ['index.html', 'summary.json']
-    for f in sorted(glob.glob(os.path.join(W, 'fig', '*'))):
+    json.dump(cartes(W), open(os.path.join(out, 'cartes.json'), 'w', encoding='utf-8'), separators=(',', ':')); files.append('cartes.json')
+    for f in sorted(glob.glob(os.path.join(W, 'fig', '*.png')) + glob.glob(os.path.join(W, 'fig', '*.jpg')), key=os.path.basename):
         b = os.path.splitext(os.path.basename(f))[0]
         if b.endswith('_anom') or b.startswith(('dwd_ana_na', 'dwd_tkb_108', 'dwd_htp_084120', 'jet_nh_4')): continue
         to_webp(f, os.path.join(out, 'fig', b + '.webp')); files.append(f'fig/{b}.webp')

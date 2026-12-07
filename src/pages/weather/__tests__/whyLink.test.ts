@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 
 import type { Bulletin } from '../../../model/bulletin.ts';
-import { whyName, windOfLine } from '../whyLink.ts';
+import { mapsOfArg, whyName, windOfLine } from '../whyLink.ts';
 
 const wind = (from: number, name: string | null) => ({
   t: 0,
@@ -28,4 +28,22 @@ test('the wind of a line, and the name of its layer', () => {
   const north = windOfLine(bulletin, 'a1');
   expect(bise ? whyName(bise) : '').toBe('Bise');
   expect(north ? whyName(north) : '').toBe('Vent de NO');
+});
+
+test('the argument of the viewer « Cartes annotées »: scale, time, layer it comes from', () => {
+  expect(mapsOfArg('europe')).toStrictEqual({
+    scale: 'europe',
+    t: null,
+    line: null,
+  });
+  expect(mapsOfArg('region:1765123200000:p0')).toStrictEqual({
+    scale: 'region',
+    t: 1_765_123_200_000,
+    line: 'p0',
+  });
+  expect(mapsOfArg('nowhere:soon:x9')).toStrictEqual({
+    scale: 'region',
+    t: null,
+    line: null,
+  });
 });

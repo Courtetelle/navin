@@ -1,101 +1,98 @@
 import { useSignals } from '@preact/signals-react/runtime';
 import { useState } from 'react';
 
-import { Button } from '../../components/shared/Button.tsx';
 import { TitleInNav } from '../../components/shared/TitleInNav.tsx';
+import type { ScalePoint } from '../../features/onwater/pointSea.ts';
 import { useTr } from '../../i18n/useTr.ts';
-import { buzz } from '../../lib/dom.ts';
-import { VERSIONS_DIR } from '../../model/analysis.ts';
+import { utcMark } from '../../lib/clockMode.ts';
+import { fmtWhen } from '../../lib/format.ts';
+import type { NearAnalysis } from '../../model/analysis.ts';
+import { nearestDay, versionDir } from '../../model/analysisMaps.ts';
 import type { Why, WhyWind } from '../../model/bulletinWhy.ts';
 import { whyWind } from '../../model/bulletinWhy.ts';
 import { PageBack } from '../../shell/navbar/PageBack.tsx';
 
+import { AnalysisMap } from './AnalysisMap.tsx';
+import { STALE_MS, useMapMarks, useMaps } from './useAnalysisMaps.ts';
 import { useZoneBulletin } from './useZoneBulletin.ts';
-import { openForecastAgain, whyName, windOfLine } from './whyLink.ts';
+import { openForecastAgain, openMaps, whyName, windOfLine } from './whyLink.ts';
 
-/** The centres of an analysis older than this are not read any more. */
-const STALE_MS = 24 * 3_600_000;
-
-/**
- * The regional map of the analysis for the day of a wind: the version's
- * `fig/reg_AAAAMMJJ15_annot.webp` (15 h, Paris), annotated or not.
- * @param path - The page of the version, relative to `analyse/v/`.
- * @param t - The time of the wind, epoch ms.
- * @param annotated - With its annotations.
- * @returns The address of the image.
- */
-function regionalMap(path: string, t: number, annotated: boolean): string {
-  const day = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/Paris',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  })
-    .format(new Date(t))
-    .replaceAll('-', '');
-  const dir = path.slice(0, path.lastIndexOf('/') + 1);
-  return `${import.meta.env.BASE_URL}${VERSIONS_DIR}${dir}fig/reg_${day}15_${annotated ? 'annot' : 'base'}.webp`;
-}
+/** A map further than this from the wind is of another day. */
+const DAY_MS = 18 * 3_600_000;
 
 /**
- * The regional map of the day, with its annotations by default and a
- * button that hides them (G3).
+ * The regional map of the analysis for the day of the wind (H, couche 2),
+ * with the place of the zone and the boat (G3), and the way to the viewer
+ * « Cartes annotées » at that day (couche 3).
  * @param props - The map.
- * @param props.path - The page of the version of the analysis.
- * @param props.place - The zone of the analysis.
+ * @param props.near - The analysis.
+ * @param props.point - The point of the bulletin.
  * @param props.wind - The wind of the line.
+ * @param props.line - The line, `p0`, `a1`, `d2`…
+ * @param props.now - The hour of the bulletin.
  * @returns The map, or what is missing.
  */
-function RegionalMap({
-  path,
-  place,
+function WhyMap({
+  near,
+  point,
   wind,
+  line,
+  now,
 }: {
-  path: string;
-  place: string;
+  near: NearAnalysis;
+  point: ScalePoint;
   wind: WhyWind;
+  line: string;
+  now: number;
 }) {
+  useSignals();
   const tr = useTr();
+  const dir = versionDir(import.meta.env.BASE_URL, near.version.path);
+  const maps = useMaps(dir);
+  const marks = useMapMarks(point, near.km);
   const [annotated, setAnnotated] = useState(true);
-  const [missing, setMissing] = useState(false);
-  if (missing) {
+  if (maps === 'reading') {
+    return <p className="keep-help">{tr('Lecture des cartes…')}</p>;
+  }
+  const days = maps?.region ?? [];
+  const day = days[nearestDay(days, wind.t)];
+  if (!day || Math.abs(day.valid - wind.t) > DAY_MS) {
     return (
       <p className="bl-missing" data-why-map="none">
         {tr(
-          `⚠ Carte régionale de l’analyse de ${place} absente pour ce jour : « Analyse complète » dans Prévisions › Situation.`,
+          `⚠ Carte régionale de l’analyse de ${near.place} absente pour ce jour : « Analyse complète » dans Prévisions › Situation.`,
         )}
       </p>
     );
   }
+  const when = `${fmtWhen(day.valid, now)}${utcMark()}`;
   return (
-    <figure className="bl-why-map" data-why-map={annotated ? 'annot' : 'base'}>
-      <img
-        src={regionalMap(path, wind.t, annotated)}
-        alt={tr(
-          `Carte régionale de l’analyse de ${place}, pression au sol et vent${annotated ? ', annotée' : ''}`,
+    <>
+      <AnalysisMap
+        dir={dir}
+        day={day}
+        marks={marks}
+        alt={`Carte régionale de l’analyse de ${near.place}, pression au sol et vent, ${when}`}
+        annotated={annotated}
+        onAnnotated={setAnnotated}
+        missing={`⚠ Carte régionale de l’analyse de ${near.place} absente pour ce jour : « Analyse complète » dans Prévisions › Situation.`}
+      >
+        {tr(
+          `Analyse de ${near.place}, ${when}, la carte la plus proche du vent.`,
         )}
-        loading="lazy"
-        onError={() => setMissing(true)}
-      />
-      <figcaption>
-        <Button
-          className={annotated ? 'btn on' : 'btn'}
-          aria-pressed={annotated}
-          data-why-annot
-          onClick={() => {
-            buzz();
-            setAnnotated(!annotated);
-          }}
-        >
-          {tr('Annotations')}
-        </Button>
-        <small>
-          {tr(
-            `Analyse de ${place}, 15 h (heure de Paris) du jour du vent ; le lieu de la zone est marqué.`,
-          )}
-        </small>
-      </figcaption>
-    </figure>
+      </AnalysisMap>
+      <button
+        type="button"
+        className="bl-why bl-line"
+        data-why-maps
+        onClick={() => openMaps('region', { t: wind.t, line })}
+      >
+        {tr('Cartes annotées : toutes les échelles, jour par jour')}
+        <span className="bl-why-go" aria-hidden="true">
+          {' ›'}
+        </span>
+      </button>
+    </>
   );
 }
 
@@ -139,8 +136,8 @@ function WhyLines({ why }: { why: Why }) {
  * The layer « pourquoi » of a line of wind (recadrage des bulletins, lot 3,
  * rule H): the high and the low that make the wind, placed by known places
  * and from the point, the gap of pressure between them, the gradients of
- * the region, and the regional map of the analysis for that day. Written by
- * rules, without AI (H7).
+ * the region, and the regional map of the analysis for that day, with the
+ * way to the viewer « Cartes annotées ». Written by rules, without AI (H7).
  * @param props - The layer.
  * @param props.line - The line of the bulletin, `p0`, `a1`, `d2`…
  * @returns The screen content.
@@ -212,10 +209,12 @@ export function BulletinWhy({ line }: { line: string }) {
         {near ? (
           <section className="bl-block" data-why="map">
             <h2>{tr('Carte de la région')}</h2>
-            <RegionalMap
-              path={near.version.path}
-              place={near.place}
+            <WhyMap
+              near={near}
+              point={point}
               wind={wind}
+              line={line}
+              now={now}
             />
           </section>
         ) : null}

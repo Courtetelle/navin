@@ -28,7 +28,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(1, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import icon  # ICON-EU à sa nouvelle adresse, remis sur la grille régulière (7/12/2026)
 from geo import situer, situer_local
-import reperes  # points des zones d'essai sur toutes les cartes (Corban, 9/11/2026)
+import reperes  # le lieu de la zone sur toutes les cartes et leur géoréférencement (G3, lot 3c)
 
 PARIS = ZoneInfo('Europe/Paris'); UTC = dt.timezone.utc
 KN = 1 / 0.514444
@@ -398,11 +398,11 @@ for V in REGT:
                 cf_ = ax.contourf(w['lon'], w['lat'], np.where(inw, spl, np.nan), levels=WLEV, cmap=WCM, norm=WN, transform=P, zorder=2.6, extend='max', alpha=.85)
                 cl, ct = 'Vent moyen à 10 m (nd)', WLEV[:-1]
             ax.barbs(LOw[inw], LAw[inw], (w['u'] * KN)[inw], (w['v'] * KN)[inw], length=6, linewidth=0.8, transform=P, zorder=6, color='#111')
+            marks(ax)   # le lieu de la zone, avec ou sans annotations (G3)
             if annot:
                 if SEA and e is not None:
                     ax.contour(e['lon'], e['lat'], e['hs'], levels=[1.0], colors='#f39a2b', linewidths=1.8, transform=P, zorder=7)
                     ax.contour(e['lon'], e['lat'], e['hs'], levels=[2.0], colors='#d62728', linewidths=2.2, transform=P, zorder=7)
-                marks(ax)
                 t = ax.text(w['lon'][ix], w['lat'][jx] + 0.035, f"{round(float(spl[jx, ix]))} nd", fontsize=9, color='#c62828', weight='bold', ha='center', transform=P, zorder=9, clip_on=True); t.set_path_effects(HALO)
                 hd = [Line2D([], [], color='#c62828', ls='', marker='$nd$', ms=12, label='Vent max ICON-EU dans le cadre')]
                 if SEA and e is not None:

@@ -20,6 +20,7 @@ import { windConfig } from '../../features/onwater/windWatch.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { showsUtc } from '../../lib/clockMode.ts';
 import { buzz } from '../../lib/dom.ts';
+import { MAP_SCALES, MAP_SCALE_NAMES } from '../../model/analysisMaps.ts';
 import type {
   Bulletin as BulletinText,
   Gravity,
@@ -28,21 +29,12 @@ import type { ModelRun } from '../../model/bulletinFoot.ts';
 import { measuredLine, runLine } from '../../model/bulletinFoot.ts';
 import type { BulletinProfile } from '../../model/bulletinProfiles.ts';
 import { FRISE_LABELS, PROFILES } from '../../model/bulletinProfiles.ts';
-import type { Scale } from '../../model/zoneBulletin.ts';
 import { go } from '../../shell/router.ts';
 import { store } from '../../storage/store.ts';
 
 import { AnalysisLinks } from './AnalysisLinks.tsx';
 import { useZoneBulletin } from './useZoneBulletin.ts';
-import { openWhy } from './whyLink.ts';
-
-/** The names of the scales of the Situation block (A4). */
-const SCALES: ReadonlyArray<[Scale, string]> = [
-  ['hemisphere', 'Hémisphère'],
-  ['europe', 'Europe'],
-  ['region', 'Région'],
-  ['zone', 'Zone'],
-];
+import { openMaps, openWhy } from './whyLink.ts';
 
 /** Text or frieze, kept on the device. */
 type View = 'texte' | 'frise';
@@ -183,14 +175,25 @@ export function Bulletin() {
         <h2>{tr('Situation')}</h2>
         {bulletin && bulletin.situation.length > 0 ? (
           <ul className="bl-lines bl-scales">
-            {SCALES.map(([scale, name]) => {
+            {MAP_SCALES.map((scale) => {
               const lines = bulletin.situation.filter(
                 (line) => line.scale === scale,
               );
+              // Each scale opens its annotated maps (H1, H2).
               return lines.length > 0 ? (
                 <li key={scale} data-bl-scale={scale}>
-                  <b>{tr(name)}</b>{' '}
-                  {lines.map((line) => tr(line.text)).join(' ')}
+                  <button
+                    type="button"
+                    className="bl-why"
+                    data-bl-maps={scale}
+                    onClick={() => openMaps(scale)}
+                  >
+                    <b>{tr(MAP_SCALE_NAMES[scale])}</b>{' '}
+                    {lines.map((line) => tr(line.text)).join(' ')}
+                    <span className="bl-why-go" aria-hidden="true">
+                      {' ›'}
+                    </span>
+                  </button>
                 </li>
               ) : null;
             })}

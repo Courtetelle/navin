@@ -14872,24 +14872,94 @@ body.route-on .slide-handle.sh-bot {
   margin: 0.4em 0 1em;
   font-size: var(--fs-sub);
 }
-.bl-why-map {
+/* A map of the analysis with NavIn's signs (lot 3c, G3). */
+.bl-map {
   margin: 0.4em 0;
 }
-.bl-why-map img {
+.bl-map-frame {
+  position: relative;
+}
+.bl-map-frame img {
   display: block;
   width: 100%;
   height: auto;
   border-radius: var(--r-small);
 }
-.bl-why-map figcaption {
+.bl-map figcaption {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6em;
   align-items: center;
   margin-top: 0.5em;
 }
-.bl-why-map figcaption small {
+.bl-map figcaption small {
   color: var(--muted);
+}
+.bl-mark {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.bl-mark-place {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  transform: translate(-0.45em, -50%);
+}
+.bl-mark-place i {
+  width: 0.9em;
+  height: 0.9em;
+  border: 2px solid var(--line);
+  border-radius: var(--r-round);
+  background: var(--lt-attention);
+}
+.bl-mark-place b {
+  color: var(--fg);
+  font-size: var(--fs-small);
+  text-shadow:
+    0 0 3px var(--card),
+    0 0 3px var(--card);
+  white-space: nowrap;
+}
+.bl-mark-boat svg {
+  display: block;
+  fill: var(--danger);
+  stroke: var(--danger-fg);
+  stroke-width: 1.6;
+}
+.bl-mark-boat .bl-mark-sheer {
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.bl-maps-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.4em;
+}
+/* The four scales on one line on the phone; two lines in large text. */
+.bl-maps-bar .bl-switch {
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 0.3em;
+}
+.bl-maps-bar .bl-switch .btn {
+  flex: 1 1 auto;
+  padding-inline: 0.4em;
+  font-size: var(--fs-small);
+}
+.bl-maps-days {
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+  margin-inline: auto;
+}
+.bl-maps-days b {
+  min-width: 6.5em;
+  text-align: center;
 }
 .bl-unroll {
   font-size: var(--fs-small);
