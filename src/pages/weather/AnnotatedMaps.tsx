@@ -15,11 +15,13 @@ import {
   versionDir,
 } from '../../model/analysisMaps.ts';
 import { PageBack } from '../../shell/navbar/PageBack.tsx';
+import { usePathTrail } from '../../shell/navbar/pathTrail.ts';
 
 import { AnalysisMap } from './AnalysisMap.tsx';
 import { STALE_MS, useMapMarks, useMaps } from './useAnalysisMaps.ts';
 import { useZoneBulletin } from './useZoneBulletin.ts';
 import {
+  layerTrail,
   mapsOfArg,
   openForecastAgain,
   openWhy,
@@ -67,6 +69,13 @@ export function AnnotatedMaps({ arg }: { arg: string }) {
   const marks = useMapMarks(point, found?.km ?? Number.POSITIVE_INFINITY);
   const wind = first.line && bulletin ? windOfLine(bulletin, first.line) : null;
   const up = first.line && wind ? `◀ ${whyName(wind)}` : '◀ Prévisions';
+  usePathTrail(
+    layerTrail(
+      first.line && wind
+        ? { name: whyName(wind), line: first.line }
+        : undefined,
+    ),
+  );
   const head = (
     <>
       <PageBack

@@ -7,15 +7,23 @@ import { useTr } from '../../i18n/useTr.ts';
 import { utcMark } from '../../lib/clockMode.ts';
 import { fmtWhen } from '../../lib/format.ts';
 import type { NearAnalysis } from '../../model/analysis.ts';
-import { nearestDay, versionDir } from '../../model/analysisMaps.ts';
+import { nearestDay, plansFor, versionDir } from '../../model/analysisMaps.ts';
 import type { Why, WhyWind } from '../../model/bulletinWhy.ts';
 import { whyWind } from '../../model/bulletinWhy.ts';
 import { PageBack } from '../../shell/navbar/PageBack.tsx';
+import { usePathTrail } from '../../shell/navbar/pathTrail.ts';
 
 import { AnalysisMap } from './AnalysisMap.tsx';
 import { STALE_MS, useMapMarks, useMaps } from './useAnalysisMaps.ts';
 import { useZoneBulletin } from './useZoneBulletin.ts';
-import { openForecastAgain, openMaps, whyName, windOfLine } from './whyLink.ts';
+import {
+  layerTrail,
+  openForecastAgain,
+  openMaps,
+  openPlan,
+  whyName,
+  windOfLine,
+} from './whyLink.ts';
 
 /** A map further than this from the wind is of another day. */
 const DAY_MS = 18 * 3_600_000;
@@ -97,6 +105,64 @@ function WhyMap({
 }
 
 /**
+ * The way to the plan and the section of the regional winds of the line
+ * (couche 3, H4): of each regional wind whose sector holds the line's
+ * direction, the plan of the analysis nearest its time; when the line names
+ * a regional wind without a plan that day, why.
+ * @param props - The links.
+ * @param props.near - The analysis.
+ * @param props.wind - The wind of the line.
+ * @param props.line - The line, `p0`, `a1`, `d2`…
+ * @param props.now - The hour of the bulletin.
+ * @returns The section, or nothing.
+ */
+function WhyPlans({
+  near,
+  wind,
+  line,
+  now,
+}: {
+  near: NearAnalysis;
+  wind: WhyWind;
+  line: string;
+  now: number;
+}) {
+  useSignals();
+  const tr = useTr();
+  const maps = useMaps(versionDir(import.meta.env.BASE_URL, near.version.path));
+  if (!maps || maps === 'reading') return null;
+  const { plans, quiet } = plansFor(maps, wind);
+  if (plans.length === 0 && !quiet?.none) return null;
+  return (
+    <section className="bl-block" data-why="plans">
+      <h2>{tr('Plan et coupe')}</h2>
+      {plans.map((plan) => (
+        <button
+          key={plan.id}
+          type="button"
+          className="bl-why bl-line"
+          data-why-plan={plan.id}
+          onClick={() => openPlan(plan.id, plan.valid, line)}
+        >
+          {tr(`${plan.name} : plan et coupe`)}
+          <span className="bl-why-go" aria-hidden="true">
+            {' ›'}
+          </span>
+          <small className="bl-plan-when">
+            {tr(`${plan.title}, ${fmtWhen(plan.valid, now)}${utcMark()}`)}
+          </small>
+        </button>
+      ))}
+      {quiet?.none ? (
+        <p className="keep-help" data-why="no-plan">
+          {tr(quiet.none)}
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
+/**
  * The content of the layer, once written.
  * @param props - The layer.
  * @param props.why - It.
@@ -147,6 +213,7 @@ export function BulletinWhy({ line }: { line: string }) {
   const tr = useTr();
   const { point, read, data, bulletin, now } = useZoneBulletin();
   const wind = bulletin ? windOfLine(bulletin, line) : null;
+  usePathTrail(layerTrail());
   const head = (
     <>
       <PageBack
@@ -206,6 +273,9 @@ export function BulletinWhy({ line }: { line: string }) {
       {head}
       <div className="wx-page wx-one bl bl-why-page" data-why-line={line}>
         <WhyLines why={why} />
+        {near ? (
+          <WhyPlans near={near} wind={wind} line={line} now={now} />
+        ) : null}
         {near ? (
           <section className="bl-block" data-why="map">
             <h2>{tr('Carte de la région')}</h2>

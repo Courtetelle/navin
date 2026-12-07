@@ -14872,6 +14872,34 @@ body.route-on .slide-handle.sh-bot {
   margin: 0.4em 0 1em;
   font-size: var(--fs-sub);
 }
+/* Couche 3 (lot 4, H4): the way to the plan and the section of a regional
+   wind, with its strength and its time on a grey line under the name. */
+.bl-plan-when {
+  display: inline-block;
+  width: 100%;
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+/* X sideways (H5, lot 4): a layer of the bulletin in the right column, the
+   bulletin beside it on the left, in view while the layer scrolls. */
+.bl-beside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 24px;
+  align-items: start;
+}
+.bl-beside-bulletin {
+  position: sticky;
+  top: calc(var(--navtop-bottom, 80px) + 8px);
+  max-height: calc(
+    100dvh - var(--navtop-bottom, 80px) - 16px - env(safe-area-inset-bottom)
+  );
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+html body .bl-beside .wx-page.wx-one {
+  max-width: none;
+}
 /* A map of the analysis with NavIn's signs (lot 3c, G3). */
 .bl-map {
   margin: 0.4em 0;

@@ -56,8 +56,45 @@ export interface MapDay {
   geo: MapGeo | null;
 }
 
-/** The maps of a version. */
-export type AnalysisMaps = Record<MapScale, MapDay[]>;
+/** A regional wind the analysis looks for at the zone (lot 4, Q9). */
+export interface RegionalWind {
+  /** `bise`, `foehn`, `vent-est`… */
+  id: string;
+  /** « Bise », « Fœhn », « Vent d'est ». */
+  name: string;
+  /** The directions it blows from at the zone, degrees, clockwise. */
+  sector: readonly [number, number];
+  /** Its rule on the fields of IFS, in fixed words. */
+  rule: string;
+  /** What to say when the rule is not met that day, in fixed words. */
+  none: string;
+}
+
+/**
+ * The plan and the section of a regional wind for a day (couche 3 of the
+ * bulletin, rule H4): its words, written by the analysis (H7), and its two
+ * figures, the plan georeferenced.
+ */
+export interface WindPlan {
+  id: string;
+  name: string;
+  sector: readonly [number, number];
+  /** When it is valid, epoch ms. */
+  valid: number;
+  strong: boolean;
+  /** « Bise forte ». */
+  title: string;
+  lines: readonly string[];
+  notes: readonly string[];
+  plan: MapDay;
+  coupe: MapDay;
+}
+
+/** The maps of a version: by scale, then the regional winds (lot 4). */
+export type AnalysisMaps = Record<MapScale, MapDay[]> & {
+  winds: RegionalWind[];
+  plans: WindPlan[];
+};
 
 const isNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value);
@@ -113,6 +150,82 @@ function parseGeo(raw: unknown): MapGeo | null {
   };
 }
 
+const isText = (value: unknown): value is string => typeof value === 'string';
+
+const sectorOf = (value: unknown): readonly [number, number] | null => {
+  if (!Array.isArray(value) || value.length !== 2) return null;
+  const [from, to] = value as unknown[];
+  return isNumber(from) && isNumber(to) ? [from, to] : null;
+};
+
+const texts = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter(isText) : [];
+
+function parseWinds(raw: unknown): RegionalWind[] {
+  if (!Array.isArray(raw)) return [];
+  const out: RegionalWind[] = [];
+  for (const one of raw) {
+    if (!isRecord(one) || !isText(one.id) || !isText(one.name)) continue;
+    const sector = sectorOf(one.sector);
+    if (!sector) continue;
+    out.push({
+      id: one.id,
+      name: one.name,
+      sector,
+      rule: isText(one.rule) ? one.rule : '',
+      none: isText(one.none) ? one.none : '',
+    });
+  }
+  return out;
+}
+
+function figure(
+  raw: unknown,
+  valid: number,
+  geos: ReadonlyArray<MapGeo | null>,
+): MapDay | null {
+  if (!isRecord(raw)) return null;
+  const annot = isText(raw.annot) ? raw.annot : null;
+  const base = isText(raw.base) ? raw.base : null;
+  if (!annot && !base) return null;
+  return {
+    valid,
+    annot,
+    base,
+    geo: isNumber(raw.geo) ? (geos[raw.geo] ?? null) : null,
+  };
+}
+
+function parsePlans(
+  raw: unknown,
+  geos: ReadonlyArray<MapGeo | null>,
+): WindPlan[] {
+  if (!Array.isArray(raw)) return [];
+  const out: WindPlan[] = [];
+  for (const one of raw) {
+    if (!isRecord(one) || !isText(one.id) || !isText(one.valid)) continue;
+    const valid = Date.parse(one.valid);
+    const sector = sectorOf(one.sector);
+    if (!Number.isFinite(valid) || !sector) continue;
+    const plan = figure(one.plan, valid, geos);
+    const coupe = figure(one.coupe, valid, []);
+    if (!plan || !coupe) continue;
+    out.push({
+      id: one.id,
+      name: isText(one.name) ? one.name : one.id,
+      sector,
+      valid,
+      strong: one.strong === true,
+      title: isText(one.title) ? one.title : '',
+      lines: texts(one.lines),
+      notes: texts(one.notes),
+      plan,
+      coupe,
+    });
+  }
+  return out.toSorted((a, b) => a.valid - b.valid);
+}
+
 /**
  * Read `cartes.json`.
  * @param raw - The file, parsed.
@@ -121,7 +234,7 @@ function parseGeo(raw: unknown): MapGeo | null {
 export function parseMaps(raw: unknown): AnalysisMaps | null {
   if (!isRecord(raw) || !isRecord(raw.scales)) return null;
   const geos = Array.isArray(raw.geo) ? raw.geo.map(parseGeo) : [];
-  const { scales } = raw;
+  const { scales, winds, plans } = raw;
   const days = (scale: MapScale): MapDay[] => {
     const list = scales[scale];
     if (!Array.isArray(list)) return [];
@@ -146,7 +259,65 @@ export function parseMaps(raw: unknown): AnalysisMaps | null {
     europe: days('europe'),
     region: days('region'),
     zone: days('zone'),
+    winds: parseWinds(winds),
+    plans: parsePlans(plans, geos),
   };
+}
+
+/** A plan further than this from the wind is of another day. */
+export const PLAN_DAY_MS = 18 * 3_600_000;
+
+const inSector = (from: number, [a, b]: readonly [number, number]): boolean => {
+  const d = ((from % 360) + 360) % 360;
+  return a <= b ? d >= a && d <= b : d >= a || d <= b;
+};
+
+/** « vent d’est » and « Vent d'est » are the same name. */
+const plainName = (name: string): string =>
+  name
+    .toLowerCase()
+    .replaceAll('’', "'")
+    .replace(/\s+possible$/u, '')
+    .normalize('NFD')
+    .replaceAll(/\p{M}/gu, '')
+    .replaceAll('œ', 'oe');
+
+/**
+ * The plans and sections for a wind of the bulletin (couche 3, H4): of each
+ * regional wind whose sector holds the wind's direction, the plan nearest
+ * its time within 18 h; and the regional wind the line names that the
+ * analysis looked for without finding it that day, with its rule.
+ * @param maps - The maps of the version.
+ * @param wind - The wind of the line.
+ * @param wind.t - Epoch ms.
+ * @param wind.from - Where it comes from, degrees.
+ * @param wind.name - Its name in the bulletin (bise, joran possible…), or null.
+ * @returns The plans, and the named wind without a plan, or null.
+ */
+export function plansFor(
+  maps: AnalysisMaps,
+  wind: { t: number; from: number; name: string | null },
+): { plans: WindPlan[]; quiet: RegionalWind | null } {
+  const plans: WindPlan[] = [];
+  for (const one of maps.winds) {
+    if (!inSector(wind.from, one.sector)) continue;
+    let best: WindPlan | null = null;
+    for (const plan of maps.plans) {
+      if (plan.id !== one.id) continue;
+      const gap = Math.abs(plan.valid - wind.t);
+      if (gap > PLAN_DAY_MS) continue;
+      if (!best || gap < Math.abs(best.valid - wind.t)) best = plan;
+    }
+    if (best) plans.push(best);
+  }
+  const named = wind.name ? plainName(wind.name) : null;
+  const quiet =
+    maps.winds.find(
+      (one) =>
+        named === plainName(one.name) &&
+        !plans.some((plan) => plan.id === one.id),
+    ) ?? null;
+  return { plans, quiet };
 }
 
 /**

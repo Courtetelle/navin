@@ -1,4 +1,5 @@
 import { useSignals } from '@preact/signals-react/runtime';
+import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
@@ -15,6 +16,7 @@ import { lastBoatSeen } from '../../features/map/trackerState.ts';
 import { bubbleBack } from '../../features/onwater/index.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
+import { useTabletSideways } from '../../lib/useWide.ts';
 import type { WeatherCheck } from '../../model/weatherChecks.ts';
 import { exitOrigin } from '../../shell/exitOrigin.ts';
 import { PageBack } from '../../shell/navbar/PageBack.tsx';
@@ -41,7 +43,8 @@ import { FixedGpsSort } from './FixedGpsSort.tsx';
 import { GoNoGo } from './GoNoGo.tsx';
 import { LakeWarnings } from './LakeWarnings.tsx';
 import { LightningAlert } from './LightningAlert.tsx';
-import { MAPS, WHY } from './whyLink.ts';
+import { WindPlan } from './WindPlan.tsx';
+import { MAPS, PLAN, WHY } from './whyLink.ts';
 
 function toggle(id: string): void {
   buzz();
@@ -78,12 +81,51 @@ export function WeatherPage({ arg }: PageProps) {
   if (arg === FIXED) return <FixedAlertsPage />;
   if (arg === GONOGO) return <GoNoGoPage />;
   if (typeof arg === 'string' && arg.startsWith(MAPS)) {
-    return <AnnotatedMaps arg={arg.slice(MAPS.length)} />;
+    return (
+      <LayerBeside>
+        <AnnotatedMaps arg={arg.slice(MAPS.length)} />
+      </LayerBeside>
+    );
+  }
+  if (typeof arg === 'string' && arg.startsWith(PLAN)) {
+    return (
+      <LayerBeside>
+        <WindPlan arg={arg.slice(PLAN.length)} />
+      </LayerBeside>
+    );
   }
   if (typeof arg === 'string' && arg.startsWith(WHY)) {
-    return <BulletinWhy line={arg.slice(WHY.length)} />;
+    return (
+      <LayerBeside>
+        <BulletinWhy line={arg.slice(WHY.length)} />
+      </LayerBeside>
+    );
   }
   return <WeatherMenu />;
+}
+
+/**
+ * A layer of the bulletin (« pourquoi », « Plan et coupe », « Cartes
+ * annotées »): on X sideways (rule H5), it opens in the right column and the
+ * bulletin stays in the left one, where a line opens its layer beside it;
+ * elsewhere, the layer alone.
+ * @param props - The layer.
+ * @param props.children - It.
+ * @returns The screen content.
+ */
+function LayerBeside({ children }: { children: ReactNode }) {
+  const sideways = useTabletSideways();
+  if (!sideways) return children;
+  return (
+    <div className="bl-beside">
+      <div className="bl-beside-bulletin" data-bl-beside="bulletin">
+        <Bulletin />
+      </div>
+      <div className="bl-beside-layer" data-bl-beside="layer" data-page-root>
+        {children}
+      </div>
+    </div>
+  );
 }
 
 /**
