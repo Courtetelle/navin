@@ -3540,6 +3540,10 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
         geo: 0,
       };
     });
+  // Lot 4: a regional wind of the zone that blows from the south-west, as
+  // the forecast here, and its plan and section in two hours.
+  const planAt = new Date(Date.now() + 2 * 3_600_000);
+  planAt.setUTCMinutes(0, 0, 0);
   await page.route(/analyse\/v\/[^/]+\/smoke\/cartes\.json/u, (route) =>
     route.fulfill({
       json: {
@@ -3549,6 +3553,39 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
           region: mapDays(3, 15),
           zone: mapDays(3, 15),
         },
+        winds: [
+          {
+            id: 'vent-test',
+            name: 'Vent de test',
+            sector: [200, 280],
+            rule: 'règle de test',
+            none: 'Pas de plan et coupe ce jour-là : règle de test.',
+          },
+        ],
+        plans: [
+          {
+            id: 'vent-test',
+            name: 'Vent de test',
+            sector: [200, 280],
+            valid: planAt.toISOString(),
+            strong: false,
+            title: 'Vent de test modéré',
+            lines: [
+              'Source de l’air : anticyclone 1030 hPa, à 300 km au nord de Hambourg.',
+              'Dépression 1005 hPa, à 200 km au sud de Gênes.',
+            ],
+            notes: ['ECMWF IFS 0,25° (≈ 25 km), run de test.'],
+            plan: {
+              annot: 'fig/vent_test_plan_annot.webp',
+              base: 'fig/vent_test_plan_base.webp',
+              geo: 0,
+            },
+            coupe: {
+              annot: 'fig/vent_test_coupe_annot.webp',
+              base: 'fig/vent_test_coupe_base.webp',
+            },
+          },
+        ],
         geo: [
           {
             w: 750,
@@ -3717,10 +3754,99 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
     'Bulletin › pourquoi: the page is no wider than the screen',
     await narrow(),
   );
-  // Lot 3c: the regional map of the day of the wind, annotated, and the way
-  // to the viewer, whose back button goes up one layer (H3).
+  // Lot 4, H4: the plan and the section of the regional wind of the line,
+  // whose back button goes up to the wind; the way under the title line
+  // says « Prévisions › wind » and each step opens its layer (H3, E8).
   const whyTitle =
     (await page.locator('#navtop h1').first().textContent()) ?? '';
+  await page
+    .locator('[data-why-plan]')
+    .waitFor({ timeout: 10_000 })
+    .catch(() => null);
+  check(
+    theme,
+    'Bulletin › pourquoi: the plan and the section of the regional wind are one tap away',
+    (await page.locator('[data-why-plan="vent-test"]').count()) === 1,
+  );
+  const path = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('#navPath .nav-path-step')].map(
+        (step) => step.textContent ?? '',
+      ),
+    );
+  const whyPath = await path();
+  await page.locator('[data-why-plan="vent-test"]').click();
+  await page
+    .locator('[data-plan="coupe"] [data-map] img')
+    .waitFor({ timeout: 10_000 })
+    .catch(() => null);
+  const planPath = await path();
+  check(
+    theme,
+    'Bulletin › pourquoi › Plan et coupe: where the wind comes from, the plan, the section, both annotated; back to the wind',
+    (await page.locator('#navtop h1').first().textContent()) ===
+      'Vent de test : plan et coupe' &&
+      (await page.locator('[data-plan="lines"] li').count()) === 2 &&
+      (await page.locator('[data-plan="plan"] [data-map="annot"]').count()) ===
+        1 &&
+      (await page.locator('[data-plan="coupe"] [data-map="annot"]').count()) ===
+        1 &&
+      (await page.locator('#navBack .nav-back-name').textContent()) ===
+        whyTitle,
+  );
+  check(
+    theme,
+    'Bulletin › pourquoi › Plan et coupe: the way « Météo › Prévisions › wind » under the title line',
+    whyPath.slice(-2).join(' › ') === 'Météo › Prévisions' &&
+      planPath.slice(-3).join(' › ') === `Météo › Prévisions › ${whyTitle}`,
+  );
+  check(
+    theme,
+    'Bulletin › Plan et coupe: the page is no wider than the screen',
+    await narrow(),
+  );
+  // H5: on X sideways, the layer in the right column, the bulletin in the
+  // left one, whose lines open their layer beside it.
+  const phone = page.viewportSize();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.waitForTimeout(500);
+  const beside = await page.evaluate(() => {
+    const left = document.querySelector('[data-bl-beside="bulletin"]');
+    const right = document.querySelector('[data-bl-beside="layer"]');
+    if (!left || !right) return false;
+    const a = left.getBoundingClientRect();
+    const b = right.getBoundingClientRect();
+    return (
+      !!left.querySelector('[data-bl="prevision"]') &&
+      !!right.querySelector('[data-plan="plan"]') &&
+      a.right <= b.left + 1 &&
+      a.width > 200 &&
+      b.width > 200
+    );
+  });
+  await page
+    .locator('[data-bl-beside="bulletin"] [data-bl-why^="p"]')
+    .first()
+    .click();
+  await page
+    .locator('[data-bl-beside="layer"] [data-why="title"]')
+    .waitFor({ timeout: 10_000 })
+    .catch(() => null);
+  check(
+    theme,
+    'Bulletin › X sideways: the layer in the right column, the bulletin beside it opens its lines there (H5)',
+    beside &&
+      (await page
+        .locator('[data-bl-beside="layer"] [data-why="title"]')
+        .count()) === 1 &&
+      (await page
+        .locator('[data-bl-beside="bulletin"] [data-bl="prevision"]')
+        .count()) === 1,
+  );
+  if (phone) await page.setViewportSize(phone);
+  await page.waitForTimeout(500);
+  // Lot 3c: the regional map of the day of the wind, annotated, and the way
+  // to the viewer, whose back button goes up one layer (H3).
   await page
     .locator('[data-why="map"] [data-map] img')
     .waitFor({ timeout: 10_000 })

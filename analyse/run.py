@@ -9,7 +9,8 @@ DIR est le dossier des versions (branche « analyses » du dépôt), publié ave
   DIR/index.json                   liste des versions par zone (menus déroulants)
   DIR/state.json                   derniers runs traités par zone
   DIR/<zone>/<version>/index.html  version complète (page, cartes en WebP, summary.json, files.json, cartes.json)
-  cartes.json : les cartes de la visionneuse de NavIn par échelle et par jour, avec leur géoréférencement (lot 3c)
+  cartes.json : les cartes de la visionneuse de NavIn par échelle et par jour, avec leur géoréférencement (lot 3c),
+                et les plans et coupes des vents régionaux de la zone (lot 4)
 Conservation : toutes les versions des 3 derniers jours, puis la dernière de chaque jour pendant 60 jours ;
 points GPS : 10 versions et 30 jours ; plafond total 700 Mo (les plus anciennes partent d'abord)."""
 import argparse, concurrent.futures as cf, datetime as dt, glob, json, os, re, shutil, subprocess, sys, tempfile
@@ -61,7 +62,8 @@ SCALES = (('hemisphere', 'nh'), ('europe', 'eu'), ('region', 'reg'), ('zone', 'l
 
 def cartes(W):
     """Les cartes de la visionneuse de NavIn : par échelle, chaque jour (heure UTC de validité) avec ses fichiers avec et
-    sans annotations et l'indice de son géoréférencement (fig/<nom>.geo.json de reperes.py, les identiques une seule fois)."""
+    sans annotations et l'indice de son géoréférencement (fig/<nom>.geo.json de reperes.py, les identiques une seule fois) ;
+    puis les vents régionaux de la zone (winds) et leurs plans et coupes (plans, couche 3 du bulletin, lot 4)."""
     nh = jload(os.path.join(W, 'data', 'nh_analyse.json'), {})
     geo, keys, out = [], {}, {}
     for scale, pre in SCALES:
@@ -80,7 +82,21 @@ def cartes(W):
                 if k not in keys: keys[k] = len(geo); geo.append(g)
                 d['geo'] = keys[k]
         out[scale] = [days[t] for t in sorted(days)]
-    return dict(scales=out, geo=geo)
+    # les plans et coupes des vents régionaux (lot 4, H4) : data/vents.json de vents.py
+    v = jload(os.path.join(W, 'data', 'vents.json'), {})
+    plans = []
+    for e in v.get('vents', []):
+        if not all(os.path.exists(os.path.join(W, f"{e[k]}_{a}.png")) for k in ('plan', 'coupe') for a in ('annot', 'base')): continue
+        d = {k: e[k] for k in ('id', 'name', 'sector', 'valid', 'strong', 'title', 'lines', 'notes')}
+        d['plan'] = dict(annot=f"{e['plan']}_annot.webp", base=f"{e['plan']}_base.webp")
+        d['coupe'] = dict(annot=f"{e['coupe']}_annot.webp", base=f"{e['coupe']}_base.webp")
+        g = jload(os.path.join(W, e['plan'] + '_base.geo.json'), None)
+        if g:
+            k = json.dumps(g, sort_keys=True)
+            if k not in keys: keys[k] = len(geo); geo.append(g)
+            d['plan']['geo'] = keys[k]
+        plans.append(d)
+    return dict(scales=out, geo=geo, winds=v.get('winds', []), plans=plans)
 
 
 def build(store, zid, Z, L, auto):
@@ -101,6 +117,8 @@ def build(store, zid, Z, L, auto):
     if sh(py + [os.path.join(BIN, 'dwd.py')], W, env, log): sh(py + [os.path.join(BIN, 'dwd_overlay.py')], W, env, log)
     if not sh(py + [os.path.join(BIN, 'local.py')], W, env, log, 3600):
         print(open(log).read()[-3000:]); raise SystemExit(f'{zid} : niveau local en échec, aucune version publiée')
+    # plans et coupes des vents régionaux de la zone, J à J+4 (couche 3 du bulletin de NavIn, lot 4) ; un échec n'arrête rien
+    sh(py + [os.path.join(BIN, 'vents.py')], W, env, log, 1200)
     # goutte froide : 12 UTC de chaque jour, sur le run IFS de l'analyse
     r_ifs = dt.datetime.strptime(L['ifs'], '%Y%m%d%H')
     steps = [int((dt.datetime(d.year, d.month, d.day, 12) - r_ifs).total_seconds() // 3600) for d in DAYS]

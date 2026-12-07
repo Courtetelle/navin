@@ -42,6 +42,7 @@ import {
   screenName,
   validateTargets,
 } from './navBarState.ts';
+import { pathTrail } from './pathTrail.ts';
 import { useExitHold } from './useExitHold.ts';
 
 /** What legacy only refreshes while the bar is shown (nav.js:48 returns early). */
@@ -172,7 +173,7 @@ export function NavTop() {
   useNavHeight(reference, shown);
 
   // The way there, from two steps deep (E8).
-  const pathShown = plain && pathSteps().length >= 2;
+  const pathShown = plain && pathSteps().length + pathTrail.value.length >= 2;
   const classes = [
     nav.hasSteps && 'has-steps',
     okShown && 'has-ok',

@@ -1,7 +1,13 @@
 import { expect, test } from 'vitest';
 
 import type { Bulletin } from '../../../model/bulletin.ts';
-import { mapsOfArg, whyName, windOfLine } from '../whyLink.ts';
+import {
+  layerTrail,
+  mapsOfArg,
+  planOfArg,
+  whyName,
+  windOfLine,
+} from '../whyLink.ts';
 
 const wind = (from: number, name: string | null) => ({
   t: 0,
@@ -46,4 +52,29 @@ test('the argument of the viewer « Cartes annotées »: scale, time, layer it c
     t: null,
     line: null,
   });
+});
+
+test('the argument of the screen « Plan et coupe »: wind, time of the plan, line (lot 4)', () => {
+  expect(planOfArg('vent-est:1765195200000:p2')).toStrictEqual({
+    wind: 'vent-est',
+    valid: 1_765_195_200_000,
+    line: 'p2',
+  });
+  expect(planOfArg('bise:1765195200000')).toBeNull();
+  expect(planOfArg('bise:demain:p0')).toBeNull();
+  expect(planOfArg('Bise:1765195200000:p0')).toBeNull();
+  expect(planOfArg('bise:1765195200000:x0')).toBeNull();
+});
+
+test('the layers above a layer, for the way under the title line (H3, E8)', () => {
+  expect(layerTrail().map((step) => step.name)).toStrictEqual([
+    'Météo',
+    'Prévisions',
+  ]);
+  const steps = layerTrail({ name: 'Bise', line: 'p0' });
+  expect(steps.map((step) => [step.name, step.key])).toStrictEqual([
+    ['Météo', 'weather'],
+    ['Prévisions', 'forecast'],
+    ['Bise', 'why:p0'],
+  ]);
 });

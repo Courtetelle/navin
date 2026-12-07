@@ -5,6 +5,7 @@ import {
   nearestDay,
   northOnMap,
   parseMaps,
+  plansFor,
   versionDir,
 } from '../analysisMaps.ts';
 
@@ -91,4 +92,109 @@ test('the day nearest a time, and the folder of a version', () => {
   expect(versionDir('/navin/', 'rolle/202612070740/index.html')).toBe(
     '/navin/analyse/v/rolle/202612070740/',
   );
+});
+
+const winds = {
+  scales: {},
+  geo: [geo],
+  winds: [
+    {
+      id: 'vaudaire',
+      name: 'Vaudaire',
+      sector: [100, 200],
+      rule: 'Turin − Genève ≥ +4 hPa',
+      none: 'Pas de plan et coupe ce jour-là : règle non atteinte.',
+    },
+    { id: 'foehn', name: 'Fœhn', sector: [100, 220], rule: '', none: '' },
+    {
+      id: 'bise',
+      name: 'Bise',
+      sector: [20, 100],
+      rule: 'Zurich − Genève ≥ +2 hPa',
+      none: 'Pas de plan et coupe de bise ce jour-là.',
+    },
+    { id: 'joran', name: 'Joran', sector: [280, 20], rule: '', none: 'x' },
+    { id: 'faux', name: 'Faux', sector: [10] },
+  ],
+  plans: [
+    {
+      id: 'foehn',
+      name: 'Fœhn',
+      sector: [100, 220],
+      valid: '2026-12-09T12:00Z',
+      strong: true,
+      title: 'Fœhn fort',
+      lines: ['Source de l’air : anticyclone 1024 hPa.', 3],
+      notes: ['ECMWF IFS 0,25°.'],
+      plan: {
+        annot: 'fig/vent_foehn_2026120912_plan_annot.webp',
+        base: 'fig/vent_foehn_2026120912_plan_base.webp',
+        geo: 0,
+      },
+      coupe: {
+        annot: 'fig/vent_foehn_2026120912_coupe_annot.webp',
+        base: 'fig/vent_foehn_2026120912_coupe_base.webp',
+        geo: 0,
+      },
+    },
+    {
+      id: 'foehn',
+      name: 'Fœhn',
+      sector: [100, 220],
+      valid: '2026-12-08T15:00Z',
+      title: 'Fœhn modéré',
+      plan: { annot: 'a.webp' },
+      coupe: { base: 'b.webp' },
+    },
+    { id: 'bise', valid: '2026-12-08T12:00Z', sector: [20, 100], plan: {} },
+  ],
+};
+
+test('the regional winds of a version and their plans and sections (lot 4)', () => {
+  const maps = parseMaps(winds);
+  expect(maps?.winds.map((wind) => wind.id)).toStrictEqual([
+    'vaudaire',
+    'foehn',
+    'bise',
+    'joran',
+  ]);
+  expect(maps?.plans.map((plan) => plan.title)).toStrictEqual([
+    'Fœhn modéré',
+    'Fœhn fort',
+  ]);
+  const [first, second] = maps?.plans ?? [];
+  expect(first?.strong).toBe(false);
+  expect(second?.strong).toBe(true);
+  expect(second?.lines).toStrictEqual([
+    'Source de l’air : anticyclone 1024 hPa.',
+  ]);
+  expect(second?.plan.geo?.w).toBe(750);
+  // The section is no map: nothing is placed on it.
+  expect(second?.coupe.geo).toBeNull();
+  expect(parseMaps({ scales: {} })?.plans).toStrictEqual([]);
+});
+
+test('the plans of a line: its direction in the sector, the nearest within 18 h, and why none', () => {
+  const maps = parseMaps(winds);
+  if (!maps) throw new Error('no maps');
+  const t = Date.parse('2026-12-09T09:00Z');
+  // A south-east wind on the Haut-Lac: the fœhn of the nearest time; the
+  // vaudaire it names has no plan that day, and says why.
+  const south = plansFor(maps, { t, from: 150, name: 'vaudaire possible' });
+  expect(south.plans.map((plan) => plan.title)).toStrictEqual(['Fœhn fort']);
+  expect(south.quiet?.id).toBe('vaudaire');
+  // Too far in time: no plan.
+  const later = plansFor(maps, {
+    t: Date.parse('2026-12-10T12:00Z'),
+    from: 150,
+    name: null,
+  });
+  expect(later).toStrictEqual({ plans: [], quiet: null });
+  // The bise named: its plan cannot be read, so it says why.
+  expect(plansFor(maps, { t, from: 50, name: 'bise' }).quiet?.id).toBe('bise');
+  // A sector across the north, and the names written either way.
+  expect(plansFor(maps, { t, from: 350, name: 'Joran' }).quiet?.id).toBe(
+    'joran',
+  );
+  expect(plansFor(maps, { t, from: 150, name: 'fœhn' }).quiet).toBeNull();
 });

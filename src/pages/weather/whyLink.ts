@@ -3,7 +3,9 @@
  * lot 3, rule H1): a line of wind of the bulletin opens it. Its screen is a
  * part of Météo, `why:<line>`: `p0` the first period, `a1` the second
  * warning, `d2` the third day of the tendency. The lines of the Situation
- * open the viewer « Cartes annotées », `cartes:<scale>[:<time>]` (H2).
+ * open the viewer « Cartes annotées », `cartes:<scale>[:<time>]` (H2). The
+ * layer « pourquoi » opens the plan and the section of a regional wind,
+ * `plan:<wind>:<time>:<line>` (couche 3, lot 4, H4).
  */
 
 import { buzz } from '../../lib/dom.ts';
@@ -12,6 +14,7 @@ import type { MapScale } from '../../model/analysisMaps.ts';
 import { MAP_SCALES } from '../../model/analysisMaps.ts';
 import type { Bulletin } from '../../model/bulletin.ts';
 import type { WhyWind } from '../../model/bulletinWhy.ts';
+import type { TrailStep } from '../../shell/navbar/pathTrail.ts';
 import { go } from '../../shell/router.ts';
 
 /** The start of the argument of the screen « pourquoi ». */
@@ -69,6 +72,38 @@ export function mapsOfArg(arg: string): {
   };
 }
 
+/** The start of the argument of the screen « Plan et coupe » (H4). */
+export const PLAN = 'plan:';
+
+/**
+ * Open the plan and the section of a regional wind (couche 3), from the
+ * layer « pourquoi » of a line, to which its back button goes (H3).
+ * @param wind - The id of the regional wind (`bise`, `vent-est`…).
+ * @param valid - The time of its plan, epoch ms.
+ * @param line - The line, `p0`, `a1`, `d2`…
+ */
+export function openPlan(wind: string, valid: number, line: string): void {
+  buzz();
+  go('weather', `${PLAN}${wind}:${Math.round(valid)}:${line}`);
+}
+
+/**
+ * The wind, the time and the line of the screen « Plan et coupe ».
+ * @param arg - `bise:1765123200000:p0`…
+ * @returns Them, or null when the argument is not one.
+ */
+export function planOfArg(
+  arg: string,
+): { wind: string; valid: number; line: string } | null {
+  const [wind, time, line] = arg.split(':');
+  const valid = Number(time);
+  if (!wind || !/^[a-z-]+$/u.test(wind) || !time || !Number.isFinite(valid)) {
+    return null;
+  }
+  if (!line || !/^[pad]\d+$/u.test(line)) return null;
+  return { wind, valid, line };
+}
+
 /** Back to the bulletin, where it was left (the router keeps the place). */
 export function openForecastAgain(): void {
   buzz();
@@ -102,4 +137,32 @@ export function whyName(wind: WhyWind): string {
     return `${wind.name[0]?.toUpperCase() ?? ''}${wind.name.slice(1)}`;
   }
   return `Vent de ${compassPoint(wind.from)}`;
+}
+
+/**
+ * The layers above a layer of Prévisions, for the way under the title line
+ * (H3, E8): « Météo › Prévisions », then the line « pourquoi » when the
+ * layer was opened from it (« Prévisions › Bise › Plan et coupe »).
+ * @param why - The layer « pourquoi » above, or none.
+ * @param why.name - Its title (« Bise »).
+ * @param why.line - Its line, `p0`, `a1`, `d2`…
+ * @returns The steps, from the top.
+ */
+export function layerTrail(why?: { name: string; line: string }): TrailStep[] {
+  const steps: TrailStep[] = [
+    { name: 'Météo', key: 'weather', open: () => go('weather') },
+    {
+      name: 'Prévisions',
+      key: 'forecast',
+      open: () => go('weather', 'forecast'),
+    },
+  ];
+  if (why) {
+    steps.push({
+      name: why.name,
+      key: `${WHY}${why.line}`,
+      open: () => go('weather', `${WHY}${why.line}`),
+    });
+  }
+  return steps;
 }
