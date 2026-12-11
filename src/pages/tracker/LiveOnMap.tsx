@@ -19,18 +19,22 @@ import {
   windConfig,
 } from '../../features/onwater/index.ts';
 import { onLake } from '../../features/onwater/onLake.ts';
-import { nearSea500 } from '../../features/onwater/shoreFar.ts';
 import type { MeteoZone } from '../../features/zones/meteoZones.ts';
 import {
   meteoZones,
   readCircles,
   shownZones,
-  stationInZones,
   zonesBox,
 } from '../../features/zones/meteoZones.ts';
+import {
+  airportKmOf,
+  keptInZones,
+  zoneAirports,
+} from '../../features/zones/zoneStations.ts';
 import { buzz } from '../../lib/dom.ts';
 import { nmText } from '../../lib/geo.ts';
 import { go } from '../../shell/router.ts';
+import { state } from '../../state/index.ts';
 import { alertStation } from '../meteo/alertStation.ts';
 import { boatPlace, mapPlace } from '../meteo/boatPlace.ts';
 import { blinkKey, liveBlink, liveDetail } from '../meteo/liveDetail.ts';
@@ -226,32 +230,38 @@ export function LiveOnMap() {
         return;
       }
       // The zones: their coast read circle by circle, the stations kept
-      // when they stand in a zone, at most 500 m inland of the sea or of
-      // the Léman.
+      // when they stand in a zone, at most 500 m inland of the sea, 1 km of
+      // a lake, 4 km for an airport by the sea, or the distance of
+      // Paramétrages (Corban, 11/12).
       const most = { open: PER_CIRCLE, mf: PER_CIRCLE };
-      Promise.all(
-        readCircles(zones, center).map((circle) =>
+      const relay = state.preferences.settings.peek().windAlert?.relayUrl;
+      Promise.all([
+        ...readCircles(zones, center).map((circle) =>
           liveStations(circle, circle.km, config.mfKey, null, most).catch(
             () => [],
           ),
         ),
-      )
+        // The airports once over the zones: the Channel Islands lie beyond
+        // the circles of the coast.
+        zoneAirports(zones, typeof relay === 'string' ? relay : '').catch(
+          () => [],
+        ),
+      ])
         .then(async (lists) => {
           const taken = new Set<string>();
-          const inZones = lists.flat().filter((station) => {
+          const once = lists.flat().filter((station) => {
             const key = stationKey(station);
             if (taken.has(key)) return false;
             taken.add(key);
-            return stationInZones(zones, station.lat, station.lon);
+            return true;
           });
-          // 1 km of the shore on a lake, 500 m at sea (Corban, 6/12).
-          const lakes = zones.filter((z) => z.kind === 'lac');
-          const kept = new Set(
-            await nearSea500(inZones, (lat, lon) =>
-              stationInZones(lakes, lat, lon),
+          draw(
+            await keptInZones(
+              once,
+              zones,
+              airportKmOf(state.preferences.settings.peek()),
             ),
           );
-          draw(inZones.filter((s) => kept.has(s)));
         })
         .catch(() => undefined);
     };

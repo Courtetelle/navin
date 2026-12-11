@@ -78,6 +78,12 @@ export interface Settings {
    * @default undefined
    */
   windAlert?: WindAlertSettings;
+  /**
+   * LiveMétéo: an airport (METAR) this close to the sea stays on the map,
+   * in km (Corban, 11/12/2026); the other stations keep their 500 m.
+   * @default 4
+   */
+  airportSeaKm?: number;
   [key: string]: unknown;
 }
 

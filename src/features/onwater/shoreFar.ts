@@ -196,6 +196,73 @@ export async function nearSea500<T extends { lat?: number; lon?: number }>(
   });
 }
 
+/**
+ * An airport (METAR) this close to the sea stays on the map of LiveMétéo, in
+ * km: it measures the wind at 10 m in open ground, and those of Guernsey,
+ * Jersey, Cherbourg-Maupertus and Dinard stand 1.7 to 3.5 km from the sea
+ * (Corban, 11/12/2026). The other stations keep their 500 m.
+ */
+export const AIRPORT_SEA_KM = 4;
+
+/** Km in a degree of latitude. */
+const KM_PER_DEG = 111.2;
+
+/**
+ * Whether the water is at most `km` from a place: a cell that the grid keeps
+ * (water, or land within `gridKm` of it) lies within `km - gridKm`.
+ * @param grid - The grid.
+ * @param lat - Latitude.
+ * @param lon - Longitude.
+ * @param km - Distance to the water, km.
+ * @param gridKm - Distance of the land the grid keeps, km (0.5 or 1).
+ * @returns `true` when the water is that close.
+ */
+export function waterWithin(
+  grid: ShoreGrid,
+  lat: number,
+  lon: number,
+  km: number,
+  gridKm: number,
+): boolean {
+  if (!farFromShore(grid, lat, lon)) return true;
+  const reach = km - gridKm;
+  if (reach <= 0) return false;
+  const kmLon = KM_PER_DEG * Math.cos((lat * Math.PI) / 180);
+  // Half a cell: no cell is jumped over.
+  const step = 1 / grid.perDeg / 2;
+  const rows = Math.ceil(reach / KM_PER_DEG / step);
+  const columns = Math.ceil(reach / kmLon / step);
+  for (let row = -rows; row <= rows; row++) {
+    for (let column = -columns; column <= columns; column++) {
+      const away = Math.hypot(row * step * KM_PER_DEG, column * step * kmLon);
+      if (away > reach) continue;
+      if (!farFromShore(grid, lat + row * step, lon + column * step)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * A test of the sea within `km` of a place, from the grids read once: the
+ * grid of 500 m on the French coasts (the Channel Islands too), else the grid
+ * of 1 km over Europe. Without a grid, everything passes.
+ * @param km - Distance to the sea, km.
+ * @returns Whether the sea is that close to a place.
+ */
+export async function seaWithin(
+  km: number,
+): Promise<(lat: number, lon: number) => boolean> {
+  const [grid, wide] = await Promise.all([seaGrid500(), shoreGrid()]);
+  return (lat, lon) => {
+    if (grid && insideGrid(grid, lat, lon)) {
+      return waterWithin(grid, lat, lon, km, 0.5);
+    }
+    return wide ? waterWithin(wide, lat, lon, km, 1) : true;
+  };
+}
+
 function insideGrid(grid: ShoreGrid, lat: number, lon: number): boolean {
   return (
     lon >= grid.lon0 &&

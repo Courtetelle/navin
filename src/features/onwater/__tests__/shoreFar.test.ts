@@ -10,6 +10,7 @@ import {
   nearSea500,
   nearWater,
   parseShoreGrid,
+  waterWithin,
 } from '../shoreFar.ts';
 
 afterEach(() => {
@@ -70,6 +71,16 @@ test('a mixed tile tells the cells apart', () => {
   expect(farFromShore(grid, 46.2, 7.5)).toBe(false);
   expect(farFromShore(grid, 46.8, 7.5)).toBe(true);
   expect(farFromShore(grid, 46.999, 7.999)).toBe(true);
+});
+
+test('the water within some km: a kept cell close enough', () => {
+  const grid = parseShoreGrid(sample());
+  if (!grid) throw new Error('no grid');
+  // The water of the east tile ends at 46.5°, 22 km south of 46.7°.
+  expect(waterWithin(grid, 46.2, 7.5, 1, 1)).toBe(true);
+  expect(waterWithin(grid, 46.7, 7.5, 30, 1)).toBe(true);
+  expect(waterWithin(grid, 46.7, 7.5, 10, 1)).toBe(false);
+  expect(waterWithin(grid, 46.7, 7.5, 0.5, 1)).toBe(false);
 });
 
 test('outside the grid nothing is left out', () => {
