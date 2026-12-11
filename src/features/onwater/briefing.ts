@@ -4,6 +4,7 @@ import { openMeteoFetch } from '../../lib/openMeteo.ts';
 import { bft, compassPoint } from '../../lib/wind.ts';
 import { degreeOfHeight } from '../../model/beaufortDouglas.ts';
 import { roundedPlace } from '../../model/bulletinAi.ts';
+import { forecastTimeZone } from '../../model/cruiseAreas.ts';
 import type { DayVerdict, Hour, Thresholds } from '../../model/goNoGo.ts';
 import {
   corrected,
@@ -112,8 +113,10 @@ export function briefingUrls(
 ): { weather: string; sea: string | null; swiss: boolean } {
   const lat = places.map((place) => place.lat.toFixed(3)).join(',');
   const lon = places.map((place) => place.lon.toFixed(3)).join(',');
-  const where = `latitude=${lat}&longitude=${lon}&forecast_days=${days}&timezone=auto`;
   const first = places[0] ?? { lat: 0, lon: 0 };
+  // French hours in the Golfe normand-breton, at the islands too (P7, 11/12).
+  const zone = forecastTimeZone(first.lat, first.lon);
+  const where = `latitude=${lat}&longitude=${lon}&forecast_days=${days}&timezone=${zone}`;
   const swiss = inSwissModel(first.lat, first.lon);
   return {
     weather: `https://api.open-meteo.com/v1/forecast?${where}&wind_speed_unit=kn&hourly=${WEATHER_VARS.join(',')}${swiss ? '&models=meteoswiss_icon_ch2' : '&models=ecmwf_ifs025'}${lake ? '' : '&cell_selection=sea'}`,

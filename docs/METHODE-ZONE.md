@@ -15,6 +15,7 @@ Une nouvelle zone peut demander les trois, ou seulement l'un d'eux :
 - un nouveau port sur un bassin déjà connu n'a besoin de rien : tout point GPS a déjà son bulletin, et son analyse sur demande (`zones.gps`) ;
 - un nouveau lieu suivi à chaque run est seulement un lieu d'analyse ;
 - un nouveau bassin (façade atlantique, Corse, Croatie, un autre lac) est un nouveau profil.
+- une zone de croisière autour d'un bassin connu (golfe normand-breton, de Toulon à Saint-Tropez : 11/12/2026) n'est pas un nouveau profil : ses lieux nommés, ses eaux à avis officiels propres et son heure vont dans `src/model/cruiseAreas.ts` (règles I1 à I5 de `METEO.md`), et sa carte « Zone » élargit le cadre local du lieu d'analyse le plus proche plutôt que d'en ajouter un.
 
 ## 2. Les étapes
 
@@ -75,6 +76,7 @@ Aujourd'hui, les trois types (`lac`, `manche`, `med`) sont aussi les trois famil
 ## 5. Le lieu d'analyse
 
 - Ajouter la zone dans `ZONES` (`analyse/zones.py`) : nom, cadre régional (`reg`, IFS), cadre local (`loc`, ICON-EU, EWAM, Copernicus), point de référence en mer ou sur le lac (`ref`), lieux à marquer (`points`), type (`maree`, `mer`, `lac`), `auto=True` pour la refaire à chaque run.
+- Cadre local : jusqu'à 2 à 3° de large (golfe normand-breton, 11/12/2026). Au-delà de 1,1°, `analyse/bin/local.py` espace d'autant les barbules et les flèches (`KL`) ; les titres disent la taille du cadre, calculée par `analyse/texte.py`. Les lieux à marquer gardent leur nom dans le cadre (le nom part à droite du signe) : essayer la carte avant la PR.
 - Domaine : les cartes locales demandent ICON-EU et EWAM, donc 30 à 66° N et 10,5° W à 30° E. Hors de ce domaine, la zone demande d'autres modèles, à trouver dans la fiche (section 3, point 3).
 - Sur chaque carte, seulement le lieu de la zone (G3) : `analyse/bin/reperes.py` et `analyse/bin/dwd_overlay.py` le prennent de la zone.
 - Essai local : `python3 -I analyse/run.py --store /tmp/store --zone <id>` (voir `analyse/README.md`), puis, après fusion, le workflow « Analyse météo » avec `zone=<id>`.

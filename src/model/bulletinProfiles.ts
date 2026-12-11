@@ -7,6 +7,7 @@
  * Croatia) is a new profile, without touching the engine.
  */
 
+import { inIslandWaters } from './cruiseAreas.ts';
 import type { ZoneKind } from './zoneBulletin.ts';
 
 /** A rubric of a period. */
@@ -84,3 +85,42 @@ export const PROFILES: Readonly<Record<ZoneKind, BulletinProfile>> = {
     frise: ['vent', 'bft', 'rafales', 'clapot', 'pluie'],
   },
 };
+
+/**
+ * The BMS of the coast zones of Météo-France that are not the profile's
+ * own: from Cap de la Hague eastward, Cherbourg included (P3, 11/12/2026).
+ */
+const BMS_OF_COAST: Readonly<Record<string, string>> = {
+  'somme-hague': 'wx-bms-somme-hague',
+};
+
+/**
+ * The official buttons at the head of the Avis block for a point (P3, lot
+ * G1, 11/12/2026): the BMS of the coast zone of Météo-France the point is
+ * in (Cherbourg: Baie de Somme – Cap de la Hague); in the waters of the
+ * Channel Islands (the area of Jersey Met's forecast, from Bréhat to the
+ * Hague, Saint-Quay included), the forecasts of Jersey Met and of the Met
+ * Office right after it. Elsewhere, the profile's own.
+ * @param profile - The profile of the water.
+ * @param point - The point.
+ * @param point.lat - Latitude.
+ * @param point.lon - Longitude.
+ * @param coast - The coast zone of Météo-France at the point (its id in
+ * `meteo-zones.json`), or null when unknown.
+ * @returns The ids of the sites, in order.
+ */
+export function headAt(
+  profile: BulletinProfile,
+  point: { lat: number; lon: number },
+  coast: string | null,
+): readonly string[] {
+  if (profile.kind !== 'manche') return profile.head;
+  const bms =
+    (coast === null ? undefined : BMS_OF_COAST[coast]) ?? 'wx-bms-manche';
+  const islands = inIslandWaters(point.lat, point.lon)
+    ? ['wx-jersey-met', 'wx-metoffice-shipping']
+    : [];
+  return profile.head.flatMap((id) =>
+    id === 'wx-bms-manche' ? [bms, ...islands] : [id],
+  );
+}

@@ -58,6 +58,28 @@ export const SITES: readonly SiteDef[] = [
     where: 'Météo › Prévisions › Avis (Manche et Atlantique)',
   },
   {
+    id: 'wx-bms-somme-hague',
+    label: 'BMS en cours, côte Baie de Somme – Cap de la Hague',
+    url: 'https://meteofrance.com/meteo-marine/baie-de-somme-cap-de-la-hague/BMSCOTE-01-02',
+    where: 'Météo › Prévisions › Avis (de Cherbourg à la baie de Somme)',
+  },
+  {
+    id: 'wx-jersey-met',
+    label:
+      'Jersey Met : prévision marine des îles Anglo-Normandes (en anglais)',
+    url: 'https://www.gov.je/weather/shipping/',
+    where:
+      'Météo › Prévisions › Avis (de Bréhat au cap de la Hague, îles comprises)',
+  },
+  {
+    id: 'wx-metoffice-shipping',
+    label:
+      'Met Office : shipping forecast et avis de coup de vent (en anglais)',
+    url: 'https://weather.metoffice.gov.uk/specialist-forecasts/coast-and-sea/shipping-forecast',
+    where:
+      'Météo › Prévisions › Avis (de Bréhat au cap de la Hague, îles comprises)',
+  },
+  {
     id: 'wx-bms-provence',
     label: 'BMS en cours, côte Port-Camargue – Saint-Raphaël',
     url: 'https://meteofrance.com/meteo-marine/port-camargue-saint-raphael/BMSCOTE-02-02',

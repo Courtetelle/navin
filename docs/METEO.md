@@ -23,20 +23,21 @@ Le point du bulletin est le lieu de la zone choisie dans Paramétrages (mer ou l
 
 ## 2. Où est chaque chose dans le code
 
-| Partie                                                                     | Fichiers                                                                                             |
-| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Moteur du bulletin (avis, périodes, frise, tendance, situation, fiabilité) | `src/model/bulletin.ts` (`buildBulletin`)                                                            |
-| Profils des plans d'eau (rubriques, mots, avis officiels, liens, frise)    | `src/model/bulletinProfiles.ts`, liens dans `src/state/siteCatalog.ts`                               |
-| Vents nommés, situation, Léman et Provence                                 | `src/model/zoneBulletin.ts`                                                                          |
-| Prévu contre mesuré                                                        | `src/model/bulletinFoot.ts`                                                                          |
-| Couche « pourquoi »                                                        | `src/model/bulletinWhy.ts`, `src/pages/weather/BulletinWhy.tsx`                                      |
-| Cartes annotées, plan et coupe                                             | `src/model/analysisMaps.ts`, `src/pages/weather/AnnotatedMaps.tsx`, `src/pages/weather/WindPlan.tsx` |
-| Complément IA                                                              | `src/model/bulletinAi.ts`, `src/pages/weather/AiPrompt.tsx`                                          |
-| Seuils et feux (GoNoGo)                                                    | `src/model/goNoGo.ts`, bateau des seuils `src/features/onwater/forecastBoat.ts`                      |
-| Données (Open-Meteo, cache, paquet hors réseau)                            | `src/features/onwater/briefing.ts`, `src/pages/weather/useZoneBulletin.ts`                           |
-| Écran                                                                      | `src/pages/weather/Bulletin.tsx`, `src/pages/weather/WeatherPage.tsx`                                |
-| Analyse complète (cartes, jets, fronts, plans et coupes)                   | `analyse/` (workflow « Analyse météo », voir `analyse/README.md`)                                    |
-| Règles du Léman (écran Règles)                                             | `src/pages/rules/lemanRules.ts`                                                                      |
+| Partie                                                                     | Fichiers                                                                                                |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Moteur du bulletin (avis, périodes, frise, tendance, situation, fiabilité) | `src/model/bulletin.ts` (`buildBulletin`)                                                               |
+| Profils des plans d'eau (rubriques, mots, avis officiels, liens, frise)    | `src/model/bulletinProfiles.ts`, liens dans `src/state/siteCatalog.ts`                                  |
+| Vents nommés, situation, Léman et Provence                                 | `src/model/zoneBulletin.ts`                                                                             |
+| Prévu contre mesuré                                                        | `src/model/bulletinFoot.ts`                                                                             |
+| Couche « pourquoi »                                                        | `src/model/bulletinWhy.ts`, `src/pages/weather/BulletinWhy.tsx`                                         |
+| Cartes annotées, plan et coupe                                             | `src/model/analysisMaps.ts`, `src/pages/weather/AnnotatedMaps.tsx`, `src/pages/weather/WindPlan.tsx`    |
+| Complément IA                                                              | `src/model/bulletinAi.ts`, `src/pages/weather/AiPrompt.tsx`                                             |
+| Seuils et feux (GoNoGo)                                                    | `src/model/goNoGo.ts`, bateau des seuils `src/features/onwater/forecastBoat.ts`                         |
+| Données (Open-Meteo, cache, paquet hors réseau)                            | `src/features/onwater/briefing.ts`, `src/pages/weather/useZoneBulletin.ts`                              |
+| Écran                                                                      | `src/pages/weather/Bulletin.tsx`, `src/pages/weather/WeatherPage.tsx`                                   |
+| Analyse complète (cartes, jets, fronts, plans et coupes)                   | `analyse/` (workflow « Analyse météo », voir `analyse/README.md`)                                       |
+| Règles du Léman (écran Règles)                                             | `src/pages/rules/lemanRules.ts`                                                                         |
+| Zones de croisière (lieux nommés, eaux des îles, heures)                   | `src/model/cruiseAreas.ts`, boutons officiels selon le point `headAt` (`src/model/bulletinProfiles.ts`) |
 
 ## 3. Les règles
 
@@ -69,7 +70,7 @@ Chaque règle est à « Oui » (choix de Corban du 3/12). Les précisions de Cor
 - **C2** Une ligne d'avis tient en 15 mots au plus ; une période en 4 lignes au plus.
 - **C3** Lexique fixe : fraîchissant, mollissant, s'orientant, revenant, temporairement, localement, sous grains, en fin de période.
 - **C4** Les explications vont dans la couche « pourquoi » ou le glossaire, jamais dans le texte du bulletin.
-- **C5** Vent en nœuds et Beaufort, mer en mètres et Douglas, courant en nœuds ; sur les lacs, rafales aussi en km/h (Q3). Les heures suivent l'horloge de NavIn : en UTC (en rouge) quand l'horloge est en UTC, sinon en heure locale du lieu ; écrites « 14:00 », « dem. 14:00 », « sam. 14:00 » (`fmtWhen`, `src/lib/format.ts`).
+- **C5** Vent en nœuds et Beaufort, mer en mètres et Douglas, courant en nœuds ; sur les lacs, rafales aussi en km/h (Q3). Les heures suivent l'horloge de NavIn : en UTC (en rouge) quand l'horloge est en UTC, sinon en heure locale du lieu (en heure française dans tout le golfe normand-breton, même aux îles : I4) ; écrites « 14:00 », « dem. 14:00 », « sam. 14:00 » (`fmtWhen`, `src/lib/format.ts`).
 - **C6** Unités toujours en haut de la frise (nom et unité de chaque ligne à gauche) ; répétées en bas seulement si la frise est plus haute que l'écran.
 - **C7** Niveaux en hPa suivis de leur altitude (« 500 hPa (≈ 5 600 m) »), seulement dans l'Analyse complète et les plans et coupes.
 - **C8** Écart à la normale (géopotentiel, CAPE, CIN) dans l'Analyse complète ; dans le bulletin, seulement s'il est anormal et change le temps de la zone.
@@ -119,11 +120,23 @@ Chaque règle est à « Oui » (choix de Corban du 3/12). Les précisions de Cor
 - **H6** Hors réseau, les couches viennent du dernier run téléchargé, avec son heure. Dès que le bulletin lit sa prévision en ligne, il garde sur l'appareil toute la version de l'analyse qu'il lit (page, cartes annotées, plans et coupes : `src/features/onwater/analysisKeep.ts`) ; hors réseau, chaque couche le dit en tête : « Hors réseau : cartes gardées sur l'appareil, analyse de Rolle faite à 19:46 ».
 - **H7** Les couches sont calculées par les scripts, sans IA, avec les mêmes mots fixes que le bulletin.
 
+### I. Zones de croisière (Corban, 11/12/2026)
+
+Choix P1 à P14 de la fiche « Météo de la croisière anglo-normande » (https://claude.ai/artifact/RjjJBYuvSZWnGf5Trm6pqY), pour la croisière du 5 au 12 juin 2027 au départ de Saint-Quay-Portrieux et pour Porquerolles. Code : `src/model/cruiseAreas.ts`.
+
+- **I1** Deux zones de croisière (P1, P11) : le golfe normand-breton, 48,45–49,85 N et 4,05–1,45 W (de Roscoff à Cherbourg, d'Aurigny à Saint-Malo, îles Anglo-Normandes comprises) ; de Toulon à Saint-Tropez, 42,60–43,32 N et 5,70–6,80 E, avec le large au sud des îles jusqu'au rebord du plateau continental. Le bulletin s'y calcule comme partout ; seuls I2 à I5 changent.
+- **I2** Lieux nommés (P2, P12) : dans une zone de croisière, le point du bulletin (croix, GPS ou lieu des menus) prend le nom du port (à moins de 3 km), du mouillage (1,5 km) ou du passage (Raz Blanchard, Swinge, Petit et Grand Russel, Corbière, Déroute, Minquiers) le plus proche, sinon du plan d'eau (rade de Toulon, presqu'île et golfe de Giens, rade d'Hyères, rade de Bormes, golfe de Saint-Tropez) ; au sud de 42,97 N entre Toulon et Saint-Tropez, « Large au sud des îles d'Hyères » ; sinon sa position. Positions approchées, à contrôler par Corban sur les cartes du SHOM.
+- **I3** Avis officiels selon le point (P3) : le bouton du BMS est celui de la zone côtière de Météo-France où est le point (`public/meteo-zones.json`) : Cap de la Hague – Penmarc'h à l'ouest de la Hague, Baie de Somme – Cap de la Hague à Cherbourg. Dans la zone de la prévision marine de Jersey Met (bornée par 50° N, 3° W et la côte française du cap de la Hague à l'île de Bréhat, selon sa page lue le 11/12/2026 ; Saint-Quay et Saint-Malo y sont, Tréguier, Roscoff et Cherbourg non), les boutons « Jersey Met » (Channel Islands shipping forecast) et « Met Office » (shipping forecast and gale warnings) suivent le BMS. Liens seulement : NavIn ne lit pas leur texte (E3).
+- **I4** Heures (P7, choix a) : dans le golfe normand-breton, toutes les heures du bulletin sont en heure française, même aux îles, comme le roadbook et les marées de Saint-Malo (l'heure légale des îles a une heure de moins en été) ; la ligne des sources le dit. L'horloge de NavIn en UTC passe avant (C5).
+- **I5** Analyse (P9, P11) : pas de nouvelle zone d'analyse ; la carte « Zone » de Saint-Quay couvre le golfe normand-breton (de Roscoff à Cherbourg, îles comprises) et celle de Porquerolles va de Toulon à Saint-Tropez avec le large. Les titres disent la taille du cadre (« ≈ 190 km », « ≈ 90 km ») et les flèches s'espacent sur un grand cadre.
+
 ### Pas encore en place
 
-Ces règles sont à « Oui » mais pas encore dans le code. Chacune s'ajoute avec son test, et cette liste se met à jour dans la même PR. B4, B7, G4, G5 et H6 sont faites depuis le lot 7 (7/12/2026), D5, les fronts et les jets de la visionneuse depuis le 11/12/2026.
+Ces règles sont à « Oui » mais pas encore dans le code. Chacune s'ajoute avec son test, et cette liste se met à jour dans la même PR. B4, B7, G4, G5 et H6 sont faites depuis le lot 7 (7/12/2026), D5, les fronts et les jets de la visionneuse depuis le 11/12/2026, I1 à I5 (lot G1 des zones de croisière) depuis le 11/12/2026.
 
-- Aucune : toutes les règles à « Oui » sont en place (11/12/2026).
+- **Lot G2, courants et large** : l'atlas de courants du SHOM à 500 m (golfe normand-breton, et Bretagne nord pour Tréguier et Roscoff) à la place du courant du modèle dans la zone : bulletin, frise, LiveMétéo (P4) ; calé sur les pleines mers et coefficients de Saint-Malo que Corban saisit dans NavIn (P5 b, en attendant l'achat de « Marées à la carte » Saint-Malo 2027, à lui rappeler). Avis « vent contre courant » des passages : 🔴 au-delà de force 4 par coefficient ≥ 90, 🟠 au-delà de force 5 sinon (P6). Ligne « Large » au sud des îles d'Hyères : mer du vent et houle au rebord du plateau, distance et cap de l'abri le plus proche, 🟠 au-delà des seuils de mer du bateau, rappel du sanctuaire Pelagos avec sa source officielle (P14).
+- **Lot G3, navigation** : la liste « Navigation » (D5) de cinq bassins normands-bretons (Bréhat–Trieux–Tréguier ; Saint-Malo–Saint-Cast–Rance ; Jersey–Minquiers–Écréhou ; Guernesey–Herm–Sercq ; Aurigny–Raz Blanchard–Cherbourg) et de quatre bassins méditerranéens (Toulon–Saint-Mandrier ; Giens et rade d'Hyères ; Port-Cros–Le Lavandou ; Cavalaire–Saint-Tropez), allures vers le prochain port de la route active, sinon vers trois ports du bassin (P8, P13). Tableaux rédigés, validés par Corban, puis codés ; jamais avant son « validé ».
+- **Lot G4, roadbook** : stations des îles dans le prévu contre mesuré, si le Met Office les donne sans clé payante (P9). Choix du parcours (P10) : Corban hésite, car à un point donné l'alternative est plutôt une destination qu'un parcours ; à reformuler en « destinations possibles depuis ici » et à lui soumettre avant tout code.
 
 ## 4. Décisions de Corban
 
@@ -146,6 +159,16 @@ Ces règles sont à « Oui » mais pas encore dans le code. Chacune s'ajoute ave
 | D4             | Profils ajoutés par fichier du dépôt, remplis depuis la fiche de recherche ; un profil générique par famille ; pas d'éditeur dans NavIn.                                                                                                                                                                     | 3/12       |
 | H3             | Retour = icône bleue et nom ; chemin sous le titre ; pas de ✕.                                                                                                                                                                                                                                               | 3/12       |
 | H4             | Chaque vent régional décrit depuis son vrai lieu d'origine (la bise vient de plus loin que Zurich).                                                                                                                                                                                                          | 3/12       |
+| P1, P11        | Zones de croisière : golfe normand-breton de Roscoff à Cherbourg, îles comprises ; de Toulon à Saint-Tropez avec le large (I1).                                                                                                                                                                              | 11/12      |
+| P2, P12        | Lieux nommés : ports, mouillages et passages du roadbook ; rades, golfes et large entre Toulon et Saint-Tropez (I2).                                                                                                                                                                                         | 11/12      |
+| P3             | Boutons officiels selon le point : BMS de la zone côtière, Jersey Met et Met Office dans les eaux des îles (I3).                                                                                                                                                                                             | 11/12      |
+| P4, P5         | Atlas de courants du SHOM ; en attendant l'achat de « Marées à la carte », pleines mers et coefficients saisis par Corban (rappel demandé).                                                                                                                                                                  | 11/12      |
+| P6             | Vent contre courant dans les passages : 🔴 au-delà de force 4 par coefficient ≥ 90, 🟠 au-delà de force 5 sinon.                                                                                                                                                                                             | 11/12      |
+| P7             | a) Heure française partout dans le golfe, même aux îles (I4).                                                                                                                                                                                                                                                | 11/12      |
+| P8, P13        | Cinq bassins normands-bretons et quatre méditerranéens de plus, tableaux à valider avant tout code.                                                                                                                                                                                                          | 11/12      |
+| P9             | Carte « Zone » élargie plutôt qu'une nouvelle zone d'analyse (I5) ; stations des îles si elles sont gratuites.                                                                                                                                                                                               | 11/12      |
+| P10            | Hésite : à un point donné, l'alternative est plutôt une destination qu'un parcours ; à reformuler avant le lot G4.                                                                                                                                                                                           | 11/12      |
+| P14            | Ligne « Large » au sud des îles d'Hyères, avec le rappel du sanctuaire Pelagos.                                                                                                                                                                                                                              | 11/12      |
 | Vents du Léman | Séchard, bornan et môlan selon les définitions de Corban (section 5) ; séchard de force 1 à 3, soit jusqu'à 10 nd (19 km/h). Vent blanc : seulement l'été, l'après-midi, par beau temps sans pluie (11/12).                                                                                                  | 7/12       |
 
 ## 5. Le Léman : vents nommés
@@ -164,19 +187,19 @@ Les mots viennent de `lemanWind` et `lemanLocalWind` (`src/model/zoneBulletin.ts
 
 ## 6. Les trois profils côte à côte
 
-|                        | Léman et lacs (Rolle)                                                          | Manche et Atlantique (Saint-Quay)                    | Méditerranée (Porquerolles)                                           |
-| ---------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------- | --------------------------------------------------------------------- |
-| Avis officiels en tête | Feux d'avis MétéoSuisse, carte des dangers                                     | BMS Cap de la Hague – Penmarc'h, vigilance           | BMS Port-Camargue – Saint-Raphaël, vigilance                          |
-| Rubriques              | Vent, Rafales, Plan d'eau, Temps                                               | Vent, Mer, Courants, Temps                           | Vent, Mer, Temps                                                      |
-| Ce qui commande        | Les rafales et leur arrivée brutale                                            | Le vent moyen, puis vent contre courant              | Le vent moyen et la mer courte                                        |
-| Vents nommés           | Bise, joran, vaudaire, vent, vent blanc, rebat, morget, séchard, bornan, môlan | Aucun ; fronts, grains, brise thermique              | Mistral, vent d'est, labé, brise de mer ; tramontane pour information |
-| État de l'eau          | Clapot en cm, jamais de houle                                                  | Mer du vent en Douglas, houle, cambrure, mer croisée | Mer courte et creuse (cambrure forte dès 1 m), houle                  |
-| Seuils GoNoGo          | Q4 (rafales 25 et 33 nd)                                                       | Seuils du bateau                                     | Seuils du bateau, plus mer courte (période de moins de 6 s)           |
-| Frise                  | Vent, Beaufort, Rafales, Clapot, Pluie                                         | Vent, Beaufort, Rafales, Mer, Houle, Courant, Pluie  | Vent, Beaufort, Rafales, Mer, Houle, Pluie                            |
+|                        | Léman et lacs (Rolle)                                                          | Manche et Atlantique (Saint-Quay)                                                                                                                                       | Méditerranée (Porquerolles)                                           |
+| ---------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Avis officiels en tête | Feux d'avis MétéoSuisse, carte des dangers                                     | BMS de la zone côtière du point (Cap de la Hague – Penmarc'h ; Baie de Somme – Cap de la Hague à Cherbourg), Jersey Met et Met Office dans les eaux des îles, vigilance | BMS Port-Camargue – Saint-Raphaël, vigilance                          |
+| Rubriques              | Vent, Rafales, Plan d'eau, Temps                                               | Vent, Mer, Courants, Temps                                                                                                                                              | Vent, Mer, Temps                                                      |
+| Ce qui commande        | Les rafales et leur arrivée brutale                                            | Le vent moyen, puis vent contre courant                                                                                                                                 | Le vent moyen et la mer courte                                        |
+| Vents nommés           | Bise, joran, vaudaire, vent, vent blanc, rebat, morget, séchard, bornan, môlan | Aucun ; fronts, grains, brise thermique                                                                                                                                 | Mistral, vent d'est, labé, brise de mer ; tramontane pour information |
+| État de l'eau          | Clapot en cm, jamais de houle                                                  | Mer du vent en Douglas, houle, cambrure, mer croisée                                                                                                                    | Mer courte et creuse (cambrure forte dès 1 m), houle                  |
+| Seuils GoNoGo          | Q4 (rafales 25 et 33 nd)                                                       | Seuils du bateau                                                                                                                                                        | Seuils du bateau, plus mer courte (période de moins de 6 s)           |
+| Frise                  | Vent, Beaufort, Rafales, Clapot, Pluie                                         | Vent, Beaufort, Rafales, Mer, Houle, Courant, Pluie                                                                                                                     | Vent, Beaufort, Rafales, Mer, Houle, Pluie                            |
 
 ## 7. L'Analyse complète
 
-Faite par le workflow « Analyse météo » (`analyse/`, sans IA), toutes les 30 minutes si ECMWF ou DWD ont publié un nouveau run, pour Saint-Quay, Porquerolles, Rolle et la position suivie du bateau ; ouverte depuis Prévisions › Situation › « Analyse complète ». Elle montre les causes, de l'hémisphère au local ; le vent, la mer, les avis et les feux du bateau sont dans le bulletin et le GoNoGo, pas dans l'analyse (lot 6 : son tableau des feux et son tableau horaire sont retirés).
+Faite par le workflow « Analyse météo » (`analyse/`, sans IA), toutes les 30 minutes si ECMWF ou DWD ont publié un nouveau run, pour Saint-Quay (carte « Zone » sur tout le golfe normand-breton depuis le 11/12/2026), Porquerolles (de Toulon à Saint-Tropez et le large), Rolle et la position suivie du bateau ; ouverte depuis Prévisions › Situation › « Analyse complète ». Elle montre les causes, de l'hémisphère au local ; le vent, la mer, les avis et les feux du bateau sont dans le bulletin et le GoNoGo, pas dans l'analyse (lot 6 : son tableau des feux et son tableau horaire sont retirés).
 
 - Bouton « Prévisions » toujours visible en haut, qui revient à NavIn (A5, H3).
 - L'essentiel : seulement la grande échelle pertinente (jets, A et D, thalwegs et dorsales qui touchent la zone), chaque structure située par un lieu (anciennes règles 13 à 15).
@@ -211,7 +234,7 @@ Faite par le workflow « Analyse météo » (`analyse/`, sans IA), toutes les 30
 
 ## 9. Tests
 
-- Unitaires (`npx vitest run`) : `src/model/__tests__/bulletin.test.ts`, `zoneBulletin.test.ts`, `bulletinFoot.test.ts`, `bulletinWhy.test.ts`, `bulletinAi.test.ts`, `analysisMaps.test.ts`, `analysis.test.ts`, `goNoGo.test.ts`.
+- Unitaires (`npx vitest run`) : `src/model/__tests__/bulletin.test.ts`, `zoneBulletin.test.ts`, `bulletinFoot.test.ts`, `bulletinWhy.test.ts`, `bulletinAi.test.ts`, `analysisMaps.test.ts`, `analysis.test.ts`, `goNoGo.test.ts`, `cruiseAreas.test.ts` (zones de croisière, lieux, eaux des îles, heures, boutons selon le point).
 - Garde des styles : `npx vitest run src/styles`.
 - Smoke (`npm run smoke`, aussi dans la CI) : `zoneBulletinSmoke` dans `scripts/smoke/smoke.ts` vérifie l'ordre des blocs, la Situation, le pied, le Complément IA et son état hors réseau, les périodes, la frise, les couches, le chemin, X couché et la largeur de la page.
 - Analyse : essai local décrit dans `analyse/README.md` ; après fusion, relancer le workflow pour les trois zones (`zone=toutes`).

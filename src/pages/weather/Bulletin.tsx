@@ -19,6 +19,7 @@ import {
 import { BOAT_WHY, boatName } from '../../features/onwater/forecastBoat.ts';
 import type { ScalePoint } from '../../features/onwater/pointSea.ts';
 import { windConfig } from '../../features/onwater/windWatch.ts';
+import { meteoZones, zonesAt } from '../../features/zones/meteoZones.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { showsUtc } from '../../lib/clockMode.ts';
 import { buzz } from '../../lib/dom.ts';
@@ -32,7 +33,12 @@ import { AI_USES, aiRequest } from '../../model/bulletinAi.ts';
 import type { ModelRun } from '../../model/bulletinFoot.ts';
 import { measuredLine, runLine } from '../../model/bulletinFoot.ts';
 import type { BulletinProfile } from '../../model/bulletinProfiles.ts';
-import { FRISE_LABELS, PROFILES } from '../../model/bulletinProfiles.ts';
+import {
+  FRISE_LABELS,
+  PROFILES,
+  headAt,
+} from '../../model/bulletinProfiles.ts';
+import { cruiseAreaAt } from '../../model/cruiseAreas.ts';
 import { windInfoText, windsIn } from '../../model/windInfo.ts';
 import { go } from '../../shell/router.ts';
 import { siteShown } from '../../state/siteLinks.ts';
@@ -89,7 +95,10 @@ export function Bulletin() {
     store.set(VIEW_KEY, next);
     setView(next);
   };
-  const profile = bulletin?.profile ?? PROFILES[kind];
+  const coast = useCoastZone(point, kind === 'lac');
+  const own = bulletin?.profile ?? PROFILES[kind];
+  const profile = { ...own, head: headAt(own, point, coast) };
+  const french = cruiseAreaAt(point.lat, point.lon) === 'golfe-normand-breton';
   return (
     <div className="wx-page wx-one bl" data-bl-kind={kind}>
       <p className="bl-point" data-bl-point={point.kind}>
@@ -249,7 +258,7 @@ export function Bulletin() {
         {data ? (
           <p className="keep-help" data-bl-source>
             {tr(
-              `PRÉVISION, pas une mesure : ${data.src}, écrite par les règles de NavIn, sans IA. Heures ${showsUtc() ? 'en UTC' : 'locales du lieu'}. Unités : vent en nœuds (nd) et force Beaufort${profile.kmh ? ', rafales aussi en km/h' : ''}, ${kind === 'lac' ? 'clapot en centimètres' : 'mer et houle en mètres, périodes en secondes'}${kind === 'manche' ? ', courant en nœuds' : ''}, pluie en millimètres.`,
+              `PRÉVISION, pas une mesure : ${data.src}, écrite par les règles de NavIn, sans IA. Heures ${showsUtc() ? 'en UTC' : french ? 'françaises, aussi aux îles Anglo-Normandes (leur heure légale a une heure de moins)' : 'locales du lieu'}. Unités : vent en nœuds (nd) et force Beaufort${profile.kmh ? ', rafales aussi en km/h' : ''}, ${kind === 'lac' ? 'clapot en centimètres' : 'mer et houle en mètres, périodes en secondes'}${kind === 'manche' ? ', courant en nœuds' : ''}, pluie en millimètres.`,
             )}
           </p>
         ) : null}
@@ -313,6 +322,34 @@ export function Bulletin() {
       </section>
     </div>
   );
+}
+
+/**
+ * The coast zone of Météo-France at the point (P3, 11/12/2026), read from
+ * the zones of LiveMétéo once they are loaded.
+ * @param point - The point.
+ * @param point.lat - Latitude.
+ * @param point.lon - Longitude.
+ * @param lake - On a lake: none.
+ * @returns Its id in `meteo-zones.json`, or null (not yet read, or none).
+ */
+function useCoastZone(
+  point: { lat: number; lon: number },
+  lake: boolean,
+): string | null {
+  const [coast, setCoast] = useState<string | null>(null);
+  const { lat, lon } = point;
+  useEffect(() => {
+    if (lake) return;
+    let closed = false;
+    void meteoZones().then((zones) => {
+      if (!closed) setCoast(zonesAt(zones, lat, lon)[0] ?? null);
+    });
+    return () => {
+      closed = true;
+    };
+  }, [lat, lon, lake]);
+  return lake ? null : coast;
 }
 
 /**

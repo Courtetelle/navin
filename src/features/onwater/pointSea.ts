@@ -1,4 +1,5 @@
 import { fmtPos } from '../../lib/geo.ts';
+import { cruisePlaceAt } from '../../model/cruiseAreas.ts';
 import type { Fetch } from '../../model/fetchWaves.ts';
 import { fetchOf, fetchSea } from '../../model/fetchWaves.ts';
 import { lastKnownPos, state } from '../../state/index.ts';
@@ -23,6 +24,19 @@ export interface ScalePoint {
   name: string;
 }
 
+/**
+ * The name of a position: in a cruising area of Corban, the port or the
+ * anchorage, the passage or the stretch of water it is at (P2, P12,
+ * 11/12/2026); else the position itself.
+ * @param pos - The position.
+ * @param pos.lat - Latitude.
+ * @param pos.lon - Longitude.
+ * @returns The name.
+ */
+export function pointName(pos: { lat: number; lon: number }): string {
+  return cruisePlaceAt(pos.lat, pos.lon) ?? fmtPos(pos);
+}
+
 /** A GPS position older than this no longer tells where one sails. */
 const FRESH_MS = 12 * 3600e3;
 
@@ -36,7 +50,7 @@ const FRESH_MS = 12 * 3600e3;
 export function scalePoint(
   cross: { lat: number; lon: number } | null,
 ): ScalePoint {
-  if (cross) return { ...cross, kind: 'cross', name: fmtPos(cross) };
+  if (cross) return { ...cross, kind: 'cross', name: pointName(cross) };
   const forced = state.view.zoneSimV.peek();
   if (forced === 'mer') {
     const { lat, lon, name } = seaPlace();
@@ -48,10 +62,15 @@ export function scalePoint(
   }
   const known = lastKnownPos();
   if (known && (!known.at || Date.now() - Date.parse(known.at) < FRESH_MS)) {
-    return { lat: known.lat, lon: known.lon, kind: 'gps', name: fmtPos(known) };
+    return {
+      lat: known.lat,
+      lon: known.lon,
+      kind: 'gps',
+      name: pointName(known),
+    };
   }
   const { lat, lon } = contextPlace();
-  return { lat, lon, kind: 'map', name: fmtPos({ lat, lon }) };
+  return { lat, lon, kind: 'map', name: pointName({ lat, lon }) };
 }
 
 /** The wind and the sea read at a point. */
