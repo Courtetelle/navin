@@ -18,6 +18,7 @@ ZONES = {
                 ('Roscoff', 48.719, -3.966, 'amer'), ('Bréhat', 48.84, -3.0, 'amer'), ('Saint-Malo', 48.646, -2.017, 'amer'),
                 ('St Helier', 49.179, -2.113, 'amer'), ('St Peter Port', 49.457, -2.533, 'amer'), ('Aurigny', 49.722, -2.197, 'amer'),
                 ('Cherbourg', 49.645, -1.62, 'amer')],
+        legende='upper left',  # en bas à droite, la légende cachait Saint-Malo
         parc=(48.86, -2.52, 8.0)),
     'porquerolles': dict(
         nom='Porquerolles, Hyères et Toulon', court='Porquerolles', bassin='de Toulon à Saint-Tropez et le large', eyebrow='Zone Méditerranée',

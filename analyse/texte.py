@@ -36,7 +36,7 @@ def run_txt(r): d = dt.datetime.strptime(r, '%Y%m%d%H'); return f"{d:%d/%m} {d:%
 
 W, ZID, VID = sys.argv[1], sys.argv[2], sys.argv[3]
 Z = json.loads(sys.argv[4]); RUNS = json.loads(sys.argv[5])
-# Taille du cadre local, pour les titres (« ≈ 190 km » au golfe normand-breton, 11/12/2026 ; 70 km avant).
+# Taille du cadre local, pour les titres (« ≈ 210 km » au golfe normand-breton, 11/12/2026 ; 70 km avant).
 _lo0, _lo1, _la0, _la1 = Z['loc']
 LOC_KM = round(max((_lo1 - _lo0) * 111.32 * math.cos(math.radians((_la0 + _la1) / 2)), (_la1 - _la0) * 110.57) / 10) * 10
 
