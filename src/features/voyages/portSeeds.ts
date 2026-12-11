@@ -1045,9 +1045,9 @@ FIN FICHE NAVIN`,
     id: 'seed-port-cogolin',
     day: DAY,
     match: ['port cogolin', 'port-cogolin'],
-    // Corban went there with a 48-foot boat (11/12/2026): the length the
-    // sources give differs, the depth keeps out the 2.20 m of the boat.
-    fixed: 4,
+    // The sources differ on the length; the depth keeps out the 2.20 m of
+    // the boat (11/12/2026).
+    fixed: 5,
     text: `FICHE NAVIN 1
 Nom : Port Cogolin
 Lieu : Golfe de Saint-Tropez, Var, France
@@ -1077,7 +1077,7 @@ Sources :
 [3] ${DOUANE_PORTS}
 [4] ADAC Skipper-Portal, Port Cogolin — https://skipper.adac.de/en/marinas/port-cogolin — mise à jour : sans date
 À vérifier :
-- Visiteurs de moins de 12,5 m [1], ou de moins de 15 m [2][4] : un bateau de 48 pieds y est allé
+- Visiteurs de moins de 12,5 m [1], ou de moins de 15 m [2][4]
 - Le guide ADAC donne l’adresse de la capitainerie des Marines de Cogolin : ses chiffres sont peut-être ceux d’un autre bassin [4]
 FIN FICHE NAVIN`,
   },
