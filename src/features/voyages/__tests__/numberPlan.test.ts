@@ -132,3 +132,50 @@ test('a name changed without its code keeps the code', () => {
     name: 'C26-01 R4 · Vers Bréhat',
   });
 });
+
+test('a cruise takes the year it leaves; its records keep their rank', () => {
+  const out = numberPlan({
+    voyages: [
+      {
+        id: 'v1',
+        name: 'C26-01 · Îles Anglo-Normandes',
+        code: 'C26-01',
+        created: '2026-12-06T10:00:00Z',
+        info: { du: '2027-06-05' },
+      },
+    ],
+    routes: [
+      {
+        id: 'r1',
+        name: 'C26-01 R2 · Portrieux → Bréhat',
+        code: 'C26-01 R2',
+        at: '2026-12-07T10:00:00Z',
+        voyage: 'v1',
+      },
+    ],
+    routings: [
+      {
+        id: 'g1',
+        name: 'C26-01 R2.1 · 05/06 08:00',
+        code: 'C26-01 R2.1',
+        at: '2026-12-07T11:00:00Z',
+        voyage: 'v1',
+        routeId: 'r1',
+        route: 'Portrieux → Bréhat',
+      },
+    ],
+    marks: [],
+    traces: [{ key: 'n1@100', time: 100, voyage: 'v1' }],
+    tops: { 'C26-': 1, 'C26-01 R': 2, 'C26-01 R2.': 1, 'C26-01 T': 1 },
+    traceCodes: { 'n1@100': 'C26-01 T1' },
+  });
+  expect(out.voyages.get('v1')).toEqual({
+    code: 'C27-01',
+    name: 'C27-01 · Îles Anglo-Normandes',
+  });
+  expect(out.routes.get('r1')?.name).toBe('C27-01 R2 · Portrieux → Bréhat');
+  expect(out.routings.get('g1')?.name).toBe('C27-01 R2.1 · 05/06 08:00');
+  expect(out.traceCodes?.['n1@100']).toBe('C27-01 T1');
+  // C26-01 is never given again.
+  expect(out.tops?.['C26-']).toBe(1);
+});
