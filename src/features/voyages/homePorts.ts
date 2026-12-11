@@ -339,7 +339,7 @@ export interface PortSeed {
 const SEEDED = 'ldb.homePorts.seeded';
 
 /** The version of the sheets of src/features/voyages/portSeeds.ts. */
-export const PORT_SEEDS_VERSION = 1;
+export const PORT_SEEDS_VERSION = 2;
 
 /**
  * Add the sheets of the cruising areas when this device has not yet: their

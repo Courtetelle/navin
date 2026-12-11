@@ -4,7 +4,9 @@
  * of src/model/portSheet.ts for the boat of the roadbook of June 2027 (45
  * pieds, 13,7 m, tirant d'eau 2,20 m, croisière partie de Saint-Quay-
  * Portrieux), from the pages read on 11/12/2026 and cited in each sheet.
- * Loaded once, by loadPortSeeds; « À vérifier » until Corban checks them.
+ * Loaded once per version, by loadPortSeeds; « À vérifier » until Corban
+ * checks them. Version 2 (11/12/2026): the 9 ports of Toulon – Saint-Tropez,
+ * for the same boat.
  * A position « lieu contrôlé par Corban » is the place he found right on the
  * map on 11/12/2026: no page read gave the visitors' berth.
  */
@@ -34,6 +36,22 @@ const notEligible = (b: number): string =>
 
 const bloc = (title: string, url: string, update: string): string =>
   `Bloc Marine (Figaro Nautisme), ${title} — ${url} — mise à jour : ${update}`;
+
+/** A port of the Mediterranean coast, from France or from outside Schengen. */
+const medNotEligible = (b: number): string =>
+  `Formalités :
+- En arrivant d’un port français : aucune frontière.
+- En arrivant d’un pays hors Schengen : ce port n’est pas sur la liste des ports de plaisance éligibles [${b}] ; entrer d’abord par un point de passage frontalier ou un port de la liste.`;
+
+/** An eligible port of the Var, tied to the customs of Toulon. */
+const medEligible = (a: number, b: number): string =>
+  `Formalités :
+- En arrivant d’un port français : aucune frontière.
+- En arrivant d’un pays hors Schengen : port de plaisance éligible, rattaché au point de passage frontalier Douane de Toulon [${b}] ; demander au bureau du port l’autorisation d’entrer et lui envoyer le formulaire entrée/sortie au plus tard 24 h avant l’arrivée [${a}]`;
+
+/** The pages of sea-seek, cited for a position. */
+const seaSeek = (title: string, url: string): string =>
+  `Sea-Seek, ${title} — ${url} — sans date (position de la page)`;
 
 export const PORT_SEEDS: readonly PortSeed[] = [
   {
@@ -645,6 +663,378 @@ Sources :
 À vérifier :
 - Téléphone : +44 1481 822070 [1] ; le +44 1481 820070 de ta réponse IA est le fax selon [1]
 - Tarifs (bouée 25 £, 40 £ au-delà de 14 m, ancre 10 £, navette 3 £ dans ta réponse IA) : non trouvés dans les sources lues
+FIN FICHE NAVIN`,
+  },
+  // Toulon – Saint-Tropez, west to east (11/12/2026, 9 ports with Port
+  // Cogolin, which Corban asked to add).
+  {
+    id: 'seed-toulon',
+    day: DAY,
+    match: ['toulon', 'darse vieille'],
+    text: `FICHE NAVIN 1
+Nom : Toulon (Darse Vieille)
+Lieu : Var, France
+Position : 43.1190, 5.9310 (lieu contrôlé par Corban le 11.12.26 ; poste visiteurs à préciser)
+Canal VHF de la marina : 9 [1]
+Téléphone de la marina : +33 4 22 54 13 25 [1]
+Site internet : https://maribaytoulonplaisance.fr
+Où accoster : Darse Vieille, places visiteurs ; appeler en VHF 9 avant d’arriver [1]
+Bassins et zones :
+- VISITEURS · Darse Vieille : 160 places visiteurs sur 560, fonds de 6 à 8 m ; le bateau y entre [1]
+- Darse Nord : places à la journée, au tarif de la Darse Vieille [2]
+Accès et marée :
+- Facile de jour et de nuit par tout temps ; abrité des vents dominants et de la houle par une longue digue [2]
+VHF :
+- Capitainerie de la Darse Vieille : 9, avant d’arriver [1]
+Contacts :
+- Capitainerie de la Darse Vieille : +33 4 22 54 13 25, vieilledarse@maribaytoulon.com, quai du Petit Rang ; en saison 8:00–18:00 tous les jours ; hors saison 8:00–17:00, samedi 8:00–12:00, fermée le dimanche [1]
+${medNotEligible(3)}
+Règles et restrictions :
+- Port de la Marine nationale, de commerce et de pêche : les voiliers n’ont pas la priorité dans la rade intérieure [2]
+Tarifs :
+- 14 m : Darse Vieille 90 €, Darse Nord 89 € par jour (2026) [2]
+Services :
+- Gazole et SP98 24 h/24 au quai d’accueil ; eau, électricité, 4 douches, wifi, pompage des eaux usées [1]
+Liens officiels :
+- Maribay Toulon plaisance : https://maribaytoulonplaisance.fr
+Sources :
+[1] ${bloc('Toulon, Darse Vieille', 'https://figaronautisme.meteoconsult.fr/bloc-marine/info-marina/133-informations-marina-darse-vieille', 'sans date')}
+[2] ${bloc('Toulon', 'https://figaronautisme.meteoconsult.fr/bloc-marine/info-port/62-informations-port-toulon', '2026 (tarifs)')}
+[3] ${DOUANE_PORTS}
+À vérifier :
+- Le ponton d’accueil « S » vient d’un avis d’usager, pas de la page du port [1]
+FIN FICHE NAVIN`,
+  },
+  {
+    id: 'seed-saint-mandrier',
+    day: DAY,
+    match: ['mandrier'],
+    text: `FICHE NAVIN 1
+Nom : Saint-Mandrier-sur-Mer
+Lieu : Var, France
+Position : 43.0805, 5.9252 [2]
+Canal VHF de la marina : 9 [1]
+Téléphone de la marina : +33 4 94 22 88 55 [1]
+Site internet : https://maribaytoulonplaisance.fr
+Où accoster : quai d’accueil A, jetée ouest, à tribord en entrant ; appeler la capitainerie en VHF 9 avant [1]
+Bassins et zones :
+- VISITEURS · Quai A (accueil), jetée ouest : bateaux jusqu’à 20 m ; tirant d’eau variable dans le port, 2,5 m au bout des appontements [1]
+- INTERDIT · Appontement Q : réservé aux professionnels de la plaisance [1]
+Accès et marée :
+- Passe de 4 m ; par la Grande Passe de Toulon, au sud de la Grande Jetée [1]
+- Les bâtiments de la Marine nationale ont la priorité ; attention aux navires au mouillage dans l’avant-port [1]
+VHF :
+- Capitainerie : 9, avant d’arriver [1]
+Contacts :
+- Capitainerie : +33 4 94 22 88 55, stmandrier@maribaytoulon.com ; réservation +33 4 22 54 13 23 ; avril à juin et septembre 7:30–18:00, juillet-août 7:30–19:00, hors saison 8:00–17:00 en semaine et 8:00–14:00 le samedi [1]
+${medNotEligible(3)}
+Règles et restrictions :
+- Franchise de 3 h au quai d’accueil, sans eau ni électricité, de 12:00 à 15:00 [1]
+Tarifs :
+- 14 m : 103 € par jour (2026) [1]
+Services :
+- Pas de carburant : aller à Toulon, Vieille Darse [1]
+- Eau, électricité, wifi, laverie, pompe à eaux usées [1]
+Liens officiels :
+- Maribay Toulon plaisance : https://maribaytoulonplaisance.fr
+Sources :
+[1] ${bloc('Saint-Mandrier-sur-Mer', 'https://figaronautisme.meteoconsult.fr/bloc-marine/info-port/65-informations-port-saint-mandrier-sur-mer', '2026 (tarifs)')}
+[2] ${seaSeek('Port de St Mandrier-sur-Mer', 'https://www.sea-seek.com/fr/Port-de-St-Mandrier-sur-Mer')}
+[3] ${DOUANE_PORTS}
+À vérifier :
+- L’accueil : quai A selon Bloc Marine [1], ponton B selon Sea-Seek [2]
+- Les places : 340, ou 323 de passage et 17 visiteurs, sur la même page [1]
+- La position est celle de Sea-Seek, près de la jetée ouest et de l’accueil [2]
+- Un poste à 2,20 m : le tirant d’eau varie dans le port [1]
+FIN FICHE NAVIN`,
+  },
+  {
+    id: 'seed-hyeres',
+    day: DAY,
+    match: ['hyeres', 'port saint-pierre'],
+    text: `FICHE NAVIN 1
+Nom : Hyères (Port Saint-Pierre)
+Lieu : Var, France
+Position : 43.0810, 6.1580 (lieu contrôlé par Corban le 11.12.26 ; poste visiteurs à préciser)
+Canal VHF de la marina : 9 [1]
+Téléphone de la marina : +33 4 94 12 54 40 [1]
+Site internet : https://www.portshyeres.fr
+Où accoster : ponton d’accueil près de la capitainerie, en saison ; réserver par téléphone 48 h avant [1]
+Bassins et zones :
+- VISITEURS · Port Saint-Pierre : 500 places visiteurs sur 1 432, tirant d’eau 3 m au plus ; le bateau y entre [1]
+- MOUILLAGE · En rade, sur corps-morts ; interdit dans le port et au nord des bassins [1]
+Accès et marée :
+- Passe de 50 m au sud, orientée nord-sud, facile de jour ; 3 m à l’entrée [1]
+- Forte houle par vent d’est [1]
+VHF :
+- Capitainerie : 9 [1]
+Contacts :
+- Capitainerie : +33 4 94 12 54 40, contact@portshyeres.fr ; juillet-août 7:00–20:00 tous les jours ; mai, juin et septembre 8:00–18:00 (vendredi 19:00), week-end 8:00–12:00 et 14:00–19:00 [1]
+- Carburant : +33 4 94 12 54 51 [1]
+${medEligible(3, 4)}
+Règles et restrictions :
+- Mouillage interdit au nord des bassins : cône d’approche de la base aérienne [1]
+Tarifs :
+- 14 m : 87 € par jour (2026) [2]
+Services :
+- Tous carburants 24 h/24 par carte ; eau, électricité, 18 douches, laverie, wifi [1]
+Liens officiels :
+- Ports d’Hyères : https://www.portshyeres.fr
+Sources :
+[1] ${bloc('Hyères, Port Saint-Pierre', 'https://figaronautisme.meteoconsult.fr/bloc-marine/info-marina/139-informations-marina-port-saint-pierre', 'sans date')}
+[2] ${bloc('Hyères', 'https://figaronautisme.meteoconsult.fr/bloc-marine/info-port/53-informations-port-hyeres', '2026 (tarifs)')}
+[3] ${DOUANE_SCHENGEN}
+[4] ${DOUANE_PORTS}
+À vérifier :
+- La place du ponton d’accueil : pas dans les sources lues [1]
+FIN FICHE NAVIN`,
+  },
+  {
+    id: 'seed-porquerolles',
+    day: DAY,
+    match: ['porquerolles'],
+    text: `FICHE NAVIN 1
+Nom : Porquerolles
+Lieu : Île de Porquerolles, Var, France
+Position : 43.0000, 6.2030 (lieu contrôlé par Corban le 11.12.26 ; poste visiteurs à préciser)
+Canal VHF de la marina : 9 [1]
+Téléphone de la marina : +33 4 98 04 63 10 [1]
+Site internet : https://www.ports-tpm.fr
+Où accoster : quai d’accueil ou visiteurs ; pas de réservation : téléphoner, puis appeler en VHF 9 avant d’arriver [1]
+Bassins et zones :
+- VISITEURS · Quais du port : 250 places visiteurs (moins de 45 m) ; bassins de 0,5 à 3 m [1]
+- VISITEURS · Estacades sud F bis : tarif de passage [1]
+- BOUÉES · 67 bouées visiteurs, bateaux de moins de 14 m : ce bateau (13,7 m) y entre [1]
+- MOUILLAGE · Interdit, sauf sur les bouées payantes du 1er avril au 30 septembre ; certaines plages interdites [1]
+Accès et marée :
+- Par le nord, sur l’extrémité de la digue ; avant-port 3,2 m ; 11 bouées latérales [1]
+- Très encombré en saison ; clapot dans le port par très fort mistral [1]
+VHF :
+- Capitainerie : 9, avant d’arriver [1]
+Contacts :
+- Capitainerie : +33 4 98 04 63 10, capitainerie.porquerolles@metropoletpm.fr ; haute saison 8:15–19:00 tous les jours, basse saison 8:30–12:00 et 14:00–17:00 [1]
+${medNotEligible(2)}
+Règles et restrictions :
+- Parc national de Port-Cros : règles de la charte du Parc ; lavage des bateaux interdit en saison [1]
+- Vitesse : 3 nd [1]
+Tarifs :
+- 14 m : à quai 103 €, estacades F bis 91 €, bouée 74 € par jour (2026) [1]
+Services :
+- Gazole et super 24 h/24 en libre-service ; eau hors saison (restreinte l’été), électricité, 10 douches, laverie, wifi [1]
+Liens officiels :
+- Ports Toulon Provence Méditerranée : https://www.ports-tpm.fr
+Sources :
+[1] ${bloc('Île de Porquerolles', 'https://figaronautisme.meteoconsult.fr/bloc-marine/info-port/55-informations-port-ile-de-porquerolles', '2026 (tarifs)')}
+[2] ${DOUANE_PORTS}
+À vérifier :
+- Un poste à 2,20 m : bassins de 0,5 à 3 m, à demander à la capitainerie [1]
+FIN FICHE NAVIN`,
+  },
+  {
+    id: 'seed-port-cros',
+    day: DAY,
+    match: ['port-cros', 'port cros'],
+    text: `FICHE NAVIN 1
+Nom : Port-Cros
+Lieu : Île de Port-Cros, Parc national, Var, France
+Position : 43.0086, 6.3815 [2]
+Canal VHF de la marina : 9 [1]
+Téléphone de la marina : +33 4 94 01 40 72 [1]
+Site internet : https://www.portcros-parcnational.fr
+Où accoster : sur une bouée visiteurs, ou à l’extérieur du ponton B au-delà de 12 m ; le semi-rigide du port guide l’arrivée [1][2]
+Bassins et zones :
+- BOUÉES · 42 bouées visiteurs, bateaux de moins de 15 m, fonds de 1,80 à 4,50 m ; le bateau y entre [1]
+- VISITEURS · Pontons : 75 places à quai avec pendilles, fonds de 1,25 à 2,50 m [1]
+- INTERDIT · Le port, aux bateaux de plus de 15 m [1]
+- MOUILLAGE · Libre de 8:00 à 18:00 ; interdit aux plus de 12 m dans la baie de Port-Man et à la Calanque Longue [1]
+Accès et marée :
+- Passe nord de Bagaud facile de jour ; passe sud délicate, fort courant [1]
+- Aucun feu : pas d’arrivée de nuit [1]
+- Exposé au mistral ; déconseillé au-delà de force 7 [1]
+VHF :
+- Capitainerie : 9, veille 16 [1]
+Contacts :
+- Capitainerie : +33 4 94 01 40 72, capitainerie@portcros-parcnational.fr ; juillet-août 8:00–19:00 ; avril à juin, septembre et octobre 8:00–12:00 et 15:00–18:00 [1]
+${medNotEligible(3)}
+Règles et restrictions :
+- Baignade interdite dans le port ; pas de mise à couple sur les bouées [1]
+- Interdits : groupe électrogène, barbecue, véhicule nautique à moteur, drone, nourrir les animaux [1]
+- Vitesse : 3 nd dans le port, 5 nd dans la passe [1]
+- Pas de réservation en haute saison : se présenter et appeler en VHF 9 [2]
+Tarifs :
+- 14 m : 78 € par jour (2026) [1]
+Services :
+- Ni carburant, ni douche, ni électricité ; eau 20 l par jour et par bateau, 2 WC [1]
+Liens officiels :
+- Parc national de Port-Cros : https://www.portcros-parcnational.fr
+Sources :
+[1] ${bloc('Île de Port-Cros', 'https://figaronautisme.meteoconsult.fr/bloc-marine/fiche-port/informations-port-port-cros-9075.php', '2026 (tarifs)')}
+[2] ${seaSeek('Port de Port-Cros', 'https://www.sea-seek.com/en/Port-de-Port-Cros')}
+[3] ${DOUANE_PORTS}
+À vérifier :
+- La position est celle du port sur Sea-Seek, pas celle de la zone des bouées [2]
+- Les heures du robinet : 10:00–14:00 et 18:30–22:00 [1], ou 18:00–21:00 [2]
+- Navigation, mouillage et pêche interdits à moins de 600 m des côtes : autour de Bagaud seulement, ou aussi de Port-Cros [2]
+FIN FICHE NAVIN`,
+  },
+  {
+    id: 'seed-lavandou',
+    day: DAY,
+    match: ['lavandou'],
+    text: `FICHE NAVIN 1
+Nom : Le Lavandou
+Lieu : Var, France
+Position : 43.1358, 6.3722 [2]
+Canal VHF de la marina : 9 [1]
+Téléphone de la marina : +33 4 94 00 41 10 [1]
+Site internet : https://www.portdulavandou.com
+Où accoster : panne d’accueil à l’entrée du nouveau port ; guidage en VHF 9 [1]
+Bassins et zones :
+- VISITEURS · Nouveau port : 100 places visiteurs, pontons à catways, bassin de 2,5 à 7,5 m, jusqu’à 36 m ; le bateau y entre [1]
+- Ancien port : sur chaînes, 1,5 à 2,5 m [1]
+Accès et marée :
+- Facile de jour et de nuit ; entrée de 50 m, avant-port 8 m [1]
+- Îlot de la Fourmigue, à 2,25 M au SE : mouillage et amarrage interdits près de lui [1]
+VHF :
+- Capitainerie : 9 [1]
+Contacts :
+- Capitainerie : +33 4 94 00 41 10, capitainerie@le-lavandou.fr ; haute saison 7:30–20:00 ; intersaison 8:00–12:00 et 14:00–18:00 ; basse saison 8:00–12:00 et 14:00–17:00 [1]
+${medNotEligible(3)}
+Règles et restrictions :
+- Accès aux pontons par badge, 24 h/24 [1]
+- Mouillage interdit dans le bassin d’origine : chaînes au fond [2]
+Tarifs :
+- 14 m : 87 € par jour (2026) [1]
+Services :
+- Gazole détaxé et SP98 24 h/24 par carte, à l’entrée du nouveau port ; eau, électricité, douches, laverie, wifi [1]
+Liens officiels :
+- Port du Lavandou : https://www.portdulavandou.com
+Sources :
+[1] ${bloc('Le Lavandou', 'https://figaronautisme.meteoconsult.fr/bloc-marine/info-port/50-informations-port-le-lavandou', '2026 (tarifs)')}
+[2] ${seaSeek('Port du Lavandou', 'https://www.sea-seek.com/en/Port-du-Lavandou')}
+[3] ${DOUANE_PORTS}
+À vérifier :
+- La position est celle du port sur Sea-Seek, pas celle de la panne d’accueil [2]
+FIN FICHE NAVIN`,
+  },
+  {
+    id: 'seed-cavalaire',
+    day: DAY,
+    match: ['cavalaire', 'heraclea'],
+    text: `FICHE NAVIN 1
+Nom : Cavalaire-sur-Mer (Port Heraclea)
+Lieu : Var, France
+Position : 43.1720, 6.5350 (lieu contrôlé par Corban le 11.12.26 ; poste visiteurs à préciser)
+Canal VHF de la marina : 9 [1]
+Téléphone de la marina : +33 4 94 64 17 81 [1]
+Site internet : https://www.port-heraclea.fr
+Où accoster : places visiteurs sur pendilles, bateaux de moins de 24 m [1]
+Bassins et zones :
+- VISITEURS · Port Heraclea : 50 places visiteurs sur 1 100, moins de 24 m, sur pendilles [1]
+- BOUÉES · Mouillage organisé : 85 bouées de 7 à 16 m, du 15 mai au 30 septembre [1]
+- INTERDIT · Ancrage dans la baie pour un bateau habité [1]
+Accès et marée :
+- Passe de 50 m protégée par la jetée ; difficile par mistral [1]
+- Travaux : passe ouest fermée définitivement [1]
+VHF :
+- Capitainerie : 9 [1]
+Contacts :
+- Capitainerie : +33 4 94 64 17 81, contact@port-heraclea.fr ; 7:00–21:00 en saison, 7:00–19:00 hors saison [1]
+${medNotEligible(2)}
+Règles et restrictions :
+- Ancrage dans la baie : seulement les bateaux de moins de 7 m, du lever au coucher du soleil [1]
+Tarifs :
+- 14 m : 111 € par jour (2025) [1]
+Services :
+- SP95, gazole et gazole détaxé, automate 24 h/24 ; eau, électricité, sanitaires, wifi [1]
+Liens officiels :
+- Port Heraclea : https://www.port-heraclea.fr
+Sources :
+[1] ${bloc('Cavalaire-sur-Mer', 'https://figaronautisme.meteoconsult.fr/bloc-marine/info-port/49-informations-port-cavalaire-sur-mer', '2025 (tarifs)')}
+[2] ${DOUANE_PORTS}
+À vérifier :
+- Les profondeurs : absentes des sources lues, à demander pour 2,20 m [1]
+- Le tarif est celui de 2025 [1]
+FIN FICHE NAVIN`,
+  },
+  {
+    id: 'seed-saint-tropez',
+    day: DAY,
+    match: ['saint-tropez', 'st tropez', 'st-tropez'],
+    text: `FICHE NAVIN 1
+Nom : Saint-Tropez
+Lieu : Var, France
+Position : 43.2725, 6.6333 [2]
+Canal VHF de la marina : 9 [1]
+Téléphone de la marina : +33 4 94 56 68 70 [1]
+Site internet : https://www.portsainttropez.com
+Où accoster : bassin Jean Lescudier, sur pendilles ; appeler en VHF 9 avant d’entrer, le port accompagne le bateau à son poste [1]
+Bassins et zones :
+- VISITEURS · Bassin Lescudier : pendilles, 3 m ; le bateau y entre [1]
+- VISITEURS · Vieux-Port : sur ancre le long du quai ou sur corps-morts, 4,5 m ; moins de 50 m [1][2]
+- VISITEURS · Môle d’Estienne d’Orves : moins de 65 m [2]
+Accès et marée :
+- Entrée de 50 m ; 3 nd ; trafic intense, chenal balisé [1]
+- Par fort mistral, entrée difficile (clapot, ressac) ; le port n’est pas protégé du mistral [1]
+- Venant du SE, laisser du large aux tourelles de la Moutte et de Basse-Rabiou [1]
+VHF :
+- Capitainerie : 9, avant d’entrer [1]
+Contacts :
+- Capitainerie : +33 4 94 56 68 70, port@ville-sainttropez.fr ; 24 h/24 en saison, hors saison 8:00–12:00 et 13:00–17:00 [1]
+- Carburant, jetée du Phare Vert : +33 7 85 21 48 71 [1]
+${medEligible(3, 4)}
+Règles et restrictions :
+- En saison, pas de manœuvre à la voile dans le chenal ni dans le port [1]
+- Réservation conseillée en saison, sur le site du port [1]
+Tarifs :
+- 14 m : bassin Lescudier 149 € par jour (2026) [1]
+Services :
+- Carburant 24 h/24 par carte à la jetée du Phare Vert ; eau, électricité, douches, laverie, wifi, pompage des eaux usées [1]
+Liens officiels :
+- Port de Saint-Tropez : https://www.portsainttropez.com
+Sources :
+[1] ${bloc('Saint-Tropez', 'https://figaronautisme.meteoconsult.fr/bloc-marine/fiche-port/informations-port-saint-tropez-9083.php', '2026 (tarifs)')}
+[2] ${seaSeek('St Tropez', 'https://www.sea-seek.com/en/St-Tropez')}
+[3] ${DOUANE_SCHENGEN}
+[4] ${DOUANE_PORTS}
+À vérifier :
+- Le « nouveau port » : la position est celle de Sea-Seek, le bassin Lescudier n’a pas de position dans les sources lues [2]
+- Réservation conseillée [1], ou aucune sous 20 m [2]
+FIN FICHE NAVIN`,
+  },
+  {
+    id: 'seed-port-cogolin',
+    day: DAY,
+    match: ['port cogolin', 'port-cogolin'],
+    text: `FICHE NAVIN 1
+Nom : Port Cogolin
+Lieu : Golfe de Saint-Tropez, Var, France
+Position : 43.2696, 6.5873 [2]
+Canal VHF de la marina : 9 [1]
+Téléphone de la marina : +33 4 94 56 30 39 [1]
+Où accoster : pas pour ce bateau : visiteurs de moins de 12,5 m et 1,70 m d’eau au port [1]
+Bassins et zones :
+- INTERDIT · Quai visiteurs : moins de 12,5 m, 1,70 m d’eau ; le bateau (13,7 m, 2,20 m) n’y entre pas [1]
+Accès et marée :
+- Par la Giscle, draguée à 2 m ; passe orientée SSE, balisage sur 0,8 M [1]
+- Difficile par vent d’est : risque de rouleaux [1]
+VHF :
+- Bureau du port : 9 [1]
+Contacts :
+- Bureau du port : +33 4 94 56 30 39 ; réservation +33 6 03 35 39 99, asl.portcogolin@orange.fr ; juillet-août, du lundi après-midi au samedi 9:00–12:00 et 14:00–18:00 ; hors saison en semaine 9:00–12:00 et 14:00–17:00 [1]
+${medNotEligible(3)}
+Règles et restrictions :
+- Vitesse : 3 nd sur la rivière ; ancres et bouées interdites ; port privé [1]
+Tarifs :
+- Pas de tarif au-delà de 12 m (2026) [1]
+Services :
+- Carburant aux Marines de Cogolin ou à Port-Grimaud ; eau, électricité, 2 douches [1]
+Sources :
+[1] ${bloc('Port Cogolin', 'https://figaronautisme.meteoconsult.fr/bloc-marine/fiche-port/informations-port-port_cogolin-9085.php', '2026 (tarifs)')}
+[2] ${seaSeek('Port Cogolin', 'https://www.sea-seek.com/en/Port-Cogolin')}
+[3] ${DOUANE_PORTS}
+À vérifier :
+- Visiteurs de moins de 12,5 m [1], ou de moins de 15 m [2]
 FIN FICHE NAVIN`,
   },
 ];

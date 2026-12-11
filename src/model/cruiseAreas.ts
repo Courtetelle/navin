@@ -105,7 +105,10 @@ function place(
  * Corban on the map on 11/12/2026; a port he moved is at the visitors'
  * berth of its sheet (src/features/voyages/portSeeds.ts): Saint-Quay at
  * Port d’Armor, Saint-Malo at the Sablons, Cherbourg at Chantereyne, St
- * Peter Port at Victoria Marina, Erquy and Gorey at their pier.
+ * Peter Port at Victoria Marina, Erquy and Gorey at their pier;
+ * Saint-Mandrier, Port-Cros, Le Lavandou and Saint-Tropez at the position
+ * of their sheet, near the berth he asked for; Port Cogolin added; the
+ * rade d’Hyères moved west, towards Giens.
  */
 export const CRUISE_PLACES: readonly CruisePlace[] = [
   // Golfe normand-breton: the French coast, west to east.
@@ -139,17 +142,18 @@ export const CRUISE_PLACES: readonly CruisePlace[] = [
   place('Plateau des Minquiers', 48.97, -2.12, 'passage', 8),
   // From Toulon to Saint-Tropez, west to east.
   place('Toulon', 43.119, 5.931),
-  place('Saint-Mandrier', 43.079, 5.928),
+  place('Saint-Mandrier', 43.0805, 5.9252),
   place('Hyères', 43.081, 6.158),
   place('Porquerolles', 43, 6.203),
-  place('Port-Cros', 43.01, 6.383),
-  place('Le Lavandou', 43.137, 6.37),
+  place('Port-Cros', 43.0086, 6.3815),
+  place('Le Lavandou', 43.1358, 6.3722),
   place('Cavalaire', 43.172, 6.535),
-  place('Saint-Tropez', 43.272, 6.637),
+  place('Port Cogolin', 43.2696, 6.5873),
+  place('Saint-Tropez', 43.2725, 6.6333),
   place('Rade de Toulon', 43.095, 5.96, 'plan d’eau', 4),
   place('Presqu’île de Giens', 43.035, 6.135, 'plan d’eau', 2),
   place('Golfe de Giens', 43.06, 6.1, 'plan d’eau', 4),
-  place('Rade d’Hyères', 43.05, 6.26, 'plan d’eau', 6),
+  place('Rade d’Hyères', 43.06, 6.2, 'plan d’eau', 6),
   place('Rade de Bormes', 43.11, 6.36, 'plan d’eau', 4),
   place('Golfe de Saint-Tropez', 43.29, 6.68, 'plan d’eau', 4),
 ];
