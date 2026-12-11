@@ -3519,16 +3519,33 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
   );
   // Lot 3c: the maps of the viewer, a plate carrée over the domain of NavIn
   // (any point of the test zones falls inside), and a tiny image for each.
-  const mapDays = (count: number, hour: number) =>
+  // H2 (11/12): the jet streams on each day of the hemisphere, the DWD
+  // chart with its fronts at 00 UTC from the second day of Europe.
+  const mapDays = (count: number, hour: number, layer?: 'jets' | 'fronts') =>
     Array.from({ length: count }, (_, day) => {
       const at = new Date(Date.now() + day * 86_400_000);
       at.setUTCHours(hour, 0, 0, 0);
       const tag = at.toISOString().slice(0, 13).replaceAll(/\D/gu, '');
+      const other =
+        layer === 'jets' || (layer === 'fronts' && day > 0)
+          ? {
+              layer: {
+                kind: layer,
+                img: `fig/${layer === 'jets' ? 'jet_nh' : 'dwd_tkb'}_${tag}.webp`,
+                valid: new Date(
+                  at.getTime() - (layer === 'fronts' ? 12 : 0) * 3_600_000,
+                ).toISOString(),
+                run: new Date(Date.now() - 6 * 3_600_000).toISOString(),
+                geo: 0,
+              },
+            }
+          : {};
       return {
         valid: at.toISOString(),
         annot: `fig/m_${tag}_annot.webp`,
         base: `fig/m_${tag}_base.webp`,
         geo: 0,
+        ...other,
       };
     });
   // Lot 4: a regional wind of the zone that blows from the south-west, as
@@ -3539,8 +3556,8 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
     route.fulfill({
       json: {
         scales: {
-          hemisphere: mapDays(5, 12),
-          europe: mapDays(5, 12),
+          hemisphere: mapDays(5, 12, 'jets'),
+          europe: mapDays(5, 12, 'fronts'),
           region: mapDays(3, 15),
           zone: mapDays(3, 15),
         },
@@ -4019,6 +4036,35 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
       (await page.locator('[data-map="base"]').count()) === 1 &&
       (await page.locator('#navBack .nav-back-name').textContent()) ===
         'Prévisions',
+  );
+  // H2 (11/12): the DWD chart with its fronts, unmodified, instead of the map
+  // of the analysis, with the place and its own caption; pressed again, back.
+  await page.locator('[data-map-layer="fronts"]').click();
+  await page.waitForTimeout(200);
+  const frontsSrc = await page.locator('[data-map] img').getAttribute('src');
+  const frontsCaption = await page
+    .locator('[data-map] figcaption small')
+    .textContent();
+  const frontsAnnot = await page.locator('[data-map-annot]').count();
+  const frontsMarks = await page.locator('[data-map-mark]').count();
+  await page.locator('[data-map-layer="fronts"]').click();
+  await page.waitForTimeout(200);
+  const backSrc = await page.locator('[data-map] img').getAttribute('src');
+  await page.locator('[data-maps-scale="hemisphere"]').click();
+  await page.waitForTimeout(200);
+  const jetsButton = await page.locator('[data-map-layer="jets"]').count();
+  await page.locator('[data-maps-scale="europe"]').click();
+  await page.waitForTimeout(200);
+  check(
+    theme,
+    'Situation › Cartes annotées: « Fronts (DWD) » shows the DWD chart with the place or the boat, its caption, and goes back; « Courants-jets » on the hemisphere',
+    !!frontsSrc?.includes('/fig/dwd_tkb_') &&
+      !!frontsCaption?.includes('Carte officielle du DWD, non modifiée') &&
+      frontsAnnot === 0 &&
+      frontsMarks >= 1 &&
+      !!backSrc?.includes('/fig/m_') &&
+      (await page.locator('[data-map-annot]').count()) === 1 &&
+      jetsButton === 1,
   );
   check(
     theme,

@@ -10,6 +10,7 @@ DIR est le dossier des versions (branche « analyses » du dépôt), publié ave
   DIR/state.json                   derniers runs traités par zone
   DIR/<zone>/<version>/index.html  version complète (page, cartes en WebP, summary.json, files.json, cartes.json)
   cartes.json : les cartes de la visionneuse de NavIn par échelle et par jour, avec leur géoréférencement (lot 3c),
+                la couche du jour (courants-jets à l'hémisphère, fronts DWD en Europe, 11/12/2026),
                 et les plans et coupes des vents régionaux de la zone (lot 4)
 Conservation : toutes les versions des 3 derniers jours, puis la dernière de chaque jour pendant 60 jours ;
 points GPS : 10 versions et 30 jours ; plafond total 700 Mo (les plus anciennes partent d'abord)."""
@@ -58,10 +59,40 @@ def to_webp(src, dst):
 SCALES = (('hemisphere', 'nh'), ('europe', 'eu'), ('region', 'reg'), ('zone', 'loc'))
 
 
+def _utc(s):
+    try: return dt.datetime.fromisoformat(s.replace('Z', '+00:00')).replace(tzinfo=None)
+    except Exception: return None
+
+
+def layers(W, out, geo, keys):
+    """La couche de chaque jour qui en a une (H2, Corban 11/12/2026, « terminer le job ») : à l'échelle Hémisphère, la carte
+    des courants-jets du même instant (jet_nh.py) ; à l'échelle Europe, la carte DWD prévue avec ses fronts (ICON +36 à
+    +108 h) du même jour UTC, la plus proche, seulement si dwd_geo.py l'a géoréférencée (écart ≤ 3 px). Les cartes ne sont
+    pas modifiées ; NavIn pose le lieu et le bateau par-dessus (G3)."""
+    J = jload(os.path.join(W, 'data', 'jet_nh.json'), {})
+    jets = [(_utc(c.get('valid', '')), f"jet_nh_{c['k']}_base", _utc(J.get('run', ''))) for c in J.get('cartes', [])]
+    fronts = [(_utc(c.get('valid', '')), c['fichier'], _utc(c.get('run', ''))) for c in jload(os.path.join(W, 'data', 'dwd_geo.json'), {}).get('cartes', [])]
+    for scale, kind, cands, same in (('hemisphere', 'jets', jets, lambda a, b: a == b),
+                                     ('europe', 'fronts', fronts, lambda a, b: a.date() == b.date())):
+        for d in out.get(scale, []):
+            t = _utc(d['valid'])
+            ok = [(abs((v - t).total_seconds()), v, n, r) for v, n, r in cands if v and t and same(v, t)
+                  and glob.glob(os.path.join(W, 'fig', n + '.[pj][np]g'))]
+            if not ok: continue
+            _, v, n, r = min(ok)
+            g = jload(os.path.join(W, 'fig', n + '.geo.json'), None)
+            if not g: continue
+            k = json.dumps(g, sort_keys=True)
+            if k not in keys: keys[k] = len(geo); geo.append(g)
+            d['layer'] = dict(kind=kind, img=f'fig/{n}.webp', valid=v.strftime('%Y-%m-%dT%H:00Z'), geo=keys[k])
+            if r: d['layer']['run'] = r.strftime('%Y-%m-%dT%H:00Z')
+
+
 def cartes(W):
     """Les cartes de la visionneuse de NavIn : par échelle, chaque jour (heure UTC de validité) avec ses fichiers avec et
     sans annotations et l'indice de son géoréférencement (fig/<nom>.geo.json de reperes.py, les identiques une seule fois) ;
-    puis les vents régionaux de la zone (winds) et leurs plans et coupes (plans, couche 3 du bulletin, lot 4)."""
+    la couche du jour quand il en a une (layer : courants-jets ou fronts DWD, H2, 11/12) ; puis les vents régionaux de la
+    zone (winds) et leurs plans et coupes (plans, couche 3 du bulletin, lot 4)."""
     nh = jload(os.path.join(W, 'data', 'nh_analyse.json'), {})
     geo, keys, out = [], {}, {}
     for scale, pre in SCALES:
@@ -80,6 +111,7 @@ def cartes(W):
                 if k not in keys: keys[k] = len(geo); geo.append(g)
                 d['geo'] = keys[k]
         out[scale] = [days[t] for t in sorted(days)]
+    layers(W, out, geo, keys)
     # les plans et coupes des vents régionaux (lot 4, H4) : data/vents.json de vents.py
     v = jload(os.path.join(W, 'data', 'vents.json'), {})
     plans = []
@@ -112,7 +144,9 @@ def build(store, zid, Z, L, auto):
     more = [dict(env, TARGET=(DAYS[0] + dt.timedelta(days=k)).isoformat(), NH_TAG='1') for k in range(1, 5)]
     with cf.ThreadPoolExecutor(4) as ex: list(ex.map(lambda e: sh(py + [os.path.join(BIN, 'nh_analyse.py')], W, e, log), more))
     sh(py + [os.path.join(BIN, 'jet_nh.py')], W, env, log)
-    if sh(py + [os.path.join(BIN, 'dwd.py')], W, env, log): sh(py + [os.path.join(BIN, 'dwd_overlay.py')], W, env, log)
+    if sh(py + [os.path.join(BIN, 'dwd.py')], W, env, log):
+        sh(py + [os.path.join(BIN, 'dwd_overlay.py')], W, env, log)
+        sh(py + [os.path.join(BIN, 'dwd_geo.py')], W, env, log)   # les fronts dans la visionneuse de NavIn (H2, 11/12)
     if not sh(py + [os.path.join(BIN, 'local.py')], W, env, log, 3600):
         print(open(log).read()[-3000:]); raise SystemExit(f'{zid} : niveau local en échec, aucune version publiée')
     # plans et coupes des vents régionaux de la zone, J à J+4 (couche 3 du bulletin de NavIn, lot 4) ; un échec n'arrête rien
@@ -135,7 +169,7 @@ def build(store, zid, Z, L, auto):
     json.dump(cartes(W), open(os.path.join(out, 'cartes.json'), 'w', encoding='utf-8'), separators=(',', ':')); files.append('cartes.json')
     for f in sorted(glob.glob(os.path.join(W, 'fig', '*.png')) + glob.glob(os.path.join(W, 'fig', '*.jpg')), key=os.path.basename):
         b = os.path.splitext(os.path.basename(f))[0]
-        if b.endswith('_anom') or b.startswith(('dwd_ana_na', 'dwd_tkb_108', 'dwd_htp_084120', 'jet_nh_4')): continue
+        if b.endswith('_anom') or b.startswith(('dwd_ana_na', 'dwd_htp_084120')): continue
         to_webp(f, os.path.join(out, 'fig', b + '.webp')); files.append(f'fig/{b}.webp')
     shutil.copy(os.path.join(W, 'index.html'), out); shutil.copy(os.path.join(W, 'summary.json'), out)
     jsave(os.path.join(out, 'files.json'), files)

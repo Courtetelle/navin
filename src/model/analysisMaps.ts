@@ -45,6 +45,23 @@ export interface MapGeo {
   y: ReadonlyArray<number | null>;
 }
 
+/**
+ * The other map of a day (rule H2, Corban 11/12/2026): the jet streams at
+ * the scale Hémisphère, the official DWD chart with its fronts at the scale
+ * Europe; an image left as it is, georeferenced so that NavIn places the
+ * point and the boat on it (G3).
+ */
+export interface MapLayer {
+  kind: 'jets' | 'fronts';
+  /** The image, relative to the version. */
+  img: string;
+  /** When it is valid, epoch ms (the DWD chart of the day may be at 00 UTC). */
+  valid: number;
+  /** The run of its model, epoch ms, or null. */
+  run: number | null;
+  geo: MapGeo;
+}
+
 /** A day of a scale. */
 export interface MapDay {
   /** When the map is valid, epoch ms. */
@@ -54,6 +71,8 @@ export interface MapDay {
   /** Without annotations, or null. */
   base: string | null;
   geo: MapGeo | null;
+  /** Its other map, when the analysis has one that day (H2). */
+  layer?: MapLayer;
 }
 
 /** A regional wind the analysis looks for at the zone (lot 4, Q9). */
@@ -152,6 +171,26 @@ function parseGeo(raw: unknown): MapGeo | null {
 
 const isText = (value: unknown): value is string => typeof value === 'string';
 
+function parseLayer(
+  raw: unknown,
+  geos: ReadonlyArray<MapGeo | null>,
+): MapLayer | null {
+  if (!isRecord(raw) || !isText(raw.img) || !isText(raw.valid)) return null;
+  const { kind, img } = raw;
+  if (kind !== 'jets' && kind !== 'fronts') return null;
+  const valid = Date.parse(raw.valid);
+  const geo = isNumber(raw.geo) ? geos[raw.geo] : null;
+  if (!Number.isFinite(valid) || !geo) return null;
+  const run = isText(raw.run) ? Date.parse(raw.run) : Number.NaN;
+  return {
+    kind,
+    img,
+    valid,
+    run: Number.isFinite(run) ? run : null,
+    geo,
+  };
+}
+
 const sectorOf = (value: unknown): readonly [number, number] | null => {
   if (!Array.isArray(value) || value.length !== 2) return null;
   const [from, to] = value as unknown[];
@@ -245,11 +284,13 @@ export function parseMaps(raw: unknown): AnalysisMaps | null {
       const annot = typeof one.annot === 'string' ? one.annot : null;
       const base = typeof one.base === 'string' ? one.base : null;
       if (!Number.isFinite(valid) || (!annot && !base)) continue;
+      const layer = parseLayer(one.layer, geos);
       out.push({
         valid,
         annot,
         base,
         geo: isNumber(one.geo) ? (geos[one.geo] ?? null) : null,
+        ...(layer ? { layer } : {}),
       });
     }
     return out.toSorted((a, b) => a.valid - b.valid);
