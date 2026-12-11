@@ -57,7 +57,7 @@ test('a point takes the name of the place it is at (P2, P12)', () => {
   expect(cruisePlaceAt(48.85, -3.005)).toBe('Bréhat');
   expect(CRUISE_PLACES.find((one) => one.name === 'Bréhat')?.kind).toBe('île');
   // The places of the Var he moved or added (11/12/2026).
-  expect(cruisePlaceAt(43.27, 6.588)).toBe('Port Cogolin');
+  expect(cruisePlaceAt(43.268, 6.59)).toBe('Marines de Cogolin');
   expect(cruisePlaceAt(43.0805, 5.926)).toBe('Saint-Mandrier');
   expect(cruisePlaceAt(43.06, 6.21)).toBe('Rade d’Hyères');
   // A passage, nearer than the port: its name.

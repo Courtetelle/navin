@@ -107,8 +107,9 @@ function place(
  * Port d’Armor, Saint-Malo at the Sablons, Cherbourg at Chantereyne, St
  * Peter Port at Victoria Marina, Erquy and Gorey at their pier;
  * Saint-Mandrier, Port-Cros, Le Lavandou and Saint-Tropez at the position
- * of their sheet, near the berth he asked for; Port Cogolin added; the
- * rade d’Hyères moved west, towards Giens.
+ * of their sheet, near the berth he asked for; Les Marines de Cogolin
+ * added, where he went with a 48-foot boat; the rade d’Hyères moved west,
+ * towards Giens.
  */
 export const CRUISE_PLACES: readonly CruisePlace[] = [
   // Golfe normand-breton: the French coast, west to east.
@@ -148,7 +149,7 @@ export const CRUISE_PLACES: readonly CruisePlace[] = [
   place('Port-Cros', 43.0086, 6.3815),
   place('Le Lavandou', 43.1358, 6.3722),
   place('Cavalaire', 43.172, 6.535),
-  place('Port Cogolin', 43.2696, 6.5873),
+  place('Marines de Cogolin', 43.2678, 6.5899),
   place('Saint-Tropez', 43.2725, 6.6333),
   place('Rade de Toulon', 43.095, 5.96, 'plan d’eau', 4),
   place('Presqu’île de Giens', 43.035, 6.135, 'plan d’eau', 2),
