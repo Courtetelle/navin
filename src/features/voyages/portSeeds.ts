@@ -1045,15 +1045,18 @@ FIN FICHE NAVIN`,
     id: 'seed-port-cogolin',
     day: DAY,
     match: ['port cogolin', 'port-cogolin'],
+    // Corban went there with a 48-foot boat (11/12/2026): the length the
+    // sources give differs, the depth keeps out the 2.20 m of the boat.
+    fixed: 4,
     text: `FICHE NAVIN 1
 Nom : Port Cogolin
 Lieu : Golfe de Saint-Tropez, Var, France
 Position : 43.2696, 6.5873 [2]
 Canal VHF de la marina : 9 [1]
 Téléphone de la marina : +33 4 94 56 30 39 [1]
-Où accoster : pas pour ce bateau : visiteurs de moins de 12,5 m et 1,70 m d’eau au port [1]
+Où accoster : pas pour ce bateau : 1,70 m d’eau au port [1] ; voir la fiche des Marines de Cogolin, le port voisin [2]
 Bassins et zones :
-- INTERDIT · Quai visiteurs : moins de 12,5 m, 1,70 m d’eau ; le bateau (13,7 m, 2,20 m) n’y entre pas [1]
+- INTERDIT · Quai visiteurs : 1,70 m d’eau [1], tirant d’eau de 2 m au plus [4] ; le bateau (2,20 m) n’y entre pas
 Accès et marée :
 - Par la Giscle, draguée à 2 m ; passe orientée SSE, balisage sur 0,8 M [1]
 - Difficile par vent d’est : risque de rouleaux [1]
@@ -1069,11 +1072,64 @@ Tarifs :
 Services :
 - Carburant aux Marines de Cogolin ou à Port-Grimaud ; eau, électricité, 2 douches [1]
 Sources :
-[1] ${bloc('Port Cogolin', 'https://figaronautisme.meteoconsult.fr/bloc-marine/fiche-port/informations-port-port_cogolin-9085.php', '2026 (tarifs)')}
+[1] ${bloc('Port Cogolin', 'https://figaronautisme.meteoconsult.fr/bloc-marine/fiche-port/9085-informations-port-port-cogolin', '2026 (tarifs)')}
 [2] ${seaSeek('Port Cogolin', 'https://www.sea-seek.com/en/Port-Cogolin')}
 [3] ${DOUANE_PORTS}
+[4] ADAC Skipper-Portal, Port Cogolin — https://skipper.adac.de/en/marinas/port-cogolin — mise à jour : sans date
 À vérifier :
-- Visiteurs de moins de 12,5 m [1], ou de moins de 15 m [2]
+- Visiteurs de moins de 12,5 m [1], ou de moins de 15 m [2][4] : un bateau de 48 pieds y est allé
+- Le guide ADAC donne l’adresse de la capitainerie des Marines de Cogolin : ses chiffres sont peut-être ceux d’un autre bassin [4]
+FIN FICHE NAVIN`,
+  },
+  {
+    id: 'seed-marines-de-cogolin',
+    day: DAY,
+    match: ['marines de cogolin'],
+    text: `FICHE NAVIN 1
+Nom : Les Marines de Cogolin
+Lieu : Golfe de Saint-Tropez, Var, France
+Position : 43.2678, 6.5899 [2] (poste visiteurs à préciser)
+Canal VHF de la marina : 9 [1][3]
+Téléphone de la marina : +33 4 94 56 07 31 [1][3]
+Site internet : https://www.marines2cogolin.fr
+Où accoster : port des visiteurs, en face de la passe d’entrée [2] ; appeler en VHF 9 en approche pour recevoir les consignes d’accueil [3] ; l’équipe technique aide à l’amarrage [5]
+Bassins et zones :
+- VISITEURS · Port des visiteurs, en face de la passe : 4 à 5 m d’eau dans les bassins, postes jusqu’à 50 m ; le bateau (13,7 m, 2,20 m) y entre [1][2][3]
+- INTERDIT · Bassins de la Galiote, de la Cascadelle et de la Brigantine : places louées [2]
+Accès et marée :
+- Passe orientée nord-sud, 80 m de large, 5 m d’eau ; grande zone d’évitage à l’intérieur [5]
+- De nuit : feu Fl(2)R.6s au bout de la jetée principale, à laisser à bâbord en entrant [5]
+- Par fort mistral ou vent d’est, renforcer les amarres [1][2]
+VHF :
+- Capitainerie : 9, en approche [3]
+Contacts :
+- Capitainerie : +33 4 94 56 07 31, contact@marines2cogolin.fr ; accueil du lundi au vendredi 8:00–18:00, le samedi 9:00–13:00 ; assistance technique tous les jours 7:00–21:00, sécurité de nuit 21:00–7:00 [4]
+- Badge d’accès aux pontons et aux sanitaires à prendre à la capitainerie [3]
+${medNotEligible(7)}
+Règles et restrictions :
+- Séjour de moins de 8 nuits : demande sur le site du port (Magelan e-resa), mise en attente, réponse au plus tard 12 h avant l’arrivée [6]
+Tarifs :
+- 14 m × 4,60 m : 31,70 € par jour en basse saison, 58,80 € en moyenne saison (1er avril – 1er juin), 76,90 € en haute saison (1er juin – 15 octobre) (2026) [8]
+- Électricité au compteur, en plus, au-dessus de 11 m [8]
+Services :
+- Carburant à la pompe automatique, 24 h/24 (gazole, SP98) ; eau, électricité, 30 douches, wifi, pompage des eaux usées au quai d’accueil, chantier, élévateurs de 100 et 150 t [1][3]
+- Navette du port en juillet-août [4], gratuite vers les autres ports [1]
+Liens officiels :
+- Les Marines de Cogolin : https://www.marines2cogolin.fr
+Sources :
+[1] ${bloc('Marines de Cogolin', 'https://figaronautisme.meteoconsult.fr/bloc-marine/fiche-port/9084-informations-port-marines-de-cogolin', '2026')}
+[2] ${seaSeek('Marines de Cogolin', 'https://www.sea-seek.com/en/Marines-de-Cogolin')}
+[3] Les Marines de Cogolin, site du port — https://www.marines2cogolin.fr — mise à jour : lu le 11.12.26
+[4] Les Marines de Cogolin, Horaires, contact et accès — https://www.marines2cogolin.fr/horairescontact-acces-port-de-plaisance-des-marines-de-cogolin/ — mise à jour : lu le 11.12.26
+[5] ${bloc('Marines de Cogolin, accès', 'https://figaronautisme.meteoconsult.fr/bloc-marine/info-port/4396-informations-port-marines-de-cogolin', '2026')}
+[6] Les Marines de Cogolin, Réservation passage — https://www.marines2cogolin.fr/sejour-aux-marines/reservation-passage/ — mise à jour : lu le 11.12.26
+[7] ${DOUANE_PORTS}
+[8] Les Marines de Cogolin, Tarifs du port — https://www.marines2cogolin.fr/sejour-aux-marines/tarifs-du-port-de-plaisance-marines-de-cogolin/ — mise à jour : 2026
+À vérifier :
+- 300 places visiteurs de moins de 35 m [2], ou 1 400 postes de 6 à 50 m sans nombre de places visiteurs [1][3]
+- Pas de réservation pour une escale de moins de 8 jours [5], ou demande mise en attente [6]
+- 14 m : 81 € par jour [1], 72 € [5], ou 76,90 € en haute saison [8] ; la ligne de 14 m du tableau officiel est à relire [8]
+- Le quai d’accueil n’a pas de position dans les sources lues [3]
 FIN FICHE NAVIN`,
   },
   // The anchorages of the roadbook (11/12/2026, Q2 of Corban's choices).

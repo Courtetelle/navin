@@ -177,6 +177,66 @@ test('the sheets of the cruising areas come once, complete a port of the list an
     'seed-binic',
   );
   expect(store.get<number>('ldb.homePorts.seeded', 0)).toBe(2);
+
+  // A corrected sheet replaces only the copy nobody changed nor checked.
+  const FIXED = SHEET.replace('Penthièvre', 'Corrigé');
+  patchHomePort('seed-new', { checked: true });
+
+  expect(
+    seedHomePorts(
+      [
+        {
+          id: 'seed-quay',
+          day: '2026-12-11',
+          match: ['portrieux'],
+          text: FIXED,
+          fixed: 3,
+        },
+        {
+          id: 'seed-new',
+          day: '2026-12-12',
+          match: ['lannion'],
+          text: FIXED,
+          fixed: 3,
+        },
+        { id: 'seed-old', day: '2026-12-11', match: ['paimpol'], text: SHEET },
+      ],
+      3,
+    ),
+  ).toBe(1);
+  expect(
+    homePorts.value.list.find((port) => port.id === mine.id)?.fields.bassins,
+  ).toContain('Penthièvre');
+  expect(
+    homePorts.value.list.find((port) => port.id === 'seed-new')?.fields.bassins,
+  ).toContain('Penthièvre');
+});
+
+test('a corrected sheet replaces the copy of the device, once', () => {
+  load('empty');
+  homePorts.value = { list: [], gone: [] };
+  const seed: PortSeed = {
+    id: 'seed-binic',
+    day: '2026-12-11',
+    match: ['binic'],
+    text: SHEET,
+  };
+  seedHomePorts([seed], 1);
+  const fixed = {
+    ...seed,
+    text: SHEET.replace('Penthièvre', 'Corrigé'),
+    fixed: 2,
+  };
+
+  expect(seedHomePorts([fixed], 2)).toBe(1);
+  expect(homePorts.value.list[0]?.fields.bassins).toContain('Corrigé');
+  expect(homePorts.value.list[0]?.mod).toBe('2026-12-11T00:00:00.000Z');
+
+  // Changed by the sailor afterwards: a later version leaves it.
+  patchHomePort('seed-binic', { name: 'Binic (bassin)' });
+
+  expect(seedHomePorts([fixed], 3)).toBe(0);
+  expect(homePorts.value.list[0]?.name).toBe('Binic (bassin)');
 });
 
 test('every sheet of the cruising areas reads whole, with its position and the source of each [n]', () => {
