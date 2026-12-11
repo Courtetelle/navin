@@ -1,15 +1,10 @@
 import type { LiveStation } from '../onwater/liveStations.ts';
 import { liveStations, stationKey } from '../onwater/liveStations.ts';
-import { nearSea500 } from '../onwater/shoreFar.ts';
 
 import type { MeteoZone } from './meteoZones.ts';
-import {
-  ZONE_MARGIN_KM,
-  readCircles,
-  stationInZones,
-  zoneDistanceKm,
-} from './meteoZones.ts';
+import { readCircles } from './meteoZones.ts';
 import type { ArchiveReading } from './stationArchive.ts';
+import { keptInZones, zonesOfStation } from './zoneStations.ts';
 
 /** The keys the workflow has (its secrets), each empty without it. */
 export interface RecordKeys {
@@ -30,27 +25,28 @@ const MF_MOST = 12;
 const MF_PAUSE_MS = 16_000;
 
 /**
- * The zones a place stands in (or on land within the margin of).
+ * The zones a place stands in (or on land within the margin of: 1.5 km, more
+ * for an airport by the sea, see {@link zonesOfStation}).
  * @param zones - The zones.
  * @param lat - Latitude.
  * @param lon - Longitude.
+ * @param net - Network of the station there.
  * @returns Their ids.
  */
 export function zonesOfPlace(
   zones: readonly MeteoZone[],
   lat: number,
   lon: number,
+  net?: string,
 ): string[] {
-  return zones
-    .filter((zone) => zoneDistanceKm(zone, lat, lon) <= ZONE_MARGIN_KM)
-    .map((zone) => zone.id);
+  return zonesOfStation(zones, { lat, lon, ...(net ? { net } : {}) });
 }
 
 /**
  * Every badge of the map in some zones, as LiveMétéo draws them: the zones
  * read circle by circle (all of them, not the 16 nearest), each station
- * once, kept when it stands in a zone and at most 500 m inland of the sea
- * or of the Léman.
+ * once, kept as LiveMétéo keeps them ({@link keptInZones}): in a zone, at
+ * most 500 m inland of the sea, 1 km of the Léman, 4 km for an airport.
  * @param zones - The zones active.
  * @param keys - The keys.
  * @param pause - Wait (tests pass their own).
@@ -90,14 +86,10 @@ export async function readZoneStations(
     for (const station of read) {
       const key = stationKey(station);
       if (taken.has(key)) continue;
-      if (!stationInZones(zones, station.lat, station.lon)) continue;
       taken.set(key, station);
     }
   }
-  const lakes = zones.filter((zone) => zone.kind === 'lac');
-  const kept = await nearSea500([...taken.values()], (lat, lon) =>
-    stationInZones(lakes, lat, lon),
-  );
+  const kept = await keptInZones([...taken.values()], zones);
   return kept.map((station) => ({
     id: station.id,
     net: station.net,

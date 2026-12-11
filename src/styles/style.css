@@ -9231,6 +9231,12 @@ body.has-navtop #view > h1.live-title,
   font-size: 11px;
   font-weight: 700;
 }
+/* An airport (METAR): a small plane before the arrow */
+.live-mk .live-mk-air {
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 400;
+}
 .live-list {
   display: grid;
   gap: 8px;

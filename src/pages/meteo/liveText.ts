@@ -1,5 +1,6 @@
 import type { LiveStation, MfTally } from '../../features/onwater/index.ts';
 import {
+  METAR,
   flashInk,
   windColors,
   windValue,
@@ -27,21 +28,25 @@ function escapeHtml(text: string): string {
 }
 
 /**
- * The badge of a station on a map: its colour, the arrow of the wind, the
- * mean wind in bold, the gusts in small.
+ * The badge of a station on a map: its colour, a small ✈ for an airport
+ * (METAR, Corban 11/12/2026), the arrow of the wind, the mean wind in bold,
+ * the gusts in small.
  * @param station - The station.
  * @param basis - Wind the colours follow, `'gust'` or `'avg'`.
  * @returns The HTML of the badge.
  */
 export function stationBadgeHtml(station: LiveStation, basis: string): string {
   const { color, ink } = windColors(windValue(station, basis));
+  // U+FE0E: the plane drawn as a sign in the ink of the badge, not an emoji.
+  const airport =
+    station.net === METAR ? '<em class="live-mk-air">\u2708\uFE0E</em>' : '';
   const gust =
     station.gust == null ? '' : `<small>${Math.round(station.gust)}</small>`;
   const arrow =
     station.dir == null
       ? ''
       : `<i style="transform:rotate(${Math.round(station.dir)}deg)">↓</i>`;
-  return `<div class="live-mk" data-name="${escapeHtml(station.name)}" style="--c:${color};--ink:${ink}">${arrow}<b>${Math.round(station.avg)}</b>${gust}</div>`;
+  return `<div class="live-mk" data-name="${escapeHtml(station.name)}" style="--c:${color};--ink:${ink}">${airport}${arrow}<b>${Math.round(station.avg)}</b>${gust}</div>`;
 }
 
 /**

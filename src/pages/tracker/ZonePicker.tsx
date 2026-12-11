@@ -7,8 +7,10 @@ import { leaflet } from '../../features/map/leaflet.ts';
 import { tracker } from '../../features/map/trackerState.ts';
 import type { MeteoZone } from '../../features/zones/meteoZones.ts';
 import { meteoZones } from '../../features/zones/meteoZones.ts';
+import { airportKmOf } from '../../features/zones/zoneStations.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
+import { state } from '../../state/index.ts';
 
 import { ZoneChoices } from './ZoneChoices.tsx';
 import { liveZoneArea, zonePickOpen } from './liveOnMap.ts';
@@ -30,6 +32,9 @@ export function ZonePicker() {
   useSignals();
   const tr = useTr();
   const open = zonePickOpen.value;
+  const airportKm = String(
+    airportKmOf(state.preferences.settings.value),
+  ).replace('.', ',');
   const [zones, setZones] = useState<MeteoZone[]>([]);
   useEffect(() => {
     if (!open) return;
@@ -99,7 +104,7 @@ export function ZonePicker() {
       </div>
       <p className="zone-pick-help">
         {tr(
-          'Toucher une zone, sur la carte ou ci-dessous, pour l’ajouter ou la retirer. Côte : bande de 20 NM des bulletins côte ; large : zones des bulletins large (tracé approché de la carte Météo-France). Stations à 500 m de la rive au plus (mer ou Léman).',
+          `Toucher une zone, sur la carte ou ci-dessous, pour l’ajouter ou la retirer. Côte : bande de 20 NM des bulletins côte ; large : zones des bulletins large (tracé approché de la carte Météo-France). Stations à 500 m de la mer au plus, à 1 km du Léman, et aéroports (✈, METAR) à ${airportKm} km de la mer (Paramétrages › LiveMétéo).`,
         )}
       </p>
       {zones.length === 0 ? (

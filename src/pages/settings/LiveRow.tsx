@@ -1,9 +1,11 @@
 import { useSignals } from '@preact/signals-react/runtime';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { HelpText } from '../../components/shared/HelpText.tsx';
+import { NumberField } from '../../components/shared/NumberField.tsx';
+import { useMarquee } from '../../components/shared/useMarquee.ts';
 import { githubKey } from '../../features/onwater/githubKey.ts';
 import type { MeteoZone } from '../../features/zones/meteoZones.ts';
 import { meteoZones, zonesText } from '../../features/zones/meteoZones.ts';
@@ -14,9 +16,15 @@ import {
   readArchiveIndex,
   sendActiveZones,
 } from '../../features/zones/zoneArchiveSync.ts';
+import {
+  AIRPORT_KM_LEAST,
+  AIRPORT_KM_MOST,
+  airportKmOf,
+} from '../../features/zones/zoneStations.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
-import { fmtDateTime } from '../../lib/format.ts';
+import { fmtDateTime, num } from '../../lib/format.ts';
+import { state, updateSettings } from '../../state/index.ts';
 import { ZoneChoices } from '../tracker/ZoneChoices.tsx';
 import {
   liveZoneIds,
@@ -24,6 +32,8 @@ import {
   zonePickOpen,
 } from '../tracker/liveOnMap.ts';
 import { shownIds } from '../tracker/zoneChoice.ts';
+
+import { settingsRedraws } from './settingsState.ts';
 
 /**
  * Paramétrages › LiveMétéo: every zone of LiveMétéo in one place
@@ -81,9 +91,11 @@ export function LiveRow() {
         bulletins de Météo-France : bandes côtières de 20 NM et zones du large,
         et le Léman en une seule zone ; une ou plusieurs, ou un groupe d’un seul
         toucher (aussi par l’appui long sur le bouton de la zone). Seules les
-        stations à moins de 500 m de la rive (mer ou Léman) sont gardées.
-        L’appui long sur Météo montre celles de la carte affichée.
+        stations à moins de 500 m de la mer ou de 1 km du Léman sont gardées, et
+        les aéroports (✈, METAR) jusqu’à la distance de la mer écrite
+        ci-dessous. L’appui long sur Météo montre celles de la carte affichée.
       </HelpText>
+      <AirportKmField />
       <ArchiveBlock />
     </>
   );
@@ -170,5 +182,58 @@ function ArchiveBlock() {
         l’adresse du relais (RELAY_URL).
       </HelpText>
     </>
+  );
+}
+
+/**
+ * How far from the sea an airport (METAR) stays on the map of LiveMétéo, in
+ * km: 4 by default, from 0.5 to 10 (Corban, 11/12/2026). An empty field
+ * brings back the 4 km.
+ * @returns The field.
+ */
+function AirportKmField() {
+  useSignals();
+  const redraw = settingsRedraws.value;
+  const km = airportKmOf(state.preferences.settings.value);
+  return (
+    <NumberField
+      id="airportSeaKm"
+      label="Aéroports ✈ : distance de la mer"
+      unit="km"
+    >
+      <AirportKmInput key={redraw} value={String(km).replace('.', ',')} />
+    </NumberField>
+  );
+}
+
+function AirportKmInput({ value }: { value: string }) {
+  const input = useRef<HTMLInputElement>(null);
+  useMarquee(input);
+  return (
+    <input
+      className="text"
+      id="airportSeaKm"
+      ref={input}
+      type="text"
+      inputMode="decimal"
+      defaultValue={value}
+      onChange={(event) => {
+        const text = event.target.value;
+        const km = num(text);
+        if (text.trim() === '') {
+          updateSettings((settings) => {
+            Reflect.deleteProperty(settings, 'airportSeaKm');
+          });
+        } else if (
+          km != null &&
+          km >= AIRPORT_KM_LEAST &&
+          km <= AIRPORT_KM_MOST
+        ) {
+          updateSettings((settings) => {
+            settings.airportSeaKm = km;
+          });
+        }
+      }}
+    />
   );
 }

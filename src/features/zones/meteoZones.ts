@@ -271,14 +271,17 @@ export function readCircles(
  * @param zones - The zones shown.
  * @param lat - Latitude of the station.
  * @param lon - Longitude of the station.
+ * @param margin - How far inland it still belongs, km
+ *   ({@link ZONE_MARGIN_KM} without it).
  * @returns `true` when it belongs.
  */
 export function stationInZones(
   zones: readonly MeteoZone[],
   lat: number,
   lon: number,
+  margin = ZONE_MARGIN_KM,
 ): boolean {
-  return zones.some((z) => zoneDistanceKm(z, lat, lon) <= ZONE_MARGIN_KM);
+  return zones.some((z) => zoneDistanceKm(z, lat, lon) <= margin);
 }
 
 /**

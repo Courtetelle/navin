@@ -5,6 +5,7 @@ import {
   compassPoint,
   mfTallyText,
   scaleColors,
+  stationBadgeHtml,
   windColors,
 } from '../liveText.ts';
 
@@ -20,6 +21,27 @@ describe('live weather texts', () => {
   it('says how old a measurement is', () => {
     expect(ageText(1000, 20_000)).toBe('à l’instant');
     expect(ageText(0, 7 * 60_000)).toBe('il y a 7 min');
+  });
+
+  it('marks the badge of an airport with a small plane', () => {
+    const station = {
+      name: 'Jersey Arpt',
+      km: 3,
+      t: 0,
+      avg: 14,
+      gust: 22,
+      dir: 250,
+      id: 'EGJJ',
+      lat: 49.208,
+      lon: -2.196,
+      net: 'METAR',
+    };
+    expect(stationBadgeHtml(station, 'avg')).toContain(
+      '<em class="live-mk-air">\u2708\uFE0E</em>',
+    );
+    expect(
+      stationBadgeHtml({ ...station, net: 'Météo-France' }, 'avg'),
+    ).not.toContain('live-mk-air');
   });
 
   it('colours a calm wind apart from the alerts', () => {

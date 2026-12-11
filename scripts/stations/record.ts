@@ -141,7 +141,7 @@ try {
       if (day?.date && day.stations) days.set(day.date, day);
     }
     const added = archive.addReadings(days, readings, (reading) =>
-      recorder.zonesOfPlace(zones, reading.lat, reading.lon),
+      recorder.zonesOfPlace(zones, reading.lat, reading.lon, reading.net),
     );
     const touched = new Set(readings.map((r) => archive.dayOf(r.t)));
     await Promise.all(
