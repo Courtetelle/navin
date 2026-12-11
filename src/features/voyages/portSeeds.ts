@@ -6,7 +6,7 @@
  * Portrieux), from the pages read on 11/12/2026 and cited in each sheet.
  * Loaded once per version, by loadPortSeeds; « À vérifier » until Corban
  * checks them. Version 2 (11/12/2026): the 9 ports of Toulon – Saint-Tropez,
- * for the same boat.
+ * for the same boat. Version 3: the 5 anchorages of the roadbook.
  * A position « lieu contrôlé par Corban » is the place he found right on the
  * map on 11/12/2026: no page read gave the visitors' berth.
  */
@@ -52,6 +52,45 @@ const medEligible = (a: number, b: number): string =>
 /** The pages of sea-seek, cited for a position. */
 const seaSeek = (title: string, url: string): string =>
   `Sea-Seek, ${title} — ${url} — sans date (position de la page)`;
+
+/** The pages cited by the anchorages of the Channel Islands. */
+const GUERNSEY_ENTRY =
+  'States of Guernsey, Vessel declaration — https://gov.gg/vesseldeclaration — mise à jour : lu le 11.12.26';
+const SARK =
+  'Sark Tourism, Visiting boats — https://www.sark.co.uk/visiting-boats — mise à jour : sans date';
+const SIMPLY_SARK =
+  'SimplySark, Sark visitor moorings — https://www.simplysark.co.uk/en/visit-sark/sark-visitor-moorings — mise à jour : sans date';
+const HIGGS =
+  'Noonsite, Channel Islands, Guernsey: Unique, Delightful and Magical (Kieran Higgs, Guernsey Ports) — https://www.noonsite.com/?p=1150770 — mise à jour : publié il y a un an, non vérifié par Noonsite';
+const JERSEY_HANDBOOK =
+  'Ports of Jersey, Jersey Mariners Handbook 2025 — https://cdn.ports.je/web/Jersey-Mariners-Handbook-2025.pdf — mise à jour : 2025';
+const JERSEY_ENTRY =
+  'Government of Jersey, Visiting private vessels — https://www.gov.je/Travel/MaritimeAviation/GuidanceLegislation/Pages/VisitingPrivateVessels.aspx — mise à jour : lu le 11.12.26';
+
+/** Arriving in Herm or Sark from France. */
+const guernseyEntry = (n: number): string =>
+  `Formalités :
+- En arrivant de France : premier arrêt dans un port d’entrée (St Peter Port, St Sampson’s, Beaucette ou Braye), jamais directement Herm ni Sercq [${n}]
+- Au retour en France : voir la fiche du port d’arrivée.`;
+
+/** Arriving in Jersey from France. */
+const jerseyEntry = (n: number): string =>
+  `Formalités :
+- En arrivant de France : déclaration en ligne « Private maritime Customs and Immigration declaration » environ une semaine avant, si quelqu’un à bord n’est ni britannique ni irlandais [${n}]
+- Sans déclaration faite : accoster d’abord à St Helier, hisser le pavillon Q, la remplir ; tout le monde reste à bord jusqu’à l’autorisation [${n}]
+- Au retour en France : voir la fiche du port d’arrivée.`;
+
+/** What Sark says of its visitors' buoys, the same in its two bays. */
+const SARK_SHARED = `Contacts :
+- Harbourmaster de Sercq : harbourmaster@sarkgov.co.uk [1]
+- Bureau de l’administration de Sercq : +44 1481 832345 [1]
+${guernseyEntry(2)}
+Règles et restrictions :
+- Bouées visiteurs à ses risques ; contrôlées chaque année [1]
+Tarifs :
+- Bouée : 25 £ par 24 h, au Visitor Centre ou par le code QR SumUp (année non indiquée) [1]
+Services :
+- Au Creux : WC gratuits, douches payantes, café en été [1]`;
 
 export const PORT_SEEDS: readonly PortSeed[] = [
   {
@@ -1035,6 +1074,156 @@ Sources :
 [3] ${DOUANE_PORTS}
 À vérifier :
 - Visiteurs de moins de 12,5 m [1], ou de moins de 15 m [2]
+FIN FICHE NAVIN`,
+  },
+  // The anchorages of the roadbook (11/12/2026, Q2 of Corban's choices).
+  {
+    id: 'seed-sercq-havre-gosselin',
+    day: DAY,
+    match: ['havre gosselin'],
+    text: `FICHE NAVIN 1
+Nom : Sercq, Havre Gosselin
+Lieu : Côte ouest de Sercq, bailliage de Guernesey
+Position : 49.4310, -2.3830 (lieu contrôlé par Corban le 11.12.26 ; mouillage à préciser)
+Où accoster : bouée jaune visiteurs, au premier arrivé ; sinon au mouillage [1][3]
+Bassins et zones :
+- BOUÉES · Bouées jaunes visiteurs ; ni leur nombre ni la taille admise dans les sources lues [1]
+- MOUILLAGE · Par 3 à 8 m ; tenue moyenne à bonne à cause du goémon [3]
+- INTERDIT · Bouées permanentes des membres du Sark Yacht Club [3]
+Accès et marée :
+- Abrité de la plupart des vents, sauf de SW et de la houle des grandes marées ; souvent encombré en saison [3]
+- Débarquement : marches et échelle pour la basse mer ; environ 15 min à pied jusqu’à l’Avenue [1]
+${SARK_SHARED}
+Sources :
+[1] ${SARK}
+[2] ${GUERNSEY_ENTRY}
+[3] ${HIGGS}
+[4] ${SIMPLY_SARK}
+À vérifier :
+- Bouée visiteurs : 25 £ par 24 h [1], ou 20 £ par jour [4]
+- Bouées visiteurs [1], ou bouées réservées au Sark Yacht Club et mouillage pour les autres [3]
+- Le rapport [3] écrit « Havre Grosse » : c’est Havre Gosselin
+FIN FICHE NAVIN`,
+  },
+  {
+    id: 'seed-sercq-greve-de-la-ville',
+    day: DAY,
+    match: ['greve de la ville'],
+    text: `FICHE NAVIN 1
+Nom : Sercq, Grève de la Ville
+Lieu : Côte est de Sercq, bailliage de Guernesey
+Position : 49.4410, -2.3490 (lieu contrôlé par Corban le 11.12.26 ; mouillage à préciser)
+Où accoster : bouée jaune visiteurs, au premier arrivé ; sinon au mouillage par 4 m près de la plage de galets [1][3]
+Bassins et zones :
+- BOUÉES · Bouées jaunes visiteurs [1]
+- MOUILLAGE · Par 4 m, près de la plage de galets, au NW du phare de la pointe Robert [3]
+- INTERDIT · Jetée de la Maseline : port de commerce et de secours, pas d’amarrage ; seulement déposer ou prendre des passagers quand elle est libre [1]
+Accès et marée :
+- Bon par vent de SW ou par temps calme [3]
+- Débarquement : marches et accès à la plage à basse mer ; environ 5 min à pied jusqu’à l’Avenue [1]
+${SARK_SHARED}
+Sources :
+[1] ${SARK}
+[2] ${GUERNSEY_ENTRY}
+[3] ${HIGGS}
+[4] ${SIMPLY_SARK}
+À vérifier :
+- Bouée visiteurs : 25 £ par 24 h [1], ou 20 £ par jour [4]
+FIN FICHE NAVIN`,
+  },
+  {
+    id: 'seed-herm-shell-beach',
+    day: DAY,
+    match: ['shell beach'],
+    text: `FICHE NAVIN 1
+Nom : Herm, Shell Beach
+Lieu : Nord-est de Herm, bailliage de Guernesey
+Position : 49.4740, -2.4430 (lieu contrôlé par Corban le 11.12.26 ; mouillage à préciser)
+Où accoster : au mouillage, au sud de Shell Beach [1]
+Bassins et zones :
+- MOUILLAGE · Sud de Shell Beach : sable et galets, bonne tenue par vent de SW à NW ; peu d’eau aux grandes marées [1]
+- MOUILLAGE · Belvoir Bay, côte est : anse qui remonte vite vers un haut-fond à basse mer [1]
+- MOUILLAGE · Rosaire : lagon par 3 à 4,5 m, encombré en saison et le week-end ; le goémon tient mal l’ancre côté est [1]
+- BOUÉES · Port de Herm : port à mi-marée, chaînes et bouées sur la plage de sable ; un quillard peut s’appuyer aux murs [1]
+Accès et marée :
+- Un bateau qui peut échouer peut sécher sur la plage de sable ; reconnaître d’abord en annexe [1]
+- Courants forts, surtout à la renverse [2]
+Contacts :
+- Nuit au port : permission du bureau du port ou du White House Hotel [1]
+${guernseyEntry(3)}
+Règles et restrictions :
+- Rosaire : pas d’amarrage de bateau ni d’annexe au débarcadère ; quelques annexes peuvent être hissées sur les rochers, au-dessus de la pleine mer, loin des marches [1]
+Tarifs :
+- Amarrage au port : gratuit [1]
+Sources :
+[1] ${HIGGS}
+[2] Herm, Beaches — https://herm.com/what-to-do/beaches/ — mise à jour : sans date
+[3] ${GUERNSEY_ENTRY}
+À vérifier :
+- Le rapport [1] n’est pas vérifié par Noonsite : la gratuité et la permission de nuit sont à confirmer
+- Assez d’eau pour 2,20 m au mouillage de Shell Beach aux grandes marées [1]
+FIN FICHE NAVIN`,
+  },
+  {
+    id: 'seed-jersey-st-brelade',
+    day: DAY,
+    match: ['st brelade', 'saint-brelade', 'saint brelade'],
+    text: `FICHE NAVIN 1
+Nom : Jersey, St Brelade’s Bay
+Lieu : Côte sud de Jersey
+Position : 49.1830, -2.2000 (lieu contrôlé par Corban le 11.12.26 ; mouillage à préciser)
+Station côtière radio : Jersey Coastguard, VHF 82 (travail) et 16 [1]
+Où accoster : au mouillage, à l’est de la jetée intérieure des corps-morts [1]
+Bassins et zones :
+- MOUILLAGE · À l’est de la jetée intérieure : abrité de la plupart des vents, sauf de SE [1]
+VHF :
+- Jersey Coastguard : 82 (travail), 16 (détresse et appel) [1]
+- St Helier VTS : 14 [1]
+Contacts :
+- Jersey Coastguard : +44 1534 447705 [1]
+- St Helier VTS : +44 1534 447722 [1]
+${jerseyEntry(2)}
+Règles et restrictions :
+- 5 nd au plus à moins de 200 m du bord de l’eau dans une baie ou devant une plage [1]
+- Vérifier qu’une zone n’est pas protégée avant de mouiller [1]
+Sources :
+[1] ${JERSEY_HANDBOOK}
+[2] ${JERSEY_ENTRY}
+À vérifier :
+- La profondeur du mouillage pour 2,20 m : pas dans les sources lues [1]
+FIN FICHE NAVIN`,
+  },
+  {
+    id: 'seed-jersey-bouley-bay',
+    day: DAY,
+    match: ['bouley'],
+    text: `FICHE NAVIN 1
+Nom : Jersey, Bouley Bay
+Lieu : Côte nord de Jersey
+Position : 49.2400, -2.0800 (lieu contrôlé par Corban le 11.12.26 ; mouillage à préciser)
+Station côtière radio : Jersey Coastguard, VHF 82 (travail) et 16 [1]
+Où accoster : au mouillage, en eau profonde ; le port sèche [1][3]
+Bassins et zones :
+- MOUILLAGE · En eau profonde, toute l’année [3]
+- Port de Bouley Bay : port à marée, corps-morts en eau profonde pour environ 50 bateaux locaux [1][3]
+Accès et marée :
+- Rochers à la tête de la jetée : prudence à marée descendante et à basse mer ; bouées d’approche de la jetée [3]
+- École de plongée : plongeurs dans l’eau près de la jetée [3]
+VHF :
+- Jersey Coastguard : 82 (travail), 16 (détresse et appel) [1]
+- St Helier VTS : 14 [1]
+Contacts :
+- Jersey Coastguard : +44 1534 447705 [1]
+- Ports de l’île : outlyingharbours@ports.je [3]
+${jerseyEntry(2)}
+Règles et restrictions :
+- 5 nd au plus à moins de 200 m du bord de l’eau dans une baie ou devant une plage [1]
+Sources :
+[1] ${JERSEY_HANDBOOK}
+[2] ${JERSEY_ENTRY}
+[3] Ports of Jersey, Berths and moorings in outlying harbours — https://www.ports.je/jerseymarinas/marinas/berthsoutlyingharbours/ — mise à jour : lu le 11.12.26
+À vérifier :
+- Aucune bouée visiteurs dans les sources lues [3]
 FIN FICHE NAVIN`,
   },
 ];
