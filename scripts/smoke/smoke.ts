@@ -3767,6 +3767,17 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
       );
     }),
   );
+  check(
+    theme,
+    'Bulletin: the list « Navigation » (D5), when there is one, is in Prévision, each day in bold',
+    await page.evaluate(() =>
+      [...document.querySelectorAll('[data-bl="nav"] li')].every(
+        (line) =>
+          line.closest('[data-bl="prevision"]') !== null &&
+          line.firstElementChild?.tagName === 'B',
+      ),
+    ),
+  );
   const pill = page.locator('.bl-wind-i:visible').first();
   if ((await pill.count()) > 0) {
     const before = page.url();

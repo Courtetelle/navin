@@ -41,6 +41,13 @@ const short: Bulletin = {
       wind: null,
     },
   ],
+  navigation: [
+    {
+      date: '2026-12-08',
+      label: 'mar. 8',
+      text: 'rade de Saint-Quay ; éviter l’approche de la Madeux.',
+    },
+  ],
   situation: [{ scale: 'europe', text: 'Dépression 990 hPa.' }],
   analysisNote: null,
   agreement: null,
@@ -59,11 +66,11 @@ const data = {
   v: {},
 };
 
-test('the short bulletin to share: warnings in words, periods, tendency, source (G5)', () => {
+test('the short bulletin to share: warnings in words, periods, tendency, sailing, source (G5, D5)', () => {
   const document = bulletinDocument(short, 'Saint-Quay', data, NOW);
   expect(document.title).toBe('Bulletin Saint-Quay');
   expect(document.sub).toBe('Manche et Atlantique');
-  const [avis, forecast, days, source] = document.sections ?? [];
+  const [avis, forecast, days, navigation, source] = document.sections ?? [];
   expect(avis?.title).toBe('Avis');
   expect(avis?.rows).toStrictEqual([
     ['No-go', 'Vent, imminent : SO 7 (30 nd), rafales 40 nd, 12:00–18:00.'],
@@ -78,6 +85,10 @@ test('the short bulletin to share: warnings in words, periods, tendency, source 
   ]);
   expect(days?.rows).toStrictEqual([
     ['mar. 8', 'Prudence · O 5 (20 nd). (incertain : 16 à 26 nd)'],
+  ]);
+  expect(navigation?.title).toBe('Navigation');
+  expect(navigation?.rows).toStrictEqual([
+    ['mar. 8', 'rade de Saint-Quay ; éviter l’approche de la Madeux.'],
   ]);
   expect(source?.rows[0]?.[1]).toBe(
     'ECMWF IFS 0,25° (via Open-Meteo), lue 10:00 ; écrit par les règles de NavIn, sans IA.',

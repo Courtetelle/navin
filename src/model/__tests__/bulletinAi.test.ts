@@ -34,6 +34,7 @@ const bulletin: Bulletin = {
   ],
   frise: [],
   days: [],
+  navigation: [],
   situation: [
     { scale: 'region', text: 'Zurich − Genève : +3 hPa, bise probable.' },
   ],
