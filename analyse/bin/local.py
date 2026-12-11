@@ -38,6 +38,8 @@ RUN, RI, RE = os.environ['RUN'], os.environ['RUN_ICON'], os.environ['RUN_EWAM']
 r_ifs, r_icon, r_ewam = (dt.datetime.strptime(x, '%Y%m%d%H') for x in (RUN, RI, RE))
 REG, LOC = tuple(Z['reg']), tuple(Z['loc'])
 REF = (Z['ref'][1], Z['ref'][2])
+# Pas des flèches et barbules à l'échelle locale : × 2 sur un cadre de 2 à 3° (golfe normand-breton, 11/12/2026).
+KL = max(1, round((LOC[1] - LOC[0]) / 1.1))
 P = ccrs.PlateCarree()
 HALO = [pe.withStroke(linewidth=2.8, foreground='white')]
 CACHE = os.environ.get('CACHE', 'cache')
@@ -391,7 +393,7 @@ for V in REGT:
             fig, ax = frame(LOC, (8.2, 7.9)); decor(ax)
             if SEA and e is not None:
                 cf_ = ax.contourf(e['lon'], e['lat'], e['hs'], levels=HLEV, cmap=HCM, transform=P, zorder=1, extend='max')
-                k = 2; rad = np.radians(e['md'][::k, ::k])
+                k = 2 * KL; rad = np.radians(e['md'][::k, ::k])
                 ax.quiver(e['lon'][::k], e['lat'][::k], -np.sin(rad), -np.cos(rad), transform=P, zorder=5, color='#0d47a1', scale=38, width=0.0022, alpha=0.75)
                 cl, ct = 'Hauteur significative des vagues Hs (m)', HLEV[:-1]
             else:
@@ -447,18 +449,18 @@ for V in SYS:
     if not w: continue
     layers = ['vent']
     inw = water_mask(w['lat'], w['lon'], e)
-    LOw, LAw = np.meshgrid(w['lon'], w['lat']); m = np.zeros_like(inw); m[::2, ::2] = True; m &= inw
+    LOw, LAw = np.meshgrid(w['lon'], w['lat']); m = np.zeros_like(inw); m[::2 * KL, ::2 * KL] = True; m &= inw
     fig, ax = frame(LOC, (8.2, 7.6), SYSBOX); ax.barbs(LOw[m], LAw[m], (w['u'] * KN)[m], (w['v'] * KN)[m], length=6, linewidth=.9, color='#111', transform=P, zorder=6)
     fig.savefig(f'fig/sys_{tag}_vent.png', transparent=True); plt.close(fig)
     if e is not None:
         layers.append('vagues'); sea = np.isfinite(e['hs'])
-        LOh, LAh = np.meshgrid(e['lon'], e['lat']); mh = np.zeros_like(sea); mh[::2, ::2] = True; mh &= sea
+        LOh, LAh = np.meshgrid(e['lon'], e['lat']); mh = np.zeros_like(sea); mh[::2 * KL, ::2 * KL] = True; mh &= sea
         rad = np.radians(e['md']); wu, wv = -np.sin(rad) * e['hs'], -np.cos(rad) * e['hs']
         fig, ax = frame(LOC, (8.2, 7.6), SYSBOX); ax.quiver(LOh[mh], LAh[mh], wu[mh], wv[mh], color='#1565c0', scale=28, width=.0034, alpha=.85, transform=P, zorder=5)
         fig.savefig(f'fig/sys_{tag}_vagues.png', transparent=True); plt.close(fig)
     if c is not None:
         layers.append('courants')
-        LOc, LAc = np.meshgrid(c['lon'], c['lat']); mc = np.zeros(c['s'].shape, bool); mc[::3, ::3] = True; mc &= np.isfinite(c['s'])
+        LOc, LAc = np.meshgrid(c['lon'], c['lat']); mc = np.zeros(c['s'].shape, bool); mc[::3 * KL, ::3 * KL] = True; mc &= np.isfinite(c['s'])
         fig, ax = frame(LOC, (8.2, 7.6), SYSBOX); ax.quiver(LOc[mc], LAc[mc], c['u'][mc], c['v'][mc], color='#8e24aa', scale=30, width=.0028, transform=P, zorder=7)
         fig.savefig(f'fig/sys_{tag}_courants.png', transparent=True); plt.close(fig)
         jw, iw = nearest_idx(w['lat'], w['lon'], LAc, LOc); wspd = (np.hypot(w['u'], w['v']) * KN)[jw, iw]
@@ -514,7 +516,7 @@ if CUR:
         for annot in (False, True):
             fig, ax = frame(LOC, (8.2, 7.9)); decor(ax)
             cf_ = ax.contourf(c['lon'], c['lat'], c['s'], levels=CLEV, cmap=HCUR, extend='max', transform=P, zorder=1)
-            mc = np.zeros(c['s'].shape, bool); mc[::2, ::2] = True; mc &= np.isfinite(c['s'])
+            mc = np.zeros(c['s'].shape, bool); mc[::2 * KL, ::2 * KL] = True; mc &= np.isfinite(c['s'])
             ax.quiver(LOc[mc], LAc[mc], (c['u'] / np.maximum(c['s'], .05))[mc], (c['v'] / np.maximum(c['s'], .05))[mc], color='#4a148c', scale=45, width=.0022, transform=P, zorder=5)
             if annot:
                 marks(ax)

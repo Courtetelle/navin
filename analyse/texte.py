@@ -36,6 +36,9 @@ def run_txt(r): d = dt.datetime.strptime(r, '%Y%m%d%H'); return f"{d:%d/%m} {d:%
 
 W, ZID, VID = sys.argv[1], sys.argv[2], sys.argv[3]
 Z = json.loads(sys.argv[4]); RUNS = json.loads(sys.argv[5])
+# Taille du cadre local, pour les titres (« ≈ 190 km » au golfe normand-breton, 11/12/2026 ; 70 km avant).
+_lo0, _lo1, _la0, _la1 = Z['loc']
+LOC_KM = round(max((_lo1 - _lo0) * 111.32 * math.cos(math.radians((_la0 + _la1) / 2)), (_la1 - _la0) * 110.57) / 10) * 10
 
 
 def load(n):
@@ -261,7 +264,7 @@ if Lc:
             alerts.append(f"{quand(V)} : ECMWF donne {r['zone_kn']} nd du {rose(r['zone_du'])} sur la zone, ICON-EU {h['vent_kn']} nd du {rose(h['vent_du'])} au point de référence.")
     al = (f'<div class="note alert"><h3>Les modèles ne sont pas d\'accord</h3><p>{" ".join(alerts)} À revoir au prochain run et avec le bulletin en cours.</p></div>' if alerts else '')
     parts.append(f"""<section aria-labelledby="h-loc">
-  <h2 id="h-loc">4. {E(Z['bassin'][0].upper() + Z['bassin'][1:])} <span class="scale">≈ 70 km</span></h2>
+  <h2 id="h-loc">4. {E(Z['bassin'][0].upper() + Z['bassin'][1:])} <span class="scale">≈ {LOC_KM} km</span></h2>
   <p>{' '.join(txt)}</p>
   {al}
   {daybtns('loc', [(e['tag'], quand(utc(e['valid']))) for e in Lc])}
@@ -284,7 +287,7 @@ if CUR and CUR['pics']:
                      f"{p['vent_kn']} · {rose(p['vent_du'])}" if p.get('vent_kn') is not None else 'n.d.', ef])
     rv = ', '.join(f"{quand(utc(r['t']))} (début du {r['debut']})" for r in CUR['renverses'])
     parts.append(f"""<section aria-labelledby="h-cur">
-  <h2 id="h-cur">5. Courants <span class="scale">≈ 70 km</span></h2>
+  <h2 id="h-cur">5. Courants <span class="scale">≈ {LOC_KM} km</span></h2>
   <p>Au point « {E(CUR['point'])} », le flot porte {au(CUR['flot_vers'])} ({CUR['flot_vers']}°), le jusant {au(CUR['jusant_vers'])} ({CUR['jusant_vers']}°). Renverses de jour : {rv or 'aucune entre 6 h et 21 h'}.</p>
   {table(['Moment (Paris)', 'Phase', 'Courant au point (nd, vers)', 'Vent ICON-EU (nd, du)', 'Effet'], rows)}
   {daybtns('cur', [(p['tag'], f"{p['quand']}, {p['phase']}") for p in pk]) if pk else ''}
@@ -296,7 +299,7 @@ if H:
     SYSJ = json.dumps([dict(t=h['tag'], q=quand(utc(h['valid'])), d=jour(utc(h['valid']), True), h=hh(paris(utc(h['valid']))), l=h['couches'], e=h['evenements']) for h in H], ensure_ascii=False)
     lay = [('vent', 'Vent (barbules noires)')] + ([('vagues', 'Vagues (flèches bleues)')] if SEA else []) + ([('courants', 'Courants (flèches violettes)'), ('annot', 'Annotations')] if CUR else [])
     parts.append(f"""<section aria-labelledby="h-sys">
-  <h2 id="h-sys">6. Vent{', vagues' if SEA else ''}{' et courants' if CUR else ''} ensemble, toutes les 3 h <span class="scale">≈ 70 km</span></h2>
+  <h2 id="h-sys">6. Vent{', vagues' if SEA else ''}{' et courants' if CUR else ''} ensemble, toutes les 3 h <span class="scale">≈ {LOC_KM} km</span></h2>
   <p>Une carte toutes les 3 heures de jour{', plus une à chaque renverse de courant' if CUR else ''} ; les changements de vent importants (8 nd ou plus, ou 45° ou plus) sont signalés. Le fond est seul au départ : ajoutez les couches une à une.</p>
   <div class="btns" role="group" aria-label="Jour" id="sys-days"></div>
   <div class="btns" role="group" aria-label="Heure" id="sys-hours"></div>
