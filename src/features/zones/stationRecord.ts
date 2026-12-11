@@ -4,7 +4,7 @@ import { liveStations, stationKey } from '../onwater/liveStations.ts';
 import type { MeteoZone } from './meteoZones.ts';
 import { readCircles } from './meteoZones.ts';
 import type { ArchiveReading } from './stationArchive.ts';
-import { keptInZones, zonesOfStation } from './zoneStations.ts';
+import { keptInZones, zoneAirports, zonesOfStation } from './zoneStations.ts';
 
 /** The keys the workflow has (its secrets), each empty without it. */
 export interface RecordKeys {
@@ -88,6 +88,12 @@ export async function readZoneStations(
       if (taken.has(key)) continue;
       taken.set(key, station);
     }
+  }
+  // The airports once over the zones: the Channel Islands lie beyond the
+  // circles of the coast.
+  for (const airport of await zoneAirports(zones, keys.relay).catch(() => [])) {
+    const key = stationKey(airport);
+    if (!taken.has(key)) taken.set(key, airport);
   }
   const kept = await keptInZones([...taken.values()], zones);
   return kept.map((station) => ({

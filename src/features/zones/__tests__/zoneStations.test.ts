@@ -6,7 +6,12 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { METAR } from '../../onwater/euStations.ts';
 import { forgetShoreGrid } from '../../onwater/shoreFar.ts';
 import { parseZones } from '../meteoZones.ts';
-import { airportKmOf, keptInZones, zonesOfStation } from '../zoneStations.ts';
+import {
+  airportKmOf,
+  keptInZones,
+  zoneAirports,
+  zonesOfStation,
+} from '../zoneStations.ts';
 
 const zones = parseZones(
   JSON.parse(readFileSync('public/meteo-zones.json', 'utf8')),
@@ -100,4 +105,39 @@ test('the setting is read between 0.5 and 10 km, 4 km otherwise', () => {
   expect(airportKmOf({ airportSeaKm: 2.5 })).toBe(2.5);
   expect(airportKmOf({ airportSeaKm: 0.2 })).toBe(4);
   expect(airportKmOf({ airportSeaKm: 25 })).toBe(4);
+});
+
+test('the airports are read once over the box of the zones, the islands too', async () => {
+  const asked: string[] = [];
+  const obsTime = Math.floor(Date.now() / 1000) - 600;
+  vi.stubGlobal('fetch', (url: string) => {
+    asked.push(decodeURIComponent(url));
+    return Promise.resolve(
+      Response.json(
+        [guernsey, jersey].map(({ id, lat, lon }) => ({
+          icaoId: id,
+          name: `${id} Arpt`,
+          lat,
+          lon,
+          obsTime,
+          wdir: 240,
+          wspd: 14,
+        })),
+      ),
+    );
+  });
+  const read = await zoneAirports(golfe, 'https://relay.test');
+  expect(asked).toHaveLength(1);
+  const box = /bbox=(?<box>[^&]+)/u.exec(asked[0] ?? '')?.groups?.box ?? '';
+  const [south, west, north, east] = box.split(',').map(Number);
+  expect(south).toBeLessThan(guernsey.lat);
+  expect(north).toBeGreaterThan(alderney.lat);
+  expect(west).toBeLessThan(guernsey.lon);
+  expect(east).toBeGreaterThan(cherbourg.lon);
+  expect(read.map(({ id, net }) => `${net}:${id}`)).toEqual([
+    'METAR:EGJJ',
+    'METAR:EGJB',
+  ]);
+  expect(await zoneAirports(golfe, '')).toEqual([]);
+  expect(await zoneAirports(leman, 'https://relay.test')).toEqual([]);
 });

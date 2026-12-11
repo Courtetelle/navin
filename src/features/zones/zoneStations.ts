@@ -1,5 +1,7 @@
+import { distKm } from '../../lib/geo.ts';
 import type { Settings } from '../../model/settings.ts';
-import { METAR } from '../onwater/euStations.ts';
+import { METAR, metarReadings } from '../onwater/euStations.ts';
+import type { LiveStation } from '../onwater/liveStations.ts';
 import { AIRPORT_SEA_KM, nearSea500, seaWithin } from '../onwater/shoreFar.ts';
 
 import type { MeteoZone } from './meteoZones.ts';
@@ -7,6 +9,7 @@ import {
   ZONE_MARGIN_KM,
   stationInZones,
   zoneDistanceKm,
+  zonesBox,
 } from './meteoZones.ts';
 
 /** A station of LiveMétéo: its place and its network. */
@@ -119,4 +122,38 @@ export async function keptInZones<T extends PlacedStation>(
     }
   }
   return inZones.filter((station) => kept.has(station));
+}
+
+/** Airports read at most over the box of the zones. */
+const BOX_AIRPORTS = 80;
+
+/**
+ * The airports (METAR) of some zones, read once over their box: the circles
+ * of the zones follow the outline of the sea along the coast, and the Channel
+ * Islands, inside the zones, stand 46 km (Jersey) to 56 km (Guernsey) from
+ * the nearest circle (11/12/2026). Nothing on a lake alone, nor without the
+ * relay.
+ * @param zones - The zones shown.
+ * @param relay - The address of the relay of NavIn.
+ * @returns The airports with a recent METAR, before {@link keptInZones}.
+ */
+export async function zoneAirports(
+  zones: readonly MeteoZone[],
+  relay: string,
+): Promise<LiveStation[]> {
+  const box = zonesBox(zones.filter((zone) => zone.kind !== 'lac'));
+  if (!box || !relay) return [];
+  const center = {
+    lat: (box.south + box.north) / 2,
+    lon: (box.west + box.east) / 2,
+  };
+  const radius = distKm(center.lat, center.lon, box.north, box.east) + 1;
+  const read = await metarReadings(center, radius, BOX_AIRPORTS, relay);
+  return read.filter(
+    (reading): reading is LiveStation =>
+      reading.id != null &&
+      reading.lat != null &&
+      reading.lon != null &&
+      reading.net != null,
+  );
 }

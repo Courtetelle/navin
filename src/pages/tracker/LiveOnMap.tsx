@@ -26,7 +26,11 @@ import {
   shownZones,
   zonesBox,
 } from '../../features/zones/meteoZones.ts';
-import { airportKmOf, keptInZones } from '../../features/zones/zoneStations.ts';
+import {
+  airportKmOf,
+  keptInZones,
+  zoneAirports,
+} from '../../features/zones/zoneStations.ts';
 import { buzz } from '../../lib/dom.ts';
 import { nmText } from '../../lib/geo.ts';
 import { go } from '../../shell/router.ts';
@@ -230,13 +234,19 @@ export function LiveOnMap() {
       // a lake, 4 km for an airport by the sea, or the distance of
       // Paramétrages (Corban, 11/12).
       const most = { open: PER_CIRCLE, mf: PER_CIRCLE };
-      Promise.all(
-        readCircles(zones, center).map((circle) =>
+      const relay = state.preferences.settings.peek().windAlert?.relayUrl;
+      Promise.all([
+        ...readCircles(zones, center).map((circle) =>
           liveStations(circle, circle.km, config.mfKey, null, most).catch(
             () => [],
           ),
         ),
-      )
+        // The airports once over the zones: the Channel Islands lie beyond
+        // the circles of the coast.
+        zoneAirports(zones, typeof relay === 'string' ? relay : '').catch(
+          () => [],
+        ),
+      ])
         .then(async (lists) => {
           const taken = new Set<string>();
           const once = lists.flat().filter((station) => {
