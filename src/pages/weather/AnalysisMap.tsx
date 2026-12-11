@@ -37,6 +37,7 @@ function BoatSign({ turn }: { turn: number }) {
  * @param props.annotated - With the annotations.
  * @param props.onAnnotated - Shows or hides them.
  * @param props.missing - Said when the image cannot be read.
+ * @param props.extra - Another button of the map, after « Annotations ».
  * @param props.children - The caption.
  * @returns The figure.
  */
@@ -48,6 +49,7 @@ export function AnalysisMap({
   annotated,
   onAnnotated,
   missing,
+  extra,
   children,
 }: {
   dir: string;
@@ -57,6 +59,7 @@ export function AnalysisMap({
   annotated: boolean;
   onAnnotated: (annotated: boolean) => void;
   missing: string;
+  extra?: ReactNode;
   children?: ReactNode;
 }) {
   const tr = useTr();
@@ -118,6 +121,7 @@ export function AnalysisMap({
             {tr('Annotations')}
           </Button>
         ) : null}
+        {extra}
         {children ? <small>{children}</small> : null}
       </figcaption>
     </figure>

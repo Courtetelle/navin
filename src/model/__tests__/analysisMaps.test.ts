@@ -198,3 +198,75 @@ test('the plans of a line: its direction in the sector, the nearest within 18 h,
   );
   expect(plansFor(maps, { t, from: 150, name: 'fœhn' }).quiet).toBeNull();
 });
+
+test('the other map of a day (H2, 11/12): jets and DWD fronts, georeferenced, else none', () => {
+  const maps = parseMaps({
+    scales: {
+      hemisphere: [
+        {
+          valid: '2026-12-12T12:00Z',
+          annot: 'fig/nh_annot.webp',
+          layer: {
+            kind: 'jets',
+            img: 'fig/jet_nh_0_base.webp',
+            valid: '2026-12-12T12:00Z',
+            run: '2026-12-12T00:00Z',
+            geo: 0,
+          },
+        },
+        {
+          valid: '2026-12-13T12:00Z',
+          annot: 'fig/nh_b.webp',
+          layer: { kind: 'jets', img: 'fig/x.webp', valid: 'demain', geo: 0 },
+        },
+      ],
+      europe: [
+        {
+          valid: '2026-12-13T12:00Z',
+          annot: 'fig/eu_annot.webp',
+          layer: {
+            kind: 'fronts',
+            img: 'fig/dwd_tkb_036.webp',
+            valid: '2026-12-13T00:00Z',
+            geo: 0,
+          },
+        },
+        {
+          valid: '2026-12-14T12:00Z',
+          annot: 'fig/eu_b.webp',
+          layer: {
+            kind: 'fronts',
+            img: 'fig/y.webp',
+            valid: '2026-12-14T00:00Z',
+            geo: 4,
+          },
+        },
+        {
+          valid: '2026-12-15T12:00Z',
+          annot: 'fig/eu_c.webp',
+          layer: {
+            kind: 'pluie',
+            img: 'fig/z.webp',
+            valid: '2026-12-15T00:00Z',
+            geo: 0,
+          },
+        },
+      ],
+    },
+    geo: [geo],
+  });
+  const jets = maps?.hemisphere[0]?.layer;
+  expect(jets?.kind).toBe('jets');
+  expect(jets?.img).toBe('fig/jet_nh_0_base.webp');
+  expect(jets?.run).toBe(Date.parse('2026-12-12T00:00Z'));
+  expect(jets?.geo.w).toBe(750);
+  const fronts = maps?.europe[0]?.layer;
+  expect(fronts?.kind).toBe('fronts');
+  expect(fronts?.valid).toBe(Date.parse('2026-12-13T00:00Z'));
+  expect(fronts?.run).toBeNull();
+  // A bad time, no georeferencing or an unknown kind: the day keeps its map, without the other.
+  expect(maps?.hemisphere[1]?.layer).toBeUndefined();
+  expect(maps?.europe[1]?.layer).toBeUndefined();
+  expect(maps?.europe[2]?.layer).toBeUndefined();
+  expect(maps?.europe[2]?.annot).toBe('fig/eu_c.webp');
+});

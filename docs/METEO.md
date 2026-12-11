@@ -112,7 +112,7 @@ Chaque règle est à « Oui » (choix de Corban du 3/12). Les précisions de Cor
 ### H. Couches successives
 
 - **H1** Chaque avis de vent, ligne de vent d'une période, jour de la tendance et ligne de la Situation est un lien (souligné, ›) vers la couche suivante.
-- **H2** « Cartes annotées » : Hémisphère, Europe, Région, Zone ; annotations par défaut, un bouton les masque ; ◀ ▶ d'un jour, jusqu'à J+4 (Q10) ; le lieu et le bateau selon G3.
+- **H2** « Cartes annotées » : Hémisphère, Europe, Région, Zone ; annotations par défaut, un bouton les masque ; ◀ ▶ d'un jour, jusqu'à J+4 (Q10) ; le lieu et le bateau selon G3. Fronts et jets (11/12/2026) : à l'Hémisphère, le bouton « Courants-jets » montre la carte des jets du même instant (vent à 250 hPa (≈ 10 400 m), ECMWF IFS, `jet_nh.py`) ; en Europe, le bouton « Fronts (DWD) » montre la carte officielle du DWD avec ses fronts, non modifiée, prévue par ICON du même jour UTC (+36 à +108 h, donc pas pour J), avec le lieu consulté et le bateau posés par NavIn. La carte DWD n'entre que si son géoréférencement est revérifié à 3 px près sur le trait de côte (`analyse/bin/dwd_geo.py`) ; un jour sans carte le dit en gris. La légende dit le modèle, le run et l'heure de validité.
 - **H3** Navigation du guide de style : le retour (icône bleue et nom) remonte d'une couche ; le chemin « Prévisions › Bise › Plan et coupe » sous le titre permet de sauter à n'importe quel niveau ; « Prévisions » ramène le bulletin là où on l'a quitté. Pas de ✕.
 - **H4** Plans et coupes des vents régionaux, seulement en couche 3 : bise, joran, vaudaire, fœhn, mistral, tramontane, vent d'est (Q9). Chaque vent est décrit depuis son vrai lieu d'origine : l'axe de la coupe part de la source de l'air (l'anticyclone qui la pousse), puis suit le couloir jusqu'à sa sortie, jamais la ligne droite A–D ; A et D situés par des lieux, altitudes avec les hPa.
 - **H5** Sur X couché, la couche s'ouvre dans la colonne de droite ; le bulletin reste à gauche.
@@ -121,9 +121,9 @@ Chaque règle est à « Oui » (choix de Corban du 3/12). Les précisions de Cor
 
 ### Pas encore en place
 
-Ces règles sont à « Oui » mais pas encore dans le code. Chacune s'ajoute avec son test, et cette liste se met à jour dans la même PR. B4, B7, G4, G5 et H6 sont faites depuis le lot 7 (7/12/2026), D5 depuis le 11/12/2026.
+Ces règles sont à « Oui » mais pas encore dans le code. Chacune s'ajoute avec son test, et cette liste se met à jour dans la même PR. B4, B7, G4, G5 et H6 sont faites depuis le lot 7 (7/12/2026), D5, les fronts et les jets de la visionneuse depuis le 11/12/2026.
 
-- Cartes annotées : les fronts et les jets ne sont pas encore tracés sur les cartes de la visionneuse (ils sont dans l'Analyse complète).
+- Aucune : toutes les règles à « Oui » sont en place (11/12/2026).
 
 ## 4. Décisions de Corban
 
