@@ -334,12 +334,18 @@ export interface PortSeed {
   day: string;
   /** Words of a port already in the list that is this one. */
   match: readonly string[];
+  /**
+   * The version of the sheets that corrected this one: it replaces the
+   * copy of a device that the sailor has not changed nor checked.
+   * @default undefined
+   */
+  fixed?: number;
 }
 
 const SEEDED = 'ldb.homePorts.seeded';
 
 /** The version of the sheets of src/features/voyages/portSeeds.ts. */
-export const PORT_SEEDS_VERSION = 3;
+export const PORT_SEEDS_VERSION = 4;
 
 /**
  * Add the sheets of the cruising areas when this device has not yet: their
@@ -358,31 +364,50 @@ const folded = (text: string): string =>
     .replaceAll(/[\u0300-\u036F]/gu, '')
     .toLowerCase();
 
+/** The time NavIn gives a sheet it adds: still the same if never changed. */
+const seededAt = (day: string): string => `${day}T00:00:00.000Z`;
+
 /**
  * Add the sheets made for the cruising areas (Corban, 11/12/2026, Q1),
  * once per version: a port already in the list takes only the parts it
- * lacks, its name and fields unchanged; a port erased is not brought back.
+ * lacks, its name and fields unchanged; a port erased is not brought back;
+ * a sheet corrected since replaces the copy nobody changed nor checked.
  * @param seeds - The ports and their sheets.
  * @param version - Their version: a newer one adds the new ports only.
- * @returns How many ports were added or completed.
+ * @returns How many ports were added, completed or corrected.
  */
 export function seedHomePorts(
   seeds: readonly PortSeed[],
   version: number,
 ): number {
-  if (store.get<number>(SEEDED, 0) >= version) return 0;
+  const before = store.get<number>(SEEDED, 0);
+  if (before >= version) return 0;
   const now = homePorts.peek();
   const list = [...now.list];
   let count = 0;
   for (const seed of seeds) {
-    if (
-      now.gone.includes(seed.id) ||
-      list.some((port) => port.id === seed.id)
-    ) {
-      continue;
-    }
+    if (now.gone.includes(seed.id)) continue;
     const sheet = parsePortSheet(seed.text);
     if (!sheet) continue;
+    const at = list.findIndex((port) => port.id === seed.id);
+    const added = list[at];
+    if (added) {
+      if (
+        (seed.fixed ?? 0) > before &&
+        !added.checked &&
+        added.ai !== undefined &&
+        added.mod === seededAt(added.ai)
+      ) {
+        list[at] = {
+          ...added,
+          fields: sheet.fields,
+          ai: seed.day,
+          mod: seededAt(seed.day),
+        };
+        count += 1;
+      }
+      continue;
+    }
     const index = list.findIndex(
       (port) =>
         !port.lake &&
@@ -407,7 +432,7 @@ export function seedHomePorts(
         name: sheet.name,
         lake: false,
         fields: sheet.fields,
-        mod: `${seed.day}T00:00:00.000Z`,
+        mod: seededAt(seed.day),
         ai: seed.day,
       });
     }
