@@ -397,6 +397,7 @@ function windName(input: BulletinInput, row: Row): string | null {
       storm: stormy(row.hour),
       cloud: row.cloud,
       pressure: row.hour.pressure,
+      rain: row.hour.rain,
     });
     // The « vent » of the Léman says nothing more than its direction.
     return name === 'vent (SO à O)' ? null : name;

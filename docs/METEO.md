@@ -147,7 +147,7 @@ Ces règles sont à « Oui » mais pas encore dans le code. Chacune s'ajoute ave
 | D4             | Profils ajoutés par fichier du dépôt, remplis depuis la fiche de recherche ; un profil générique par famille ; pas d'éditeur dans NavIn.                                                                                                                                                                     | 3/12       |
 | H3             | Retour = icône bleue et nom ; chemin sous le titre ; pas de ✕.                                                                                                                                                                                                                                               | 3/12       |
 | H4             | Chaque vent régional décrit depuis son vrai lieu d'origine (la bise vient de plus loin que Zurich).                                                                                                                                                                                                          | 3/12       |
-| Vents du Léman | Séchard, bornan et môlan selon les définitions de Corban (section 5) ; séchard de force 1 à 3, soit jusqu'à 10 nd (19 km/h).                                                                                                                                                                                 | 7/12       |
+| Vents du Léman | Séchard, bornan et môlan selon les définitions de Corban (section 5) ; séchard de force 1 à 3, soit jusqu'à 10 nd (19 km/h). Vent blanc : seulement l'été, l'après-midi, par beau temps sans pluie (11/12).                                                                                                  | 7/12       |
 
 ## 5. Le Léman : vents nommés
 
@@ -155,6 +155,7 @@ Les mots viennent de `lemanWind` et `lemanLocalWind` (`src/model/zoneBulletin.ts
 
 - **Bise, joran, vaudaire, rebat, morget** : par secteur, force et heure (lot 2) ; bise, joran et vaudaire ont aussi leur plan et coupe (H4), comme le fœhn.
 - **Séchard** (« séchard possible ») : brise thermique de nord-est dans l'axe du lac, toutes ces conditions à la fois : Petit-Lac seulement (sud-ouest de la ligne Promenthoux–Yvoire : lat < 46,39 et lon < 6,32), de juin à août, de 10 h à 16 h, vent de 40 à 60°, force 1 à 3, couverture nuageuse ≤ 25 %, pression > 1 020 hPa.
+- **Vent blanc** (« vent blanc possible », Corban 11/12/2026) : la forme d'été du vent de sud-ouest, thermique et de beau temps ; surtout sur le Petit-Lac, parfois sur le Grand-Lac. Toutes ces conditions à la fois : de juin à août, de 12 h à 18 h, vent de 200 à 285°, force 3 à 4, couverture nuageuse ≤ 25 %, pas de pluie dans l'heure (< 0,1 mm), pas d'orage. Sinon, un vent de 200 à 285° est le « vent » et la ligne ne dit que sa direction (un OSO 3 de décembre sous la pluie, à Rolle le 11/12, n'est jamais un vent blanc). NavIn n'ayant pas de limite du Haut-Lac, le nom est possible sur tout le Léman.
 - **Bornan** : vent d'orage violent du sud au sud-est, par la vallée de la Dranse, sur le Grand-Lac (surtout entre Rolle et Lutry) jusqu'au Haut-Lac ; en été ; rafales soudaines de 30 à 40 nd.
 - **Môlan** : vent d'orage du sud au sud-est, depuis le Môle et la vallée de l'Arve, sur le Petit-Lac ; en été ; 8 à 15 nd selon MétéoSuisse, parfois tempétueux.
 - Bornan et môlan sont nommés quand le modèle prévoit un orage (CAPE ≥ 500 J/kg, CIN > −50) en été (juin à août), avec un vent de 135 à 180°. L'avis d'orage d'été dit « bornan possible, rafales jusqu'à 40 nd (74 km/h) » ou « môlan possible, parfois tempétueux ».
@@ -162,15 +163,15 @@ Les mots viennent de `lemanWind` et `lemanLocalWind` (`src/model/zoneBulletin.ts
 
 ## 6. Les trois profils côte à côte
 
-|                        | Léman et lacs (Rolle)                                        | Manche et Atlantique (Saint-Quay)                    | Méditerranée (Porquerolles)                                           |
-| ---------------------- | ------------------------------------------------------------ | ---------------------------------------------------- | --------------------------------------------------------------------- |
-| Avis officiels en tête | Feux d'avis MétéoSuisse, carte des dangers                   | BMS Cap de la Hague – Penmarc'h, vigilance           | BMS Port-Camargue – Saint-Raphaël, vigilance                          |
-| Rubriques              | Vent, Rafales, Plan d'eau, Temps                             | Vent, Mer, Courants, Temps                           | Vent, Mer, Temps                                                      |
-| Ce qui commande        | Les rafales et leur arrivée brutale                          | Le vent moyen, puis vent contre courant              | Le vent moyen et la mer courte                                        |
-| Vents nommés           | Bise, joran, vaudaire, rebat, morget, séchard, bornan, môlan | Aucun ; fronts, grains, brise thermique              | Mistral, vent d'est, labé, brise de mer ; tramontane pour information |
-| État de l'eau          | Clapot en cm, jamais de houle                                | Mer du vent en Douglas, houle, cambrure, mer croisée | Mer courte et creuse (cambrure forte dès 1 m), houle                  |
-| Seuils GoNoGo          | Q4 (rafales 25 et 33 nd)                                     | Seuils du bateau                                     | Seuils du bateau, plus mer courte (période de moins de 6 s)           |
-| Frise                  | Vent, Beaufort, Rafales, Clapot, Pluie                       | Vent, Beaufort, Rafales, Mer, Houle, Courant, Pluie  | Vent, Beaufort, Rafales, Mer, Houle, Pluie                            |
+|                        | Léman et lacs (Rolle)                                                          | Manche et Atlantique (Saint-Quay)                    | Méditerranée (Porquerolles)                                           |
+| ---------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------- | --------------------------------------------------------------------- |
+| Avis officiels en tête | Feux d'avis MétéoSuisse, carte des dangers                                     | BMS Cap de la Hague – Penmarc'h, vigilance           | BMS Port-Camargue – Saint-Raphaël, vigilance                          |
+| Rubriques              | Vent, Rafales, Plan d'eau, Temps                                               | Vent, Mer, Courants, Temps                           | Vent, Mer, Temps                                                      |
+| Ce qui commande        | Les rafales et leur arrivée brutale                                            | Le vent moyen, puis vent contre courant              | Le vent moyen et la mer courte                                        |
+| Vents nommés           | Bise, joran, vaudaire, vent, vent blanc, rebat, morget, séchard, bornan, môlan | Aucun ; fronts, grains, brise thermique              | Mistral, vent d'est, labé, brise de mer ; tramontane pour information |
+| État de l'eau          | Clapot en cm, jamais de houle                                                  | Mer du vent en Douglas, houle, cambrure, mer croisée | Mer courte et creuse (cambrure forte dès 1 m), houle                  |
+| Seuils GoNoGo          | Q4 (rafales 25 et 33 nd)                                                       | Seuils du bateau                                     | Seuils du bateau, plus mer courte (période de moins de 6 s)           |
+| Frise                  | Vent, Beaufort, Rafales, Clapot, Pluie                                         | Vent, Beaufort, Rafales, Mer, Houle, Courant, Pluie  | Vent, Beaufort, Rafales, Mer, Houle, Pluie                            |
 
 ## 7. L'Analyse complète
 

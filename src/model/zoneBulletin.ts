@@ -410,12 +410,47 @@ const summer = (month: number | null | undefined): boolean =>
   month != null && month >= 6 && month <= 8;
 
 /**
+ * The vent blanc as Corban described it (11/12/2026): the « vent » of the
+ * south-west in its summer form, thermal and of fine weather, under a clear
+ * or nearly clear sky, without rain, in the afternoon, force 3 to 4.
+ * @param hour - The hour, in summer, without a storm.
+ * @param hour.from - Where the wind comes from, degrees.
+ * @param hour.wind - Mean wind, knots.
+ * @param hour.hour - Local hour.
+ * @param hour.cloud - The cloud cover, %, when known.
+ * @param hour.rain - The rain of the hour, mm, when known.
+ * @returns Whether it is the vent blanc.
+ */
+function ventBlanc(hour: {
+  from: number;
+  wind: number;
+  hour: number;
+  cloud?: number | null;
+  rain?: number | null;
+}): boolean {
+  const { from, wind, cloud, rain } = hour;
+  const force = bft(wind);
+  return (
+    hour.hour >= 12 &&
+    hour.hour <= 18 &&
+    inSector(from, 200, 285) &&
+    force >= 3 &&
+    force <= 4 &&
+    // Clear or nearly clear: at most 2 octas, as for the séchard; dry.
+    cloud != null &&
+    cloud <= 25 &&
+    (rain ?? 0) < 0.1
+  );
+}
+
+/**
  * The local winds of the Léman as Corban described them (7/12/2026): the
  * séchard, a thermal breeze of the north-east (40 to 60°) on the Petit-Lac
  * alone, in summer, under the sun and a high, from 10:00 to 16:00, force 1
  * to 3; the bornan and the môlan, winds of the summer storms from the south
  * to the south-east, the bornan on the Grand-Lac down to the Haut-Lac, the
- * môlan on the Petit-Lac.
+ * môlan on the Petit-Lac; the vent blanc (11/12/2026), the « vent » of the
+ * summer afternoons under a clear sky.
  * @param hour - The hour.
  * @returns The name, or null.
  */
@@ -428,6 +463,7 @@ function lemanLocalWind(hour: {
   storm?: boolean;
   cloud?: number | null;
   pressure?: number | null;
+  rain?: number | null;
 }): string | null {
   const { from, wind, place, month, storm, cloud, pressure } = hour;
   if (!place || !summer(month)) return null;
@@ -453,6 +489,7 @@ function lemanLocalWind(hour: {
   ) {
     return 'séchard possible';
   }
+  if (ventBlanc(hour)) return 'vent blanc possible';
   return null;
 }
 
@@ -461,7 +498,8 @@ function lemanLocalWind(hour: {
  * of the bulletins, 7/12/2026). With the fetch of the wind over the lake,
  * the light breezes get their names: the rebat by day, blowing from the
  * open lake; the morget by night, down from the land on the shore of Rolle.
- * In summer the séchard, the bornan and the môlan come first (lot 5).
+ * In summer the séchard, the bornan, the môlan and the vent blanc come first
+ * (lot 5; the vent blanc 11/12/2026: never in winter nor under the rain).
  * @param hour - The hour.
  * @param hour.from - Where the wind comes from, degrees.
  * @param hour.wind - Mean wind, knots.
@@ -472,6 +510,7 @@ function lemanLocalWind(hour: {
  * @param hour.storm - A storm is possible that hour.
  * @param hour.cloud - The cloud cover, %, when known.
  * @param hour.pressure - The pressure at sea level, hPa, when known.
+ * @param hour.rain - The rain of the hour, mm, when known.
  * @returns The name, or null.
  */
 export function lemanWind(hour: {
@@ -484,6 +523,7 @@ export function lemanWind(hour: {
   storm?: boolean;
   cloud?: number | null;
   pressure?: number | null;
+  rain?: number | null;
 }): string | null {
   const { from, wind, fetchKm, place } = hour;
   if (from == null || wind == null) return null;
@@ -512,11 +552,7 @@ export function lemanWind(hour: {
   if (inSector(from, 20, 80)) return 'bise';
   if (inSector(from, 290, 345)) return 'joran possible';
   if (inSector(from, 100, 165)) return 'vaudaire possible';
-  if (inSector(from, 200, 285)) {
-    return wind < 12 && hour.hour >= 11 && hour.hour <= 18
-      ? 'vent blanc possible'
-      : 'vent (SO à O)';
-  }
+  if (inSector(from, 200, 285)) return 'vent (SO à O)';
   return null;
 }
 
