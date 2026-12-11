@@ -23,6 +23,8 @@ export interface VoyageIn {
   code?: string | undefined;
   created: string;
   lake?: boolean | undefined;
+  /** Its fields: `du`, the day it leaves, `AAAA-MM-JJ`. */
+  info?: Readonly<Record<string, string>> | undefined;
 }
 
 /** A route, a routing or a mark, as numbered. */
@@ -73,6 +75,16 @@ const timeOf = (iso: string) => {
   return Number.isNaN(ms) ? 0 : ms;
 };
 
+/**
+ * When a cruise leaves: its day `du` (at noon), else when it was made.
+ * @param voyage - The cruise.
+ * @returns ISO time, maybe empty.
+ */
+function leaves(voyage: VoyageIn): string {
+  const day = voyage.info?.du?.trim() ?? '';
+  return /^\d{4}-\d\d-\d\d$/u.test(day) ? `${day}T12:00:00` : voyage.created;
+}
+
 const sameTops = (a: RankTops, b: RankTops) =>
   Object.keys(a).length === Object.keys(b).length &&
   Object.entries(a).every(([key, rank]) => b[key] === rank);
@@ -84,6 +96,7 @@ const sameTops = (a: RankTops, b: RankTops) =>
  * @param tops - The highest ranks, brought up to date.
  * @param kind - For the automatic names made before the codes.
  * @param pad - Digits of the rank.
+ * @param renamed - A code under the new code of its cruise, when it changed.
  * @returns The code and name of each record by id.
  */
 function codeRecords<Item extends RecordIn>(
@@ -92,6 +105,7 @@ function codeRecords<Item extends RecordIn>(
   tops: RankTops,
   kind: 'route' | 'routing' | 'mark',
   pad: number,
+  renamed: (code: string | undefined) => string | undefined,
 ): Map<string, Coded> {
   const asked: ToNumber[] = [];
   for (const item of items) {
@@ -101,7 +115,7 @@ function codeRecords<Item extends RecordIn>(
       key: item.id,
       time: timeOf(item.at),
       prefix,
-      current: item.code ?? codeOf(item.name),
+      current: renamed(item.code ?? codeOf(item.name)),
     });
   }
   const { codes, tops: next } = numbered(asked, tops, pad);
@@ -139,17 +153,16 @@ export function numberPlan(input: {
   traceCodes: Readonly<Record<string, string>> | undefined;
 }): NumberPlan {
   const tops: RankTops = { ...input.tops };
-  // Cruises and outings: « C27-01 », « S26-14 ».
+  // Cruises and outings: « C27-01 », « S26-14 », the year they leave
+  // (Corban, 11/12), else the year they were made.
   const { codes: voyageCodes, tops: afterVoyages } = numbered(
     input.voyages.map((voyage) => {
       const current = voyageCode(voyage);
+      const when = leaves(voyage);
       return {
         key: voyage.id,
-        time: timeOf(voyage.created),
-        prefix: voyagePrefix(
-          Boolean(voyage.lake),
-          voyage.created || Date.now(),
-        ),
+        time: timeOf(when),
+        prefix: voyagePrefix(Boolean(voyage.lake), when || Date.now()),
         current,
         wish: !current && voyage.lake ? oldOutingRank(voyage.name) : undefined,
       };
@@ -159,6 +172,20 @@ export function numberPlan(input: {
   );
   Object.assign(tops, afterVoyages);
   const voyages = new Map<string, Coded>();
+  // A cruise whose year changed: its records keep their rank under its new
+  // code (« C26-01 R2 » becomes « C27-01 R2 »).
+  const moves = new Map<string, string>();
+  for (const voyage of input.voyages) {
+    const before = voyageCode(voyage);
+    const after = voyageCodes.get(voyage.id);
+    if (before && after && before !== after) moves.set(before, after);
+  }
+  const renamed = (code: string | undefined) => {
+    if (!code || moves.size === 0) return code;
+    const owner = code.split(' ', 1)[0] ?? '';
+    const after = moves.get(owner);
+    return after ? `${after}${code.slice(owner.length)}` : code;
+  };
   for (const voyage of input.voyages) {
     const code = voyageCodes.get(voyage.id) ?? '';
     const free = voyageCode(voyage)
@@ -178,6 +205,7 @@ export function numberPlan(input: {
     tops,
     'route',
     1,
+    renamed,
   );
   // A routing: the code of its route, then its rank (« C27-01 R2.1 »).
   const routingCodes = codeRecords(
@@ -189,6 +217,7 @@ export function numberPlan(input: {
     tops,
     'routing',
     1,
+    renamed,
   );
   const markCodes = codeRecords(
     input.marks,
@@ -196,6 +225,7 @@ export function numberPlan(input: {
     tops,
     'mark',
     2,
+    renamed,
   );
   const changed = (items: readonly RecordIn[], codes: Map<string, Coded>) => {
     const out = new Map<string, Coded>();
@@ -228,7 +258,7 @@ export function numberPlan(input: {
       key: trace.key,
       time: trace.time,
       prefix: `${owner(trace.voyage, trace.time)} T`,
-      current: input.traceCodes?.[trace.key],
+      current: renamed(input.traceCodes?.[trace.key]),
     })),
     tops,
     1,
