@@ -1438,6 +1438,85 @@ async function crewAndBoat(page: Page, theme: string): Promise<void> {
   );
 }
 
+// The sheets of the ports (rule F18): those of the cruising areas come « À
+// vérifier », a sheet unrolls with its statuses and sources, and a block
+// pasted fills a port, to check again until « Vérifiée ».
+async function portSheets(page: Page, theme: string): Promise<void> {
+  const button = page.locator('#navOk');
+  await openData(page);
+  await page.locator('[data-tile="ports"]').click();
+  await page.waitForTimeout(800);
+  check(
+    theme,
+    'the ports of the cruising areas are in the list, to check',
+    (await page
+      .locator('[data-port="seed-saint-malo"] [data-port-ai="todo"]')
+      .count()) === 1 &&
+      (await page.locator('[data-port-ai="todo"]').count()) >= 14,
+  );
+  const sheet = page.locator('[data-port-sheet="seed-st-peter-port"]');
+  await sheet.locator('summary').click();
+  await page.waitForTimeout(200);
+  check(
+    theme,
+    'a sheet unrolls with the status of its basins and its sources',
+    (await sheet.locator('.port-status').count()) > 0 &&
+      (await sheet.locator('a.port-cite[href^="https://"]').count()) > 0,
+  );
+  const small = await smallTargets(page);
+  check(
+    theme,
+    `the ports: 48 px to touch (${small.join(', ')})`,
+    small.length === 0,
+  );
+  const over = await overflowing(page);
+  check(
+    theme,
+    `the ports: nothing overflows (${over.join(', ')})`,
+    over.length === 0,
+  );
+  await button.click();
+  await page.waitForTimeout(400);
+  const ask = page.locator('[data-port-ask="seed-binic"]');
+  check(
+    theme,
+    'a port being changed asks its sheet of an AI',
+    (await ask
+      .locator('button', { hasText: 'Demander la fiche à une IA' })
+      .count()) === 1,
+  );
+  await ask.locator('textarea').fill('Pas une fiche');
+  check(
+    theme,
+    'a text that is not a sheet says so',
+    (await ask.locator('[data-port-wrong]').count()) === 1,
+  );
+  await ask
+    .locator('textarea')
+    .fill(
+      'FICHE NAVIN 1\nNom : Binic\nTarifs :\n- 33 € (2026) [1]\nSources :\n[1] Port — https://example.org\nFIN FICHE NAVIN',
+    );
+  await page.waitForTimeout(300);
+  const checked = page.locator('[data-port-checked="seed-binic"]');
+  check(
+    theme,
+    'the block pasted fills the port, to check again',
+    (await page.locator('#pt-seed-binic-tarifs').inputValue()) ===
+      '- 33 € (2026) [1]' &&
+      (await checked.getAttribute('aria-pressed')) === 'false',
+  );
+  await checked.click();
+  await button.click();
+  await page.waitForTimeout(400);
+  check(
+    theme,
+    '« Vérifiée » marks the sheet checked',
+    (await page
+      .locator('[data-port="seed-binic"] [data-port-ai="ok"]')
+      .count()) === 1,
+  );
+}
+
 async function boatPolar(page: Page, theme: string): Promise<void> {
   // The polar of a boat, found in the ORC certificates kept with the site.
   await openData(page);
@@ -4196,6 +4275,7 @@ for (const theme of ['day', 'night']) {
     await crewCard(page, theme);
     await swipeMenu(page, theme);
     await crewAndBoat(page, theme);
+    await portSheets(page, theme);
     await boatPolar(page, theme);
     await marksShare(page, theme);
     await scalesSteady(page, theme);

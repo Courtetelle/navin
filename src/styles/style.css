@@ -17006,6 +17006,60 @@ textarea.ai-prompt-text {
 .ai-offline {
   width: 100%;
 }
+/* Fiche d'escale d'un port (Corban, 11/12/2026, règle F18) : la fiche
+   d'une IA, ses parties, le statut de chaque bassin et le [n] de sa source. */
+.port-ai {
+  margin: 0.6em 0;
+}
+.port-ai[data-port-ai='todo'] {
+  border-left: 4px solid var(--lt-prudence);
+  padding-left: 0.5em;
+}
+.port-part h3 {
+  font-size: var(--fs-text);
+  margin: 0.8em 0 0.2em;
+}
+.port-lines {
+  margin: 0.2em 0;
+  padding-left: 1.2em;
+}
+.port-lines li,
+.port-line {
+  margin: 0.2em 0;
+  overflow-wrap: anywhere;
+}
+.port-status {
+  font-variant: small-caps;
+  letter-spacing: 0.02em;
+  margin-right: 0.35em;
+}
+.port-cite {
+  color: inherit;
+  font-size: var(--fs-small);
+  vertical-align: super;
+  line-height: 0;
+  padding: 0 0.1em;
+}
+.port-sheet > summary {
+  cursor: pointer;
+  font-weight: var(--fw-bold);
+  margin: 0.8em 0 0.2em;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+}
+.port-ask {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+/* A link read in a line of a list (phone, site): its square of 48 px takes
+   the finger without making the line higher (F2). */
+.voy-line dd > a.voy-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin: -11px 0;
+}
 /* The ⓘ of a named wind (Corban, 11/12/2026): small, in the line, beside
    the wind; its square of 48 px takes the finger (F2). */
 .help-i.bl-wind-i {

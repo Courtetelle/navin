@@ -4,6 +4,7 @@ import { useLayoutEffect } from 'react';
 import { installDecimalComma } from '../components/shared/decimalComma.ts';
 import { keepOpenPanels } from '../components/shared/openPanels.ts';
 import { followBoatAnalysis } from '../features/onwater/analysisFollow.ts';
+import { loadPortSeeds } from '../features/voyages/homePorts.ts';
 import {
   applyKeyLink,
   applySkipperMenus,
@@ -83,6 +84,8 @@ function boot(): void {
   applySkipperMenus();
   // Two marks with one number (made on two devices): new numbers.
   renumberDuplicateMarks();
+  // The sheets of the ports of the cruising areas, once (rule F18).
+  loadPortSeeds();
   // Opened by the camera on the QR code of a key: the key is saved.
   const keyCame = applyKeyLink();
   followScreenGap();
