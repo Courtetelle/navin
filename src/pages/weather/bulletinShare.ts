@@ -38,6 +38,7 @@ export function bulletinDocument(
     profile,
     periods,
     days,
+    navigation,
   } = bulletin;
   const avis: CardsRow[] = [
     ...(official ?? []).map((line): CardsRow => [
@@ -78,6 +79,14 @@ export function bulletinDocument(
                 day.label,
                 `${LIGHTS[day.light].word} · ${day.text}${day.uncertain ? ` (${day.uncertain})` : ''}`,
               ]),
+            },
+          ]
+        : []),
+      ...(navigation.length > 0
+        ? [
+            {
+              title: 'Navigation',
+              rows: navigation.map((line): CardsRow => [line.label, line.text]),
             },
           ]
         : []),

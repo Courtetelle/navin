@@ -211,7 +211,11 @@ export function turn(from: number, to: number): number {
   return ((to - from + 540) % 360) - 180;
 }
 
-const inSector = (from: number | null, low: number, high: number): boolean =>
+export const inSector = (
+  from: number | null,
+  low: number,
+  high: number,
+): boolean =>
   from != null &&
   (low <= high ? from >= low && from <= high : from >= low || from <= high);
 

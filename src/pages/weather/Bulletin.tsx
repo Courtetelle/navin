@@ -180,6 +180,18 @@ export function Bulletin() {
               </ul>
             </>
           ) : null}
+          {bulletin.navigation.length > 0 ? (
+            <>
+              <h3>{tr('Navigation')}</h3>
+              <ul className="bl-lines" data-bl="nav">
+                {bulletin.navigation.map((line) => (
+                  <li key={line.date}>
+                    <b>{tr(line.label)}</b> {tr(line.text)}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
         </section>
       ) : null}
       <section className="bl-block" data-bl="situation">

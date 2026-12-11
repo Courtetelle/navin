@@ -80,7 +80,7 @@ Chaque règle est à « Oui » (choix de Corban du 3/12). Les précisions de Cor
 - **D2** Le Léman n'emploie jamais les mots de la mer (« mer », « houle », « marée », « BMS ») : « plan d'eau », « vagues », « clapot », « feux d'avis ».
 - **D3** Le profil se choisit seul d'après la zone de Paramétrages ou le GPS.
 - **D4** Un nouveau bassin = un nouveau profil, sans toucher au moteur ([METHODE-ZONE.md](METHODE-ZONE.md)).
-- **D5** Recommandations de navigation par profil (allures, caps, zones agréables et à éviter), tirées des Alertes fixes et du vent prévu.
+- **D5** Recommandations de navigation par bassin (allures, caps, zones agréables et à éviter), d'après les tableaux validés par Corban le 11/12/2026 (fiche https://claude.ai/artifact/Nn3YjuRw1h64rcnR5jaDdq) : Morges – Lausanne (moitié nord du Léman de Saint-Prex à Lutry), Saint-Quay-Portrieux (15 NM autour du port), Porquerolles et îles d'Hyères (8 NM autour du village). Dans Prévision, après la tendance, la liste « Navigation » a une ligne par jour (aujourd'hui tant que sa fenêtre de 08:00 à 18:00 n'est pas finie, puis les jours de la tendance), jamais un jour no-go (le GoNoGo le dit) : la ligne du tableau pour le vent le plus fort du jour (Léman : par son nom ; Saint-Quay et Porquerolles : par son secteur), puis « Allures au cap direct » vers trois ports du bassin (Ouchy, Rolle, Thonon ; Bréhat, Binic, Erquy ; Port-Cros, Hyères, Toulon) : près en louvoyant sous 45° du vent, près sous 70°, travers sous 110°, largue sous 150°, sinon vent arrière ; pas d'allures pour une brise. Saint-Quay : « éviter le large vers le cap Fréhel » seulement si le courant porte au nord-ouest ; « vent contre courant » dès 1 nd de courant à 45° du lit du vent. Porquerolles : la Petite Passe à éviter au-delà de force 5 par mistral ou levant ; par grécal, repli au port au-delà de force 4. Le vent blanc, le séchard et le môlan n'ont pas de ligne. Ailleurs, rien. La liste part dans « Partager ». Code : `src/model/bulletinNav.ts`.
 
 ### E. Données et honnêteté
 
@@ -121,9 +121,8 @@ Chaque règle est à « Oui » (choix de Corban du 3/12). Les précisions de Cor
 
 ### Pas encore en place
 
-Ces règles sont à « Oui » mais pas encore dans le code. Chacune s'ajoute avec son test, et cette liste se met à jour dans la même PR. B4, B7, G4, G5 et H6 sont faites depuis le lot 7 (7/12/2026).
+Ces règles sont à « Oui » mais pas encore dans le code. Chacune s'ajoute avec son test, et cette liste se met à jour dans la même PR. B4, B7, G4, G5 et H6 sont faites depuis le lot 7 (7/12/2026), D5 depuis le 11/12/2026.
 
-- **D5** : les recommandations de navigation attendent leur fiche par bassin (Saint-Quay, Porquerolles, Morges), rédigée avec ses sources et validée par Corban avant tout code (son choix du 7/12).
 - Cartes annotées : les fronts et les jets ne sont pas encore tracés sur les cartes de la visionneuse (ils sont dans l'Analyse complète).
 
 ## 4. Décisions de Corban

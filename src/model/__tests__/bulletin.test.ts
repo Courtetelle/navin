@@ -565,3 +565,22 @@ test('a cold drop is a warning only when it triggers something here within 72 h 
     )?.gravity,
   ).toBe('attention');
 });
+
+test('navigation (D5): one line a day on a validated basin, none on a no-go day nor elsewhere', () => {
+  const one = bulletin(calm);
+  expect(one.navigation.length).toBeGreaterThanOrEqual(3);
+  expect(one.navigation[0]?.label).toBe('aujourd’hui');
+  // The calm wind of the fixture comes from the south-west: the coast to Binic.
+  expect(one.navigation[0]?.text).toMatch(/^mer plate de Saint-Quay à Binic/u);
+  const stormy = bulletin((hour) => ({
+    ...calm(hour),
+    wind_speed_10m: 30,
+    wind_gusts_10m: 40,
+  }));
+  expect(stormy.today?.light).toBe('nogo');
+  expect(stormy.navigation).toStrictEqual([]);
+  // Saint-Malo has no validated table.
+  expect(bulletin(calm, { lat: 48.65, lon: -2.03 }).navigation).toStrictEqual(
+    [],
+  );
+});

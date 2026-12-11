@@ -23,6 +23,7 @@ import { bft, compassPoint, kmh } from '../lib/wind.ts';
 import type { NearAnalysis } from './analysis.ts';
 import { COMPARE_KM, analysisDays } from './analysis.ts';
 import { degreeOfHeight } from './beaufortDouglas.ts';
+import { navWords } from './bulletinNav.ts';
 import type { BulletinProfile, FriseRow } from './bulletinProfiles.ts';
 import { PROFILES } from './bulletinProfiles.ts';
 import type { WhyWind } from './bulletinWhy.ts';
@@ -139,6 +140,16 @@ export interface DayLine {
   wind: WhyWind | null;
 }
 
+/** The recommendation of a day (D5), on a basin whose table is validated. */
+export interface NavLine {
+  /** `YYYY-MM-DD`, local. */
+  date: string;
+  /** « aujourd’hui », « sam. 12 ». */
+  label: string;
+  /** Where it is pleasant, then what to avoid. */
+  text: string;
+}
+
 /** The bulletin. */
 export interface Bulletin {
   kind: ZoneKind;
@@ -153,6 +164,8 @@ export interface Bulletin {
   periods: Period[];
   frise: FriseColumn[];
   days: DayLine[];
+  /** One line of sailing per day that is not no-go (D5). */
+  navigation: NavLine[];
   /** One or more lines per scale, from the hemisphere to the zone (A4). */
   situation: SituationLine[];
   /** Which analysis the large scales come from, and its age (E1). */
@@ -376,33 +389,39 @@ function minOf(
 /** The local month of a row, 1 to 12. */
 const monthOf = (row: Row): number => Number(row.date.slice(5, 7));
 
-/** The name of a regional wind, on the Léman and in Provence. */
-function windName(input: BulletinInput, row: Row): string | null {
-  const hour = {
+/** The name of a wind of the Léman, the « vent » included, or null. */
+function lemanName(input: BulletinInput, row: Row): string | null {
+  if (input.kind !== 'lac' || !onLeman(input)) return null;
+  const fetchKm =
+    input.fetchKm && row.hour.windFrom != null
+      ? input.fetchKm(row.hour.windFrom)
+      : null;
+  return lemanWind({
     from: row.hour.windFrom,
     wind: row.hour.windKn,
     hour: row.localHour,
-  };
-  if (input.kind === 'med') return provenceWind(hour);
-  if (input.kind === 'lac' && onLeman(input)) {
-    const fetchKm =
-      input.fetchKm && row.hour.windFrom != null
-        ? input.fetchKm(row.hour.windFrom)
-        : null;
-    const name = lemanWind({
-      ...hour,
-      fetchKm,
-      place: input,
-      month: monthOf(row),
-      storm: stormy(row.hour),
-      cloud: row.cloud,
-      pressure: row.hour.pressure,
-      rain: row.hour.rain,
+    fetchKm,
+    place: input,
+    month: monthOf(row),
+    storm: stormy(row.hour),
+    cloud: row.cloud,
+    pressure: row.hour.pressure,
+    rain: row.hour.rain,
+  });
+}
+
+/** The name of a regional wind, on the Léman and in Provence. */
+function windName(input: BulletinInput, row: Row): string | null {
+  if (input.kind === 'med') {
+    return provenceWind({
+      from: row.hour.windFrom,
+      wind: row.hour.windKn,
+      hour: row.localHour,
     });
-    // The « vent » of the Léman says nothing more than its direction.
-    return name === 'vent (SO à O)' ? null : name;
   }
-  return null;
+  const name = lemanName(input, row);
+  // The « vent » of the Léman says nothing more than its direction.
+  return name === 'vent (SO à O)' ? null : name;
 }
 
 /**
@@ -1170,6 +1189,64 @@ function daysOf(input: BulletinInput, rows: readonly Row[]): DayLine[] {
 }
 
 /**
+ * The recommendations of sailing (D5): today, while its window is not
+ * over, then the days of the tendency; none on a no-go day, which the
+ * GoNoGo already says (Concision).
+ * @param input - What the bulletin is made from.
+ * @param rows - The hours.
+ * @returns One line per day, on a basin whose table Corban validated.
+ */
+function navigationOf(input: BulletinInput, rows: readonly Row[]): NavLine[] {
+  const today = new Date(input.now + input.data.offset * 1000)
+    .toISOString()
+    .slice(0, 10);
+  const dates = [...new Set(rows.map((row) => row.date))].filter(
+    (date) => date >= today,
+  );
+  const lines: NavLine[] = [];
+  for (const date of dates.slice(0, DAYS_AFTER + 1)) {
+    const part = windowOf(rows, date).filter((row) => row.t + HOUR > input.now);
+    const top = strongest(part);
+    if (top?.hour.windKn == null) continue;
+    const verdict = dayVerdict(
+      part.map((row) => row.hour),
+      input.hours,
+      input.limits,
+      input.course,
+    );
+    if (verdict.light === 'nogo') continue;
+    const hours = part.map((row) => ({
+      windFrom: row.hour.windFrom,
+      windKn: row.hour.windKn,
+      currentKn: row.hour.currentKn ?? null,
+      currentToward: row.hour.currentToward ?? null,
+    }));
+    const text = navWords(
+      input,
+      {
+        windFrom: top.hour.windFrom,
+        windKn: top.hour.windKn,
+        currentKn: top.hour.currentKn ?? null,
+        currentToward: top.hour.currentToward ?? null,
+      },
+      lemanName(input, top),
+      hours,
+    );
+    if (!text) continue;
+    const noon = Date.parse(`${date}T12:00:00Z`) - input.data.offset * 1000;
+    lines.push({
+      date,
+      label:
+        date === today
+          ? 'aujourd’hui'
+          : `${fmtWeekday(noon, input.data.offset)} ${Number(date.slice(8))}`,
+      text,
+    });
+  }
+  return lines;
+}
+
+/**
  * The analysis of the large scales, when it is near enough to compare its
  * wind with the bulletin and recent enough to be read.
  * @param input - What the bulletin is made from.
@@ -1360,6 +1437,7 @@ export function buildBulletin(input: BulletinInput): Bulletin {
     periods: periodsOf(input, rows),
     frise: friseOf(input, rows),
     days: daysOf(input, rows),
+    navigation: navigationOf(input, rows),
     situation: situation.lines,
     analysisNote: situation.note,
     agreement: agreementOf(input, rows),
