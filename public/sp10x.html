@@ -12,8 +12,9 @@
     <title>NavIn · X taille réelle</title>
     <style>
       /* Development only: NavIn on the screen of X, the Sailproof SP10X
-         (10.1 inch, 1280 x 800 pixels), as large on the iPad as it is in the
-         hand, lying (paysage) or standing (portrait). */
+         (10.1 inch, 1280 x 800 pixels, 1004 x 627 for the page), as large
+         on the iPad as it is in the hand, lying (paysage) or standing
+         (portrait). */
       :root {
         color-scheme: dark;
         --bg: #1b1f27;
@@ -124,8 +125,10 @@
       const bar = document.getElementById('bar');
       const hint = document.getElementById('hint');
       // X, the Sailproof SP10X: 10.1 inch, 16:10, 1280 x 800 pixels, its
-      // long side 217.6 mm.
-      const X_PX = [1280, 800];
+      // long side 217.6 mm. Android draws 1.275 pixels to the CSS pixel
+      // (measured on a capture of X, 11/12/2026): NavIn, full screen, lays
+      // itself out on 1004 x 627.
+      const X_PX = [1004, 627];
       const X_LONG_MM = 217.6;
       // iPads draw two pixels to the point, 264 pixels to the inch, except
       // the iPad mini (744 points wide) at 326.

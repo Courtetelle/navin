@@ -52,9 +52,22 @@ function host(): Window & typeof globalThis {
   return globalThis as Window & typeof globalThis;
 }
 
-function installed(win: Window & typeof globalThis): boolean {
+/**
+ * NavIn opened from the home screen: its own window on T and P, the whole
+ * screen on X (the manifest asks for `fullscreen`, which iOS reads as
+ * `standalone`).
+ */
+const INSTALLED_MEDIA =
+  '(display-mode: standalone), (display-mode: fullscreen)';
+
+/**
+ * Whether NavIn runs installed, in its own window.
+ * @param win - The window that opens links.
+ * @returns True from the home screen, false in a browser tab.
+ */
+export function installed(win: Window & typeof globalThis): boolean {
   return (
-    win.matchMedia?.('(display-mode: standalone)').matches ||
+    win.matchMedia?.(INSTALLED_MEDIA).matches ||
     (win.navigator as { standalone?: boolean }).standalone === true
   );
 }

@@ -2,6 +2,7 @@ import { signal } from '@preact/signals-react';
 import { useEffect } from 'react';
 
 import { buzz } from '../../lib/dom.ts';
+import { TABLET_SIDEWAYS_QUERY } from '../../lib/useWide.ts';
 
 /**
  * The buttons around the map, in their order: the five of the top row, then
@@ -34,9 +35,6 @@ export type RailKey = (typeof RAIL_ORDER)[number];
 /** The phone held upright: the buttons in one row, five at a time. */
 export const PORTRAIT_QUERY = '(orientation: portrait)';
 /** The phone sideways: the buttons in one column on the left, SOS at its foot. */
-/** The tablet sideways (X): one column, turned when it does not fit. */
-export const TABLET_SIDEWAYS_QUERY =
-  '(orientation: landscape) and (min-width: 560px) and (min-height: 640px)';
 export const PHONE_SIDEWAYS_QUERY =
   '(orientation: landscape) and (min-width: 560px) and (max-height: 520px)';
 

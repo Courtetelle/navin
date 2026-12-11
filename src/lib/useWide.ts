@@ -65,9 +65,12 @@ export function railsScreen(): boolean {
 
 /**
  * The tablet sideways (X, SP10X), not the phone turned: one column of
- * buttons on the left, tall enough for Routes under START.
+ * buttons on the left, turned when it does not fit. Every landscape screen
+ * taller than a phone (more than 520 px, the phone sideways): X itself is
+ * 1004 x 627 CSS pixels full screen (Corban, 11/12/2026: no button on the
+ * right any more).
  */
-export const TABLET_SIDEWAYS_QUERY = `${WIDE_QUERY} and (min-height: 640px)`;
+export const TABLET_SIDEWAYS_QUERY = `${WIDE_QUERY} and (min-height: 521px)`;
 
 function tabletList(): MediaQueryList | null {
   return globalThis.matchMedia?.(TABLET_SIDEWAYS_QUERY) ?? null;

@@ -40,6 +40,8 @@ const FAKE_GPS = `
 `;
 
 const PHONE = { width: 390, height: 844 };
+/** X full screen, in CSS pixels: 1280 x 800 pixels, 1.275 to the CSS pixel. */
+const X_FULL = { width: 1004, height: 627 };
 
 /**
  * Reload, on the map: NavIn opens again on the screen it was on (rule E3),
@@ -2239,7 +2241,9 @@ async function tablet(page: Page, theme: string): Promise<void> {
     }),
   );
   const sos = column.at(-1);
-  const tall = (page.viewportSize()?.height ?? 0) >= 640;
+  // Taller than a phone sideways: X, whatever its height (1004 x 627 full
+  // screen, 543 under the bars of Android).
+  const tall = (page.viewportSize()?.height ?? 0) > 520;
   check(
     theme,
     `X landscape: ${tall ? 'one column on the left, in order, SOS at the very bottom' : 'the phone sideways keeps its two columns'}`,
@@ -4232,6 +4236,10 @@ await turnPhone(browser);
 for (const [theme, viewport] of [
   ['day', { width: 1280, height: 800 }],
   ['night', { width: 1280, height: 800 }],
+  // X as it is: 1280 x 800 pixels, 1.275 to the CSS pixel, full screen and
+  // under the bars of Android (Corban, 11/12/2026).
+  ['day', X_FULL],
+  ['night', { width: 1004, height: 543 }],
   ['day', { width: 844, height: 390 }],
   ['night', { width: 844, height: 390 }],
 ] as const) {
