@@ -1,3 +1,5 @@
+import { windWhat } from '../../model/windInfo.ts';
+
 /** Lake Geneva rules: section title, items (offline memo; sources in the page footer). */
 export const LEMAN_RULES: ReadonlyArray<readonly [string, readonly string[]]> =
   [
@@ -20,14 +22,14 @@ export const LEMAN_RULES: ReadonlyArray<readonly [string, readonly string[]]> =
         'Avis de fort vent (prudence) : feu orange à environ 40 éclats/min. Rafales de 25 à 33 nœuds (46 à 61 km/h) attendues, sans heure précise. Rejoindre un abri (ONI art. 40).',
         'Avis de tempête : feu orange à environ 90 éclats/min. Rafales de plus de 33 nœuds (61 km/h). Retour au port urgent (ONI art. 40).',
         'Il y a 23 feux autour du lac, commandés par MétéoSuisse. Les vagues peuvent atteindre 1,70 m (SISL).',
-        'Bise (nord-est) : vent de beau temps, froid et sec. Une fois établie, elle souffle en rafales sans interruption.',
-        'Joran (nord-ouest, depuis le Jura) : imprévisible, avec de fortes rafales dès le début. Il est souvent annoncé par de gros cumulus noirs sur le Jura et une baisse rapide de la température.',
-        'Vaudaire (sud-est, Haut-Lac) : soudaine et violente, souvent liée aux orages en été.',
-        'Vent (sud-ouest à ouest) : il annonce les dépressions.',
-        'Vent blanc (sud-ouest, l’été) : la forme d’été du vent, thermique et de beau temps, par ciel dégagé ou peu nuageux, sans pluie. Il se lève l’après-midi, surtout sur le Petit-Lac, parfois sur le Grand-Lac. Faible à modéré, force 3 à 4 (15 à 25 km/h).',
-        'Séchard (nord-est, 40 à 60°, Petit-Lac seulement) : brise thermique de jour, en été par beau temps anticyclonique, de 10 h à 16 h. Faible, force 1 à 3 (au plus 10 nœuds, 19 km/h).',
-        'Bornan (sud à sud-est, par la vallée de la Dranse, entre la Dent d’Oche et la pointe d’Ireuse) : vent d’orage violent sur le Grand-Lac, surtout entre Rolle et Lutry, jusqu’au Haut-Lac. En été, quand les orages débordent des reliefs, souvent en fin de journée chaude ou avant un front froid. Rafales soudaines de 30 à 40 nœuds (55 à 75 km/h).',
-        'Môlan (sud à sud-est, depuis le Môle et la vallée de l’Arve) : vent d’orage sur le Petit-Lac. En été, quand les orages se forment sur les Préalpes savoyardes, souvent en fin de journée chaude ou avant un front froid. Modéré, 8 à 15 nœuds (15 à 28 km/h) selon MétéoSuisse, parfois tempétueux.',
+        windWhat('bise'),
+        windWhat('joran'),
+        windWhat('vaudaire'),
+        windWhat('vent'),
+        windWhat('vent-blanc'),
+        windWhat('sechard'),
+        windWhat('bornan'),
+        windWhat('molan'),
         'L’eau peut descendre à 6 °C : le froid rend toute chute à l’eau dangereuse.',
       ],
     ],

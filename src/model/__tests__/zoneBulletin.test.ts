@@ -128,6 +128,23 @@ test('the words of the barometer, the winds and the storms', () => {
       place: { lat: 46.2, lon: 6.16 },
     }),
   ).toBe('brise de terre de nuit');
+  // The morget on all the shore of Vaud (Corban, 11/12/2026), not the south.
+  const night = { from: 350, wind: 4, hour: 2, fetchKm: 0.5 };
+  for (const place of [
+    { lat: 46.505, lon: 6.5 }, // Morges
+    { lat: 46.505, lon: 6.627 }, // Ouchy
+    { lat: 46.38, lon: 6.24 }, // Nyon
+    { lat: 46.46, lon: 6.84 }, // Vevey
+  ]) {
+    expect(lemanWind({ ...night, place })).toBe('morget possible');
+  }
+  for (const place of [
+    { lat: 46.372, lon: 6.48 }, // Thonon
+    { lat: 46.4, lon: 6.59 }, // Évian
+    { lat: 46.37, lon: 6.33 }, // Yvoire
+  ]) {
+    expect(lemanWind({ ...night, place })).toBe('brise de terre de nuit');
+  }
   // The local winds of the Léman as Corban described them (7/12/2026).
   const nyon = { lat: 46.3, lon: 6.2 };
   const sun = { cloud: 10, pressure: 1024, month: 7, place: nyon };

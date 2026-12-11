@@ -16986,3 +16986,20 @@ textarea.ai-prompt-text {
 .ai-offline {
   width: 100%;
 }
+/* The ⓘ of a named wind (Corban, 11/12/2026): small, in the line, beside
+   the wind; its square of 48 px takes the finger (F2). */
+.help-i.bl-wind-i {
+  width: 28px;
+  height: 28px;
+  margin: 0 0 0 0.35em;
+  font-size: 17px;
+  vertical-align: middle;
+}
+.bl-named {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.bl-named > .bl-why.bl-line {
+  flex: 0 1 auto;
+}

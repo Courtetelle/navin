@@ -3751,6 +3751,37 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
   );
   check(
     theme,
+    'Bulletin: each named wind has its ⓘ beside it, and the ⓘ does not open the line (11/12)',
+    await page.evaluate(() => {
+      const named =
+        /(?<!\p{L})(?:bise|joran|vaudaire|vent blanc|séchard|bornan|môlan|rebat|morget|brise thermique de jour|brise de terre de nuit|mistral|labé|vent d[’']est|brise de mer)(?!\p{L})/iu;
+      const lines = [
+        ...document.querySelectorAll(
+          '[data-bl="days"] li, [data-bl="list"] li, .bl-period summary > .bl-line, .bl-steps li',
+        ),
+      ];
+      return lines.every(
+        (line) =>
+          !named.test(line.textContent ?? '') ||
+          line.querySelector('.bl-wind-i') !== null,
+      );
+    }),
+  );
+  const pill = page.locator('.bl-wind-i:visible').first();
+  if ((await pill.count()) > 0) {
+    const before = page.url();
+    await pill.click();
+    await page.waitForTimeout(300);
+    check(
+      theme,
+      'Bulletin: the ⓘ of a wind shows what it is in the bubble, the layer stays shut',
+      ((await page.locator('#toast').textContent()) ?? '').includes(
+        'NavIn le nomme',
+      ) && page.url() === before,
+    );
+  }
+  check(
+    theme,
     'Bulletin › Texte: the page is no wider than the screen',
     await narrow(),
   );
