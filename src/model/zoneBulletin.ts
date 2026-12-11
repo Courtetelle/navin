@@ -380,8 +380,44 @@ export function situationLines(input: SituationInput): {
 // ── 3 · Wind ─────────────────────────────────────────────────────────────
 
 /**
- * The north shore of the Grand Lac between Nyon and Morges, Rolle in the
- * middle: where the night breeze down from the Jura is the morget.
+ * The middle of the Léman, west to east, `[lon, lat]`: from Geneva to
+ * Villeneuve, half-way between the two shores.
+ */
+const LEMAN_MIDDLE: ReadonlyArray<readonly [number, number]> = [
+  [6.17, 46.24],
+  [6.24, 46.36],
+  [6.33, 46.395],
+  [6.45, 46.42],
+  [6.55, 46.455],
+  [6.65, 46.455],
+  [6.75, 46.43],
+  [6.85, 46.41],
+  [6.94, 46.39],
+];
+
+/**
+ * The latitude of the middle of the lake at a longitude.
+ * @param lon - The longitude, within {@link LEMAN_MIDDLE}.
+ * @returns The latitude.
+ */
+function middleLat(lon: number): number {
+  let [lon0, lat0] = LEMAN_MIDDLE[0] ?? [lon, 0];
+  for (const [lon1, lat1] of LEMAN_MIDDLE) {
+    if (lon1 >= lon) {
+      return lon1 === lon0
+        ? lat1
+        : lat0 + ((lat1 - lat0) * (lon - lon0)) / (lon1 - lon0);
+    }
+    [lon0, lat0] = [lon1, lat1];
+  }
+  return lat0;
+}
+
+/**
+ * The north shore of the Léman, the shore of Vaud from Coppet to
+ * Villeneuve, Morges and Lausanne in it: where the night breeze down from
+ * the land is the morget (Corban, 11/12/2026: « sur toute la côte nord,
+ * dont Morges », not only the shore of Rolle).
  * @param place - The point.
  * @param place.lat - Latitude.
  * @param place.lon - Longitude.
@@ -389,7 +425,10 @@ export function situationLines(input: SituationInput): {
  */
 export function onMorgetShore(place: { lat: number; lon: number }): boolean {
   return (
-    onLeman(place) && place.lat > 46.42 && place.lon > 6.22 && place.lon < 6.56
+    onLeman(place) &&
+    place.lon >= 6.19 &&
+    place.lon <= 6.94 &&
+    place.lat > middleLat(place.lon)
   );
 }
 
@@ -497,7 +536,7 @@ function lemanLocalWind(hour: {
  * The name of a wind of the Léman, by its direction, speed and hour (lot 2
  * of the bulletins, 7/12/2026). With the fetch of the wind over the lake,
  * the light breezes get their names: the rebat by day, blowing from the
- * open lake; the morget by night, down from the land on the shore of Rolle.
+ * open lake; the morget by night, down from the land on the shore of Vaud.
  * In summer the séchard, the bornan, the môlan and the vent blanc come first
  * (lot 5; the vent blanc 11/12/2026: never in winter nor under the rain).
  * @param hour - The hour.

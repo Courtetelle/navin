@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
+import { HelpPill } from '../../components/shared/HelpText.tsx';
 import { PageLink } from '../../components/shared/PageLink.tsx';
 import { ShareButton } from '../../components/shared/ShareButton.tsx';
 import { SiteLink } from '../../components/shared/SiteLink.tsx';
@@ -32,6 +33,7 @@ import type { ModelRun } from '../../model/bulletinFoot.ts';
 import { measuredLine, runLine } from '../../model/bulletinFoot.ts';
 import type { BulletinProfile } from '../../model/bulletinProfiles.ts';
 import { FRISE_LABELS, PROFILES } from '../../model/bulletinProfiles.ts';
+import { windInfoText, windsIn } from '../../model/windInfo.ts';
 import { go } from '../../shell/router.ts';
 import { siteShown } from '../../state/siteLinks.ts';
 import { store } from '../../storage/store.ts';
@@ -171,6 +173,7 @@ export function Bulletin() {
                       ) : (
                         <span>{text}</span>
                       )}
+                      <WindPills text={day.text} />
                     </li>
                   );
                 })}
@@ -412,6 +415,26 @@ function WhyLine({
 }
 
 /**
+ * The ⓘ of each wind a line names (Corban, 11/12/2026): touched, the bubble
+ * says what the wind is, then when NavIn names it; the line around it does
+ * not open.
+ * @param props - The line.
+ * @param props.text - Its words, in French.
+ * @returns The ⓘ, one per wind, or nothing.
+ */
+function WindPills({ text }: { text: string }) {
+  const tr = useTr();
+  return windsIn(text).map((wind) => (
+    <HelpPill
+      key={wind.key}
+      text={tr(windInfoText(wind), { help: true })}
+      label={tr(`${wind.what.split(' :', 1)[0]} : ce qu’est ce vent`)}
+      extraClass="bl-wind-i"
+    />
+  ));
+}
+
+/**
  * The word of a gravity before its line (G4): at night the three lights are
  * red, the word still tells them apart.
  * @param props - The gravity.
@@ -503,6 +526,7 @@ function AvisBlock({
                 ) : (
                   tr(line.text)
                 )}
+                <WindPills text={line.text} />
               </span>
             </li>
           ))}
@@ -565,12 +589,16 @@ function Periods({ bulletin }: { bulletin: BulletinText }) {
             {period.lines.map((line, place) =>
               // The first line is the wind: it opens its « pourquoi » (H1).
               place === 0 && period.wind ? (
-                <WhyLine key={line} line={`p${index}`} block>
-                  {tr(line)}
-                </WhyLine>
+                <span key={line} className="bl-line bl-named">
+                  <WhyLine line={`p${index}`} block>
+                    {tr(line)}
+                  </WhyLine>
+                  <WindPills text={line} />
+                </span>
               ) : (
                 <span key={line} className="bl-line">
                   {tr(line)}
+                  <WindPills text={line} />
                 </span>
               ),
             )}
@@ -578,7 +606,10 @@ function Periods({ bulletin }: { bulletin: BulletinText }) {
           </summary>
           <ul className="bl-steps">
             {period.steps.map((step) => (
-              <li key={step}>{tr(step)}</li>
+              <li key={step}>
+                {tr(step)}
+                <WindPills text={step} />
+              </li>
             ))}
           </ul>
         </details>

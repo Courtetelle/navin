@@ -106,6 +106,16 @@ interface HelpPillProps {
    * @default false
    */
   inTitle?: boolean;
+  /**
+   * Its name for the screen readers.
+   * @default 'Aide'
+   */
+  label?: string;
+  /**
+   * A class of its own, after `help-i`.
+   * @default undefined
+   */
+  extraClass?: string;
 }
 
 /**
@@ -114,12 +124,19 @@ interface HelpPillProps {
  * @param props - Bubble text and placement.
  * @returns The pill.
  */
-export function HelpPill({ text, inTitle = false }: HelpPillProps) {
+export function HelpPill({
+  text,
+  inTitle = false,
+  label = 'Aide',
+  extraClass,
+}: HelpPillProps) {
   return (
     <span
-      className={inTitle ? 'help-i help-i-h1' : 'help-i'}
+      className={['help-i', inTitle ? 'help-i-h1' : '', extraClass ?? '']
+        .filter(Boolean)
+        .join(' ')}
       role="button"
-      aria-label="Aide"
+      aria-label={label}
       onClickCapture={(event) => {
         event.stopPropagation();
         event.preventDefault();
