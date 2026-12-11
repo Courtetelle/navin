@@ -159,4 +159,34 @@ test('the words of the barometer, the winds and the storms', () => {
   expect(
     lemanWind({ from: 150, wind: 10, hour: 18, place: rolle, month: 7 }),
   ).toBe('vaudaire possible');
+  // The vent blanc as Corban described it (11/12/2026): the summer « vent »
+  // of the afternoons, clear sky, no rain, force 3 to 4.
+  const blanc = { cloud: 10, rain: 0, month: 7, place: rolle, hour: 15 };
+  expect(lemanWind({ from: 245, wind: 9, ...blanc })).toBe(
+    'vent blanc possible',
+  );
+  // Rolle on 11/12/2026: an OSO 3 in December, under the rain, is the vent.
+  expect(
+    lemanWind({
+      from: 245,
+      wind: 9,
+      ...blanc,
+      month: 12,
+      cloud: 100,
+      rain: 0.9,
+    }),
+  ).toBe('vent (SO à O)');
+  expect(lemanWind({ from: 245, wind: 9, ...blanc, month: 12 })).toBe(
+    'vent (SO à O)',
+  );
+  expect(lemanWind({ from: 245, wind: 9, ...blanc, rain: 0.3 })).toBe(
+    'vent (SO à O)',
+  );
+  expect(lemanWind({ from: 245, wind: 9, ...blanc, cloud: 60 })).toBe(
+    'vent (SO à O)',
+  );
+  expect(lemanWind({ from: 245, wind: 9, ...blanc, hour: 9 })).toBe(
+    'vent (SO à O)',
+  );
+  expect(lemanWind({ from: 245, wind: 20, ...blanc })).toBe('vent (SO à O)');
 });
