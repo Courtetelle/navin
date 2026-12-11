@@ -8,6 +8,13 @@
 import { signal } from '@preact/signals-react';
 
 import { uid } from '../../lib/format.ts';
+import type { ParsedSheet } from '../../model/portSheet.ts';
+import {
+  NOTES_KEY,
+  SHEET_KEYS,
+  parsePortSheet,
+  withoutCites,
+} from '../../model/portSheet.ts';
 import { patchVoyage } from '../../state/index.ts';
 import { store } from '../../storage/store.ts';
 import { throwAway } from '../trash/trash.ts';
@@ -19,10 +26,21 @@ export interface HomePort {
   name: string;
   /** A lake port (garde-port) or a sea port (VHF, coast station). */
   lake: boolean;
-  /** Its fields, by the keys of « Port d’attache ». */
+  /** Its fields, by the keys of « Port d’attache » and of its sheet. */
   fields: Record<string, string>;
   /** ISO time of its last change: the newer one wins. */
   mod: string;
+  /**
+   * Day its sheet was filled by an AI (`2026-12-11`): « À vérifier » until
+   * `checked` (rule F18).
+   * @default undefined
+   */
+  ai?: string;
+  /**
+   * The sailor has checked the sheet of the AI.
+   * @default undefined
+   */
+  checked?: boolean;
 }
 
 /** The list and the ports erased. */
@@ -41,6 +59,12 @@ export const PORT_KEYS: readonly string[] = [
   'coastStation',
 ];
 
+/** The keys a port keeps: those of « Port d’attache », then its sheet. */
+const KEPT_KEYS: readonly string[] = [
+  ...PORT_KEYS,
+  ...SHEET_KEYS.filter((key) => !PORT_KEYS.includes(key)),
+];
+
 const KEY = 'ldb.homePorts';
 
 const text = (value: unknown): string =>
@@ -54,11 +78,21 @@ function cleanPort(raw: unknown): HomePort | null {
   if (!id || !name) return null;
   const fields: Record<string, string> = {};
   const given = (item.fields ?? {}) as Record<string, unknown>;
-  for (const key of PORT_KEYS) {
+  for (const key of KEPT_KEYS) {
     const value = text(given[key]);
     if (value) fields[key] = value;
   }
-  return { id, name, lake: item.lake === true, fields, mod: text(item.mod) };
+  const port: HomePort = {
+    id,
+    name,
+    lake: item.lake === true,
+    fields,
+    mod: text(item.mod),
+  };
+  const ai = text(item.ai);
+  if (ai) port.ai = ai;
+  if (ai && item.checked === true) port.checked = true;
+  return port;
 }
 
 function load(): PortStore {
@@ -83,6 +117,9 @@ function save(next: PortStore): void {
   store.set(KEY, homePorts.value);
 }
 
+/** The name of a port just added. */
+export const NEW_PORT = 'Nouveau port';
+
 /**
  * Add a port to the list.
  * @param name - Its name.
@@ -97,7 +134,7 @@ export function addHomePort(
 ): HomePort {
   const port = cleanPort({
     id: uid(),
-    name: name.trim() || 'Nouveau port',
+    name: name.trim() || NEW_PORT,
     lake,
     fields,
     mod: new Date().toISOString(),
@@ -116,21 +153,74 @@ export function addHomePort(
  */
 export function patchHomePort(
   id: string,
-  patch: { name?: string; fields?: Readonly<Record<string, string>> },
+  patch: {
+    name?: string;
+    fields?: Readonly<Record<string, string>>;
+    checked?: boolean;
+  },
 ): void {
   const now = homePorts.peek();
   save({
     ...now,
     list: now.list.map((port) =>
       port.id === id
-        ? {
+        ? withoutEmpty({
             ...port,
             name: patch.name ?? port.name,
             fields: { ...port.fields, ...patch.fields },
+            ...(patch.checked === undefined ? {} : { checked: patch.checked }),
             mod: new Date().toISOString(),
-          }
+          })
         : port,
     ),
+  });
+}
+
+/** A port without its empty fields nor a check of no sheet. */
+function withoutEmpty(port: HomePort): HomePort {
+  const fields: Record<string, string> = {};
+  for (const [key, value] of Object.entries(port.fields)) {
+    if (value.trim()) fields[key] = value;
+  }
+  const clean: HomePort = { ...port, fields };
+  if (!clean.ai || !clean.checked) delete clean.checked;
+  return clean;
+}
+
+/**
+ * The sheet an AI answered fills the port (rule F18): each part it gives
+ * replaces the same part, the others stay as they were (what the sailor
+ * typed, his notes), the name too unless it is still « Nouveau port »; the
+ * sheet is « À vérifier » again.
+ * @param id - The port.
+ * @param sheet - The sheet read from the answer.
+ * @param day - The day, `2026-12-11`.
+ */
+export function fillHomePort(
+  id: string,
+  sheet: ParsedSheet,
+  day = new Date().toISOString().slice(0, 10),
+): void {
+  const now = homePorts.peek();
+  save({
+    ...now,
+    list: now.list.map((port) => {
+      if (port.id !== id) return port;
+      const fields: Record<string, string> = { ...port.fields };
+      for (const [key, value] of Object.entries(sheet.fields)) {
+        if (key !== NOTES_KEY) fields[key] = value;
+      }
+      const unnamed = !port.name.trim() || port.name === NEW_PORT;
+      const filled: HomePort = {
+        ...port,
+        name: unnamed && sheet.name ? sheet.name : port.name,
+        fields,
+        ai: day,
+        mod: new Date().toISOString(),
+      };
+      delete filled.checked;
+      return filled;
+    }),
   });
 }
 
@@ -174,7 +264,11 @@ export function chooseHomePort(voyageId: string, port: HomePort): void {
   patchVoyage(voyageId, (draft) => {
     draft.homePort = port.id;
     draft.info.ports = port.name;
-    for (const key of PORT_KEYS) draft.info[key] = port.fields[key] ?? '';
+    // Without the [n] of a sheet of an AI: the phone is called, the channel
+    // said in the radio messages.
+    for (const key of PORT_KEYS) {
+      draft.info[key] = withoutCites(port.fields[key] ?? '');
+    }
   });
 }
 
@@ -228,4 +322,98 @@ export function mergeHomePorts(received: unknown): void {
     else if (port.mod > (list[index]?.mod ?? '')) list[index] = port;
   }
   save({ list, gone });
+}
+
+/** A port NavIn adds once to the list, with the sheet of its AI request. */
+export interface PortSeed {
+  /** Fixed, so that two devices add the same port. */
+  id: string;
+  /** The answer of the request, « FICHE NAVIN 1 … ». */
+  text: string;
+  /** The day of the sheet, `2026-12-11`. */
+  day: string;
+  /** Words of a port already in the list that is this one. */
+  match: readonly string[];
+}
+
+const SEEDED = 'ldb.homePorts.seeded';
+
+/** The version of the sheets of src/features/voyages/portSeeds.ts. */
+export const PORT_SEEDS_VERSION = 1;
+
+/**
+ * Add the sheets of the cruising areas when this device has not yet: their
+ * file is loaded only then.
+ */
+export function loadPortSeeds(): void {
+  if (store.get<number>(SEEDED, 0) >= PORT_SEEDS_VERSION) return;
+  void import('./portSeeds.ts').then(({ PORT_SEEDS }) =>
+    seedHomePorts(PORT_SEEDS, PORT_SEEDS_VERSION),
+  );
+}
+
+const folded = (text: string): string =>
+  text
+    .normalize('NFD')
+    .replaceAll(/[\u0300-\u036F]/gu, '')
+    .toLowerCase();
+
+/**
+ * Add the sheets made for the cruising areas (Corban, 11/12/2026, Q1),
+ * once per version: a port already in the list takes only the parts it
+ * lacks, its name and fields unchanged; a port erased is not brought back.
+ * @param seeds - The ports and their sheets.
+ * @param version - Their version: a newer one adds the new ports only.
+ * @returns How many ports were added or completed.
+ */
+export function seedHomePorts(
+  seeds: readonly PortSeed[],
+  version: number,
+): number {
+  if (store.get<number>(SEEDED, 0) >= version) return 0;
+  const now = homePorts.peek();
+  const list = [...now.list];
+  let count = 0;
+  for (const seed of seeds) {
+    if (
+      now.gone.includes(seed.id) ||
+      list.some((port) => port.id === seed.id)
+    ) {
+      continue;
+    }
+    const sheet = parsePortSheet(seed.text);
+    if (!sheet) continue;
+    const index = list.findIndex(
+      (port) =>
+        !port.lake &&
+        seed.match.some((word) => folded(port.name).includes(folded(word))),
+    );
+    const known = list[index];
+    if (known) {
+      if (known.ai) continue;
+      const fields = { ...known.fields };
+      for (const [key, value] of Object.entries(sheet.fields)) {
+        if (!fields[key]?.trim()) fields[key] = value;
+      }
+      list[index] = {
+        ...known,
+        fields,
+        ai: seed.day,
+        mod: new Date().toISOString(),
+      };
+    } else {
+      list.push({
+        id: seed.id,
+        name: sheet.name,
+        lake: false,
+        fields: sheet.fields,
+        mod: `${seed.day}T00:00:00.000Z`,
+        ai: seed.day,
+      });
+    }
+    count += 1;
+  }
+  save({ list, gone: now.gone });
+  store.set(SEEDED, version);
+  return count;
 }
