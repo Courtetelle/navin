@@ -67,7 +67,7 @@ export function cruiseAreaAt(lat: number, lon: number): CruiseArea | null {
 }
 
 /** What a named place is. */
-export type PlaceKind = 'port' | 'mouillage' | 'passage' | 'plan d’eau';
+export type PlaceKind = 'port' | 'île' | 'mouillage' | 'passage' | 'plan d’eau';
 
 /** A named place of an area (P2, P12). */
 export interface CruisePlace {
@@ -80,8 +80,8 @@ export interface CruisePlace {
 }
 
 /**
- * A port (3 km), an anchorage (1.5 km), a passage or a stretch of water
- * (its own reach).
+ * A port or an island (3 km), an anchorage (1.5 km), a passage or a
+ * stretch of water (its own reach).
  * @param name - Its name.
  * @param lat - Latitude.
  * @param lon - Longitude.
@@ -101,25 +101,28 @@ function place(
 
 /**
  * The ports, anchorages and passages of the roadbook, and the places of
- * Toulon – Saint-Tropez. Approximate positions (about 500 m), for Corban to
- * check against the SHOM charts.
+ * Toulon – Saint-Tropez. Approximate positions (about 500 m), checked by
+ * Corban on the map on 11/12/2026; a port he moved is at the visitors'
+ * berth of its sheet (src/features/voyages/portSeeds.ts): Saint-Quay at
+ * Port d’Armor, Saint-Malo at the Sablons, Cherbourg at Chantereyne, St
+ * Peter Port at Victoria Marina, Erquy and Gorey at their pier.
  */
 export const CRUISE_PLACES: readonly CruisePlace[] = [
   // Golfe normand-breton: the French coast, west to east.
   place('Roscoff', 48.719, -3.966),
   place('Tréguier', 48.786, -3.222),
   place('Lézardrieux', 48.787, -3.101),
-  place('Bréhat', 48.84, -3),
-  place('Saint-Quay-Portrieux', 48.652, -2.831),
+  place('Bréhat', 48.84, -3, 'île'),
+  place('Saint-Quay-Portrieux', 48.6465, -2.8184),
   place('Binic', 48.6, -2.82),
-  place('Erquy', 48.63, -2.47),
+  place('Erquy', 48.635, -2.4783),
   place('Saint-Cast', 48.638, -2.249),
-  place('Saint-Malo', 48.646, -2.017),
-  place('Cherbourg', 49.645, -1.62),
+  place('Saint-Malo', 48.6396, -2.0263),
+  place('Cherbourg', 49.6474, -1.6215),
   // The Channel Islands, their ports then the anchorages of the roadbook.
-  place('St Peter Port', 49.457, -2.533),
+  place('St Peter Port', 49.4552, -2.5275),
   place('St Helier', 49.179, -2.113),
-  place('Gorey', 49.199, -2.017),
+  place('Gorey', 49.1983, -2.0217),
   place('Braye (Aurigny)', 49.722, -2.197),
   place('Sercq, Havre Gosselin', 49.431, -2.383, 'mouillage'),
   place('Sercq, Grève de la Ville', 49.441, -2.349, 'mouillage'),

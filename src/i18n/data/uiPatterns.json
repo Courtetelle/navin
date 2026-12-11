@@ -294,5 +294,14 @@
     "^(\\d+) points · (.+)$",
     "",
     ["$1 items · $2", "$1 punti · $2", "$1 puntos · $2"]
+  ],
+  [
+    "^(.+) rempli : à vérifier$",
+    "",
+    [
+      "$1 filled: to check",
+      "$1 compilato: da verificare",
+      "$1 rellenado: por verificar"
+    ]
   ]
 ]

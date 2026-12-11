@@ -49,6 +49,13 @@ test('a point takes the name of the place it is at (P2, P12)', () => {
   expect(cruisePlaceAt(49.46, -2.525)).toBe('St Peter Port');
   expect(cruisePlaceAt(49.432, -2.38)).toBe('Sercq, Havre Gosselin');
   expect(cruisePlaceAt(43.268, 6.64)).toBe('Saint-Tropez');
+  // The ports Corban moved to their visitors' berth (11/12/2026), the
+  // island of Bréhat.
+  expect(cruisePlaceAt(48.648, -2.815)).toBe('Saint-Quay-Portrieux');
+  expect(cruisePlaceAt(48.639, -2.025)).toBe('Saint-Malo');
+  expect(cruisePlaceAt(49.648, -1.622)).toBe('Cherbourg');
+  expect(cruisePlaceAt(48.85, -3.005)).toBe('Bréhat');
+  expect(CRUISE_PLACES.find((one) => one.name === 'Bréhat')?.kind).toBe('île');
   // A passage, nearer than the port: its name.
   expect(cruisePlaceAt(49.728, -2.245)).toBe('Swinge');
   expect(cruisePlaceAt(49.7, -2)).toBe('Raz Blanchard');

@@ -25,6 +25,13 @@ import { PageBack } from '../../shell/navbar/PageBack.tsx';
 import { go } from '../../shell/router.ts';
 import { state } from '../../state/index.ts';
 
+import {
+  PortAsk,
+  PortSheetEdit,
+  PortSheetView,
+  PortValue,
+} from './PortSheet.tsx';
+
 /**
  * The fields of a port, by its waters.
  * @param lake - A lake port.
@@ -63,23 +70,13 @@ function PortReading({ port }: { port: HomePort }) {
             <div key={key} className="voy-line">
               <dt>{tr(label)}</dt>
               <dd>
-                {kind === 'tel' ? (
-                  <a
-                    className="voy-link"
-                    href={`tel:${(port.fields[key] ?? '').replaceAll(/[^\d+]/gu, '')}`}
-                  >
-                    📞 {port.fields[key]}
-                  </a>
-                ) : (
-                  <span className="voy-text" data-no-hr="">
-                    {port.fields[key]}
-                  </span>
-                )}
+                <PortValue port={port} field={key} tel={kind === 'tel'} />
               </dd>
             </div>
           ))}
         </dl>
       ) : null}
+      <PortSheetView port={port} />
     </section>
   );
 }
@@ -104,6 +101,7 @@ function PortEdit({ port }: { port: HomePort }) {
             }}
           />
         </div>
+        <PortAsk port={port} />
         {portFields(port.lake).map(([key, label, kind]) => (
           <div key={key} className="cf wide">
             <label htmlFor={`pt-${port.id}-${key}`}>{tr(label)}</label>
@@ -121,6 +119,7 @@ function PortEdit({ port }: { port: HomePort }) {
             />
           </div>
         ))}
+        <PortSheetEdit port={port} />
       </div>
       <ButtonRow>
         <HoldDeleteButton
@@ -170,6 +169,7 @@ export function PortsPage() {
       <PageTitle
         helps={[
           'Les ports où l’on part, comme la liste des bateaux. Dans une croisière ou une sortie, « Port d’attache » montre cette liste : cocher un port en fait son port d’attache et reprend son nom, sa VHF, ses téléphones et son site.',
+          'Fiche d’escale : au crayon ✎, « Demander la fiche à une IA » copie la demande pour Claude, Gemini, ChatGPT ou Le Chat ; le bloc FICHE NAVIN de sa réponse, collé dans « Réponse de l’IA », remplit le port. Chaque ligne cite sa source [n] ; la fiche reste « À vérifier » jusqu’à « Vérifiée ».',
         ]}
       >
         ⚓ Liste des ports
