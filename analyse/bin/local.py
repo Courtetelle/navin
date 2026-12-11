@@ -399,7 +399,8 @@ for V in REGT:
             else:
                 cf_ = ax.contourf(w['lon'], w['lat'], np.where(inw, spl, np.nan), levels=WLEV, cmap=WCM, norm=WN, transform=P, zorder=2.6, extend='max', alpha=.85)
                 cl, ct = 'Vent moyen à 10 m (nd)', WLEV[:-1]
-            ax.barbs(LOw[inw], LAw[inw], (w['u'] * KN)[inw], (w['v'] * KN)[inw], length=6, linewidth=0.8, transform=P, zorder=6, color='#111')
+            mb = inw.copy(); mb[np.arange(mb.shape[0]) % KL != 0, :] = False; mb[:, np.arange(mb.shape[1]) % KL != 0] = False  # une maille sur KL
+            ax.barbs(LOw[mb], LAw[mb], (w['u'] * KN)[mb], (w['v'] * KN)[mb], length=6, linewidth=0.8, transform=P, zorder=6, color='#111')
             marks(ax)   # le lieu de la zone, avec ou sans annotations (G3)
             if annot:
                 if SEA and e is not None:
@@ -410,7 +411,7 @@ for V in REGT:
                 if SEA and e is not None:
                     hd = [Line2D([], [], color='#f39a2b', lw=1.8, label='Hs 1 m'), Line2D([], [], color='#d62728', lw=2.2, label='Hs 2 m (orange au près)'),
                           Line2D([], [], color='#0d47a1', marker=r'$\rightarrow$', ls='', ms=10, label='Sens des vagues')] + hd
-                ax.legend(handles=hd, loc='lower right', fontsize=7, framealpha=0.9).set_zorder(20)
+                ax.legend(handles=hd, loc=Z.get('legende', 'lower right'), fontsize=7, framealpha=0.9).set_zorder(20)
             src = (f"Vagues DWD EWAM 0,05° (Hs, m, couleurs ; flèches bleues), run {r_ewam:%d/%m %H} UTC +{e['s']} h · " if SEA and e is not None else '') + \
                   f"vent DWD ICON-EU 6,5 km (barbules, nd), run {r_icon:%d/%m %H} UTC +{w['s']} h"
             fig.text(0.01, 0.975, f"Local · {Z['bassin']} · {quand(V)} (heure de Paris)", fontsize=9, weight='bold', va='top')
