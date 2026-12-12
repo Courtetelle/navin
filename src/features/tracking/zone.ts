@@ -1,3 +1,4 @@
+import { tabletSideways } from '../../lib/useWide.ts';
 import type { Basin } from '../../model/basins.ts';
 import { BASIN_CYC, BASIN_NAMES } from '../../model/basins.ts';
 import { tickClock } from '../../shell/topbar/clockState.ts';
@@ -56,10 +57,15 @@ export function zoneSet(zone: string): void {
   tickClock();
   resetTopTabs();
   if (state.view.currentView.peek() === 'tracker') trkZoneRecenter(zone);
+  // On X the boat and NavIn share one button: two touches bring the GPS
+  // back (rule G13).
+  const back = tabletSideways()
+    ? 'deux touchers sur NavIn ramènent au GPS'
+    : 'la flèche du bateau ramène au GPS';
   toast(
     zone === 'auto'
       ? 'Zone : automatique par GPS'
-      : `Zone : ${zone === 'lac' ? 'Lacs' : BASIN_NAMES[chosenSea()]} · la flèche du bateau ramène au GPS`,
+      : `Zone : ${zone === 'lac' ? 'Lacs' : BASIN_NAMES[chosenSea()]} · ${back}`,
   );
 }
 

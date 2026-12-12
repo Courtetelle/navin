@@ -1,6 +1,8 @@
+import { boatTouch } from '../../features/map/navinScale.ts';
 import { buzz } from '../../lib/dom.ts';
 import { railsScreen, tabletSideways } from '../../lib/useWide.ts';
 import { state, toast } from '../../state/index.ts';
+import { touchFace } from '../gpsNavin.ts';
 import { menuButtonPress } from '../menuOwner.ts';
 import { navBack } from '../navbar/navActions.ts';
 import { closeNavinRow, navinRowChosen, toggleNavinRow } from '../navinRow.ts';
@@ -94,17 +96,12 @@ export function tabClick(key: TopTabKey, active: boolean): void {
   // it back.
   if (key === 'tracker' && wideScreen()) {
     for (const other of TAB_ORDER) if (other !== key) resetTab(other);
-    // Away from the map, NavIn rolls its row back and brings the map.
-    if (state.view.currentView.value !== 'tracker') {
-      closeNavinRow();
-      go('tracker');
+    // On X, a second touch within 2 s turns NavIn into the boat (G13).
+    if (touchFace('navin') === 'gps') {
+      boatTouch();
       return;
     }
-    // Each touch brings the map back on the place of the zone (from the
-    // GPS, back to the zone where the boat is), the row rolling in or out.
-    topMenuDomainActions().zoneTap();
-    // The tablet sideways has the phone under Météo: nothing to unroll.
-    if (!tabletSideways()) toggleNavinRow();
+    navinRailTap();
     return;
   }
   // data: one step back at each touch inside its menu, the same rule as the
@@ -139,6 +136,22 @@ export function tabClick(key: TopTabKey, active: boolean): void {
     return;
   }
   showChoice(key, (index % (count - 1)) + 1);
+}
+
+/**
+ * A touch on NavIn among the buttons around the map: away from the map, the
+ * map back and the row rolled; on the map, the map back on the place of the
+ * zone (from the GPS, back to the zone where the boat is), the row of the
+ * phone rolling in or out (none on X, the phone stands under Météo).
+ */
+export function navinRailTap(): void {
+  if (state.view.currentView.value !== 'tracker') {
+    closeNavinRow();
+    go('tracker');
+    return;
+  }
+  topMenuDomainActions().zoneTap();
+  if (!tabletSideways()) toggleNavinRow();
 }
 
 /**

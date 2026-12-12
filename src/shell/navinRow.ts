@@ -1,5 +1,6 @@
 import { signal } from '@preact/signals-react';
 
+import { UNROLL_FADE_MS, UNROLL_SOLID_MS } from '../lib/unroll.ts';
 import { state } from '../state/index.ts';
 
 import { setBodyClass } from './bodyClass.ts';
@@ -8,9 +9,9 @@ import { setBodyClass } from './bodyClass.ts';
 export const navinRowOpen = signal(false);
 
 /** Left without a choice, the row stays fully shown this long… */
-const SOLID_MS = 2000;
+const SOLID_MS = UNROLL_SOLID_MS;
 /** …then fades out over this long and rolls back, as ＋ and −. */
-const FADE_MS = 3000;
+const FADE_MS = UNROLL_FADE_MS;
 
 let chosen = false;
 let idle: ReturnType<typeof setTimeout> | undefined;

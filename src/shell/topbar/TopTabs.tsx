@@ -16,6 +16,7 @@ import { tipFocus } from '../tips.ts';
 import { RollTrack } from '../uiEdit/RollTrack.tsx';
 import { editClasses, editedChildren } from '../uiEdit/applyUiEdit.tsx';
 
+import { GpsNavinSign } from './GpsNavinSign.tsx';
 import type { TabDisplay } from './tabDisplays.ts';
 import { TAB_ORDER, tabDisplays } from './tabDisplays.ts';
 import { faceIsEdited, tabEdit } from './tabEdits.ts';
@@ -140,13 +141,18 @@ function TopTab({ tab, active }: TopTabProps) {
         content
       )}
       {/* NavIn unrolls the phone or the VHF at its right on the phone
-          sideways only: its small arrow shows there (rule G7). */}
+          sideways only: its small arrow shows there (rule G7). On X it
+          shares its place with the boat: the arrow of the boat at its top
+          left, what two touches turn it into (rule G13). */}
       {tab === 'tracker' ? (
-        <span className="navin-unroll">
-          <LongPressMark corner="top-right">
-            <UnrollSign />
-          </LongPressMark>
-        </span>
+        <>
+          <GpsNavinSign face="navin" />
+          <span className="navin-unroll">
+            <LongPressMark corner="top-right">
+              <UnrollSign />
+            </LongPressMark>
+          </span>
+        </>
       ) : null}
       {tab === 'sos' && sosSimulation.value ? (
         <span className="sos-simu-tag" aria-hidden="true">

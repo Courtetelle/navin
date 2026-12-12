@@ -97,16 +97,20 @@ const MENUS_LAST = new Set<RailKey>(['routes', 'data', 'gear']);
 
 /**
  * The buttons that turn, in their order: all of them (rule H1), but SOS
- * sideways (its own place at the foot) and the phone away from X (NavIn
- * unrolls it). Upright, Routes, data and Paramétrages make a third packet,
- * so that SOS stays one swipe away, at the end of the second.
+ * sideways (its own place at the foot), the phone away from X (NavIn
+ * unrolls it) and NavIn on X, where it shares the place of the boat (rule
+ * G13, Corban 12/12/2026). Upright, Routes, data and Paramétrages make a
+ * third packet, so that SOS stays one swipe away, at the end of the second.
  * @returns Their keys.
  */
 export function railKeys(): RailKey[] {
   const tablet = matches(TABLET_SIDEWAYS_QUERY);
   const sideways = tablet || matches(PHONE_SIDEWAYS_QUERY);
   const keys = RAIL_ORDER.filter(
-    (key) => !(sideways && key === 'sos') && !(!tablet && key === 'phone'),
+    (key) =>
+      !(sideways && key === 'sos') &&
+      !(!tablet && key === 'phone') &&
+      !(tablet && key === 'navin'),
   );
   if (!matches(PORTRAIT_QUERY)) return keys;
   return [

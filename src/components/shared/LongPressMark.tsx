@@ -34,15 +34,29 @@ export function LongPressMark({
 }
 
 /**
- * The red needle of the north: the long press of the boat button turns the
- * map north up or course up (Corban 2/12/2026).
- * @returns The needle.
+ * The red arrow of the boat, straight up: the long press of the boat button,
+ * north up, turns the map to the course (Corban 12/12/2026: the blue arrow
+ * of course up, same shape and size, upright and red, in place of the north
+ * needle).
+ * @returns The arrow.
  */
-export function NorthNeedle() {
+export function BoatUpSign() {
   return (
-    <svg className="lp-north" viewBox="0 0 12 18">
-      <path d="M6 .5 10 9H2z" fill="currentColor" />
-      <path className="lp-north-tail" d="M2 9h8l-4 8.5z" />
+    <svg className="lp-boat-up" viewBox="0 0 24 24">
+      <path d="M12 3 19.4 21 12 17.8 4.6 21z" fill="currentColor" />
+    </svg>
+  );
+}
+
+/**
+ * The N of NavIn: on X the boat button turns into NavIn by two touches
+ * within 2 s (rule G13, Corban 12/12/2026), its sign at the top left.
+ * @returns The letter.
+ */
+export function NavinSign() {
+  return (
+    <svg className="lp-navin" viewBox="0 0 14 16">
+      <path d="M1.5 15V1h3.2l4.6 8V1h3.2v14H9.3L4.7 7v8z" fill="currentColor" />
     </svg>
   );
 }

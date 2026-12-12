@@ -6,6 +6,7 @@ import { setStorageBackend, store } from '../../../storage/store.ts';
 import {
   hideStartChoice,
   startChoice,
+  startChoiceFading,
   trackerOverlay,
   trkChooseStart,
 } from '../trackerButtons.ts';
@@ -24,7 +25,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-test('around the map, Prolonger and Nouvelle trace stand beside START for 3 s', () => {
+test('around the map, Prolonger and Nouvelle trace stand beside START 3 s, then fade 3 s', () => {
   state.data.cruise.value = { id: 'c1' } as never;
   store.set('ldb.lastTrip.c1', { end: Date.now(), det: { dist: 1 } });
   state.view.currentView.value = 'tracker';
@@ -32,6 +33,11 @@ test('around the map, Prolonger and Nouvelle trace stand beside START for 3 s', 
   expect(startChoice.value).toBe(true);
   expect(trackerOverlay.value.kind).toBe('idle');
   vi.advanceTimersByTime(2900);
+  expect(startChoice.value).toBe(true);
+  expect(startChoiceFading.value).toBe(false);
+  vi.advanceTimersByTime(200);
+  expect(startChoiceFading.value).toBe(true);
+  vi.advanceTimersByTime(2800);
   expect(startChoice.value).toBe(true);
   vi.advanceTimersByTime(200);
   expect(startChoice.value).toBe(false);

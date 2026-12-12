@@ -2,6 +2,7 @@ import { signal } from '@preact/signals-react';
 
 import { buzz } from '../../lib/dom.ts';
 import { fmtTime, fr } from '../../lib/format.ts';
+import { makeUnroll } from '../../lib/unroll.ts';
 import { railsScreen } from '../../lib/useWide.ts';
 import type { Trip } from '../../state/index.ts';
 import { lastTripKey, state, toast } from '../../state/index.ts';
@@ -34,23 +35,25 @@ export const trackerOverlay = signal<TrackerOverlay>({
   framed: false,
 });
 
-/** How long « Prolonger » and « Nouvelle trace » stand beside START. */
-const START_CHOICE_MS = 3000;
+/**
+ * « Prolonger » and « Nouvelle trace » beside START (X and T): unrolled as
+ * ＋ and − of the boat, 3 s shown then 3 s fading out (rule G7, Corban
+ * 12/12/2026).
+ */
+const choice = makeUnroll();
 
 /** « Prolonger » and « Nouvelle trace » stand beside START (X and T). */
-export const startChoice = signal(false);
-let startChoiceTimer: ReturnType<typeof setTimeout> | undefined;
+export const startChoice = choice.shown;
+/** They are fading out. */
+export const startChoiceFading = choice.fading;
 
 /** Hide « Prolonger » and « Nouvelle trace » beside START. */
 export function hideStartChoice(): void {
-  clearTimeout(startChoiceTimer);
-  startChoice.value = false;
+  choice.hide();
 }
 
 function showStartChoice(): void {
-  startChoice.value = true;
-  clearTimeout(startChoiceTimer);
-  startChoiceTimer = setTimeout(hideStartChoice, START_CHOICE_MS);
+  choice.show();
 }
 
 /** Redraw the overlay of the tracker (legacy `drawTrkButtons`). */

@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 import { Button } from '../../components/shared/Button.tsx';
 import {
   BoatArrowSign,
+  BoatUpSign,
   LongPressMark,
-  NorthNeedle,
   SegmentsSign,
   TurnSign,
   UnrollSign,
@@ -17,6 +17,7 @@ import { mapOrientation } from '../../features/map/mapOrientation.ts';
 import {
   boatArrowTap,
   boatOrientPress,
+  boatTouch,
 } from '../../features/map/navinScale.ts';
 import {
   DIVIDERS_ICON,
@@ -28,10 +29,12 @@ import {
   chooseExtend,
   chooseNew,
   startChoice,
+  startChoiceFading,
 } from '../../features/map/trackerButtons.ts';
 import { trkPointNow } from '../../features/map/trackerPoint.ts';
 import { tracker } from '../../features/map/trackerState.ts';
 import {
+  hideZoom,
   showZoom,
   zoomFading,
   zoomShown,
@@ -40,18 +43,21 @@ import { takePhoto } from '../../features/onwater/index.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
 import { useRails, useTabletSideways } from '../../lib/useWide.ts';
+import { railFace, touchFace } from '../../shell/gpsNavin.ts';
 import { inMenu, menuButtonPress } from '../../shell/menuOwner.ts';
 import { navBack } from '../../shell/navbar/navActions.ts';
 import { navinRowChosen, navinRowOpen } from '../../shell/navinRow.ts';
 import { go } from '../../shell/router.ts';
 import type { FunctionEntry } from '../../shell/search/searchIndex.ts';
 import { functionEntries } from '../../shell/search/searchIndex.ts';
+import { GpsNavinSign } from '../../shell/topbar/GpsNavinSign.tsx';
 import {
   RoutesButton,
   RoutesUnroll,
 } from '../../shell/topbar/RoutesButton.tsx';
 import { domainActions } from '../../shell/topbar/tabDisplays.ts';
 import { MOOR_SVG } from '../../shell/topbar/tabIcons.ts';
+import { navinRailTap } from '../../shell/topbar/topTabGestures.ts';
 import {
   addMark,
   isLake,
@@ -333,21 +339,26 @@ const BOAT_SVG =
 
 /**
  * Under the clock: the arrow of the boat. A touch brings the map back on the
- * boat, always at the same zoom, close to it, and lights ＋ and − for 3 s; a
- * long press turns the map to the course of the boat, the arrow red, and
- * back to north up, blue: its bottom right corner says what the long press
- * does, the red needle of the north, or course up the blue arrow leaning
- * right (Corban 2/12/2026); its top right corner, the small arrow of the
- * buttons it unrolls (rule G7).
+ * boat, always at the same zoom, close to it, and lights ＋ and − for a
+ * moment; a long press turns the map to the course of the boat, the arrow
+ * red, and back to north up, blue: its bottom right corner says what the
+ * long press does, the red arrow upright north up, the blue arrow leaning
+ * course up (Corban 2/12 and 12/12/2026); its top right corner, the small
+ * arrow of the buttons it unrolls (rule G7). On X sideways it shares its
+ * place with NavIn: two touches within 2 s turn it into NavIn, the N of
+ * NavIn at its top left (rule G13).
  * @returns The button.
  */
 function BoatButton() {
+  useSignals();
   const tr = useTr();
+  const shared = useTabletSideways();
   const [courseUp, setCourseUp] = useState(() => mapOrientation() === 'course');
   const press = useLongPress(() => setCourseUp(boatOrientPress()));
   const classes = ['rail-btn', 'rail-bare', 'rail-boat'];
   if (courseUp) classes.push('course-up');
   if (press.hit) classes.push('lp-hit');
+  const twice = shared ? ' · deux touchers : NavIn' : '';
   return (
     <Button
       type="button"
@@ -355,25 +366,33 @@ function BoatButton() {
       className={classes.join(' ')}
       aria-label={tr(
         courseUp
-          ? 'Bateau · cap en haut · appui long : nord en haut'
-          : 'Bateau · appui long : cap en haut',
+          ? `Bateau · cap en haut${twice} · appui long : nord en haut`
+          : `Bateau${twice} · appui long : cap en haut`,
       )}
       aria-pressed={courseUp}
+      aria-hidden={shared && railFace.value === 'navin' ? true : undefined}
       onClick={() => {
-        boatArrowTap();
-        showZoom();
+        // The second touch within 2 s: the button turns into NavIn (G13).
+        if (touchFace('gps') === 'navin') {
+          buzz();
+          hideZoom();
+          navinRailTap();
+          return;
+        }
+        boatTouch();
       }}
       {...press.handlers}
     >
       <span className="rail-icon">
         {markupToReact(courseUp ? BOAT_UP_SVG : BOAT_SVG)}
       </span>
+      <GpsNavinSign face="gps" />
       {/* A touch unrolls ＋ and − at its right, under it upright (G7) */}
       <LongPressMark corner="top-right">
         <UnrollSign />
       </LongPressMark>
       <LongPressMark>
-        {courseUp ? <BoatArrowSign /> : <NorthNeedle />}
+        {courseUp ? <BoatArrowSign /> : <BoatUpSign />}
       </LongPressMark>
     </Button>
   );
@@ -536,12 +555,14 @@ function StartChoice() {
   useSignals();
   const tr = useTr();
   if (!startChoice.value || state.view.tracking.value) return null;
+  // As ＋ and −: 3 s fully shown, then 3 s fading out (rule G7).
+  const fading = startChoiceFading.value ? ' fading' : '';
   return (
     <>
       <Button
         type="button"
         noUiEdit
-        className="rail-btn rail-extend"
+        className={`rail-btn rail-extend${fading}`}
         id="railExtend"
         aria-label={tr('Prolonger la trace précédente')}
         onClick={chooseExtend}
@@ -552,7 +573,7 @@ function StartChoice() {
       <Button
         type="button"
         noUiEdit
-        className="rail-btn rail-new"
+        className={`rail-btn rail-new${fading}`}
         id="railNew"
         aria-label={tr('Nouvelle trace : repartir de zéro')}
         onClick={chooseNew}
