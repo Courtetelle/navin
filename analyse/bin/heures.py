@@ -1,4 +1,4 @@
-"""Les heures de l'analyse (règle F22 du guide de style de NavIn, Corban 12/12/2026) :
+"""Les heures de l'analyse (règle F23 du guide de style de NavIn, Corban 12/12/2026) :
 - une heure locale s'écrit sans sa zone : « sam. 12/12 14:00 », jamais « (heure de Paris) » ni « heure suisse » ;
 - une heure UTC porte toujours « UTC », et l'heure ET « UTC » sont en rouge, dans la page comme sur les cartes.
 Le rouge est celui de NavIn (::highlight(utc-time) de src/styles/style.css)."""
@@ -16,7 +16,7 @@ UTC = re.compile(r"((?<![\w:.,/'])(?:[01]?\d|2[0-3])(?::[0-5]\d(?::[0-5]\d)?|h[0
 
 
 def local(t):
-    """Datetime UTC (naïf ou non) -> « sam. 12/12 14:00 », heure locale sans sa zone (F3, F22)."""
+    """Datetime UTC (naïf ou non) -> « sam. 12/12 14:00 », heure locale sans sa zone (F3, F23)."""
     if t.tzinfo is None: t = t.replace(tzinfo=dt.timezone.utc)
     p = t.astimezone(LOCAL)
     return f"{JC[p.weekday()]} {p.day}/{p.month} {p.hour:02d}:{p.minute:02d}"

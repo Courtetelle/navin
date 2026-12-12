@@ -164,7 +164,7 @@ def carte(annot,eu=False):
            Line2D([],[],ls='',marker='o',ms=11,mfc='none',mec='#0f766e',mew=2,label='B : dépression fermée à 500 hPa (≈ 5 600 m)'),
            Line2D([],[],ls='',marker='o',ms=11,mfc='none',mec='#6d28d9',mew=2,label='GF : goutte froide (cœur froid confirmé)')]
         ax.legend(handles=H,loc='upper right' if eu else 'lower left',fontsize=7.5,framealpha=0.92,title='Annotations (analyse automatique de ce run)',title_fontsize=8)
-    heures.titre(ax,f"{'Europe · ' if eu else ''}ECMWF IFS 0,25°, run du {RUN:%d/%m/%Y %H} UTC, +{S} h, valable {VTXT}\nGéopotentiel 500 hPa (≈ 5 600 m) (dam, noir) · Pression mer (hPa, blanc) · T 850 hPa (≈ 1 500 m) (couleurs)",fontsize=9)  # heures UTC en rouge (F22)
+    heures.titre(ax,f"{'Europe · ' if eu else ''}ECMWF IFS 0,25°, run du {RUN:%d/%m/%Y %H} UTC, +{S} h, valable {VTXT}\nGéopotentiel 500 hPa (≈ 5 600 m) (dam, noir) · Pression mer (hPa, blanc) · T 850 hPa (≈ 1 500 m) (couleurs)",fontsize=9)  # heures UTC en rouge (F23)
     kind='annot' if annot else 'base'
     fig.savefig(f"fig/eu_{TAG}_{kind}.png" if eu else f"fig/nh_{TAG}_{kind}.png" if EXTRA else f"fig/nh_{kind}.png",bbox_inches='tight'); plt.close(fig)
 os.makedirs('fig',exist_ok=True)

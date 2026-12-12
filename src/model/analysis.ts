@@ -540,7 +540,7 @@ export async function checkGithubKey(
 
 /**
  * The runs of a version, as its label says them after its time: `IFS 12/12
- * 00 UTC, ICON 06 UTC` (UTC times, painted red, rule F22). Its time itself
+ * 00 UTC, ICON 06 UTC` (UTC times, painted red, rule F23). Its time itself
  * is written by NavIn, at the clock's time.
  * @param version - The version.
  * @returns The runs, or `runs inconnus`.

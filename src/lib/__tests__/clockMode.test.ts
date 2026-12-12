@@ -152,7 +152,7 @@ function utc(text: string): string[] {
   return utcSpans(text).map(([from, to]) => text.slice(from, to));
 }
 
-test('the times written in UTC, red whatever the clock shows (F22)', () => {
+test('the times written in UTC, red whatever the clock shows (F23)', () => {
   expect(utc('IFS 12/12 00 UTC, ICON 06 UTC')).toStrictEqual([
     '00 UTC',
     '06 UTC',

@@ -26,7 +26,7 @@ export function timeSpans(text: string): Array<[start: number, end: number]> {
 
 /**
  * A time written in UTC: the hour with « UTC » after it, `00 UTC` (a run),
- * `12:00 UTC`, `14h30 UTC`, `14 h UTC`, `14 h 30 UTC`. Rule F22 of
+ * `12:00 UTC`, `14h30 UTC`, `14 h UTC`, `14 h 30 UTC`. Rule F23 of
  * docs/STYLE.md (Corban, 12/12/2026): the hour and « UTC » are always red,
  * whatever the clock shows.
  */

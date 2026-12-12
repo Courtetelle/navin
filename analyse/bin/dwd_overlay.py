@@ -16,7 +16,7 @@ import cartopy.crs as ccrs, cartopy.feature as cf
 from scipy.ndimage import distance_transform_edt
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import featlib
-import heures  # heure locale sans sa zone, heures UTC en rouge (F22, 12/12/2026)
+import heures  # heure locale sans sa zone, heures UTC en rouge (F23, 12/12/2026)
 from geo import dist, situer
 G=dict(c=10.0187,s=2.06890e-4,x0=1041.96,y0=-219.07,W=3271,dx=1634,dy=1180,ymax=1048,xmin=40,xmax=1630)
 SITES=[('Saint-Quay',48.652,-2.831,(-12,-26)),('Porquerolles',43.00,6.20,(10,6)),('Rolle',46.46,6.34,(10,-26))]

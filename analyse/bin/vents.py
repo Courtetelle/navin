@@ -25,7 +25,7 @@ import featlib
 import geo
 from geo import situer, dist, cap
 import reperes  # le lieu de la zone sur le plan et son géoréférencement (G3, lot 3c)
-import heures  # heure locale sans sa zone, heures UTC en rouge (F22, 12/12/2026)
+import heures  # heure locale sans sa zone, heures UTC en rouge (F23, 12/12/2026)
 
 KN = 1.943844
 LEVS = [1000, 925, 850, 700, 600, 500]
@@ -117,7 +117,7 @@ def milliers(x): return f"{int(round(x)):,}".replace(',', ' ')
 def m50(x): return milliers(round(x / 50) * 50)
 J = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
 def paris(t): return t.replace(tzinfo=UTC).astimezone(PARIS)
-def quand(t): return heures.local(t)   # « sam. 12/12 14:00 » (F3, F22)
+def quand(t): return heures.local(t)   # « sam. 12/12 14:00 » (F3, F23)
 def dans_secteur(d, sec):
     a, b = sec
     return (a <= d <= b) if a <= b else (d >= a or d <= b)

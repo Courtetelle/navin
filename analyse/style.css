@@ -54,7 +54,7 @@
   color: var(--fg);
 }
 /* Une heure UTC : l'heure et « UTC » en rouge, le rouge de NavIn ; la nuit,
-   où tout est rouge, soulignée (règle F22 du guide de style, Corban 12/12/2026). */
+   où tout est rouge, soulignée (règle F23 du guide de style, Corban 12/12/2026). */
 .utc {
   color: #d70015;
 }

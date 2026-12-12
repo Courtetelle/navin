@@ -79,7 +79,7 @@ export function VoyageInfoPage() {
             >
               <label htmlFor={`vi-${key}`}>
                 {/* Typed in the phone's time, even when the clock shows UTC:
-                    not red, so local, without its zone (rule F22). */}
+                    not red, so local, without its zone (rule F23). */}
                 {tr(label)}
               </label>
               {kind === 'area' ? (

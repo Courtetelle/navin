@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bin'))
 from geo import situer, dist
 import htmlunits
-import heures  # heures UTC en rouge, heure locale sans sa zone (F22, Corban 12/12/2026)
+import heures  # heures UTC en rouge, heure locale sans sa zone (F23, Corban 12/12/2026)
 
 PARIS = ZoneInfo('Europe/Paris'); UTC = dt.timezone.utc
 J = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
@@ -420,7 +420,7 @@ doc = f"""<!doctype html>
 </body>
 </html>
 """
-open(os.path.join(W, 'index.html'), 'w', encoding='utf-8').write(heures.html(doc))   # heures UTC en rouge (F22)
+open(os.path.join(W, 'index.html'), 'w', encoding='utf-8').write(heures.html(doc))   # heures UTC en rouge (F23)
 
 
 def phrase(s):

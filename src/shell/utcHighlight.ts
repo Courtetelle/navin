@@ -1,5 +1,5 @@
 /**
- * Every time written in UTC turns red, the hour and « UTC » (rule F22 of
+ * Every time written in UTC turns red, the hour and « UTC » (rule F23 of
  * docs/STYLE.md, Corban 12/12/2026: a run « 00 UTC », a METAR « 14:20
  * UTC »); when the top bar clock shows UTC, every time of day on screen
  * too. The times are found in the texts of the page and painted with the

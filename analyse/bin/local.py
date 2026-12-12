@@ -29,7 +29,7 @@ sys.path.insert(1, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import icon  # ICON-EU à sa nouvelle adresse, remis sur la grille régulière (7/12/2026)
 from geo import situer, situer_local
 import reperes  # le lieu de la zone sur toutes les cartes et leur géoréférencement (G3, lot 3c)
-import heures  # heure locale sans sa zone, heures UTC en rouge (F22, 12/12/2026)
+import heures  # heure locale sans sa zone, heures UTC en rouge (F23, 12/12/2026)
 
 PARIS = ZoneInfo('Europe/Paris'); UTC = dt.timezone.utc
 KN = 1 / 0.514444
@@ -54,7 +54,7 @@ def paris(V):
 
 
 def quand(V):
-    return heures.local(V)   # « sam. 12/12 14:00 » (F3, F22)
+    return heures.local(V)   # « sam. 12/12 14:00 » (F3, F23)
 
 
 # ---------------------------------------------------------------- téléchargements

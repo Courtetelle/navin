@@ -10,7 +10,7 @@ import cartopy.crs as ccrs, cartopy.feature as cf, eccodes
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import climlib
 from geo import situer
-import heures   # heures UTC en rouge (F22, 12/12/2026)
+import heures   # heures UTC en rouge (F23, 12/12/2026)
 import reperes   # points Morges, Saint-Malo, Toulon posés par reperes.py (Corban, 9/11/2026)   # repères géographiques (Corban, 9/11/2026)
 B='https://storage.googleapis.com/ecmwf-open-data/'
 def get(url,rng=None):

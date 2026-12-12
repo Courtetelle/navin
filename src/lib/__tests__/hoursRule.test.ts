@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 /*
- * Rule F22 of docs/STYLE.md (Corban, 12/12/2026): a local time is written
+ * Rule F23 of docs/STYLE.md (Corban, 12/12/2026): a local time is written
  * alone, never followed by its zone; a UTC time says « UTC », the hour and
  * « UTC » in red, on the screens of NavIn and in the full analysis.
  */
@@ -24,7 +24,7 @@ function files(dir: string): string[] {
   });
 }
 
-describe('local times without their zone (F22)', () => {
+describe('local times without their zone (F23)', () => {
   it('on the screens of NavIn', () => {
     const named = ['src/pages', 'src/components', 'src/shell']
       .flatMap(files)
@@ -51,7 +51,7 @@ describe('local times without their zone (F22)', () => {
   });
 });
 
-describe('UTC times in red in the analysis (F22)', () => {
+describe('UTC times in red in the analysis (F23)', () => {
   it('the page wraps them and paints them like NavIn', () => {
     const texte = read('analyse/texte.py');
     expect(texte).toContain('heures.html(doc)');
