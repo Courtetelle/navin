@@ -28,9 +28,9 @@ def nb(x): return f"{x:,}".replace(',', ' ')
 def ang(a, b): return abs((a - b + 540) % 360 - 180)
 def utc(s): return dt.datetime.fromisoformat(s)
 def paris(V): return V.replace(tzinfo=UTC).astimezone(PARIS)
-def hh(t): return f"{t.hour} h" if t.minute == 0 else f"{t.hour} h {t.minute:02d}"
+def hh(t): return f"{t.hour:02d}:{t.minute:02d}"   # F3 du guide de style : « 14:00 »
 def jour(V, court=False): t = paris(V); return f"{(JC if court else J)[t.weekday()]} {t.day}"
-def quand(V): t = paris(V); return f"{J[t.weekday()]} {t.day}/{t.month} {hh(t)}"
+def quand(V): t = paris(V); return f"{JC[t.weekday()]} {hh(t)}"   # F3 : « sam. 14:00 » (jours de la semaine)
 def run_txt(r): d = dt.datetime.strptime(r, '%Y%m%d%H'); return f"{d:%d/%m} {d:%H} UTC"
 
 
@@ -127,61 +127,100 @@ H = LOC['heures']; ECH = LOC['echeances']; CUR = LOC['courants']
 resume = [x for x in jet_court + ge_court][:4]
 lead = ('Grande échelle : ' + ' ; '.join(resume) + '.') if resume else 'Grande échelle : ni jet, ni thalweg, ni dorsale à proximité de la zone.'
 
+
+def f3(s):
+    """Une heure écrite par un autre script (« dimanche 13/12 à 7 h ») à la façon de NavIn (« dim. 07:00 », F3)."""
+    def rep(m):
+        d = JC[J.index(m.group(1).lower())]
+        d = d[0].upper() + d[1:] if m.group(1)[0].isupper() else d
+        return f"{d} {int(m.group(2)):02d}:{m.group(3) or '00'}"
+    return re.sub(r"\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) \d{1,2}/\d{1,2}(?: à)? (\d{1,2}) h(?: (\d{2}))?", rep, s, flags=re.I)
+
+
+def ratio(name):
+    """Largeur sur hauteur d'une carte (fig/<name>.png), pour que sa place soit gardée avant qu'elle arrive (--ar)."""
+    from PIL import Image
+    for ext in ('.png', '.jpg'):
+        p = os.path.join(W, 'fig', name + ext)
+        if os.path.exists(p):
+            w, h = Image.open(p).size
+            return round(w / h, 4)
+    return 1.25
+
+
+def ctl(name, groups):
+    """Les boutons d'une carte : au-dessus d'elle sur le téléphone, dans la colonne de gauche sur un écran couché."""
+    return f'<div class="ctl"><div class="name">{E(name)}</div>{"".join(groups)}</div>'
+
+
+def group(aria, buttons, cols='', label=''):
+    lab = f'<span class="lab">{E(label)}</span>' if label else ''
+    return f'<div class="btns{" " + cols if cols else ""}" role="group" aria-label="{E(aria)}">{lab}{buttons}</div>'
+
+
+def choices(items):
+    """Boutons de choix (B2) : le premier allumé. items = [(data-v, libellé, autres attributs)]."""
+    return ''.join(f'<button type="button" data-v="{E(v)}"{more} aria-pressed="{"true" if i == 0 else "false"}">{E(l)}</button>'
+                   for i, (v, l, more) in enumerate(items))
+
+
+ANN = lambda k: f'<button type="button" data-ann="{k}" aria-pressed="true">Annotations</button>'
+
 parts = []
 coord = Z.get('coord') or ''
 title = f"Analyse {Z['nom']}"
-# Retour à NavIn, toujours visible (A5 ; H5 du guide de style : l'icône de retour et le nom de l'écran où il ramène)
+# Retour à NavIn, toujours visible (A5 ; H5 du guide de style : l'icône de retour et le nom de l'écran où il ramène).
+# Sur un écran couché, il tient le haut de la colonne de gauche, au-dessus des boutons de la carte à l'écran.
 BACK_ICON = ('<svg viewBox="0 0 30 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" '
              'stroke-linejoin="round"><path d="M17 3H8a6 6 0 0 0-6 6v22a6 6 0 0 0 6 6h9"/><path d="M11 20h17m-6-6 6 6-6 6"/></g></svg>')
-parts.append(f'<a class="back-app" id="back-app" href="../../../../" aria-label="Revenir à NavIn, Prévisions">{BACK_ICON}<span>Prévisions</span></a>')
+SIDE = f'<aside class="side"><a class="back-app" id="back-app" href="../../../../" aria-label="Revenir à NavIn, Prévisions">{BACK_ICON}<span>Prévisions</span></a></aside>'
+# La version se choisit dans NavIn (Prévisions › Situation › Analyse complète), la taille du texte dans Paramétrages
+# (concision, choix de Corban du 12/12/2026) : la page dit seulement sa version.
 parts.append(f"""<header>
   <div class="eyebrow">{E(Z['eyebrow'])} · {E(coord)}</div>
   <h1>{E(title)}, de l'hémisphère au local</h1>
-  <p class="meta">Version du {GEN.day} {MO[GEN.month - 1]} {GEN.year} à {hh(GEN)} (heure de Paris), pour {', '.join(jour(dt.datetime(d.year, d.month, d.day, 12)) for d in DAYS)}. Runs : ECMWF IFS {run_txt(RUNS['ifs'])}, DWD ICON-EU {run_txt(RUNS['icon'])}{', EWAM ' + run_txt(RUNS['ewam']) if SEA else ''}.</p>
-  <div class="versions" id="versions" hidden><label>Version <select id="vsel" aria-label="Choisir une version"></select></label> <a id="vlast" href="#" hidden>dernière version</a></div>
-  <div class="fontbar"><button id="fminus" type="button" aria-label="Réduire le texte">A−</button><button id="fplus" type="button" aria-label="Agrandir le texte">A+</button><span class="meta">Touchez une carte pour l'ouvrir en plein écran.</span></div>
+  <p class="meta">Version du {GEN:%d.%m.%y · %H:%M} (heure de Paris), pour {', '.join(jour(dt.datetime(d.year, d.month, d.day, 12), True) for d in DAYS)}. Runs : ECMWF IFS {run_txt(RUNS['ifs'])}, DWD ICON-EU {run_txt(RUNS['icon'])}{', EWAM ' + run_txt(RUNS['ewam']) if SEA else ''}.</p>
+  <p class="meta">Touchez une carte pour l'ouvrir en plein écran.</p>
 </header>""")
 
 parts.append(f"""<section aria-labelledby="h-ess">
   <h2 id="h-ess">L'essentiel</h2>
-  <p>{lead}</p>
-  <p class="meta">Le vent, la mer, les avis et les feux du bateau sont dans le bulletin de NavIn (Prévisions) et son GoNoGo ; cette analyse en montre les causes, de l'hémisphère au local.</p>
+  <div class="lead">
+    <p>{lead}</p>
+    <p class="meta">Le vent, la mer, les avis et les feux du bateau sont dans le bulletin de NavIn (Prévisions) et son GoNoGo ; cette analyse en montre les causes, de l'hémisphère au local.</p>
+  </div>
 </section>""")
 
-def daybtns(k, items, ann=True):
-    b = ''.join(f'<button type="button" data-day="{k}" data-v="{t}" aria-pressed="{"true" if i == 0 else "false"}">{E(l)}</button>' for i, (t, l) in enumerate(items))
-    return f'<div class="btns" role="group" aria-label="Jour">{b}' + (f'<button type="button" data-ann="{k}" aria-pressed="true">Annotations</button>' if ann else '') + '</div>'
-
-
-# 1. Hémisphère
+# 1. Hémisphère : jours J à J+4, Annotations, et la carte des courants-jets du même instant en bascule (comme Cartes annotées)
 if NH:
     VT = utc(NH['valid'])
-    # J (fig/nh_*.png) puis J+1 à J+4 (fig/nh_<AAAAMMJJHH>_*.png, NH_TAG de run.py) : les jours se font défiler (A5)
-    NH_DAYS = [('', jour(VT).capitalize())] + [
-        (t, jour(dt.datetime.strptime(t, '%Y%m%d%H')).capitalize())
+    # J (fig/nh_*.png) puis J+1 à J+4 (fig/nh_<AAAAMMJJHH>_*.png, NH_TAG de run.py)
+    NH_DAYS = [('', VT)] + [
+        (t, dt.datetime.strptime(t, '%Y%m%d%H'))
         for t in sorted(re.fullmatch(r'nh_(\d{10})_base\.png', os.path.basename(f)).group(1)
                         for f in glob.glob(os.path.join(W, 'fig', 'nh_*_base.png'))
                         if re.fullmatch(r'nh_(\d{10})_base\.png', os.path.basename(f)))]
-    jets_btn = ''.join(f'<button type="button" data-set="jet" data-src="fig/jet_nh_{c["k"]}_base.webp" aria-pressed="{"true" if i == 0 else "false"}">{jour(utc(c["valid"])).capitalize()}</button>'
-                       for i, c in enumerate(JET['cartes'][:4])) if JET else ''
+    JET_AT = {utc(c['valid']): f"fig/jet_nh_{c['k']}_base.webp" for c in (JET['cartes'] if JET else [])
+              if os.path.exists(os.path.join(W, 'fig', f"jet_nh_{c['k']}_base.png"))}
+    days = [(t, jour(V, True).capitalize(), f' data-alt="{JET_AT[V]}"' if V in JET_AT else '') for t, V in NH_DAYS]
+    alt = '<button type="button" data-alt="jet" aria-pressed="false">Courants-jets</button>' if JET_AT else ''
+    jet_cap = (f'<span data-cap="alt" hidden>ECMWF IFS, run {utc(JET["run"]):%d/%m %H} UTC, vent à 250 hPa (≈ 10 400 m) en nd, à midi UTC.</span>'
+               if JET_AT else '')
     parts.append(f"""<section aria-labelledby="h-nh">
   <h2 id="h-nh">1. Hémisphère Nord <span class="scale">≈ 10 000 km</span></h2>
-  <p>{jour(VT).capitalize()} midi : {'; '.join(ge_long) if ge_long else 'aucune structure marquée près de la zone'}.</p>
-  <figure>
-    {daybtns('nh', NH_DAYS)}
-    <div class="map" data-zoom><img id="img-nh" src="fig/nh_annot.webp" alt="Géopotentiel 500 hPa, pression mer et température 850 hPa sur l'hémisphère Nord"></div>
-    <figcaption>ECMWF IFS 0,25°, run {utc(NH['run']):%d/%m %H} UTC +{NH['step']} h, {quand(VT)} (heure de Paris). 500 hPa (≈ 5 600 m) en noir (dam), pression mer en blanc (hPa), 850 hPa (≈ 1 500 m) en couleurs (°C). Annotations détectées automatiquement : thalwegs, dorsales, A, D, gouttes froides (cœur froid confirmé).</figcaption>
+  <div class="lead">
+    <p>{jour(VT).capitalize()} midi : {'; '.join(ge_long) if ge_long else 'aucune structure marquée près de la zone'}.</p>
+    {f"<h3>Courants-jets à 250 hPa (≈ 10 400 m)</h3><p>{' '.join(jet_long)}</p>" if jet_long else ''}
+  </div>
+  <figure class="fig" data-fig="nh">
+    {ctl('Hémisphère Nord', [group('Jour', choices(days), 'two'), group('Carte', ANN('nh') + alt)])}
+    <div class="map" data-zoom style="--ar:{ratio('nh_annot')}"><img class="base" src="fig/nh_annot.webp" alt="Géopotentiel 500 hPa, pression mer et température 850 hPa sur l'hémisphère Nord"></div>
+    <p class="gap-note" hidden>Pas de carte des courants-jets ce jour-là.</p>
+    <figcaption><span data-cap="base">ECMWF IFS 0,25°, run {utc(NH['run']):%d/%m %H} UTC +{NH['step']} h, {quand(VT)} (heure de Paris). 500 hPa (≈ 5 600 m) en noir (dam), pression mer en blanc (hPa), 850 hPa (≈ 1 500 m) en couleurs (°C). Annotations détectées automatiquement : thalwegs, dorsales, A, D, gouttes froides (cœur froid confirmé).</span>{jet_cap}</figcaption>
   </figure>
-  {f'''<h3>Courants-jets à 250 hPa (≈ 10 400 m)</h3>
-  <p>{' '.join(jet_long)}</p>
-  <figure>
-    <div class="btns" role="group" aria-label="Courants-jets">{jets_btn}</div>
-    <div class="map" data-zoom><img id="img-jet" src="fig/jet_nh_0_base.webp" alt="Vent à 250 hPa sur l'hémisphère Nord"></div>
-    <figcaption>ECMWF IFS, run {utc(JET['run']):%d/%m %H} UTC, vent à 250 hPa (≈ 10 400 m) en nd, à midi UTC.</figcaption>
-  </figure>''' if JET else ''}
 </section>""")
 
-# 2. DWD
+# 2. DWD : cartes avec fronts (une image par bouton) ; 500 hPa et pression mer, une échéance (une rangée de l'image) à la fois
 if DWD:
     btn = []
     for k, lab in (('ana_eu', 'Analyse'), ('tkb_36', None), ('tkb_60', None), ('tkb_84', None)):
@@ -190,35 +229,43 @@ if DWD:
         b = dt.datetime.strptime(d['base'], '%Y%m%d%H%M')
         V = b + dt.timedelta(hours=int(k.split('_')[1]) if k.startswith('tkb') else 0)
         btn.append((f"fig/{os.path.basename(d['fichier']).replace('.jpg', '.webp')}", (f"Analyse {quand(V)}" if lab else f"Prévue {quand(V)}")))
-    b0 = btn[0][0] if btn else ''
-    htp = ''
+    figs = ''
+    if btn:
+        figs += f"""<figure class="fig" data-fig="dwd" data-kind="set">
+    {ctl('Fronts (DWD)', [group('Cartes DWD avec fronts', choices([(str(i), l, f' data-src="{s}"') for i, (s, l) in enumerate(btn)]))])}
+    <div class="map" data-zoom style="--ar:{ratio(os.path.splitext(os.path.basename(btn[0][0]))[0])}"><img class="base" src="{btn[0][0]}" alt="Carte DWD de pression et fronts" loading="lazy"></div>
+    <figcaption>Cartes officielles du DWD, non modifiées : fronts, anticyclones (H) et dépressions (T) tracés par le service météo allemand ; analyse de surface et prévisions ICON. Pression en hPa. Heures de Paris. © Deutscher Wetterdienst.</figcaption>
+  </figure>"""
     for key in ('htp_036072',):
         o = (OVL or {}).get(key); d = DWD.get(key)
         if not d: continue
         img = f"fig/{os.path.basename(d['fichier']).replace('.jpg', '.webp')}"
+        hs = [f3(h) for h in (o or {}).get('heures', [])] or ['+36 h', '+48 h', '+60 h', '+72 h']
+        rows = len(hs)
+        run_dwd = f"{dt.datetime.strptime(d['base'], '%Y%m%d%H%M'):%d/%m à %H} UTC"
         if o and o.get('calque'):
-            hs = o.get('heures', [])
-            htp = f"""<h3>500 hPa et pression mer, {E(', '.join(hs))} (heure suisse)</h3>
-  <figure>
-    <div class="btns" role="group" aria-label="Calques sur la carte DWD 500 hPa">
-      <button type="button" data-layer="htp-ann" aria-pressed="true">Annotations</button>
-      <button type="button" data-layer="htp-jet" aria-pressed="false">Courants-jets 250 hPa</button>
-      <button type="button" data-layer="htp-leg" data-inverse aria-pressed="false">Légendes DWD d'origine</button>
-    </div>
-    <div class="map" data-zoom><img src="{img}" alt="Cartes DWD 500 hPa et pression mer, quatre échéances" loading="lazy"><img class="layer" src="{img.replace('.webp', '_rep.webp')}" alt=""><img class="layer" id="htp-jet" src="{img.replace('.webp', '_jet.webp')}" alt="" hidden><img class="layer" id="htp-ann" src="{img.replace('.webp', '_ann.webp')}" alt=""><img class="layer" id="htp-leg" src="{img.replace('.webp', '_leg.webp')}" alt=""></div>
-    <figcaption>DWD ICON, run du {dt.datetime.strptime(d['base'], '%Y%m%d%H%M'):%d/%m à %H} UTC : 500 hPa (≈ 5 600 m, dam, à gauche) et pression mer (hPa, à droite). Les légendes en clair (jour et heure suisse calculés depuis le run) recouvrent les légendes allemandes ; le bouton « Légendes DWD d'origine » les montre. Calques : le lieu de la zone ; « Annotations » montre ou masque les éléments détectés sur ECMWF IFS (run {utc(o['run_ifs']):%d/%m %H} UTC) aux mêmes heures ; « Courants-jets 250 hPa » ajoute le vent à 250 hPa (≈ 10 400 m) d'IFS aux mêmes heures : isotaches 80 nd (jaune), 100 nd (orange), 120 nd (rouge) et 140 nd (bordeaux), flèches dans le sens du vent.</figcaption>
-  </figure>"""
+            layers = (f'<img src="{img.replace(".webp", "_rep.webp")}" alt=""><img id="htp-jet" src="{img.replace(".webp", "_jet.webp")}" alt="" hidden>'
+                      f'<img id="htp-ann" src="{img.replace(".webp", "_ann.webp")}" alt=""><img id="htp-leg" src="{img.replace(".webp", "_leg.webp")}" alt="">')
+            calques = group('Calques sur la carte DWD 500 hPa', '<button type="button" data-layer="htp-ann" aria-pressed="true">Annotations</button>'
+                            '<button type="button" data-layer="htp-jet" aria-pressed="false">Courants-jets 250 hPa</button>'
+                            '<button type="button" data-layer="htp-leg" data-inverse aria-pressed="false">Légendes DWD d\'origine</button>')
+            cap = (f"DWD ICON, run du {run_dwd} : 500 hPa (≈ 5 600 m, dam, à gauche) et pression mer (hPa, à droite). Les légendes en clair (jour et heure suisse calculés depuis le run) "
+                   "recouvrent les légendes allemandes ; le bouton « Légendes DWD d'origine » les montre. Calques : le lieu de la zone ; « Annotations » montre ou masque les éléments "
+                   f"détectés sur ECMWF IFS (run {utc(o['run_ifs']):%d/%m %H} UTC) aux mêmes heures ; « Courants-jets 250 hPa » ajoute le vent à 250 hPa (≈ 10 400 m) d'IFS aux mêmes heures : "
+                   "isotaches 80 nd (jaune), 100 nd (orange), 120 nd (rouge) et 140 nd (bordeaux), flèches dans le sens du vent.")
         else:
-            htp = f'<h3>500 hPa et pression mer</h3><figure><div class="map" data-zoom><img src="{img}" alt="Cartes DWD 500 hPa et pression mer" loading="lazy"></div><figcaption>Calques non posés (mise en page DWD changée ou échéances IFS absentes).</figcaption></figure>'
+            layers, calques = '', ''
+            cap = f"DWD ICON, run du {run_dwd} : 500 hPa (≈ 5 600 m, dam, à gauche) et pression mer (hPa, à droite). Calques non posés (mise en page DWD changée ou échéances IFS absentes)."
+        figs += f"""
+  <figure class="fig" data-fig="htp" data-kind="rows">
+    <h3>500 hPa et pression mer (heure suisse)</h3>
+    {ctl('500 hPa et pression mer', [group('Échéance', choices([(str(i), h, '') for i, h in enumerate(hs)]), label='Échéance (heure suisse)')] + ([calques] if calques else []))}
+    <div class="map rows" data-zoom style="--ar:{round(ratio(os.path.splitext(os.path.basename(d['fichier']))[0]) * rows, 4)};--rows:{rows};--row:0"><img src="{img}" alt="Cartes DWD 500 hPa et pression mer" loading="lazy">{layers}</div>
+    <figcaption>{cap}</figcaption>
+  </figure>"""
     parts.append(f"""<section aria-labelledby="h-eu">
   <h2 id="h-eu">2. Atlantique et Europe <span class="scale">≈ 3 000 km</span></h2>
-  <p>Cartes officielles du DWD, non modifiées : fronts, anticyclones (H) et dépressions (T) tracés par le service météo allemand.</p>
-  <figure>
-    <div class="btns" role="group" aria-label="Cartes DWD avec fronts">{''.join(f'<button type="button" data-set="dwd" data-src="{s}" aria-pressed="{"true" if i == 0 else "false"}">{E(l)}</button>' for i, (s, l) in enumerate(btn))}</div>
-    <div class="map" data-zoom><img id="img-dwd" src="{b0}" alt="Carte DWD de pression et fronts" loading="lazy"></div>
-    <figcaption>DWD : analyse de surface avec fronts et prévisions ICON. Pression en hPa. Heures de Paris. © Deutscher Wetterdienst.</figcaption>
-  </figure>
-  {htp}
+  {figs}
 </section>""")
 else:
     MANQUE.append('cartes officielles du DWD : serveur opendata.dwd.de non lu')
@@ -237,12 +284,13 @@ if R:
         s += f" ; le plus fort {r['vent_max_kn']} nd {r['vent_max_ou']}"
         if C: s += ' ; ' + ', '.join(f"{'dépression' if c['type'] == 'D' else 'anticyclone'} {nb(c['hpa'])} hPa {c['ou']}" for c in C)
         txt.append(s + '.')
+    reg_nom = Z['reg_nom'][0].upper() + Z['reg_nom'][1:]
     parts.append(f"""<section aria-labelledby="h-reg">
-  <h2 id="h-reg">3. {E(Z['reg_nom'][0].upper() + Z['reg_nom'][1:])} <span class="scale">≈ 1 000 km</span></h2>
-  <p>{' '.join(txt)} Annotations : trait orange 18 nd, rouge 25 nd, violet pointillé rafales 35 nd.</p>
-  {daybtns('reg', [(e['tag'], quand(utc(e['valid']))) for e in R])}
-  <figure>
-    <div class="map" data-zoom><img id="img-reg" src="fig/reg_{R[0]['tag']}_annot.webp" alt="Vent moyen à 10 m et pression mer" loading="lazy"></div>
+  <h2 id="h-reg">3. {E(reg_nom)} <span class="scale">≈ 1 000 km</span></h2>
+  <div class="lead"><p>{' '.join(txt)} Annotations : trait orange 18 nd, rouge 25 nd, violet pointillé rafales 35 nd.</p></div>
+  <figure class="fig" data-fig="reg">
+    {ctl(reg_nom, [group('Jour', choices([(e['tag'], quand(utc(e['valid'])), '') for e in R])), group('Carte', ANN('reg'))])}
+    <div class="map" data-zoom style="--ar:{ratio(f"reg_{R[0]['tag']}_annot")}"><img class="base" src="fig/reg_{R[0]['tag']}_annot.webp" alt="Vent moyen à 10 m et pression mer" loading="lazy"></div>
     <figcaption>ECMWF IFS 0,25°, run {run_txt(RUNS['ifs'])}. Vent moyen à 10 m en nd (couleurs et barbules), pression mer en hPa. Seuils et maximum calculés sur l'eau.</figcaption>
   </figure>
 </section>""")
@@ -261,15 +309,15 @@ if Lc:
     for e in Lc:
         r = e.get('regional'); V = utc(e['valid']); h = next((x for x in H if x['valid'] == e['valid']), None)
         if r and h and (abs(r['zone_kn'] - h['vent_kn']) >= 8 or (ang(r['zone_du'], h['vent_du']) >= 60 and max(r['zone_kn'], h['vent_kn']) >= 10)):
-            alerts.append(f"{quand(V)} : ECMWF donne {r['zone_kn']} nd du {rose(r['zone_du'])} sur la zone, ICON-EU {h['vent_kn']} nd du {rose(h['vent_du'])} au point de référence.")
+            alerts.append(f"{quand(V).capitalize()} : ECMWF donne {r['zone_kn']} nd du {rose(r['zone_du'])} sur la zone, ICON-EU {h['vent_kn']} nd du {rose(h['vent_du'])} au point de référence.")
     al = (f'<div class="note alert"><h3>Les modèles ne sont pas d\'accord</h3><p>{" ".join(alerts)} À revoir au prochain run et avec le bulletin en cours.</p></div>' if alerts else '')
+    bassin = Z['bassin'][0].upper() + Z['bassin'][1:]
     parts.append(f"""<section aria-labelledby="h-loc">
-  <h2 id="h-loc">4. {E(Z['bassin'][0].upper() + Z['bassin'][1:])} <span class="scale">≈ {LOC_KM} km</span></h2>
-  <p>{' '.join(txt)}</p>
-  {al}
-  {daybtns('loc', [(e['tag'], quand(utc(e['valid']))) for e in Lc])}
-  <figure>
-    <div class="map" data-zoom><img id="img-loc" src="fig/loc_{Lc[0]['tag']}_annot.webp" alt="Vent{' et vagues' if SEA else ''} à l'échelle locale" loading="lazy"></div>
+  <h2 id="h-loc">4. {E(bassin)} <span class="scale">≈ {LOC_KM} km</span></h2>
+  <div class="lead"><p>{' '.join(txt)}</p>{al}</div>
+  <figure class="fig" data-fig="loc">
+    {ctl(bassin, [group('Jour', choices([(e['tag'], quand(utc(e['valid'])), '') for e in Lc])), group('Carte', ANN('loc'))])}
+    <div class="map" data-zoom style="--ar:{ratio(f"loc_{Lc[0]['tag']}_annot")}"><img class="base" src="fig/loc_{Lc[0]['tag']}_annot.webp" alt="Vent{' et vagues' if SEA else ''} à l'échelle locale" loading="lazy"></div>
     <figcaption>{'Vagues DWD EWAM 0,05° (Hs en m, flèches dans le sens de propagation), run ' + run_txt(RUNS['ewam']) + '. ' if SEA else 'Vent moyen en couleurs (nd). '}Vent DWD ICON-EU 6,5 km (barbules, nd), run {run_txt(RUNS['icon'])}, sur l'eau seulement.{' Le modèle ICON-EU (6,5 km) lisse les effets du relief autour du lac : pour le détail, voir les modèles ICON-CH de MétéoSuisse.' if LOC['type'] == 'lac' else ''}</figcaption>
   </figure>
 </section>""")
@@ -286,28 +334,37 @@ if CUR and CUR['pics']:
         rows.append([quand(V), p['phase'], f"{num(p['kn'], 1)} · {rose(p['vers'])} ({p['vers']}°)",
                      f"{p['vent_kn']} · {rose(p['vent_du'])}" if p.get('vent_kn') is not None else 'n.d.', ef])
     rv = ', '.join(f"{quand(utc(r['t']))} (début du {r['debut']})" for r in CUR['renverses'])
+    fig_cur = (f"""<figure class="fig" data-fig="cur">
+    {ctl('Courants', [group('Moment', choices([(p['tag'], f"{quand(utc(p['t']))}, {p['phase']}", '') for p in pk])), group('Carte', ANN('cur'))])}
+    <div class="map" data-zoom style="--ar:{ratio(f"cur_{pk[0]['tag']}_annot")}"><img class="base" src="fig/cur_{pk[0]['tag']}_annot.webp" alt="Courants de surface" loading="lazy"></div>
+    <figcaption>Copernicus Marine IBI 0,027° (marée et météo), champ instantané au quart d'heure. Vitesse en nd, flèches dans le sens du courant. Annotations : vitesse aux points et, en rouge, vent ICON-EU contre le courant (écart de plus de 135°, courant d'au moins 0,5 nd, vent d'au moins 8 nd). Phase flot / jusant d'après la hauteur d'eau du modèle. Les heures de pleine et basse mer restent à lire dans l'annuaire du SHOM.</figcaption>
+  </figure>""" if pk else '')
     parts.append(f"""<section aria-labelledby="h-cur">
   <h2 id="h-cur">5. Courants <span class="scale">≈ {LOC_KM} km</span></h2>
-  <p>Au point « {E(CUR['point'])} », le flot porte {au(CUR['flot_vers'])} ({CUR['flot_vers']}°), le jusant {au(CUR['jusant_vers'])} ({CUR['jusant_vers']}°). Renverses de jour : {rv or 'aucune entre 6 h et 21 h'}.</p>
-  {table(['Moment (Paris)', 'Phase', 'Courant au point (nd, vers)', 'Vent ICON-EU (nd, du)', 'Effet'], rows)}
-  {daybtns('cur', [(p['tag'], f"{p['quand']}, {p['phase']}") for p in pk]) if pk else ''}
-  {f'<figure><div class="map" data-zoom><img id="img-cur" src="fig/cur_{pk[0]["tag"]}_annot.webp" alt="Courants de surface" loading="lazy"></div><figcaption>Copernicus Marine IBI 0,027° (marée et météo), champ instantané au quart d\'heure. Vitesse en nd, flèches dans le sens du courant. Annotations : vitesse aux points et, en rouge, vent ICON-EU contre le courant (écart de plus de 135°, courant d\'au moins 0,5 nd, vent d\'au moins 8 nd). Phase flot / jusant d\'après la hauteur d\'eau du modèle. Les heures de pleine et basse mer restent à lire dans l\'annuaire du SHOM.</figcaption></figure>' if pk else ''}
+  <div class="lead">
+    <p>Au point « {E(CUR['point'])} », le flot porte {au(CUR['flot_vers'])} ({CUR['flot_vers']}°), le jusant {au(CUR['jusant_vers'])} ({CUR['jusant_vers']}°). Renverses de jour : {rv or 'aucune entre 06:00 et 21:00'}.</p>
+    {table(['Moment (Paris)', 'Phase', 'Courant au point (nd, vers)', 'Vent ICON-EU (nd, du)', 'Effet'], rows)}
+  </div>
+  {fig_cur}
 </section>""")
 
-# 6. Système toutes les 3 h
+# 6. Système toutes les 3 h : jour, heure et couches (les boutons d'heure suffisent, plus de ◀ ▶ : concision)
 if H:
     SYSJ = json.dumps([dict(t=h['tag'], q=quand(utc(h['valid'])), d=jour(utc(h['valid']), True), h=hh(paris(utc(h['valid']))), l=h['couches'], e=h['evenements']) for h in H], ensure_ascii=False)
-    lay = [('vent', 'Vent (barbules noires)')] + ([('vagues', 'Vagues (flèches bleues)')] if SEA else []) + ([('courants', 'Courants (flèches violettes)'), ('annot', 'Annotations')] if CUR else [])
+    lay = [('vent', 'Vent')] + ([('vagues', 'Vagues')] if SEA else []) + ([('courants', 'Courants'), ('annot', 'Annotations')] if CUR else [])
+    legend = ['vent en barbules noires'] + (['vagues en flèches bleues'] if SEA else []) + (['courants en flèches violettes'] if CUR else [])
     parts.append(f"""<section aria-labelledby="h-sys">
   <h2 id="h-sys">6. Vent{', vagues' if SEA else ''}{' et courants' if CUR else ''} ensemble, toutes les 3 h <span class="scale">≈ {LOC_KM} km</span></h2>
-  <p>Une carte toutes les 3 heures de jour{', plus une à chaque renverse de courant' if CUR else ''} ; les changements de vent importants (8 nd ou plus, ou 45° ou plus) sont signalés. Le fond est seul au départ : ajoutez les couches une à une.</p>
-  <div class="btns" role="group" aria-label="Jour" id="sys-days"></div>
-  <div class="btns" role="group" aria-label="Heure" id="sys-hours"></div>
-  <div class="btns" role="group" aria-label="Couches">{''.join(f'<button type="button" data-sys-layer="{k}" aria-pressed="{"true" if k == "vent" else "false"}">{l}</button>' for k, l in lay)}</div>
-  <p class="meta" id="sys-label"></p>
-  <figure>
-    <div class="map" data-zoom><img src="fig/sys_fond.webp" alt="Fond de carte" loading="lazy">{''.join(f'<img class="layer" data-sys="{k}" src="" alt=""{"" if k == "vent" else " hidden"}>' for k, _ in lay)}</div>
-    <figcaption>Vent DWD ICON-EU 6,5 km{' et vagues DWD EWAM 0,05°' if SEA else ''}{', courants Copernicus Marine IBI 0,027° (champ instantané)' if CUR else ''}. Flèches de vagues dans le sens de propagation, plus longues quand Hs est plus grande ; flèches de courant dans le sens du courant, plus longues quand il est plus fort.{' Annotations : en rouge, vent contre courant (écart de plus de 135°, courant d’au moins 0,5 nd, vent d’au moins 8 nd) ; en orange, vagues contre courant (Hs d’au moins 0,5 m).' if CUR else ''}</figcaption>
+  <div class="lead"><p>Une carte toutes les 3 heures de jour{', plus une à chaque renverse de courant' if CUR else ''} ; les changements de vent importants (8 nd ou plus, ou 45° ou plus) sont signalés par •. Le vent est montré au départ : ajoutez les autres couches une à une.</p></div>
+  <figure class="fig" data-fig="sys" data-kind="sys">
+    <div class="ctl"><div class="name">Toutes les 3 h</div>
+      <div class="btns two" role="group" aria-label="Jour" id="sys-days"></div>
+      <div class="btns three" role="group" aria-label="Heure" id="sys-hours"><span class="lab">Heure (• : changement)</span></div>
+      <div class="btns two" role="group" aria-label="Couches">{''.join(f'<button type="button" data-sys-layer="{k}" aria-pressed="{"true" if k == "vent" else "false"}">{l}</button>' for k, l in lay)}</div>
+    </div>
+    <div class="map" data-zoom style="--ar:{ratio('sys_fond')}"><img src="fig/sys_fond.webp" alt="Fond de carte" loading="lazy">{''.join(f'<img data-sys="{k}" src="" alt=""{"" if k == "vent" else " hidden"}>' for k, _ in lay)}</div>
+    <p class="meta" id="sys-label"></p>
+    <figcaption>Vent DWD ICON-EU 6,5 km{' et vagues DWD EWAM 0,05°' if SEA else ''}{', courants Copernicus Marine IBI 0,027° (champ instantané)' if CUR else ''} : {', '.join(legend)}. Flèches de vagues dans le sens de propagation, plus longues quand Hs est plus grande ; flèches de courant dans le sens du courant, plus longues quand il est plus fort.{' Annotations : en rouge, vent contre courant (écart de plus de 135°, courant d’au moins 0,5 nd, vent d’au moins 8 nd) ; en orange, vagues contre courant (Hs d’au moins 0,5 m).' if CUR else ''}</figcaption>
   </figure>
   <script type="application/json" id="sys-data">{SYSJ}</script>
 </section>""")
@@ -320,8 +377,8 @@ if GF and GF.get('section'):
         pair = os.path.exists(os.path.join(W, 'fig', 'gf_pair.png'))
         parts.append(f"""<section aria-labelledby="h-gf">
   <h2 id="h-gf">Goutte froide</h2>
-  <div class="note alert"><p>Goutte froide confirmée à 500 hPa (≈ 5 600 m) {g['lieu']}, à {nb(g['km'])} km de {NAME}, {quand(utc(g['valid']))} : cœur {num(g['tcoeur'], 1)} °C contre {num(g['tpourtour'], 1)} °C autour, géopotentiel {g['z500_dam']} dam. Déplacement : {num(g['deplacement_kn'], 1) + ' nd' if g['deplacement_kn'] is not None else 'non suivi'}. Niveau d'alerte {g['niveau']} sur 3.</p></div>
-  {'<figure><div class="map" data-zoom><img src="fig/gf_pair.webp" alt="Goutte froide : pression au sol et 500 hPa côte à côte" loading="lazy"></div><figcaption>À gauche, pression au niveau de la mer (hPa) ; à droite, 500 hPa (≈ 5 600 m) : géopotentiel (dam) et température (°C). D : centre au sol ; GF : cœur de la goutte froide, pour voir le décalage. ECMWF IFS.</figcaption></figure>' if pair else ''}
+  <div class="lead"><div class="note alert"><p>Goutte froide confirmée à 500 hPa (≈ 5 600 m) {g['lieu']}, à {nb(g['km'])} km de {NAME}, {quand(utc(g['valid']))} : cœur {num(g['tcoeur'], 1)} °C contre {num(g['tpourtour'], 1)} °C autour, géopotentiel {g['z500_dam']} dam. Déplacement : {num(g['deplacement_kn'], 1) + ' nd' if g['deplacement_kn'] is not None else 'non suivi'}. Niveau d'alerte {g['niveau']} sur 3.</p></div></div>
+  {f'<figure class="fig" data-fig="gf"><div class="map" data-zoom style="--ar:{ratio("gf_pair")}"><img class="base" src="fig/gf_pair.webp" alt="Goutte froide : pression au sol et 500 hPa côte à côte" loading="lazy"></div><figcaption>À gauche, pression au niveau de la mer (hPa) ; à droite, 500 hPa (≈ 5 600 m) : géopotentiel (dam) et température (°C). D : centre au sol ; GF : cœur de la goutte froide, pour voir le décalage. ECMWF IFS.</figcaption></figure>' if pair else ''}
 </section>""")
 
 # ce qui manque
@@ -331,8 +388,10 @@ bms = ('<li><b>Bulletin côtier et BMS en cours</b> : ils ne sont pas lus par ce
 mq = ''.join(f'<li>{E(m[0].upper() + m[1:])}.</li>' for m in sorted(set(MANQUE)))
 parts.append(f"""<section aria-labelledby="h-src">
   <h2 id="h-src">Ce qui manque et sources</h2>
-  <ul>{lk}{bms}{mq}</ul>
-  <div class="src"><span>Sources : ECMWF open data (IFS 0,25°), DWD opendata (ICON-EU, {'EWAM, ' if SEA else ''}cartes officielles){', Copernicus Marine Service (IBI, courants)' if CUR else ''}. Cartes, chiffres et texte produits automatiquement par les scripts de NAVIn, avec des règles fixes, sans IA ; Open-Meteo n'est pas utilisé.</span></div>
+  <div class="lead">
+    <ul>{lk}{bms}{mq}</ul>
+    <div class="src"><span>Sources : ECMWF open data (IFS 0,25°), DWD opendata (ICON-EU, {'EWAM, ' if SEA else ''}cartes officielles){', Copernicus Marine Service (IBI, courants)' if CUR else ''}. Cartes, chiffres et texte produits automatiquement par les scripts de NAVIn, avec des règles fixes, sans IA ; Open-Meteo n'est pas utilisé.</span></div>
+  </div>
 </section>""")
 
 CSS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'style.css'), encoding='utf-8').read()
@@ -346,15 +405,14 @@ doc = f"""<!doctype html>
 <title>{E(title)}</title>
 <style>
 {CSS}
-.versions{{display:flex;gap:10px;align-items:center;flex-wrap:wrap}}
-.versions select{{font:inherit;font-size:1rem;padding:.35em .5em;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--fg);max-width:100%}}
 </style>
 </head>
 <body>
+{SIDE}
 <div class="wrap" data-zone="{E(ZID)}" data-version="{E(VID)}">
 {chr(10).join(parts)}
 </div>
-<div id="zoom" hidden role="dialog" aria-label="Carte en plein écran"><div class="stack"></div></div>
+<div id="zoom" hidden role="dialog" aria-label="Carte en plein écran"></div>
 <script>
 {JS}
 </script>

@@ -25,6 +25,8 @@ import {
 import { go } from '../../shell/router.ts';
 import { state } from '../../state/index.ts';
 
+import { openAnalysis } from './whyLink.ts';
+
 const base = (): string => import.meta.env.BASE_URL;
 
 const KIND_TEXT: Readonly<Record<ScalePoint['kind'], string>> = {
@@ -176,8 +178,10 @@ export function AnalysisLinks() {
             className={old ? 'btn page-link wx-analysis-old' : 'btn page-link'}
             data-page-link="analysis-offline"
             href={`${base()}${VERSIONS_DIR}${version.path}`}
-            target="_blank"
-            rel="noopener"
+            onClick={(event) => {
+              event.preventDefault();
+              openAnalysis(version.path);
+            }}
           >
             <span className="page-link-ico" aria-hidden="true">
               🗺

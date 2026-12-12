@@ -1,10 +1,39 @@
 (function () {
-  // Retour à NavIn, toujours visible (A5, H5) : l'onglet ouvert par NavIn se
-  // ferme et rend NavIn ; venu de NavIn dans la même fenêtre, on y revient ;
-  // sinon, l'adresse de NavIn, qui rouvre son dernier écran.
+  var root = document.documentElement;
+  function all(sel, el) {
+    return [].slice.call((el || document).querySelectorAll(sel));
+  }
+  function press(group, btn) {
+    group.forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b === btn));
+    });
+  }
+  // Taille du texte et jour / nuit : ceux de NavIn sur cet appareil (A6 ; nuit rouge), lus dans sa mémoire
+  try {
+    var scale = JSON.parse(localStorage.getItem('ldb.textScale'));
+    if ([0.85, 1, 1.15, 1.3].indexOf(scale) >= 0)
+      root.style.fontSize = 16 * scale + 'px';
+    var set = JSON.parse(localStorage.getItem('ldb.settings') || 'null');
+    if (set && set.theme)
+      root.dataset.theme = set.theme === 'night' ? 'night' : 'light';
+  } catch (e) {}
+  root.classList.add('snap');
+
+  // Retour à NavIn (A5, H5) : dans NavIn, un pas en arrière ; ouverte à côté, l'onglet se ferme et rend NavIn
   var back = document.getElementById('back-app');
   if (back) {
     back.addEventListener('click', function (event) {
+      var framed = false;
+      try {
+        framed =
+          window.parent !== window &&
+          window.parent.location.origin === location.origin;
+      } catch (e) {}
+      if (framed) {
+        event.preventDefault();
+        window.parent.postMessage({ navin: 'analysis-back' }, location.origin);
+        return;
+      }
       var from = document.referrer;
       var app =
         from &&
@@ -24,61 +53,66 @@
       }
     });
   }
-  function press(group, btn) {
-    group.forEach(function (b) {
-      b.setAttribute('aria-pressed', String(b === btn));
-    });
-  }
-  function all(sel) {
-    return [].slice.call(document.querySelectorAll(sel));
-  }
-  // Cartes à une image : chaque bouton remplace l'image
-  var sets = {};
-  all('button[data-set]').forEach(function (b) {
-    (sets[b.dataset.set] = sets[b.dataset.set] || []).push(b);
-  });
-  Object.keys(sets).forEach(function (k) {
-    sets[k].forEach(function (b) {
-      b.addEventListener('click', function () {
-        document.getElementById('img-' + k).src = b.dataset.src;
-        press(sets[k], b);
-      });
-    });
-  });
-  // Hémisphère, régional, local, courants : jour + annotations, montrées
-  // par défaut (G3) ; le jour J de l'hémisphère est fig/nh_annot.webp
-  ['nh', 'reg', 'loc', 'cur'].forEach(function (k) {
-    var days = all('button[data-day="' + k + '"]');
-    var ann = document.querySelector('button[data-ann="' + k + '"]');
-    var img = document.getElementById('img-' + k);
-    if (!days.length || !img) return;
-    var state = {
-      v: days[0].dataset.v,
+
+  // Chaque carte : ses jours (ou échéances), « Annotations » et la carte de bascule (courants-jets)
+  all('.fig[data-fig]').forEach(function (fig) {
+    var k = fig.dataset.fig;
+    var map = fig.querySelector('.map');
+    var img = fig.querySelector('img.base');
+    var days = all('button[data-v]', fig);
+    var ann = fig.querySelector('button[data-ann]');
+    var alt = fig.querySelector('button[data-alt]');
+    var none = fig.querySelector('.gap-note');
+    var st = {
+      v: days.length ? days[0].dataset.v : '',
+      b: days.length ? days[0] : null,
       a: !ann || ann.getAttribute('aria-pressed') === 'true',
+      j: false,
     };
     function draw() {
-      img.src =
-        'fig/' +
-        k +
-        '_' +
-        (state.v ? state.v + '_' : '') +
-        (state.a ? 'annot' : 'base') +
-        '.webp';
+      if (fig.dataset.kind === 'rows') {
+        map.style.setProperty('--row', st.v);
+      } else if (fig.dataset.kind === 'set') {
+        img.src = st.b.dataset.src;
+      } else {
+        var other = st.j && st.b && st.b.dataset.alt;
+        img.src = other
+          ? st.b.dataset.alt
+          : 'fig/' +
+            k +
+            '_' +
+            (st.v ? st.v + '_' : '') +
+            (st.a ? 'annot' : 'base') +
+            '.webp';
+        if (ann) ann.hidden = st.j;
+        if (none) none.hidden = !(st.j && !other);
+        all('[data-cap]', fig).forEach(function (c) {
+          c.hidden = c.dataset.cap !== (other ? 'alt' : 'base');
+        });
+      }
     }
     days.forEach(function (b) {
       b.addEventListener('click', function () {
-        state.v = b.dataset.v;
+        st.v = b.dataset.v;
+        st.b = b;
         press(days, b);
         draw();
       });
     });
     if (ann)
       ann.addEventListener('click', function () {
-        state.a = !state.a;
-        ann.setAttribute('aria-pressed', String(state.a));
+        st.a = !st.a;
+        ann.setAttribute('aria-pressed', String(st.a));
+        draw();
+      });
+    if (alt)
+      alt.addEventListener('click', function () {
+        st.j = !st.j;
+        alt.setAttribute('aria-pressed', String(st.j));
         draw();
       });
   });
+
   // Calques simples (DWD 500 hPa)
   all('button[data-layer]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -88,7 +122,8 @@
       b.setAttribute('aria-pressed', String(on));
     });
   });
-  // Vent, vagues, courants toutes les 3 h
+
+  // Vent, vagues, courants toutes les 3 h : jour, heure, couches (les boutons d'heure suffisent : plus de ◀ ▶)
   var data = document.getElementById('sys-data');
   if (data) {
     var H = JSON.parse(data.textContent);
@@ -97,11 +132,19 @@
     var dayBox = document.getElementById('sys-days');
     var hourBox = document.getElementById('sys-hours');
     var label = document.getElementById('sys-label');
-    var days = [];
+    var sdays = [];
     H.forEach(function (h) {
-      if (days.indexOf(h.d) < 0) days.push(h.d);
+      if (sdays.indexOf(h.d) < 0) sdays.push(h.d);
     });
-    function draw() {
+    function button(text, pressed, go) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = text;
+      b.setAttribute('aria-pressed', String(pressed));
+      b.onclick = go;
+      return b;
+    }
+    function drawSys() {
       var h = H[cur];
       all('img[data-sys]').forEach(function (i) {
         var k = i.dataset.sys;
@@ -110,57 +153,32 @@
         i.hidden = !(on[k] && has);
       });
       label.textContent = h.q + (h.e.length ? ' · ' + h.e.join(' ; ') : '');
-      all('#sys-days button').forEach(function (b) {
+      all('button', dayBox).forEach(function (b) {
         b.setAttribute('aria-pressed', String(b.dataset.d === h.d));
       });
-      hourBox.innerHTML = '';
-      var prev = document.createElement('button');
-      prev.type = 'button';
-      prev.textContent = '◀';
-      prev.setAttribute('aria-label', 'Heure précédente');
-      prev.disabled = cur === 0;
-      prev.onclick = function () {
-        cur -= 1;
-        draw();
-      };
-      hourBox.appendChild(prev);
+      all('button', hourBox).forEach(function (b) {
+        b.remove();
+      });
       H.forEach(function (x, i) {
         if (x.d !== h.d) return;
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = x.h + (x.e.length ? ' •' : '');
-        if (x.e.length) b.title = x.e.join(' ; ');
-        b.setAttribute('aria-pressed', String(i === cur));
-        b.onclick = function () {
+        var b = button(x.h + (x.e.length ? '•' : ''), i === cur, function () {
           cur = i;
-          draw();
-        };
+          drawSys();
+        });
+        if (x.e.length) b.title = x.e.join(' ; ');
         hourBox.appendChild(b);
       });
-      var next = document.createElement('button');
-      next.type = 'button';
-      next.textContent = '▶';
-      next.setAttribute('aria-label', 'Heure suivante');
-      next.disabled = cur === H.length - 1;
-      next.onclick = function () {
-        cur += 1;
-        draw();
-      };
-      hourBox.appendChild(next);
     }
-    days.forEach(function (d) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = d;
-      b.dataset.d = d;
-      b.onclick = function () {
+    sdays.forEach(function (d) {
+      var b = button(d, false, function () {
         for (var i = 0; i < H.length; i++)
           if (H[i].d === d) {
             cur = i;
             break;
           }
-        draw();
-      };
+        drawSys();
+      });
+      b.dataset.d = d;
       dayBox.appendChild(b);
     });
     all('button[data-sys-layer]').forEach(function (b) {
@@ -168,83 +186,74 @@
         var k = b.dataset.sysLayer;
         on[k] = !on[k];
         b.setAttribute('aria-pressed', String(!!on[k]));
-        draw();
+        drawSys();
       });
     });
-    draw();
+    drawSys();
   }
-  // Plein écran
+
+  // Écran couché : la colonne de gauche montre les boutons de la carte à l'écran
+  var figs = all('.fig');
+  var wide = window.matchMedia(
+    '(orientation: landscape) and (min-width: 760px) and (min-height: 480px)',
+  );
+  var active = null;
+  function pick() {
+    var top =
+      parseFloat(getComputedStyle(root).getPropertyValue('--bar')) || 52;
+    var best = null;
+    var most = 0;
+    var above = null;
+    figs.forEach(function (f) {
+      var r = f.querySelector('.map').getBoundingClientRect();
+      var seen = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, top);
+      if (seen > most && seen >= Math.min(200, r.height * 0.3)) {
+        most = seen;
+        best = f;
+      }
+      if (r.bottom <= top) above = f;
+    });
+    var next = wide.matches ? best || above : null;
+    if (next === active) return;
+    if (active) active.classList.remove('on');
+    if (next) next.classList.add('on');
+    active = next;
+  }
+  var queued = false;
+  function soon() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () {
+      queued = false;
+      pick();
+    });
+  }
+  window.addEventListener('scroll', soon, { passive: true });
+  window.addEventListener('resize', soon);
+  if (wide.addEventListener) wide.addEventListener('change', soon);
+  pick();
+
+  // Plein écran : la carte telle qu'elle est montrée (jour, rangée, calques)
   var zoom = document.getElementById('zoom');
-  var stack = zoom.querySelector('.stack');
-  all('[data-zoom]').forEach(function (m) {
+  all('.map').forEach(function (m) {
     m.addEventListener('click', function () {
-      stack.innerHTML = '';
-      m.querySelectorAll('img').forEach(function (i) {
-        if (i.hidden) return;
-        var c = i.cloneNode();
-        c.removeAttribute('id');
-        c.removeAttribute('loading');
-        stack.appendChild(c);
+      var c = m.cloneNode(true);
+      all('[id]', c).forEach(function (x) {
+        x.removeAttribute('id');
       });
+      all('img', c).forEach(function (x) {
+        x.removeAttribute('loading');
+      });
+      zoom.innerHTML = '';
+      zoom.appendChild(c);
       zoom.hidden = false;
     });
   });
   zoom.addEventListener('click', function () {
     zoom.hidden = true;
-    stack.innerHTML = '';
+    zoom.innerHTML = '';
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') zoom.hidden = true;
   });
-  // Taille du texte
-  var size = 17;
-  try {
-    var s = parseInt(localStorage.getItem('asq-font'), 10);
-    if (s >= 13 && s <= 26) size = s;
-  } catch (e) {}
-  function apply() {
-    document.documentElement.style.fontSize = size + 'px';
-    try {
-      localStorage.setItem('asq-font', String(size));
-    } catch (e) {}
-  }
-  if (size !== 17) apply();
-  document.getElementById('fplus').addEventListener('click', function () {
-    size = Math.min(26, size + 1);
-    apply();
-  });
-  document.getElementById('fminus').addEventListener('click', function () {
-    size = Math.max(13, size - 1);
-    apply();
-  });
-  // Menu déroulant des versions (fichier index.json deux dossiers plus haut)
-  var wrap = document.querySelector('.wrap');
-  var zone = wrap.dataset.zone;
-  var me = wrap.dataset.version;
-  fetch('../../index.json', { cache: 'no-cache' })
-    .then(function (r) {
-      return r.ok ? r.json() : null;
-    })
-    .then(function (idx) {
-      if (!idx || !idx.zones || !idx.zones[zone]) return;
-      var vs = idx.zones[zone].versions;
-      var sel = document.getElementById('vsel');
-      vs.forEach(function (v) {
-        var o = document.createElement('option');
-        o.value = v.path;
-        o.textContent = v.label + (v.auto || v.claude ? '' : ' (relancée)');
-        if (v.id === me) o.selected = true;
-        sel.appendChild(o);
-      });
-      sel.onchange = function () {
-        location.href = '../../' + sel.value;
-      };
-      document.getElementById('versions').hidden = false;
-      if (vs.length && vs[0].id !== me) {
-        var a = document.getElementById('vlast');
-        a.href = '../../' + vs[0].path;
-        a.hidden = false;
-      }
-    })
-    .catch(function () {});
 })();
