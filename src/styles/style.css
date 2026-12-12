@@ -15641,6 +15641,11 @@ html body .live-slot > .rail-btn.live-layer.on {
 .live-hour-time {
   font-size: 17px;
 }
+/* Clock in UTC, « 14:30 UTC » (F23): on one line on X and T (15 px), on
+   two lines on the phone (12 px), never out of the button. */
+body.utc-times .live-hour-time {
+  font-size: clamp(12px, calc((var(--rb-w, 96px) - 8px) / 5.6), 15px);
+}
 .live-hour-plus {
   font-size: 12px;
 }

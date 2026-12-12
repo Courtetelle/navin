@@ -56,7 +56,6 @@ import {
 } from '../../features/onwater/routeBriefing.ts';
 import { shareCards } from '../../features/publish/index.ts';
 import { useTr } from '../../i18n/useTr.ts';
-import { utcMark } from '../../lib/clockMode.ts';
 import { buzz } from '../../lib/dom.ts';
 import {
   fmtDateTime,
@@ -345,7 +344,7 @@ export function GoNoGo() {
           {measure ? (
             <p className="gng-corrected" data-gng="corrected">
               {tr(
-                `Corrigé d’après votre saisie de ${fmtTime(new Date(measure.t))}${utcMark()} (s’efface sur 6 h).`,
+                `Corrigé d’après votre saisie de ${fmtTime(new Date(measure.t))} (s’efface sur 6 h).`,
               )}
             </p>
           ) : null}

@@ -7,7 +7,6 @@
  * was read before it.
  */
 
-import { utcMark } from '../lib/clockMode.ts';
 import { fmtHourAt, fmtWhen } from '../lib/format.ts';
 import { angDiff } from '../lib/geo.ts';
 import { compassPoint } from '../lib/wind.ts';
@@ -111,7 +110,7 @@ export function measuredLine(
       ? `${head} : aucune mesure des 3 dernières heures.`
       : `${head} : mesures sans prévision aux mêmes heures, comparaison impossible.`;
   }
-  const at = `${fmtHourAt(last.point.t, data.offset)}${utcMark()}`;
+  const at = fmtHourAt(last.point.t, data.offset);
   const parts = [
     `mesuré ${fr(last.point.avg)} nd${from(last.point.dir)} à ${at}, prévu ${fr(last.forecast.kn)} nd${from(last.forecast.dir)}`,
   ];
@@ -166,13 +165,13 @@ export function runLine(
   now: number,
   offset: number,
 ): string {
-  const read = `${fmtWhen(readAt, now, offset)}${utcMark()}`;
+  const read = fmtWhen(readAt, now, offset);
   if (!run) {
     return `Run : heure du dernier run de ${source} non lue ; prévision lue à ${read}.`;
   }
-  const init = `${fmtWhen(run.init, now, offset)}${utcMark()}`;
+  const init = fmtWhen(run.init, now, offset);
   if (run.available > readAt) {
-    return `Run : prévision lue à ${read}, avant le run de ${init} de ${source}, publié à ${fmtWhen(run.available, now, offset)}${utcMark()} : à relire.`;
+    return `Run : prévision lue à ${read}, avant le run de ${init} de ${source}, publié à ${fmtWhen(run.available, now, offset)} : à relire.`;
   }
   return `Run : ${source}, run de ${init} (le dernier publié), prévision lue à ${read}.`;
 }

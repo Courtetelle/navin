@@ -1,5 +1,4 @@
 import { useTr } from '../../i18n/useTr.ts';
-import { utcMark } from '../../lib/clockMode.ts';
 import { fmtWhen } from '../../lib/format.ts';
 import { useOnline } from '../../lib/useOnline.ts';
 import type { NearAnalysis } from '../../model/analysis.ts';
@@ -19,7 +18,7 @@ export function KeptNote({ near, now }: { near: NearAnalysis; now: number }) {
   return (
     <p className="bl-missing" data-layer-kept>
       {tr(
-        `⚠ Hors réseau : cartes gardées sur l’appareil, analyse de ${near.place} faite à ${fmtWhen(near.at, now)}${utcMark()}.`,
+        `⚠ Hors réseau : cartes gardées sur l’appareil, analyse de ${near.place} faite à ${fmtWhen(near.at, now)}.`,
       )}
     </p>
   );

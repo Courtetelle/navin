@@ -11,7 +11,6 @@ import type { BriefingData } from '../../features/onwater/briefing.ts';
 import { LIGHTS } from '../../features/onwater/briefing.ts';
 import type { CardsDocument, CardsRow } from '../../features/publish/index.ts';
 import { shareCards } from '../../features/publish/index.ts';
-import { utcMark } from '../../lib/clockMode.ts';
 import { fmtWhen } from '../../lib/format.ts';
 import type { Bulletin } from '../../model/bulletin.ts';
 import { GRAVITY_WORDS } from '../../model/bulletin.ts';
@@ -57,7 +56,7 @@ export function bulletinDocument(
       `${today.label} : ${LIGHTS[today.light].word}${today.reasons.length > 0 ? `, ${today.reasons.join(', ')}` : ''}.`,
     ]);
   }
-  const read = `${fmtWhen(data.at, now, data.offset)}${utcMark()}`;
+  const read = fmtWhen(data.at, now, data.offset);
   return {
     title: `Bulletin ${place}`,
     kicker: 'Météo',

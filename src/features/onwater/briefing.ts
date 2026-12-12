@@ -1,9 +1,9 @@
-import { utcMark } from '../../lib/clockMode.ts';
+import { shownOffset, showsUtc } from '../../lib/clockMode.ts';
 import { fmtDateTime, fmtHourAt, fmtWeekday, pad } from '../../lib/format.ts';
 import { openMeteoFetch } from '../../lib/openMeteo.ts';
 import { bft, compassPoint } from '../../lib/wind.ts';
 import { degreeOfHeight } from '../../model/beaufortDouglas.ts';
-import { roundedPlace } from '../../model/bulletinAi.ts';
+import { offsetNote, roundedPlace } from '../../model/bulletinAi.ts';
 import { forecastTimeZone } from '../../model/cruiseAreas.ts';
 import type { DayVerdict, Hour, Thresholds } from '../../model/goNoGo.ts';
 import {
@@ -488,7 +488,7 @@ function dayOf(
 ): BriefingDay {
   const verdict = dayVerdict(hours, all, limits, course);
   const hourOf = (hour: Hour | undefined) =>
-    hour ? `${fmtHourAt(hour.t, offset)}${utcMark()}` : '';
+    hour ? fmtHourAt(hour.t, offset) : '';
   const winds = hours.map((hour) => hour.windKn);
   const windMax = max(winds);
   const windMin = Math.min(
@@ -587,19 +587,19 @@ export function promptOf(
         const found = data.v[name]?.[index];
         return found == null ? '–' : fr(found, digits);
       };
-      const when = new Date(time + data.offset * 1000)
+      const when = new Date(time + shownOffset(data.offset) * 1000)
         .toISOString()
         .slice(5, 13)
         .replace('T', ' ');
-      return `${when} h | ${value('wind_speed_10m')} | ${value('wind_direction_10m')} | ${value('wind_gusts_10m')} | ${value('wave_height', 1)} | ${value('wave_period', 1)} | ${value('pressure_msl')} | ${value('cape')}`;
+      return `${when} h${showsUtc() ? ' UTC' : ''} | ${value('wind_speed_10m')} | ${value('wind_direction_10m')} | ${value('wind_gusts_10m')} | ${value('wave_height', 1)} | ${value('wave_period', 1)} | ${value('pressure_msl')} | ${value('cape')}`;
     });
   return [
     'Tu es un prévisionniste marine expérimenté. Fais une contre-analyse indépendante de la prévision ci-dessous pour une sortie en voilier, en français, sans inventer de données.',
     // Never the exact position of the boat (rule F5 of the bulletins).
-    `Point : vers ${roundedPlace(data.lat, data.lon)} (à 0,1° près). Source : ${data.src}, lue le ${fmtDateTime(new Date(data.at))}${utcMark()}.`,
-    `Bateau et seuils : ${boat}. Fenêtre de navigation : ${pad(WINDOW.from)}:00 à ${pad(WINDOW.to)}:00, heure locale.`,
+    `Point : vers ${roundedPlace(data.lat, data.lon)} (à 0,1° près). Source : ${data.src}, lue le ${fmtDateTime(new Date(data.at))}.`,
+    `Bateau et seuils : ${boat}. Fenêtre de navigation : ${windowWords(data.offset)}.${offsetNote(data.offset)}`,
     '',
-    'Prévision toutes les 3 h (heure locale) : date heure | vent moyen nd | direction ° | rafales nd | Hs m | période s | pression hPa | CAPE J/kg',
+    'Prévision toutes les 3 h : date heure | vent moyen nd | direction ° | rafales nd | Hs m | période s | pression hPa | CAPE J/kg',
     ...rows,
     '',
     'Avis de NavIn (règles, sans IA) :',
@@ -610,4 +610,17 @@ export function promptOf(
     '',
     'Donne pour maintenant (t), J1, J2 et J3 : la situation générale probable, le vent et la mer attendus, les risques (grains, orages, mer croisée, vent contre courant), ton feu vert, orange ou rouge pour ce bateau, et où ton avis diffère de celui de NavIn. Termine par les sources officielles à consulter (bulletin côtier, BMS, vigilance).',
   ].join('\n');
+}
+
+/**
+ * The window of navigation for an AI: local hours, « de 8 h à 20 h », or in
+ * UTC with « UTC » when the clock shows UTC (rule F23).
+ * @param offset - Offset of the place's local time (s).
+ * @returns The words.
+ */
+function windowWords(offset: number): string {
+  if (!showsUtc()) return `de ${WINDOW.from} h à ${WINDOW.to} h`;
+  const utc = (hour: number) =>
+    `${pad(((((hour * 3600 - offset) / 3600) % 24) + 24) % 24)}:00 UTC`;
+  return `de ${utc(WINDOW.from)} à ${utc(WINDOW.to)}`;
 }

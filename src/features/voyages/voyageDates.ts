@@ -1,4 +1,3 @@
-import { showsUtc } from '../../lib/clockMode.ts';
 import { fmtDateTime, fmtShortDate } from '../../lib/format.ts';
 
 /**
@@ -14,7 +13,7 @@ export function dayText(value: string, hour: string): string {
   if (Number.isNaN(date.getTime())) return value;
   const moment = hour ? new Date(`${value}T${hour}`) : null;
   if (moment && !Number.isNaN(moment.getTime())) {
-    return `${fmtDateTime(moment)}${showsUtc() ? ' UTC' : ''}`;
+    return fmtDateTime(moment);
   }
   return fmtShortDate(date);
 }

@@ -7,7 +7,6 @@
  * the analysis of the workflow (ECMWF IFS at sea level).
  */
 
-import { utcMark } from '../lib/clockMode.ts';
 import { fmtWhen } from '../lib/format.ts';
 import { angDiff, bearing, distNM } from '../lib/geo.ts';
 import { compassPoint } from '../lib/wind.ts';
@@ -133,7 +132,7 @@ function placed(found: { centre: AnalysisCentre; dir: number; km: number }) {
  */
 export function whyWind(input: WhyInput): Why {
   const { wind, centres, place, region, valid, now, offset } = input;
-  const when = `${fmtWhen(wind.t, now, offset)}${utcMark()}`;
+  const when = fmtWhen(wind.t, now, offset);
   const title = `${wind.name ? `${wind.name[0]?.toUpperCase() ?? ''}${wind.name.slice(1)}, vent` : 'Vent'} de ${compassPoint(wind.from)}, ${Math.round(wind.kn)} nd, ${when}`;
   const notes: string[] = [];
   const rule =
@@ -184,7 +183,7 @@ export function whyWind(input: WhyInput): Why {
     ? Date.parse(/(?:Z|[+-]\d\d:\d\d)$/u.test(valid) ? valid : `${valid}Z`)
     : Number.NaN;
   if (Number.isFinite(centresAt)) {
-    const at = `${fmtWhen(centresAt, now, offset)}${utcMark()}`;
+    const at = fmtWhen(centresAt, now, offset);
     notes.push(
       Math.abs(centresAt - wind.t) > OTHER_TIME_MS
         ? `Centres au sol de ${at} (analyse de ${place}, ECMWF IFS) : la situation peut avoir changé d’ici ${when}.`

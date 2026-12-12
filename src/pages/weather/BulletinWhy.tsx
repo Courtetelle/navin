@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { TitleInNav } from '../../components/shared/TitleInNav.tsx';
 import type { ScalePoint } from '../../features/onwater/pointSea.ts';
 import { useTr } from '../../i18n/useTr.ts';
-import { utcMark } from '../../lib/clockMode.ts';
 import { fmtWhen } from '../../lib/format.ts';
 import type { NearAnalysis } from '../../model/analysis.ts';
 import { nearestDay, plansFor, versionDir } from '../../model/analysisMaps.ts';
@@ -74,7 +73,7 @@ function WhyMap({
       </p>
     );
   }
-  const when = `${fmtWhen(day.valid, now)}${utcMark()}`;
+  const when = fmtWhen(day.valid, now);
   return (
     <>
       <AnalysisMap
@@ -150,7 +149,7 @@ function WhyPlans({
             {' ›'}
           </span>
           <small className="bl-plan-when">
-            {tr(`${plan.title}, ${fmtWhen(plan.valid, now)}${utcMark()}`)}
+            {tr(`${plan.title}, ${fmtWhen(plan.valid, now)}`)}
           </small>
         </button>
       ))}

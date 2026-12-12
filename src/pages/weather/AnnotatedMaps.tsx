@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { Button } from '../../components/shared/Button.tsx';
 import { TitleInNav } from '../../components/shared/TitleInNav.tsx';
 import { useTr } from '../../i18n/useTr.ts';
-import { utcMark } from '../../lib/clockMode.ts';
 import { buzz } from '../../lib/dom.ts';
 import { fmtWhen } from '../../lib/format.ts';
 import type { MapDay, MapLayer, MapScale } from '../../model/analysisMaps.ts';
@@ -147,13 +146,13 @@ export function AnnotatedMaps({ arg }: { arg: string }) {
       buzz();
       setAt(next.valid);
     };
-    const when = day ? `${fmtWhen(day.valid, now)}${utcMark()}` : '';
+    const when = day ? fmtWhen(day.valid, now) : '';
     const kind = days.find((one) => one.layer)?.layer?.kind;
     const layer = other ? day?.layer : undefined;
     const shown: MapDay | undefined = layer
       ? { valid: layer.valid, annot: layer.img, base: null, geo: layer.geo }
       : day;
-    const timeOf = (t: number) => `${fmtWhen(t, now)}${utcMark()}`;
+    const timeOf = (t: number) => fmtWhen(t, now);
     let caption = `Analyse de ${found.place}${found.km < 5 ? '' : `, à ${Math.round(found.km)} km du point`}. ${ANNOTATIONS[scale]}`;
     if (layer) {
       caption = `${LAYER_WORDS[layer.kind].what}${layer.run === null ? '' : `, run de ${timeOf(layer.run)}`}, valable ${timeOf(layer.valid)}.`;

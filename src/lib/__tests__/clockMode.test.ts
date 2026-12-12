@@ -67,11 +67,12 @@ test('every time in UTC while the clock shows UTC', () => {
     utcMark(),
     shownOffset(7200),
   ]).toStrictEqual([
-    '08:05',
+    // Every hour shown in UTC says so (rule F23, Corban 12/12/2026).
     '08:05 UTC',
-    '08:05:09',
+    '08:05 UTC',
     '08:05:09 UTC',
-    '15.07.26 · 22:30',
+    '08:05:09 UTC',
+    '15.07.26 · 22:30 UTC',
     '08:05 UTC',
     '2026-07-15T08:05',
     ' UTC',
