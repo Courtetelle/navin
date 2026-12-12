@@ -49,14 +49,16 @@ export function BoatUpSign() {
 }
 
 /**
- * The N of NavIn: on X the boat button turns into NavIn by two touches
- * within 2 s (rule G13, Corban 12/12/2026), its sign at the top left.
- * @returns The letter.
+ * The mast and the small yellow sail of NavIn, the I of its logo: on X the
+ * boat button turns into NavIn by two touches within 2 s (rule G13, Corban
+ * 12/12/2026), its sign at the top left.
+ * @returns The sign.
  */
 export function NavinSign() {
   return (
-    <svg className="lp-navin" viewBox="0 0 14 16">
-      <path d="M1.5 15V1h3.2l4.6 8V1h3.2v14H9.3L4.7 7v8z" fill="currentColor" />
+    <svg className="lp-navin" viewBox="50.5 4 20 25">
+      <rect x="52" y="5" width="3.6" height="23" rx="1" fill="currentColor" />
+      <path className="lp-navin-sail" d="M57.5 7l12 20h-12z" fill="#f39c12" />
     </svg>
   );
 }

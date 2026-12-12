@@ -1,6 +1,9 @@
-/** A leading sign (emoji or symbol) and the space after it. */
+/**
+ * A leading sign (emoji, symbol, or an arrow such as ⇪) and the space after
+ * it.
+ */
 const LEADING_SIGN =
-  /^((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:️|‍(?:\p{Extended_Pictographic}))*)\s+/u;
+  /^((?:\p{Extended_Pictographic}|\p{Regional_Indicator}|[\u2190-\u21FF])(?:️|‍(?:\p{Extended_Pictographic}))*)\s+/u;
 
 /**
  * The sign at the head of a French menu title, apart from its words (rule B1:
