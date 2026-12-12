@@ -19,19 +19,22 @@ import { ListSign } from './ListSign.tsx';
 /**
  * START: a touch starts the track, or unrolls « Prolonger » and « Nouvelle
  * trace » when the outing of the day has one (its small arrow top right,
- * rule G7); a long press opens Traces.
+ * rule G7); a long press opens all the routes (Corban 12/12/2026; the
+ * traces stay in Données).
  * @returns The button.
  */
 export function StartButton() {
   useSignals();
   const tr = useTr();
-  const press = useLongPress(() => go('traces'));
+  const press = useLongPress(() => go('routes'));
   return (
     <Button
       type="button"
       noUiEdit
       className={`rail-btn rail-start${press.hit ? ' lp-hit' : ''}`}
-      aria-label={tr('START : démarrer la trace · appui long : Traces')}
+      aria-label={tr(
+        'START : démarrer la trace · appui long : Toutes les routes',
+      )}
       onClick={() => {
         buzz();
         domainActions.quickStart();
@@ -44,7 +47,7 @@ export function StartButton() {
           <UnrollSign />
         </LongPressMark>
       ) : null}
-      {/* Its long press opens Traces */}
+      {/* Its long press opens all the routes */}
       <ListSign />
     </Button>
   );

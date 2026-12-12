@@ -346,7 +346,7 @@ const BOAT_SVG =
  * course up (Corban 2/12 and 12/12/2026); its top right corner, the small
  * arrow of the buttons it unrolls (rule G7). On X sideways it shares its
  * place with NavIn: two touches within 2 s turn it into NavIn, the N of
- * NavIn at its top left (rule G13).
+ * NavIn (its mast and sail) at its top left (rule G13).
  * @returns The button.
  */
 function BoatButton() {

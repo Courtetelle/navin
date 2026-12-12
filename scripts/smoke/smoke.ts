@@ -2382,7 +2382,7 @@ async function sharedButton(page: Page, theme: string): Promise<void> {
   }
   check(
     theme,
-    'X: the boat shows the N of NavIn top left, the red upright arrow bottom right',
+    'X: the boat shows the mast and sail of NavIn top left, the red upright arrow bottom right',
     (await raw
       .locator('.rail-boat .lp-mark-top-left:not(.lp-blink) .lp-navin')
       .count()) === 1 &&
@@ -3162,8 +3162,8 @@ async function trackButton(page: Page, theme: string): Promise<void> {
   const title = await page.locator('h1, .page-title').first().textContent();
   check(
     theme,
-    'tablet: a long press on START opens Toutes les traces',
-    title?.includes('Toutes les traces') === true && !(await has('.rail-run')),
+    'tablet: a long press on START opens Toutes les routes',
+    title?.includes('Toutes les routes') === true && !(await has('.rail-run')),
   );
   await page.locator(NAVIN).click();
   await page.waitForTimeout(1200);

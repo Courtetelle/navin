@@ -15440,17 +15440,6 @@ html body .bl-beside .wx-page.wx-one {
     visibility: hidden;
     pointer-events: none;
   }
-  /* The logo of NavIn a little smaller and lower right: its top left
-     corner free for the arrow of the boat (rule G12) */
-  html:root
-    body
-    header.topbar
-    nav.topnav
-    .top-tab.top-tab[data-view='tracker']
-    svg.tb-navin {
-    width: 74% !important;
-    translate: 9px 5px;
-  }
 }
 /* The white figures: a swipe left or right shows the other five; two dots
    under them say which. */
@@ -16784,10 +16773,13 @@ button.trash-line {
 .lp-boat-up {
   color: var(--north);
 }
-/* The N of NavIn on the boat button of X (rule G13): the ink of NavIn,
-   white on the red button of course up. */
+/* The mast and the yellow sail of NavIn on the boat button of X (rule
+   G13): the ink of NavIn, white on the red button of course up. */
 .lp-navin {
   color: var(--primary);
+}
+:root[data-theme='night'] .lp-navin .lp-navin-sail {
+  fill: currentColor;
 }
 :root:not([data-theme='night']) .rail-boat.course-up .lp-navin {
   color: var(--primary-fg);
@@ -16811,9 +16803,27 @@ button.trash-line {
   color: var(--danger-fg);
   stroke: none;
 }
-/* On NavIn (X, rule G13) the arrow stands on the glass, not on the red
-   button: at night, the red of the boat; on NavIn lit (the map shown), the
-   ink of the red buttons, as on the boat course up. */
+/* On NavIn (X, rule G13) the arrow blinks over the logo, which fills the
+   button (Corban 12/12/2026): a white edge keeps it seen by day; at night,
+   the red of the boat; on NavIn lit (the map shown), the ink of the red
+   buttons, as on the boat course up. */
+.top-tab .lp-boat-up {
+  stroke: var(--danger-fg);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+:root[data-theme='night'] .top-tab .lp-boat-up {
+  stroke: none;
+}
+/* Lit at night, a red edge parts the black arrow from the black letters */
+:root[data-theme='night'] .top-tab.active .lp-boat,
+:root[data-theme='night'] .top-tab.active .lp-boat-up {
+  stroke: var(--fg);
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
 :root[data-theme='night'] .top-tab:not(.active) .lp-boat {
   color: var(--boat);
 }

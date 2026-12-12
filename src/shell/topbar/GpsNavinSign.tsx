@@ -14,7 +14,7 @@ import { railFace } from '../gpsNavin.ts';
 /**
  * The top left sign of the button the boat and NavIn share on X (rules G12
  * and G13, Corban 12/12/2026): what two touches within 2 s turn it into. On
- * the boat, the N of NavIn; on NavIn, the arrow of the boat as it comes
+ * the boat, the mast and sail of NavIn; on NavIn, the arrow of the boat as it comes
  * back: blue and leaning north up, red and upright course up. It blinks
  * while NavIn shows, the face a second touch brings (rule G11).
  * @param props - The face it stands on.
