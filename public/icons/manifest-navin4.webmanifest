@@ -24,6 +24,18 @@
       "src": "navin4-512.png",
       "sizes": "512x512",
       "type": "image/png"
+    },
+    {
+      "src": "navin4-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "navin4-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
