@@ -16,7 +16,7 @@ import {
   toLocalInput,
   toPhoneInput,
 } from '../format.ts';
-import { timeSpans } from '../timeMatches.ts';
+import { redSpans, timeSpans, utcSpans } from '../timeMatches.ts';
 
 // Zurich in summer is UTC+2 (vitest runs in Europe/Zurich).
 const SUMMER = new Date('2026-07-15T08:05:09Z');
@@ -146,4 +146,31 @@ test('the times of day found in a text, never the durations', () => {
       'durée 1 h 05, sur 6 h, échelle 1:25000, 46°27,609, 3:5, 24:00, v12:30, 12:3',
     ),
   ).toStrictEqual([]);
+});
+
+function utc(text: string): string[] {
+  return utcSpans(text).map(([from, to]) => text.slice(from, to));
+}
+
+test('the times written in UTC, red whatever the clock shows (F23)', () => {
+  expect(utc('IFS 12/12 00 UTC, ICON 06 UTC')).toStrictEqual([
+    '00 UTC',
+    '06 UTC',
+  ]);
+  expect(utc('METAR 14:20 UTC · vers 9 h 30 UTC, 14h30 UTC')).toStrictEqual([
+    '14:20 UTC',
+    '9 h 30 UTC',
+    '14h30 UTC',
+  ]);
+  expect(utc('Heure légale UTC+1, run de 2026, 14:30 sans zone')).toStrictEqual(
+    [],
+  );
+});
+
+test('the clock in UTC paints every time, the UTC ones once', () => {
+  const text = 'Départ 14:30, run 12/12 00 UTC, METAR 09:20 UTC';
+  const red = (all: boolean) =>
+    redSpans(text, all).map(([from, to]) => text.slice(from, to));
+  expect(red(false)).toStrictEqual(['00 UTC', '09:20 UTC']);
+  expect(red(true)).toStrictEqual(['14:30', '00 UTC', '09:20 UTC']);
 });

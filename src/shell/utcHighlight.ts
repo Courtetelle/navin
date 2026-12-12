@@ -1,9 +1,12 @@
 /**
- * When the top bar clock shows UTC, every time of day on screen turns red:
- * the times are found in the texts of the page and painted with the CSS
- * Custom Highlight API (`::highlight(utc-time)`), without touching the
+ * Every time written in UTC turns red, the hour and « UTC » (rule F23 of
+ * docs/STYLE.md, Corban 12/12/2026: a run « 00 UTC », a METAR « 14:20
+ * UTC »); when the top bar clock shows UTC, every time of day on screen
+ * too. The times are found in the texts of the page and painted with the
+ * CSS Custom Highlight API (`::highlight(utc-time)`), without touching the
  * elements React or Leaflet own. The formats themselves follow the clock
- * (`src/lib/clockMode.ts`), so a red time is a UTC time.
+ * (`src/lib/clockMode.ts`), so a red time is a UTC time, and a time not red
+ * is the local time, written without its zone.
  *
  * Left alone: fields being typed in, the clock itself (it has its own
  * colours), the names of the lists (`.b-nm`: a name keeps the hour it was
@@ -14,7 +17,7 @@
 import { effect } from '@preact/signals-react';
 
 import { utcClock } from '../lib/clockMode.ts';
-import { timeSpans } from '../lib/timeMatches.ts';
+import { redSpans } from '../lib/timeMatches.ts';
 
 /** The highlight of times on a light or dark background. */
 const NAME = 'utc-time';
@@ -34,10 +37,12 @@ let observer: MutationObserver | null = null;
 let queued = new Set<Node>();
 let frame = 0;
 let prune = false;
+/** The clock shows UTC: every time of day is painted, not only the UTC ones. */
+let allTimes = false;
 
 /**
- * Paint the times of the screen in red while the clock shows UTC, from the
- * start of the app.
+ * Paint the UTC times of the screen in red from the start of the app, and
+ * all the times while the clock shows UTC.
  */
 export function installUtcHighlight(): void {
   const registry = globalThis.CSS?.highlights;
@@ -47,8 +52,10 @@ export function installUtcHighlight(): void {
   registry.set(NAME, normal);
   registry.set(ON_RED, onRed);
   effect(() => {
-    if (utcClock.value) start(normal, onRed);
-    else stop(normal, onRed);
+    // The clock changed: everything is painted again.
+    allTimes = utcClock.value;
+    stop(normal, onRed);
+    start(normal, onRed);
   });
 }
 
@@ -126,7 +133,7 @@ function paint(
   if (before) unpaint(text, before);
   const parent = text.parentElement;
   if (!parent || parent.closest(SKIP)) return;
-  const spans = timeSpans(text.data);
+  const spans = redSpans(text.data, allTimes);
   if (spans.length === 0) return;
   const highlight = onRedBackground(parent)
     ? highlights.onRed

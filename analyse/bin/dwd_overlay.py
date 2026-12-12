@@ -16,6 +16,7 @@ import cartopy.crs as ccrs, cartopy.feature as cf
 from scipy.ndimage import distance_transform_edt
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import featlib
+import heures  # heure locale sans sa zone, heures UTC en rouge (F23, 12/12/2026)
 from geo import dist, situer
 G=dict(c=10.0187,s=2.06890e-4,x0=1041.96,y0=-219.07,W=3271,dx=1634,dy=1180,ymax=1048,xmin=40,xmax=1630)
 SITES=[('Saint-Quay',48.652,-2.831,(-12,-26)),('Porquerolles',43.00,6.20,(10,6)),('Rolle',46.46,6.34,(10,-26))]
@@ -79,7 +80,7 @@ def suivre(etapes,cle,typ_ok=lambda c:True,rmax=900):
 from zoneinfo import ZoneInfo
 ZURICH=ZoneInfo('Europe/Zurich'); JOURS=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche']
 def heure_suisse(v):
-    """Heure UTC -> « dimanche 22/11 à 1 h, heure suisse » (Corban, 21/11/2026 : jour et heure précis au lieu de +36 h)."""
+    """Heure UTC -> « dimanche 22/11 à 1 h » (heure locale, données de la page) (Corban, 21/11/2026 : jour et heure précis au lieu de +36 h)."""
     t=v.replace(tzinfo=dt.timezone.utc).astimezone(ZURICH); return f"{JOURS[t.weekday()]} {t.day}/{t.month} à {t.hour} h"
 def legendes(img,f,base,vts,h0,step):
     """Calque toujours affiché : remplace, par-dessus, les petites légendes allemandes du DWD par un texte lisible."""
@@ -90,9 +91,9 @@ def legendes(img,f,base,vts,h0,step):
         for col,titre in ((0,'Géopotentiel 500 hPa (≈ 5 600 m, dam), température (°C)'),(1,'Pression au niveau de la mer (hPa)')):
             x0=col*G['dx']*f; y0=(row*G['dy']+G['ymax']+3)*f; x1=x0+990*f; y1=(row+1)*G['dy']*f-2
             dr.rectangle([x0,y0,x1,y1],fill=(255,255,255,255),outline=(20,33,43,255),width=max(1,int(3*f)))
-            dr.text((x0+12*f,y0+(y1-y0)*0.22),f"{heure_suisse(v)}, heure suisse",fill=(11,93,122,255),font=f1,anchor='lm')
+            dr.text((x0+12*f,y0+(y1-y0)*0.22),heures.local(v),fill=(11,93,122,255),font=f1,anchor='lm')
             dr.text((x0+12*f,y0+(y1-y0)*0.55),titre,fill=(20,33,43,255),font=f2,anchor='lm')
-            dr.text((x0+12*f,y0+(y1-y0)*0.83),f"modèle ICON du DWD, run du {base:%d/%m à %H} UTC, +{h} h",fill=(83,99,111,255),font=f2,anchor='lm')
+            heures.pil(dr,(x0+12*f,y0+(y1-y0)*0.83),f"modèle ICON du DWD, run du {base:%d/%m à %H} UTC, +{h} h",f2,(83,99,111,255))
     return L
 def jets(img,f,run,vts):
     """Calque « Courants-jets 250 hPa » (Corban, 21/11/2026) : isotaches 80, 100, 120 et 140 nd du vent à 250 hPa (≈ 10 400 m)

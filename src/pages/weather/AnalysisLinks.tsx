@@ -8,6 +8,7 @@ import { githubKey } from '../../features/onwater/githubKey.ts';
 import type { ScalePoint } from '../../features/onwater/pointSea.ts';
 import { scalePoint } from '../../features/onwater/pointSea.ts';
 import { useTr } from '../../i18n/useTr.ts';
+import { fmtDateTime } from '../../lib/format.ts';
 import type { AnalysisIndex } from '../../model/analysis.ts';
 import {
   ANALYSIS_WORKFLOW_PAGE,
@@ -20,6 +21,7 @@ import {
   readIndex,
   servingKm,
   shouldAsk,
+  versionRuns,
   zoneForPoint,
 } from '../../model/analysis.ts';
 import { go } from '../../shell/router.ts';
@@ -157,7 +159,7 @@ export function AnalysisLinks() {
             >
               {versions.map((item) => (
                 <option key={item.id} value={item.id}>
-                  {item.label}
+                  {fmtDateTime(new Date(item.at))}
                 </option>
               ))}
             </select>
@@ -191,8 +193,8 @@ export function AnalysisLinks() {
               <small>
                 {tr(
                   old
-                    ? `version du ${version.label}, ancienne : actualisez ou relancez`
-                    : `version du ${version.label}, gardée sur l’appareil`,
+                    ? `version du ${fmtDateTime(new Date(version.at))}, ${versionRuns(version)}, ancienne : actualisez ou relancez`
+                    : `version du ${fmtDateTime(new Date(version.at))}, ${versionRuns(version)}, gardée sur l’appareil`,
                 )}
               </small>
             </span>

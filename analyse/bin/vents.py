@@ -25,6 +25,7 @@ import featlib
 import geo
 from geo import situer, dist, cap
 import reperes  # le lieu de la zone sur le plan et son géoréférencement (G3, lot 3c)
+import heures  # heure locale sans sa zone, heures UTC en rouge (F23, 12/12/2026)
 
 KN = 1.943844
 LEVS = [1000, 925, 850, 700, 600, 500]
@@ -116,7 +117,7 @@ def milliers(x): return f"{int(round(x)):,}".replace(',', ' ')
 def m50(x): return milliers(round(x / 50) * 50)
 J = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
 def paris(t): return t.replace(tzinfo=UTC).astimezone(PARIS)
-def quand(t): p = paris(t); return f"{J[p.weekday()]} {p.day}/{p.month} {p.hour} h"
+def quand(t): return heures.local(t)   # « sam. 12/12 14:00 » (F3, F23)
 def dans_secteur(d, sec):
     a, b = sec
     return (a <= d <= b) if a <= b else (d >= a or d <= b)
@@ -294,7 +295,7 @@ def plan(name, V, F, Zs, A, D, ev, nodes, avant, titre):
     uu = F['10u'][np.ix_(i, j)][::sk, ::sk] * KN; vv = F['10v'][np.ix_(i, j)][::sk, ::sk] * KN
     ax.barbs(lo[::sk], la[::sk], uu, vv, length=4.8, lw=0.5, color='#333', transform=P, zorder=5)
     W, H = fig.get_size_inches()
-    fig.text(0.1 / W, 1 - 0.12 / H, titre, fontsize=10.5, weight='bold', va='top')
+    heures.ligne(fig, 0.1 / W, 1 - 0.12 / H, titre, fontsize=10.5, weight='bold', va='top')
     fig.text(0.1 / W, 1 - 0.42 / H, 'Vent moyen à 10 m (nd, couleurs et barbules) · pression au niveau de la mer (hPa, traits) · relief du modèle (beige)',
              fontsize=8.5, va='top')
     cax = fig.add_axes([0.2, 0.46 / H, 0.6, 0.14 / H]); cb = fig.colorbar(cs, cax=cax, orientation='horizontal')
@@ -444,7 +445,7 @@ def coupe(name, V, F, Zs, nodes, titre):
     ax.fill_between(s, 0, zs, color='#8c7a5b', zorder=5)
     axp = fig.add_axes([0.085, 0.78, 0.70, 0.11], sharex=ax); axp.plot(s, mslp, color='#6b2f8f', lw=1.8)
     axp.set_ylabel('Pression mer\n(hPa)', fontsize=7.5); axp.tick_params(labelsize=7.5, labelbottom=False); axp.grid(alpha=0.3)
-    fig.text(0.02, 0.975, titre, fontsize=10.5, weight='bold', va='top')
+    heures.ligne(fig, 0.02, 0.975, titre, fontsize=10.5, weight='bold', va='top')
     ax.set_xticks([x for _, x in clean]); ax.set_xticklabels([n for n, _ in clean], rotation=35, ha='right', fontsize=8)
     ax.set_xlabel(f"Axe de la source A à la sortie du couloir : 0 à {milliers(L)} km" if nodes[0][2] == 'A' else
                   f"Axe sur la route de A, puis le couloir jusqu'à sa sortie : 0 à {milliers(L)} km", fontsize=8.5)
@@ -588,7 +589,7 @@ def main():
             A, D = centres(F, V, sortie)
             nodes, avant = noeuds(A, V)
             tag = f'{t:%Y%m%d%H}'; name = f'vent_{vid}_{tag}'
-            head = f"{V['nom']} · ECMWF IFS 0,25°, run {r:%d/%m %H} UTC, +{st} h · {quand(t)} (heure de Paris)"
+            head = f"{V['nom']} · ECMWF IFS 0,25°, run {r:%d/%m %H} UTC, +{st} h · {quand(t)}"
             try:
                 plan(name, V, F, Zs, A, D, e, nodes, avant, f"{head} · plan")
                 c = coupe(name, V, F, Zs, nodes, f"{head} · coupe de la source à la sortie du couloir")
