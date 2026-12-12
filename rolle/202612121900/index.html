@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Analyse Rolle, Léman</title>
+<style>
+/* Une colonne de lecture, du plus grand au plus petit, comme on descend une carte marine à l'échelle.
+   Écran couché (X, iPad) : colonne de boutons fixe à gauche, cartes à la même hauteur, titre de l'échelle en haut. */
+:root {
+  --bg: #f3f5f6;
+  --paper: #ffffff;
+  --fg: #14212b;
+  --muted: #53636f;
+  --line: #d5dde2;
+  --sea: #0b5d7a;
+  --sea-fg: #ffffff;
+  --sea-soft: #e1eff4;
+  --warn: #d9822b;
+  --display: 'IBM Plex Sans Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  /* Les six tailles de NavIn (A1), en rem : la taille du texte de NavIn les fait suivre (A6) */
+  --fs-title: 1.625rem;
+  --fs-section: 1.375rem;
+  --fs-sub: 1.125rem;
+  --fs-text: 1rem;
+  --fs-small: 0.875rem;
+  --side: 208px;
+  --bar: 52px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #0e171d;
+    --paper: #15222a;
+    --fg: #e4ecf0;
+    --muted: #9aaab4;
+    --line: #2a3a44;
+    --sea: #5cb8d8;
+    --sea-fg: #0e171d;
+    --sea-soft: #163240;
+    --warn: #f0a24e;
+    color-scheme: dark;
+  }
+}
+/* Nuit de NavIn : entièrement rouge (STYLE.md) ; les cartes restent telles quelles, comme dans Cartes annotées */
+:root[data-theme='night'] {
+  --bg: #000000;
+  --paper: #0f0000;
+  --fg: #ff4040;
+  --muted: #dd3333;
+  --line: #3a0000;
+  --sea: #6e0000;
+  --sea-fg: #ffc0c0;
+  --sea-soft: #250000;
+  --warn: #ff4040;
+  color-scheme: dark;
+}
+:root[data-theme='night'] a,
+:root[data-theme='night'] .back-app svg {
+  color: var(--fg);
+}
+/* Une heure UTC : l'heure et « UTC » en rouge, le rouge de NavIn ; la nuit,
+   où tout est rouge, soulignée (règle F23 du guide de style, Corban 12/12/2026). */
+.utc {
+  color: #d70015;
+}
+:root[data-theme='night'] .utc {
+  color: #ff4d4d;
+  text-decoration: underline;
+}
+html {
+  font-size: 16px;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--body);
+  line-height: 1.5;
+  font-size: var(--fs-text);
+}
+.wrap {
+  max-width: 860px;
+  margin: 0 auto;
+  padding-block: 12px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid;
+  gap: 24px;
+}
+header {
+  display: grid;
+  gap: 6px;
+}
+/* Retour à NavIn (A5, H5) : toujours visible, jamais par-dessus le texte */
+.side {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: var(--bg);
+  padding: max(8px, env(safe-area-inset-top, 0px)) 16px 8px
+    max(16px, env(safe-area-inset-left, 0px));
+}
+.back-app {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 6px 16px 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--fg);
+  font-weight: 700;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+.back-app svg {
+  width: 20px;
+  height: 28px;
+  color: var(--sea);
+  transform: scaleX(-1);
+  flex: none;
+}
+.eyebrow {
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+  letter-spacing: 0.04em;
+  color: var(--sea);
+}
+h1 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: var(--fs-title);
+  line-height: 1.15;
+  margin: 0;
+  text-wrap: balance;
+}
+h2 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: var(--fs-section);
+  line-height: 1.2;
+  margin: 0;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+h2 .scale {
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--muted);
+}
+h3 {
+  font-size: var(--fs-sub);
+  margin: 0;
+  font-weight: 700;
+  color: var(--muted);
+}
+p {
+  margin: 0;
+  max-width: 68ch;
+}
+.meta {
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 18px;
+}
+.lead {
+  display: grid;
+  gap: 12px;
+}
+ul {
+  margin: 0;
+  padding-left: 1.2em;
+  display: grid;
+  gap: 4px;
+}
+.tblwrap {
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-small);
+}
+th,
+td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+thead th,
+tfoot th {
+  color: var(--muted);
+  font-weight: 700;
+}
+tfoot th {
+  border-bottom: 0;
+  border-top: 1px solid var(--line);
+}
+figure {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+/* Chaque carte garde le rapport de son image (--ar) : changer de jour ne fait rien bouger */
+.map {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--ar, 1.25);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  background: #fff;
+  cursor: zoom-in;
+  box-sizing: border-box;
+}
+.map img {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* Cartes DWD 500 hPa + pression mer : une échéance (une rangée de l'image) à la fois */
+.map img[hidden] {
+  display: none;
+}
+.map.rows img {
+  inset: auto;
+  left: 0;
+  top: calc(var(--row, 0) * -100%);
+  height: calc(var(--rows, 4) * 100%);
+  object-fit: fill;
+}
+.gap-note {
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+figcaption {
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+.ctl {
+  display: grid;
+  gap: 10px;
+}
+.ctl .name {
+  display: none;
+}
+.btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.btns .lab {
+  display: none;
+}
+button {
+  font: inherit;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--fg);
+  cursor: pointer;
+  min-height: 48px;
+}
+button[aria-pressed='true'] {
+  background: var(--sea);
+  border-color: var(--sea);
+  color: var(--sea-fg);
+}
+button[hidden] {
+  display: none;
+}
+button:focus-visible {
+  outline: 3px solid var(--sea);
+  outline-offset: 2px;
+}
+.note {
+  background: var(--sea-soft);
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 6px;
+}
+.note.alert {
+  background: color-mix(in srgb, var(--warn) 16%, var(--paper));
+}
+a {
+  color: var(--sea);
+}
+.src {
+  font-size: var(--fs-small);
+  color: var(--muted);
+  display: grid;
+  gap: 4px;
+}
+#zoom {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 12, 16, 0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  cursor: zoom-out;
+}
+#zoom[hidden] {
+  display: none;
+}
+#zoom .map {
+  width: min(calc(100vw - 24px), calc((100dvh - 24px) * var(--ar, 1.25)));
+  border: 0;
+  cursor: zoom-out;
+}
+
+/* ---------------- Écran couché : X (1004 × 627, 543 avec les barres d'Android), iPad ---------------- */
+@media (orientation: landscape) and (min-width: 760px) and (min-height: 480px) {
+  :root {
+    /* hauteur commune de toutes les cartes : l'écran moins le titre de l'échelle */
+    --map-h: calc(100dvh - var(--bar) - 24px);
+  }
+  html {
+    scroll-padding-top: calc(var(--bar) + 8px);
+  }
+  html.snap {
+    scroll-snap-type: y proximity;
+  }
+  .side {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--side);
+    box-sizing: border-box;
+    padding: 8px 8px 8px max(8px, env(safe-area-inset-left, 0px));
+    border-right: 1px solid var(--line);
+    overflow-y: auto;
+  }
+  .back-app {
+    width: 100%;
+  }
+  .wrap {
+    max-width: none;
+    margin: 0 0 0 var(--side);
+    padding: 0 16px 48px;
+    gap: 0;
+  }
+  header {
+    padding: 16px 0 20px;
+  }
+  section {
+    background: none;
+    border: 0;
+    border-radius: 0;
+    padding: 0 0 28px;
+    gap: 12px;
+    border-top: 1px solid var(--line);
+  }
+  /* Le titre de l'échelle reste en haut pendant qu'on déroule ses cartes */
+  section > h2 {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    background: var(--bg);
+    min-height: var(--bar);
+    box-sizing: border-box;
+    align-items: center;
+    padding: 6px 0;
+    margin-bottom: -4px;
+  }
+  /* Texte de l'échelle sous ses cartes (choix par défaut) ; html.text-first le remet au-dessus */
+  section > .lead {
+    order: 2;
+  }
+  html.text-first section > .lead {
+    order: 0;
+  }
+  section > h2 {
+    order: -1;
+  }
+  figure {
+    order: 1;
+  }
+  .map {
+    width: min(100%, calc(var(--map-h) * var(--ar, 1.25)));
+    scroll-snap-align: start;
+  }
+  /* Les boutons de la carte à l'écran, dans la colonne de gauche */
+  .fig .ctl {
+    display: none;
+  }
+  .fig.on .ctl {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    position: fixed;
+    z-index: 7;
+    left: max(8px, env(safe-area-inset-left, 0px));
+    top: 64px;
+    width: calc(var(--side) - 16px);
+    max-height: calc(100dvh - 72px);
+    overflow-y: auto;
+  }
+  .ctl .name {
+    display: block;
+    font-size: var(--fs-small);
+    font-weight: 700;
+    color: var(--muted);
+    line-height: 1.3;
+    padding-top: 4px;
+    border-top: 1px solid var(--line);
+  }
+  .ctl .btns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .ctl .btns.two {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .ctl .btns.three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ctl .btns.two button,
+  .ctl .btns.three button {
+    white-space: nowrap;
+  }
+  .ctl .btns .lab {
+    display: block;
+    grid-column: 1 / -1;
+    font-size: var(--fs-small);
+    color: var(--muted);
+    margin-bottom: -2px;
+  }
+  .ctl button {
+    padding: 6px 4px;
+    border-radius: 14px;
+    min-width: 0;
+  }
+  .ctl .meta {
+    line-height: 1.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+</style>
+</head>
+<body>
+<aside class="side"><a class="back-app" id="back-app" href="../../../../" aria-label="Revenir à NavIn, Prévisions"><svg viewBox="0 0 30 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3H8a6 6 0 0 0-6 6v22a6 6 0 0 0 6 6h9"/><path d="M11 20h17m-6-6 6 6-6 6"/></g></svg><span>Prévisions</span></a></aside>
+<div class="wrap" data-zone="rolle" data-version="202612121900">
+<header>
+  <div class="eyebrow">Zone Lacs · 46°27,6&#x27; N 006°20,3&#x27; E</div>
+  <h1>Analyse Rolle, Léman, de l'hémisphère au local</h1>
+  <p class="meta">Version du samedi 12 décembre 2026 · 20:04, pour dim. 13, lun. 14, mar. 15. Runs : ECMWF IFS 12/12 <span class="utc">06 UTC</span>, DWD ICON-EU 12/12 <span class="utc">12 UTC</span>.</p>
+  <p class="meta">Touchez une carte pour l'ouvrir en plein écran.</p>
+</header>
+<section aria-labelledby="h-ess">
+  <h2 id="h-ess">L'essentiel</h2>
+  <div class="lead">
+    <p>Grande échelle : dimanche 13 : jet à 250 km (81 nd) ; lundi 14 : jet à 150 km (80 nd) ; dépression la plus proche 1 001 hPa à 450 km au sud de Helsinki, soit 500 km au nord-est de Varsovie ; anticyclone 1 031 hPa à 200 km à l'ouest de Madrid.</p>
+    <p class="meta">Le vent, la mer, les avis et les feux du bateau sont dans le bulletin de NavIn (Prévisions) et son GoNoGo ; cette analyse en montre les causes, de l'hémisphère au local.</p>
+  </div>
+</section>
+<section aria-labelledby="h-nh">
+  <h2 id="h-nh">1. Hémisphère Nord <span class="scale">≈ 10 000 km</span></h2>
+  <div class="lead">
+    <p>Dimanche 13 midi : au sol, dépressions 1 001 hPa à 450 km au sud de Helsinki, soit 500 km au nord-est de Varsovie ; 963 hPa à 450 km au sud-est du cap Farewell (Groenland); anticyclone 1 031 hPa à 200 km à l'ouest de Madrid.</p>
+    <h3>Courants-jets à 250 hPa (≈ 10 400 m)</h3><p>Dimanche 13 midi, 41 nd à 250 hPa (≈ 10 400 m) au-dessus de Rolle ; le jet le plus proche (≥ 80 nd) est à 250 km, 81 nd à 150 km au sud-est de Paris. Lundi 14 midi, 60 nd à 250 hPa (≈ 10 400 m) au-dessus de Rolle ; le jet le plus proche (≥ 80 nd) est à 150 km, 80 nd au-dessus de Zurich. Mardi 15 midi, 13 nd à 250 hPa (≈ 10 400 m) au-dessus de Rolle ; le jet le plus proche (≥ 80 nd) est à 700 km, 81 nd à 250 km à l'est de Venise.</p>
+  </div>
+  <figure class="fig" data-fig="nh">
+    <div class="ctl"><div class="name">Hémisphère Nord</div><div class="btns two" role="group" aria-label="Jour"><button type="button" data-v="" data-alt="fig/jet_nh_0_base.webp" aria-pressed="true">Dim. 13</button><button type="button" data-v="2026121412" data-alt="fig/jet_nh_1_base.webp" aria-pressed="false">Lun. 14</button><button type="button" data-v="2026121512" data-alt="fig/jet_nh_2_base.webp" aria-pressed="false">Mar. 15</button><button type="button" data-v="2026121612" data-alt="fig/jet_nh_3_base.webp" aria-pressed="false">Mer. 16</button><button type="button" data-v="2026121712" data-alt="fig/jet_nh_4_base.webp" aria-pressed="false">Jeu. 17</button></div><div class="btns" role="group" aria-label="Carte"><button type="button" data-ann="nh" aria-pressed="true">Annotations</button><button type="button" data-alt="jet" aria-pressed="false">Courants-jets</button></div></div>
+    <div class="map" data-zoom style="--ar:1.2366"><img class="base" src="fig/nh_annot.webp" alt="Géopotentiel 500 hPa, pression mer et température 850 hPa sur l'hémisphère Nord"></div>
+    <p class="gap-note" hidden>Pas de carte des courants-jets ce jour-là.</p>
+    <figcaption><span data-cap="base">ECMWF IFS 0,25°, run 12/12 <span class="utc">06 UTC</span> +30 h, dim. 13:00. 500 hPa (≈ 5 600 m) en noir (dam), pression mer en blanc (hPa), 850 hPa (≈ 1 500 m) en couleurs (°C). Annotations détectées automatiquement : thalwegs, dorsales, A, D, gouttes froides (cœur froid confirmé).</span><span data-cap="alt" hidden>ECMWF IFS, run 12/12 <span class="utc">06 UTC</span>, vent à 250 hPa (≈ 10 400 m) en nd, à <span class="utc">12 UTC</span>.</span></figcaption>
+  </figure>
+</section>
+<section aria-labelledby="h-eu">
+  <h2 id="h-eu">2. Atlantique et Europe <span class="scale">≈ 3 000 km</span></h2>
+  <figure class="fig" data-fig="dwd" data-kind="set">
+    <div class="ctl"><div class="name">Fronts (DWD)</div><div class="btns" role="group" aria-label="Cartes DWD avec fronts"><button type="button" data-v="0" data-src="fig/dwd_ana_eu.webp" aria-pressed="true">Analyse sam. 13:00</button><button type="button" data-v="1" data-src="fig/dwd_tkb_036.webp" aria-pressed="false">Prévue dim. 13:00</button><button type="button" data-v="2" data-src="fig/dwd_tkb_060.webp" aria-pressed="false">Prévue lun. 13:00</button><button type="button" data-v="3" data-src="fig/dwd_tkb_084.webp" aria-pressed="false">Prévue mar. 13:00</button></div></div>
+    <div class="map" data-zoom style="--ar:1.3396"><img class="base" src="fig/dwd_ana_eu.webp" alt="Carte DWD de pression et fronts" loading="lazy"></div>
+    <figcaption>Cartes officielles du DWD, non modifiées : fronts, anticyclones (H) et dépressions (T) tracés par le service météo allemand ; analyse de surface et prévisions ICON. Pression en hPa. © Deutscher Wetterdienst.</figcaption>
+  </figure>
+  <figure class="fig" data-fig="htp" data-kind="rows">
+    <h3>500 hPa et pression mer</h3>
+    <div class="ctl"><div class="name">500 hPa et pression mer</div><div class="btns" role="group" aria-label="Échéance"><span class="lab">Échéance</span><button type="button" data-v="0" aria-pressed="true">lun. 01:00</button><button type="button" data-v="1" aria-pressed="false">lun. 13:00</button><button type="button" data-v="2" aria-pressed="false">mar. 01:00</button><button type="button" data-v="3" aria-pressed="false">mar. 13:00</button></div><div class="btns" role="group" aria-label="Calques sur la carte DWD 500 hPa"><button type="button" data-layer="htp-ann" aria-pressed="true">Annotations</button><button type="button" data-layer="htp-jet" aria-pressed="false">Courants-jets 250 hPa</button><button type="button" data-layer="htp-leg" data-inverse aria-pressed="false">Légendes DWD d'origine</button></div></div>
+    <div class="map rows" data-zoom style="--ar:2.77;--rows:4;--row:0"><img src="fig/dwd_htp_036072.webp" alt="Cartes DWD 500 hPa et pression mer" loading="lazy"><img src="fig/dwd_htp_036072_rep.webp" alt=""><img id="htp-jet" src="fig/dwd_htp_036072_jet.webp" alt="" hidden><img id="htp-ann" src="fig/dwd_htp_036072_ann.webp" alt=""><img id="htp-leg" src="fig/dwd_htp_036072_leg.webp" alt=""></div>
+    <figcaption>DWD ICON, run du 12/12 à <span class="utc">12 UTC</span> : 500 hPa (≈ 5 600 m, dam, à gauche) et pression mer (hPa, à droite). Les légendes en clair (jour et heure calculés depuis le run) recouvrent les légendes allemandes ; le bouton « Légendes DWD d'origine » les montre. Calques : le lieu de la zone ; « Annotations » montre ou masque les éléments détectés sur ECMWF IFS (run 12/12 <span class="utc">06 UTC</span>) aux mêmes heures ; « Courants-jets 250 hPa » ajoute le vent à 250 hPa (≈ 10 400 m) d'IFS aux mêmes heures : isotaches 80 nd (jaune), 100 nd (orange), 120 nd (rouge) et 140 nd (bordeaux), flèches dans le sens du vent.</figcaption>
+  </figure>
+</section>
+<section aria-labelledby="h-reg">
+  <h2 id="h-reg">3. Alpes, Jura et Plateau <span class="scale">≈ 1 000 km</span></h2>
+  <div class="lead"><p>Dim. 16:00 : au-dessus de Rolle, vent d'ouest-sud-ouest 4 nd, pression 1 023 hPa ; sur le cadre, 21 % de la surface en eau au-dessus de 18 nd, 2 % au-dessus de 25 nd ; le plus fort 26 nd au-dessus de Toulon ; anticyclone 1 024 hPa au-dessus de Genève, dépression 1 018 hPa à 50 km au nord de Nice. Lun. 16:00 : au-dessus de Rolle, vent de sud-ouest 3 nd, pression 1 029 hPa ; sur le cadre, 17 % de la surface en eau au-dessus de 18 nd, 2 % au-dessus de 25 nd ; le plus fort 27 nd à 50 km au sud de Marseille ; anticyclone 1 030 hPa au-dessus de Genève, dépression 1 020 hPa à 50 km au nord de Nice. Mar. 16:00 : au-dessus de Rolle, vent d'ouest 1 nd, pression 1 029 hPa ; sur le cadre, 0 % de la surface en eau au-dessus de 18 nd, 0 % au-dessus de 25 nd ; le plus fort 13 nd au-dessus de Hyères ; dépression 1 027 hPa à 100 km au sud-est de Genève, anticyclone 1 030 hPa à 150 km au nord de Morges. Annotations : trait orange 18 nd, rouge 25 nd, violet pointillé rafales 35 nd.</p></div>
+  <figure class="fig" data-fig="reg">
+    <div class="ctl"><div class="name">Alpes, Jura et Plateau</div><div class="btns" role="group" aria-label="Jour"><button type="button" data-v="2026121315" aria-pressed="true">dim. 16:00</button><button type="button" data-v="2026121415" aria-pressed="false">lun. 16:00</button><button type="button" data-v="2026121515" aria-pressed="false">mar. 16:00</button></div><div class="btns" role="group" aria-label="Carte"><button type="button" data-ann="reg" aria-pressed="true">Annotations</button></div></div>
+    <div class="map" data-zoom style="--ar:1.1389"><img class="base" src="fig/reg_2026121315_annot.webp" alt="Vent moyen à 10 m et pression mer" loading="lazy"></div>
+    <figcaption>ECMWF IFS 0,25°, run 12/12 <span class="utc">06 UTC</span>. Vent moyen à 10 m en nd (couleurs et barbules), pression mer en hPa. Seuils et maximum calculés sur l'eau.</figcaption>
+  </figure>
+</section>
+<section aria-labelledby="h-loc">
+  <h2 id="h-loc">4. Léman <span class="scale">≈ 70 km</span></h2>
+  <div class="lead"><p>Dim. 16:00 : vent de 1 à 8 nd, rafales jusqu'à 13 nd (le plus fort à 5 km au sud-est de Rolle). Lun. 16:00 : vent de 0 à 3 nd, rafales jusqu'à 5 nd (le plus fort à 20 km au sud-est de Lausanne). Mar. 16:00 : vent de 1 à 3 nd, rafales jusqu'à 5 nd (le plus fort à 5 km au nord-est d'Évian).</p></div>
+  <figure class="fig" data-fig="loc">
+    <div class="ctl"><div class="name">Léman</div><div class="btns" role="group" aria-label="Jour"><button type="button" data-v="2026121315" aria-pressed="true">dim. 16:00</button><button type="button" data-v="2026121415" aria-pressed="false">lun. 16:00</button><button type="button" data-v="2026121515" aria-pressed="false">mar. 16:00</button></div><div class="btns" role="group" aria-label="Carte"><button type="button" data-ann="loc" aria-pressed="true">Annotations</button></div></div>
+    <div class="map" data-zoom style="--ar:1.038"><img class="base" src="fig/loc_2026121315_annot.webp" alt="Vent à l'échelle locale" loading="lazy"></div>
+    <figcaption>Vent moyen en couleurs (nd). Vent DWD ICON-EU 6,5 km (barbules, nd), run 12/12 <span class="utc">12 UTC</span>, sur l'eau seulement. Le modèle ICON-EU (6,5 km) lisse les effets du relief autour du lac : pour le détail, voir les modèles ICON-CH de MétéoSuisse.</figcaption>
+  </figure>
+</section>
+<section aria-labelledby="h-sys">
+  <h2 id="h-sys">6. Vent ensemble, toutes les 3 h <span class="scale">≈ 70 km</span></h2>
+  <div class="lead"><p>Une carte toutes les 3 heures de jour ; les changements de vent importants (8 nd ou plus, ou 45° ou plus) sont signalés par •. Le vent est montré au départ : ajoutez les autres couches une à une.</p></div>
+  <figure class="fig" data-fig="sys" data-kind="sys">
+    <div class="ctl"><div class="name">Toutes les 3 h</div>
+      <div class="btns two" role="group" aria-label="Jour" id="sys-days"></div>
+      <div class="btns three" role="group" aria-label="Heure" id="sys-hours"><span class="lab">Heure (• : changement)</span></div>
+      <div class="btns two" role="group" aria-label="Couches"><button type="button" data-sys-layer="vent" aria-pressed="true">Vent</button></div>
+    </div>
+    <div class="map" data-zoom style="--ar:1.0789"><img src="fig/sys_fond.webp" alt="Fond de carte" loading="lazy"><img data-sys="vent" src="" alt=""></div>
+    <p class="meta" id="sys-label"></p>
+    <figcaption>Vent DWD ICON-EU 6,5 km : vent en barbules noires. Flèches de vagues dans le sens de propagation, plus longues quand Hs est plus grande ; flèches de courant dans le sens du courant, plus longues quand il est plus fort.</figcaption>
+  </figure>
+  <script type="application/json" id="sys-data">[{"t": "2026121306", "q": "dim. 07:00", "d": "dim. 13", "h": "07:00", "l": ["vent"], "e": []}, {"t": "2026121309", "q": "dim. 10:00", "d": "dim. 13", "h": "10:00", "l": ["vent"], "e": []}, {"t": "2026121312", "q": "dim. 13:00", "d": "dim. 13", "h": "13:00", "l": ["vent"], "e": []}, {"t": "2026121315", "q": "dim. 16:00", "d": "dim. 13", "h": "16:00", "l": ["vent"], "e": []}, {"t": "2026121318", "q": "dim. 19:00", "d": "dim. 13", "h": "19:00", "l": ["vent"], "e": []}, {"t": "2026121406", "q": "lun. 07:00", "d": "lun. 14", "h": "07:00", "l": ["vent"], "e": []}, {"t": "2026121409", "q": "lun. 10:00", "d": "lun. 14", "h": "10:00", "l": ["vent"], "e": []}, {"t": "2026121412", "q": "lun. 13:00", "d": "lun. 14", "h": "13:00", "l": ["vent"], "e": []}, {"t": "2026121415", "q": "lun. 16:00", "d": "lun. 14", "h": "16:00", "l": ["vent"], "e": []}, {"t": "2026121418", "q": "lun. 19:00", "d": "lun. 14", "h": "19:00", "l": ["vent"], "e": []}, {"t": "2026121506", "q": "mar. 07:00", "d": "mar. 15", "h": "07:00", "l": ["vent"], "e": []}, {"t": "2026121509", "q": "mar. 10:00", "d": "mar. 15", "h": "10:00", "l": ["vent"], "e": []}, {"t": "2026121512", "q": "mar. 13:00", "d": "mar. 15", "h": "13:00", "l": ["vent"], "e": []}, {"t": "2026121515", "q": "mar. 16:00", "d": "mar. 15", "h": "16:00", "l": ["vent"], "e": []}, {"t": "2026121518", "q": "mar. 19:00", "d": "mar. 15", "h": "19:00", "l": ["vent"], "e": []}]</script>
+</section>
+<section aria-labelledby="h-src">
+  <h2 id="h-src">Ce qui manque et sources</h2>
+  <div class="lead">
+    <ul><li><b>Avis de vent fort et prévisions locales du Léman</b> : <a href="https://www.meteoswiss.admin.ch/" target="_blank" rel="noopener">MétéoSuisse</a>.</li></ul>
+    <div class="src"><span>Sources : ECMWF open data (IFS 0,25°), DWD opendata (ICON-EU, cartes officielles). Cartes, chiffres et texte produits automatiquement par les scripts de NAVIn, avec des règles fixes, sans IA ; Open-Meteo n'est pas utilisé.</span></div>
+  </div>
+</section>
+</div>
+<div id="zoom" hidden role="dialog" aria-label="Carte en plein écran"></div>
+<script>
+(function () {
+  var root = document.documentElement;
+  function all(sel, el) {
+    return [].slice.call((el || document).querySelectorAll(sel));
+  }
+  function press(group, btn) {
+    group.forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b === btn));
+    });
+  }
+  // Taille du texte et jour / nuit : ceux de NavIn sur cet appareil (A6 ; nuit rouge), lus dans sa mémoire
+  try {
+    var scale = JSON.parse(localStorage.getItem('ldb.textScale'));
+    if ([0.85, 1, 1.15, 1.3].indexOf(scale) >= 0)
+      root.style.fontSize = 16 * scale + 'px';
+    var set = JSON.parse(localStorage.getItem('ldb.settings') || 'null');
+    if (set && set.theme)
+      root.dataset.theme = set.theme === 'night' ? 'night' : 'light';
+  } catch (e) {}
+  root.classList.add('snap');
+
+  // Retour à NavIn (A5, H5) : dans NavIn, un pas en arrière ; ouverte à côté, l'onglet se ferme et rend NavIn
+  var back = document.getElementById('back-app');
+  if (back) {
+    back.addEventListener('click', function (event) {
+      var framed = false;
+      try {
+        framed =
+          window.parent !== window &&
+          window.parent.location.origin === location.origin;
+      } catch (e) {}
+      if (framed) {
+        event.preventDefault();
+        window.parent.postMessage({ navin: 'analysis-back' }, location.origin);
+        return;
+      }
+      var from = document.referrer;
+      var app =
+        from &&
+        from.indexOf(location.origin) === 0 &&
+        from.indexOf('/analyse/v/') === -1;
+      if (app && history.length > 1) {
+        event.preventDefault();
+        history.back();
+        return;
+      }
+      if (history.length <= 1) {
+        event.preventDefault();
+        window.close();
+        setTimeout(function () {
+          location.href = back.href;
+        }, 300);
+      }
+    });
+  }
+
+  // Chaque carte : ses jours (ou échéances), « Annotations » et la carte de bascule (courants-jets)
+  all('.fig[data-fig]').forEach(function (fig) {
+    var k = fig.dataset.fig;
+    var map = fig.querySelector('.map');
+    var img = fig.querySelector('img.base');
+    var days = all('button[data-v]', fig);
+    var ann = fig.querySelector('button[data-ann]');
+    var alt = fig.querySelector('button[data-alt]');
+    var none = fig.querySelector('.gap-note');
+    var st = {
+      v: days.length ? days[0].dataset.v : '',
+      b: days.length ? days[0] : null,
+      a: !ann || ann.getAttribute('aria-pressed') === 'true',
+      j: false,
+    };
+    function draw() {
+      if (fig.dataset.kind === 'rows') {
+        map.style.setProperty('--row', st.v);
+      } else if (fig.dataset.kind === 'set') {
+        img.src = st.b.dataset.src;
+      } else {
+        var other = st.j && st.b && st.b.dataset.alt;
+        img.src = other
+          ? st.b.dataset.alt
+          : 'fig/' +
+            k +
+            '_' +
+            (st.v ? st.v + '_' : '') +
+            (st.a ? 'annot' : 'base') +
+            '.webp';
+        if (ann) ann.hidden = st.j;
+        if (none) none.hidden = !(st.j && !other);
+        all('[data-cap]', fig).forEach(function (c) {
+          c.hidden = c.dataset.cap !== (other ? 'alt' : 'base');
+        });
+      }
+    }
+    days.forEach(function (b) {
+      b.addEventListener('click', function () {
+        st.v = b.dataset.v;
+        st.b = b;
+        press(days, b);
+        draw();
+      });
+    });
+    if (ann)
+      ann.addEventListener('click', function () {
+        st.a = !st.a;
+        ann.setAttribute('aria-pressed', String(st.a));
+        draw();
+      });
+    if (alt)
+      alt.addEventListener('click', function () {
+        st.j = !st.j;
+        alt.setAttribute('aria-pressed', String(st.j));
+        draw();
+      });
+  });
+
+  // Calques simples (DWD 500 hPa)
+  all('button[data-layer]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var l = document.getElementById(b.dataset.layer);
+      l.hidden = !l.hidden;
+      var on = 'inverse' in b.dataset ? l.hidden : !l.hidden;
+      b.setAttribute('aria-pressed', String(on));
+    });
+  });
+
+  // Vent, vagues, courants toutes les 3 h : jour, heure, couches (les boutons d'heure suffisent : plus de ◀ ▶)
+  var data = document.getElementById('sys-data');
+  if (data) {
+    var H = JSON.parse(data.textContent);
+    var cur = 0;
+    var on = { vent: true };
+    var dayBox = document.getElementById('sys-days');
+    var hourBox = document.getElementById('sys-hours');
+    var label = document.getElementById('sys-label');
+    var sdays = [];
+    H.forEach(function (h) {
+      if (sdays.indexOf(h.d) < 0) sdays.push(h.d);
+    });
+    function button(text, pressed, go) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = text;
+      b.setAttribute('aria-pressed', String(pressed));
+      b.onclick = go;
+      return b;
+    }
+    function drawSys() {
+      var h = H[cur];
+      all('img[data-sys]').forEach(function (i) {
+        var k = i.dataset.sys;
+        var has = h.l.indexOf(k) >= 0;
+        if (has) i.src = 'fig/sys_' + h.t + '_' + k + '.webp';
+        i.hidden = !(on[k] && has);
+      });
+      label.textContent = h.q + (h.e.length ? ' · ' + h.e.join(' ; ') : '');
+      all('button', dayBox).forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.dataset.d === h.d));
+      });
+      all('button', hourBox).forEach(function (b) {
+        b.remove();
+      });
+      H.forEach(function (x, i) {
+        if (x.d !== h.d) return;
+        var b = button(x.h + (x.e.length ? '•' : ''), i === cur, function () {
+          cur = i;
+          drawSys();
+        });
+        if (x.e.length) b.title = x.e.join(' ; ');
+        hourBox.appendChild(b);
+      });
+    }
+    sdays.forEach(function (d) {
+      var b = button(d, false, function () {
+        for (var i = 0; i < H.length; i++)
+          if (H[i].d === d) {
+            cur = i;
+            break;
+          }
+        drawSys();
+      });
+      b.dataset.d = d;
+      dayBox.appendChild(b);
+    });
+    all('button[data-sys-layer]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = b.dataset.sysLayer;
+        on[k] = !on[k];
+        b.setAttribute('aria-pressed', String(!!on[k]));
+        drawSys();
+      });
+    });
+    drawSys();
+  }
+
+  // Écran couché : la colonne de gauche montre les boutons de la carte à l'écran
+  var figs = all('.fig');
+  var wide = window.matchMedia(
+    '(orientation: landscape) and (min-width: 760px) and (min-height: 480px)',
+  );
+  var active = null;
+  function pick() {
+    var top =
+      parseFloat(getComputedStyle(root).getPropertyValue('--bar')) || 52;
+    var best = null;
+    var most = 0;
+    var above = null;
+    figs.forEach(function (f) {
+      var r = f.querySelector('.map').getBoundingClientRect();
+      var seen = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, top);
+      if (seen > most && seen >= Math.min(200, r.height * 0.3)) {
+        most = seen;
+        best = f;
+      }
+      if (r.bottom <= top) above = f;
+    });
+    var next = wide.matches ? best || above : null;
+    if (next === active) return;
+    if (active) active.classList.remove('on');
+    if (next) next.classList.add('on');
+    active = next;
+  }
+  var queued = false;
+  function soon() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () {
+      queued = false;
+      pick();
+    });
+  }
+  window.addEventListener('scroll', soon, { passive: true });
+  window.addEventListener('resize', soon);
+  if (wide.addEventListener) wide.addEventListener('change', soon);
+  pick();
+
+  // Plein écran : la carte telle qu'elle est montrée (jour, rangée, calques)
+  var zoom = document.getElementById('zoom');
+  all('.map').forEach(function (m) {
+    m.addEventListener('click', function () {
+      var c = m.cloneNode(true);
+      all('[id]', c).forEach(function (x) {
+        x.removeAttribute('id');
+      });
+      all('img', c).forEach(function (x) {
+        x.removeAttribute('loading');
+      });
+      zoom.innerHTML = '';
+      zoom.appendChild(c);
+      zoom.hidden = false;
+    });
+  });
+  zoom.addEventListener('click', function () {
+    zoom.hidden = true;
+    zoom.innerHTML = '';
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') zoom.hidden = true;
+  });
+})();
+
+</script>
+</body>
+</html>

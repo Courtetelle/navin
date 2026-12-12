@@ -1,0 +1,68 @@
+{
+ "id": "202612081413",
+ "zone": "saint-quay",
+ "at": "2026-12-08T15:16+01:00",
+ "label": "08/12 15 h 16",
+ "runs": {
+  "ifs": "2026120806",
+  "icon": "2026120806",
+  "ewam": "2026120800"
+ },
+ "jours": [
+  {
+   "date": "2026-12-09",
+   "feu": "go",
+   "vent_kn": 12,
+   "rafales_kn": 17,
+   "hs_m": 0.7
+  },
+  {
+   "date": "2026-12-10",
+   "feu": "prudence",
+   "vent_kn": 19,
+   "rafales_kn": 27,
+   "hs_m": 1.1
+  },
+  {
+   "date": "2026-12-11",
+   "feu": "go",
+   "vent_kn": 15,
+   "rafales_kn": 21,
+   "hs_m": 1.0
+  }
+ ],
+ "type": "maree",
+ "nom": "Saint-Quay-Portrieux",
+ "situation": {
+  "valid": "2026-12-09T12:00:00",
+  "run": "2026120806",
+  "hemisphere": [
+   "Jeu. 10 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) au-dessus de Saint-Quay.",
+   "Ven. 11 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Saint-Quay, au-dessus de Cherbourg."
+  ],
+  "europe": [
+   "Une dorsale passe à 700 km de Saint-Quay, axe à 250 km au sud-ouest de Cork.",
+   "Dépression la plus proche 985 hPa à 400 km à l'ouest de Tromsø.",
+   "Anticyclone 1 036 hPa à 500 km à l'ouest de La Corogne, soit 500 km au nord-ouest de Vigo."
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 985,
+    "lieu": "à 400 km à l'ouest de Tromsø",
+    "lat": 70.0,
+    "lon": 8.0,
+    "km": 2440
+   },
+   {
+    "type": "A",
+    "hpa": 1036,
+    "lieu": "à 500 km à l'ouest de La Corogne, soit 500 km au nord-ouest de Vigo",
+    "lat": 44.0,
+    "lon": -15.0,
+    "km": 1070
+   }
+  ],
+  "gouttes": []
+ }
+}

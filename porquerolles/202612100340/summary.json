@@ -1,0 +1,67 @@
+{
+ "id": "202612100340",
+ "zone": "porquerolles",
+ "at": "2026-12-10T04:43+01:00",
+ "label": "10/12 4 h 43",
+ "runs": {
+  "ifs": "2026120918",
+  "icon": "2026121000",
+  "ewam": "2026120912"
+ },
+ "jours": [
+  {
+   "date": "2026-12-10",
+   "feu": "prudence",
+   "vent_kn": 14,
+   "rafales_kn": 19,
+   "hs_m": 2.2
+  },
+  {
+   "date": "2026-12-11",
+   "feu": "nogo",
+   "vent_kn": 30,
+   "rafales_kn": 48,
+   "hs_m": 2.9
+  },
+  {
+   "date": "2026-12-12",
+   "feu": "prudence",
+   "vent_kn": 10,
+   "rafales_kn": 14,
+   "hs_m": 2.3
+  }
+ ],
+ "type": "mer",
+ "nom": "Porquerolles, Hyères et Toulon",
+ "situation": {
+  "valid": "2026-12-10T12:00:00",
+  "run": "2026120918",
+  "hemisphere": [
+   "Ven. 11 midi : courant-jet de 90 nd à 250 hPa (≈ 10 400 m) au-dessus de Porquerolles.",
+   "Sam. 12 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 250 km de Porquerolles, à 150 km à l'est de Nice."
+  ],
+  "europe": [
+   "Dépression la plus proche 984 hPa à 200 km au nord de Trondheim.",
+   "Anticyclone 1 033 hPa à 700 km au nord-est des Açores, soit 900 km à l'ouest de Vigo."
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 984,
+    "lieu": "à 200 km au nord de Trondheim",
+    "lat": 65.0,
+    "lon": 10.0,
+    "km": 2460
+   },
+   {
+    "type": "A",
+    "hpa": 1033,
+    "lieu": "à 700 km au nord-est des Açores, soit 900 km à l'ouest de Vigo",
+    "lat": 41.0,
+    "lon": -19.0,
+    "km": 2090
+   }
+  ],
+  "gouttes": []
+ }
+}

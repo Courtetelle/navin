@@ -1,0 +1,68 @@
+{
+ "id": "202612101721",
+ "zone": "gps-46p516_6p537",
+ "at": "2026-12-10T18:23+01:00",
+ "label": "10/12 18 h 23",
+ "runs": {
+  "ifs": "2026121006",
+  "icon": "2026121012",
+  "ewam": "2026121012"
+ },
+ "jours": [
+  {
+   "date": "2026-12-11",
+   "feu": "go",
+   "vent_kn": 5,
+   "rafales_kn": 12,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-12",
+   "feu": "go",
+   "vent_kn": 6,
+   "rafales_kn": 10,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-13",
+   "feu": "go",
+   "vent_kn": 6,
+   "rafales_kn": 10,
+   "hs_m": null
+  }
+ ],
+ "type": "lac",
+ "nom": "46°30,981' N  006°32,225' E",
+ "situation": {
+  "valid": "2026-12-11T12:00:00",
+  "run": "2026121006",
+  "hemisphere": [
+   "Ven. 11 midi : courant-jet de 108 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS.",
+   "Sam. 12 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS.",
+   "Dim. 13 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, à 150 km au nord de Morges."
+  ],
+  "europe": [
+   "Dépression la plus proche 989 hPa à 350 km au nord-est de Varsovie.",
+   "Anticyclone 1 031 hPa à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto."
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 989,
+    "lieu": "à 350 km au nord-est de Varsovie",
+    "lat": 55.0,
+    "lon": 24.0,
+    "km": 1540
+   },
+   {
+    "type": "A",
+    "hpa": 1031,
+    "lieu": "à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto",
+    "lat": 42.0,
+    "lon": -17.0,
+    "km": 1930
+   }
+  ],
+  "gouttes": []
+ }
+}

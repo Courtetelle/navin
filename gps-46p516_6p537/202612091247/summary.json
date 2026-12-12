@@ -1,0 +1,76 @@
+{
+ "id": "202612091247",
+ "zone": "gps-46p516_6p537",
+ "at": "2026-12-09T13:50+01:00",
+ "label": "09/12 13 h 50",
+ "runs": {
+  "ifs": "2026120906",
+  "icon": "2026120906",
+  "ewam": "2026120900"
+ },
+ "jours": [
+  {
+   "date": "2026-12-09",
+   "feu": "go",
+   "vent_kn": 4,
+   "rafales_kn": 7,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-10",
+   "feu": "go",
+   "vent_kn": 11,
+   "rafales_kn": 20,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-11",
+   "feu": "go",
+   "vent_kn": 5,
+   "rafales_kn": 12,
+   "hs_m": null
+  }
+ ],
+ "type": "lac",
+ "nom": "46°30,981' N  006°32,243' E",
+ "situation": {
+  "valid": "2026-12-09T12:00:00",
+  "run": "2026120906",
+  "hemisphere": [
+   "Mer. 9 midi : courant-jet de 96 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS.",
+   "Jeu. 10 midi : courant-jet de 85 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS.",
+   "Ven. 11 midi : courant-jet de 112 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS."
+  ],
+  "europe": [
+   "Dépression la plus proche 999 hPa à 300 km à l'est de Kiev.",
+   "Anticyclone 1 036 hPa à 600 km à l'ouest de Vigo, soit 600 km à l'ouest de La Corogne."
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 999,
+    "lieu": "à 300 km à l'est de Kiev",
+    "lat": 51.0,
+    "lon": 35.0,
+    "km": 2130
+   },
+   {
+    "type": "D",
+    "hpa": 985,
+    "lieu": "à 400 km à l'ouest de Tromsø",
+    "lat": 70.0,
+    "lon": 9.0,
+    "km": 2610
+   },
+   {
+    "type": "A",
+    "hpa": 1036,
+    "lieu": "à 600 km à l'ouest de Vigo, soit 600 km à l'ouest de La Corogne",
+    "lat": 43.0,
+    "lon": -16.0,
+    "km": 1820
+   }
+  ],
+  "gouttes": []
+ }
+}

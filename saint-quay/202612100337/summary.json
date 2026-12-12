@@ -1,0 +1,67 @@
+{
+ "id": "202612100337",
+ "zone": "saint-quay",
+ "at": "2026-12-10T04:40+01:00",
+ "label": "10/12 4 h 40",
+ "runs": {
+  "ifs": "2026120918",
+  "icon": "2026121000",
+  "ewam": "2026120912"
+ },
+ "jours": [
+  {
+   "date": "2026-12-10",
+   "feu": "prudence",
+   "vent_kn": 19,
+   "rafales_kn": 27,
+   "hs_m": 1.3
+  },
+  {
+   "date": "2026-12-11",
+   "feu": "go",
+   "vent_kn": 16,
+   "rafales_kn": 20,
+   "hs_m": 1.2
+  },
+  {
+   "date": "2026-12-12",
+   "feu": "go",
+   "vent_kn": 13,
+   "rafales_kn": 17,
+   "hs_m": 0.5
+  }
+ ],
+ "type": "maree",
+ "nom": "Saint-Quay-Portrieux",
+ "situation": {
+  "valid": "2026-12-10T12:00:00",
+  "run": "2026120918",
+  "hemisphere": [
+   "Jeu. 10 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) au-dessus de Saint-Quay.",
+   "Ven. 11 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 200 km de Saint-Quay, à 100 km au sud-est de Cherbourg."
+  ],
+  "europe": [
+   "Dépression la plus proche 984 hPa à 200 km au nord de Trondheim.",
+   "Anticyclone 1 033 hPa à 700 km au nord-est des Açores, soit 900 km à l'ouest de Vigo."
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 984,
+    "lieu": "à 200 km au nord de Trondheim",
+    "lat": 65.0,
+    "lon": 10.0,
+    "km": 1970
+   },
+   {
+    "type": "A",
+    "hpa": 1033,
+    "lieu": "à 700 km au nord-est des Açores, soit 900 km à l'ouest de Vigo",
+    "lat": 41.0,
+    "lon": -19.0,
+    "km": 1530
+   }
+  ],
+  "gouttes": []
+ }
+}

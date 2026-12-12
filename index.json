@@ -1,0 +1,6292 @@
+{
+ "zones": {
+  "saint-quay": {
+   "nom": "Saint-Quay-Portrieux",
+   "court": "Saint-Quay",
+   "lat": 48.6521,
+   "lon": -2.83063,
+   "versions": [
+    {
+     "id": "202612121851",
+     "label": "sam. 12/12 19 h 51 · IFS 12/12 06 UTC, ICON 12 UTC",
+     "at": "2026-12-12T19:51+01:00",
+     "path": "saint-quay/202612121851/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026121206",
+      "icon": "2026121212",
+      "ewam": "2026121212"
+     },
+     "jours": [
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 11,
+       "rafales_kn": 17,
+       "hs_m": 0.6
+      },
+      {
+       "date": "2026-12-14",
+       "feu": "go",
+       "vent_kn": 9,
+       "rafales_kn": 12,
+       "hs_m": 0.4
+      },
+      {
+       "date": "2026-12-15",
+       "feu": "go",
+       "vent_kn": 13,
+       "rafales_kn": 18,
+       "hs_m": 1.0
+      }
+     ],
+     "type": "maree",
+     "situation": {
+      "valid": "2026-12-13T12:00:00",
+      "run": "2026121206",
+      "hemisphere": [
+       "Dim. 13 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) au-dessus de Saint-Quay."
+      ],
+      "europe": [
+       "Dépression la plus proche 1 001 hPa à 450 km au sud de Helsinki, soit 500 km au nord-est de Varsovie.",
+       "Anticyclone 1 031 hPa à 200 km à l'ouest de Madrid."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 1001,
+        "lieu": "à 450 km au sud de Helsinki, soit 500 km au nord-est de Varsovie",
+        "lat": 56.0,
+        "lon": 25.0,
+        "km": 2040
+       },
+       {
+        "type": "D",
+        "hpa": 963,
+        "lieu": "à 450 km au sud-est du cap Farewell (Groenland)",
+        "lat": 57.0,
+        "lon": -38.0,
+        "km": 2500
+       },
+       {
+        "type": "A",
+        "hpa": 1031,
+        "lieu": "à 200 km à l'ouest de Madrid",
+        "lat": 41.0,
+        "lon": -6.0,
+        "km": 890
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 600 km au nord de Madère, soit 800 km à l'ouest de Lisbonne",
+        "lat": 38.0,
+        "lon": -18.0,
+        "km": 1700
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612121407",
+     "label": "sam. 12/12 15 h 07 · IFS 12/12 06 UTC, ICON 06 UTC",
+     "at": "2026-12-12T15:07+01:00",
+     "path": "saint-quay/202612121407/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026121206",
+      "icon": "2026121206",
+      "ewam": "2026121200"
+     },
+     "jours": [
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 14,
+       "rafales_kn": 18,
+       "hs_m": 0.5
+      },
+      {
+       "date": "2026-12-14",
+       "feu": "go",
+       "vent_kn": 9,
+       "rafales_kn": 14,
+       "hs_m": 0.4
+      },
+      {
+       "date": "2026-12-15",
+       "feu": "go",
+       "vent_kn": 14,
+       "rafales_kn": 18,
+       "hs_m": 0.6
+      }
+     ],
+     "type": "maree",
+     "situation": {
+      "valid": "2026-12-13T12:00:00",
+      "run": "2026121206",
+      "hemisphere": [
+       "Dim. 13 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) au-dessus de Saint-Quay."
+      ],
+      "europe": [
+       "Dépression la plus proche 1 001 hPa à 450 km au sud de Helsinki, soit 500 km au nord-est de Varsovie.",
+       "Anticyclone 1 031 hPa à 200 km à l'ouest de Madrid."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 1001,
+        "lieu": "à 450 km au sud de Helsinki, soit 500 km au nord-est de Varsovie",
+        "lat": 56.0,
+        "lon": 25.0,
+        "km": 2040
+       },
+       {
+        "type": "D",
+        "hpa": 963,
+        "lieu": "à 450 km au sud-est du cap Farewell (Groenland)",
+        "lat": 57.0,
+        "lon": -38.0,
+        "km": 2500
+       },
+       {
+        "type": "A",
+        "hpa": 1031,
+        "lieu": "à 200 km à l'ouest de Madrid",
+        "lat": 41.0,
+        "lon": -6.0,
+        "km": 890
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 600 km au nord de Madère, soit 800 km à l'ouest de Lisbonne",
+        "lat": 38.0,
+        "lon": -18.0,
+        "km": 1700
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612121025",
+     "label": "sam. 12/12 11 h 25 · IFS 12/12 00 UTC, ICON 06 UTC",
+     "at": "2026-12-12T11:25+01:00",
+     "path": "saint-quay/202612121025/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026121200",
+      "icon": "2026121206",
+      "ewam": "2026121200"
+     },
+     "jours": [
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 9,
+       "rafales_kn": 14,
+       "hs_m": 0.5
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 14,
+       "rafales_kn": 18,
+       "hs_m": 0.5
+      },
+      {
+       "date": "2026-12-14",
+       "feu": "go",
+       "vent_kn": 9,
+       "rafales_kn": 14,
+       "hs_m": 0.4
+      }
+     ],
+     "type": "maree",
+     "situation": {
+      "valid": "2026-12-12T12:00:00",
+      "run": "2026121200",
+      "hemisphere": [
+       "Dim. 13 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) au-dessus de Saint-Quay."
+      ],
+      "europe": [
+       "Une dorsale passe à 300 km de Saint-Quay, axe à 150 km à l'ouest de Plymouth.",
+       "Dépression la plus proche 998 hPa à 350 km à l'ouest des îles Féroé.",
+       "Anticyclone 1 027 hPa à 250 km à l'est de Vigo."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 350 km à l'ouest des îles Féroé",
+        "lat": 63.0,
+        "lon": -13.0,
+        "km": 1710
+       },
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 350 km au sud de Helsinki",
+        "lat": 57.0,
+        "lon": 25.0,
+        "km": 2070
+       },
+       {
+        "type": "A",
+        "hpa": 1027,
+        "lieu": "à 250 km à l'est de Vigo",
+        "lat": 42.0,
+        "lon": -6.0,
+        "km": 780
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 400 km au sud-est des Açores",
+        "lat": 36.0,
+        "lon": -24.0,
+        "km": 2220
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612120313",
+     "label": "sam. 12/12 4 h 13 · IFS 11/12 18 UTC, ICON 00 UTC",
+     "at": "2026-12-12T04:13+01:00",
+     "path": "saint-quay/202612120313/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026121118",
+      "icon": "2026121200",
+      "ewam": "2026121112"
+     },
+     "jours": [
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 14,
+       "hs_m": 0.5
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 11,
+       "rafales_kn": 17,
+       "hs_m": 0.6
+      },
+      {
+       "date": "2026-12-14",
+       "feu": "go",
+       "vent_kn": 10,
+       "rafales_kn": 13,
+       "hs_m": 0.5
+      }
+     ],
+     "type": "maree",
+     "situation": {
+      "valid": "2026-12-12T12:00:00",
+      "run": "2026121118",
+      "hemisphere": [
+       "Dim. 13 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) au-dessus de Saint-Quay."
+      ],
+      "europe": [
+       "Une dorsale passe à 250 km de Saint-Quay, axe à 150 km à l'ouest de Plymouth.",
+       "Dépression la plus proche 998 hPa à 200 km à l'ouest des îles Féroé.",
+       "Anticyclone 1 027 hPa à 250 km à l'est de Vigo."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 200 km à l'ouest des îles Féroé",
+        "lat": 62.0,
+        "lon": -11.0,
+        "km": 1570
+       },
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 350 km au sud de Helsinki",
+        "lat": 57.0,
+        "lon": 25.0,
+        "km": 2070
+       },
+       {
+        "type": "A",
+        "hpa": 1027,
+        "lieu": "à 250 km à l'est de Vigo",
+        "lat": 42.0,
+        "lon": -6.0,
+        "km": 780
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 400 km au sud-est des Açores",
+        "lat": 36.0,
+        "lon": -24.0,
+        "km": 2220
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612111309",
+     "label": "ven. 11/12 14 h 09 · IFS 11/12 06 UTC, ICON 06 UTC",
+     "at": "2026-12-11T14:09+01:00",
+     "path": "saint-quay/202612111309/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026121106",
+      "icon": "2026121106",
+      "ewam": "2026121100"
+     },
+     "jours": [
+      {
+       "date": "2026-12-11",
+       "feu": "go",
+       "vent_kn": 14,
+       "rafales_kn": 21,
+       "hs_m": 1.2
+      },
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 12,
+       "hs_m": 0.4
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 12,
+       "hs_m": 0.6
+      }
+     ],
+     "type": "maree",
+     "situation": {
+      "valid": "2026-12-11T12:00:00",
+      "run": "2026121106",
+      "hemisphere": [
+       "Ven. 11 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 200 km de Saint-Quay, à 150 km à l'est de Saint-Malo.",
+       "Dim. 13 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) au-dessus de Saint-Quay."
+      ],
+      "europe": [
+       "Dépression la plus proche 991 hPa à 350 km au nord-est de Varsovie.",
+       "Anticyclone 1 031 hPa à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 991,
+        "lieu": "à 350 km au nord-est de Varsovie",
+        "lat": 54.0,
+        "lon": 25.0,
+        "km": 2010
+       },
+       {
+        "type": "A",
+        "hpa": 1031,
+        "lieu": "à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto",
+        "lat": 41.0,
+        "lon": -17.0,
+        "km": 1400
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612111236",
+     "label": "ven. 11/12 13 h 36 · IFS 11/12 06 UTC, ICON 06 UTC",
+     "at": "2026-12-11T13:36+01:00",
+     "path": "saint-quay/202612111236/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026121106",
+      "icon": "2026121106",
+      "ewam": "2026121100"
+     },
+     "jours": [
+      {
+       "date": "2026-12-11",
+       "feu": "go",
+       "vent_kn": 14,
+       "rafales_kn": 21,
+       "hs_m": 1.2
+      },
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 12,
+       "hs_m": 0.4
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 12,
+       "hs_m": 0.6
+      }
+     ],
+     "type": "maree",
+     "situation": {
+      "valid": "2026-12-11T12:00:00",
+      "run": "2026121106",
+      "hemisphere": [
+       "Ven. 11 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 200 km de Saint-Quay, à 150 km à l'est de Saint-Malo.",
+       "Dim. 13 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) au-dessus de Saint-Quay."
+      ],
+      "europe": [
+       "Dépression la plus proche 991 hPa à 350 km au nord-est de Varsovie.",
+       "Anticyclone 1 031 hPa à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 991,
+        "lieu": "à 350 km au nord-est de Varsovie",
+        "lat": 54.0,
+        "lon": 25.0,
+        "km": 2010
+       },
+       {
+        "type": "A",
+        "hpa": 1031,
+        "lieu": "à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto",
+        "lat": 41.0,
+        "lon": -17.0,
+        "km": 1400
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612111126",
+     "label": "ven. 11/12 12 h 26 · IFS 11/12 00 UTC, ICON 06 UTC",
+     "at": "2026-12-11T12:26+01:00",
+     "path": "saint-quay/202612111126/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026121100",
+      "icon": "2026121106",
+      "ewam": "2026121100"
+     },
+     "jours": [
+      {
+       "date": "2026-12-11",
+       "feu": "go",
+       "vent_kn": 14,
+       "rafales_kn": 21,
+       "hs_m": 1.2
+      },
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 12,
+       "hs_m": 0.4
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 12,
+       "hs_m": 0.6
+      }
+     ],
+     "type": "maree",
+     "situation": {
+      "valid": "2026-12-11T12:00:00",
+      "run": "2026121100",
+      "hemisphere": [
+       "Ven. 11 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 200 km de Saint-Quay, à 150 km à l'est de Saint-Malo.",
+       "Dim. 13 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) au-dessus de Saint-Quay."
+      ],
+      "europe": [
+       "Dépression la plus proche 991 hPa à 350 km au nord-est de Varsovie.",
+       "Anticyclone 1 030 hPa à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 991,
+        "lieu": "à 350 km au nord-est de Varsovie",
+        "lat": 54.0,
+        "lon": 25.0,
+        "km": 2010
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto",
+        "lat": 42.0,
+        "lon": -17.0,
+        "km": 1330
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612110941",
+     "label": "ven. 11/12 10 h 41 · IFS 11/12 00 UTC, ICON 06 UTC",
+     "at": "2026-12-11T10:41+01:00",
+     "path": "saint-quay/202612110941/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026121100",
+      "icon": "2026121106",
+      "ewam": "2026121100"
+     },
+     "jours": [
+      {
+       "date": "2026-12-11",
+       "feu": "go",
+       "vent_kn": 14,
+       "rafales_kn": 21,
+       "hs_m": 1.2
+      },
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 12,
+       "hs_m": 0.4
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 12,
+       "hs_m": 0.6
+      }
+     ],
+     "type": "maree",
+     "situation": {
+      "valid": "2026-12-11T12:00:00",
+      "run": "2026121100",
+      "hemisphere": [
+       "Ven. 11 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 200 km de Saint-Quay, à 150 km à l'est de Saint-Malo.",
+       "Dim. 13 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) au-dessus de Saint-Quay."
+      ],
+      "europe": [
+       "Dépression la plus proche 991 hPa à 350 km au nord-est de Varsovie.",
+       "Anticyclone 1 030 hPa à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 991,
+        "lieu": "à 350 km au nord-est de Varsovie",
+        "lat": 54.0,
+        "lon": 25.0,
+        "km": 2010
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto",
+        "lat": 42.0,
+        "lon": -17.0,
+        "km": 1330
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612101853",
+     "label": "jeu. 10/12 19 h 53 · IFS 10/12 06 UTC, ICON 12 UTC",
+     "at": "2026-12-10T19:53+01:00",
+     "path": "saint-quay/202612101853/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026121006",
+      "icon": "2026121012",
+      "ewam": "2026121012"
+     },
+     "jours": [
+      {
+       "date": "2026-12-11",
+       "feu": "go",
+       "vent_kn": 16,
+       "rafales_kn": 21,
+       "hs_m": 1.1
+      },
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 11,
+       "rafales_kn": 15,
+       "hs_m": 0.4
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 11,
+       "rafales_kn": 15,
+       "hs_m": 0.6
+      }
+     ],
+     "type": "maree",
+     "situation": {
+      "valid": "2026-12-11T12:00:00",
+      "run": "2026121006",
+      "hemisphere": [
+       "Ven. 11 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 150 km de Saint-Quay, à 100 km à l'est de Saint-Malo.",
+       "Dim. 13 midi : courant-jet de 91 nd à 250 hPa (≈ 10 400 m) au-dessus de Saint-Quay."
+      ],
+      "europe": [
+       "Dépression la plus proche 989 hPa à 350 km au nord-est de Varsovie.",
+       "Anticyclone 1 031 hPa à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 989,
+        "lieu": "à 350 km au nord-est de Varsovie",
+        "lat": 55.0,
+        "lon": 24.0,
+        "km": 1960
+       },
+       {
+        "type": "A",
+        "hpa": 1031,
+        "lieu": "à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto",
+        "lat": 42.0,
+        "lon": -17.0,
+        "km": 1330
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612100337",
+     "label": "jeu. 10/12 4 h 37 · IFS 09/12 18 UTC, ICON 00 UTC",
+     "at": "2026-12-10T04:37+01:00",
+     "path": "saint-quay/202612100337/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120918",
+      "icon": "2026121000",
+      "ewam": "2026120912"
+     },
+     "jours": [
+      {
+       "date": "2026-12-10",
+       "feu": "prudence",
+       "vent_kn": 19,
+       "rafales_kn": 27,
+       "hs_m": 1.3
+      },
+      {
+       "date": "2026-12-11",
+       "feu": "go",
+       "vent_kn": 16,
+       "rafales_kn": 20,
+       "hs_m": 1.2
+      },
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 13,
+       "rafales_kn": 17,
+       "hs_m": 0.5
+      }
+     ],
+     "type": "maree",
+     "situation": {
+      "valid": "2026-12-10T12:00:00",
+      "run": "2026120918",
+      "hemisphere": [
+       "Jeu. 10 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) au-dessus de Saint-Quay.",
+       "Ven. 11 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 200 km de Saint-Quay, à 100 km au sud-est de Cherbourg."
+      ],
+      "europe": [
+       "Dépression la plus proche 984 hPa à 200 km au nord de Trondheim.",
+       "Anticyclone 1 033 hPa à 700 km au nord-est des Açores, soit 900 km à l'ouest de Vigo."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 984,
+        "lieu": "à 200 km au nord de Trondheim",
+        "lat": 65.0,
+        "lon": 10.0,
+        "km": 1970
+       },
+       {
+        "type": "A",
+        "hpa": 1033,
+        "lieu": "à 700 km au nord-est des Açores, soit 900 km à l'ouest de Vigo",
+        "lat": 41.0,
+        "lon": -19.0,
+        "km": 1530
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612091237",
+     "label": "mer. 09/12 13 h 37 · IFS 09/12 06 UTC, ICON 06 UTC",
+     "at": "2026-12-09T13:37+01:00",
+     "path": "saint-quay/202612091237/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120906",
+      "icon": "2026120906",
+      "ewam": "2026120900"
+     },
+     "jours": [
+      {
+       "date": "2026-12-09",
+       "feu": "go",
+       "vent_kn": 13,
+       "rafales_kn": 17,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-12-10",
+       "feu": "prudence",
+       "vent_kn": 19,
+       "rafales_kn": 26,
+       "hs_m": 1.1
+      },
+      {
+       "date": "2026-12-11",
+       "feu": "go",
+       "vent_kn": 13,
+       "rafales_kn": 18,
+       "hs_m": 1.1
+      }
+     ],
+     "type": "maree",
+     "situation": {
+      "valid": "2026-12-09T12:00:00",
+      "run": "2026120906",
+      "hemisphere": [
+       "Jeu. 10 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) au-dessus de Saint-Quay.",
+       "Ven. 11 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 250 km de Saint-Quay, à 100 km à l'est de Cherbourg."
+      ],
+      "europe": [
+       "Une dorsale passe à 700 km de Saint-Quay, axe à 250 km au sud-ouest de Cork.",
+       "Dépression la plus proche 985 hPa à 400 km à l'ouest de Tromsø.",
+       "Anticyclone 1 036 hPa à 600 km à l'ouest de Vigo, soit 600 km à l'ouest de La Corogne."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 985,
+        "lieu": "à 400 km à l'ouest de Tromsø",
+        "lat": 70.0,
+        "lon": 9.0,
+        "km": 2460
+       },
+       {
+        "type": "D",
+        "hpa": 999,
+        "lieu": "à 300 km à l'est de Kiev",
+        "lat": 51.0,
+        "lon": 35.0,
+        "km": 2700
+       },
+       {
+        "type": "A",
+        "hpa": 1036,
+        "lieu": "à 600 km à l'ouest de Vigo, soit 600 km à l'ouest de La Corogne",
+        "lat": 43.0,
+        "lon": -16.0,
+        "km": 1200
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612081413",
+     "label": "mar. 08/12 15 h 13 · IFS 08/12 06 UTC, ICON 06 UTC",
+     "at": "2026-12-08T15:13+01:00",
+     "path": "saint-quay/202612081413/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120806",
+      "icon": "2026120806",
+      "ewam": "2026120800"
+     },
+     "jours": [
+      {
+       "date": "2026-12-09",
+       "feu": "go",
+       "vent_kn": 12,
+       "rafales_kn": 17,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-12-10",
+       "feu": "prudence",
+       "vent_kn": 19,
+       "rafales_kn": 27,
+       "hs_m": 1.1
+      },
+      {
+       "date": "2026-12-11",
+       "feu": "go",
+       "vent_kn": 15,
+       "rafales_kn": 21,
+       "hs_m": 1.0
+      }
+     ],
+     "type": "maree",
+     "situation": {
+      "valid": "2026-12-09T12:00:00",
+      "run": "2026120806",
+      "hemisphere": [
+       "Jeu. 10 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) au-dessus de Saint-Quay.",
+       "Ven. 11 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Saint-Quay, au-dessus de Cherbourg."
+      ],
+      "europe": [
+       "Une dorsale passe à 700 km de Saint-Quay, axe à 250 km au sud-ouest de Cork.",
+       "Dépression la plus proche 985 hPa à 400 km à l'ouest de Tromsø.",
+       "Anticyclone 1 036 hPa à 500 km à l'ouest de La Corogne, soit 500 km au nord-ouest de Vigo."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 985,
+        "lieu": "à 400 km à l'ouest de Tromsø",
+        "lat": 70.0,
+        "lon": 8.0,
+        "km": 2440
+       },
+       {
+        "type": "A",
+        "hpa": 1036,
+        "lieu": "à 500 km à l'ouest de La Corogne, soit 500 km au nord-ouest de Vigo",
+        "lat": 44.0,
+        "lon": -15.0,
+        "km": 1070
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612072109",
+     "label": "lun. 07/12 22 h 09 · IFS 07/12 12 UTC, ICON 12 UTC",
+     "at": "2026-12-07T22:09+01:00",
+     "path": "saint-quay/202612072109/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026120712",
+      "icon": "2026120712",
+      "ewam": "2026120712"
+     },
+     "jours": [
+      {
+       "date": "2026-12-08",
+       "feu": "go",
+       "vent_kn": 9,
+       "rafales_kn": 13,
+       "hs_m": 0.3
+      },
+      {
+       "date": "2026-12-09",
+       "feu": "go",
+       "vent_kn": 13,
+       "rafales_kn": 18,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-12-10",
+       "feu": "prudence",
+       "vent_kn": 20,
+       "rafales_kn": 26,
+       "hs_m": 0.9
+      }
+     ],
+     "type": "maree",
+     "situation": {
+      "valid": "2026-12-08T12:00:00",
+      "run": "2026120712",
+      "hemisphere": [
+       "Mer. 9 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 300 km de Saint-Quay, à 150 km au nord-ouest de Paris.",
+       "Jeu. 10 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) au-dessus de Saint-Quay."
+      ],
+      "europe": [
+       "Une dorsale passe à 750 km de Saint-Quay, axe à 500 km au sud-ouest de Cork, soit 600 km au nord-ouest de La Corogne.",
+       "Dépression la plus proche 993 hPa à 900 km à l'est de Saint-Jean de Terre-Neuve.",
+       "Anticyclone 1 038 hPa à 250 km au sud de Brest."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 993,
+        "lieu": "à 900 km à l'est de Saint-Jean de Terre-Neuve",
+        "lat": 48.0,
+        "lon": -40.0,
+        "km": 2720
+       },
+       {
+        "type": "A",
+        "hpa": 1038,
+        "lieu": "à 250 km au sud de Brest",
+        "lat": 46.0,
+        "lon": -5.0,
+        "km": 340
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612040139",
+     "label": "ven. 04/12 2 h 39 · IFS 03/12 18 UTC, ICON 00 UTC",
+     "at": "2026-12-04T02:39+01:00",
+     "path": "saint-quay/202612040139/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120318",
+      "icon": "2026120300",
+      "ewam": "2026120312"
+     },
+     "jours": [
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": 0.4
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": 0.5
+      },
+      {
+       "date": "2026-12-06",
+       "feu": "go",
+       "vent_kn": 11,
+       "rafales_kn": 14,
+       "hs_m": 0.7
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202612032130",
+     "label": "jeu. 03/12 22 h 30 · IFS 03/12 12 UTC, ICON 00 UTC",
+     "at": "2026-12-03T22:30+01:00",
+     "path": "saint-quay/202612032130/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120312",
+      "icon": "2026120300",
+      "ewam": "2026120312"
+     },
+     "jours": [
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": 0.4
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": 0.5
+      },
+      {
+       "date": "2026-12-06",
+       "feu": "go",
+       "vent_kn": 11,
+       "rafales_kn": 14,
+       "hs_m": 0.7
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202612022159",
+     "label": "mer. 02/12 22 h 59 · IFS 02/12 12 UTC, ICON 18 UTC",
+     "at": "2026-12-02T22:59+01:00",
+     "path": "saint-quay/202612022159/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120212",
+      "icon": "2026120218",
+      "ewam": "2026120212"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 4,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": 0.4
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": 0.5
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202612012133",
+     "label": "mar. 01/12 22 h 33 · IFS 01/12 12 UTC, ICON 18 UTC",
+     "at": "2026-12-01T22:33+01:00",
+     "path": "saint-quay/202612012133/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120112",
+      "icon": "2026120118",
+      "ewam": "2026120112"
+     },
+     "jours": [
+      {
+       "date": "2026-12-02",
+       "feu": "go",
+       "vent_kn": 13,
+       "rafales_kn": 19,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 11,
+       "hs_m": 0.4
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202611302157",
+     "label": "lun. 30/11 22 h 57 · IFS 30/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-30T22:57+01:00",
+     "path": "saint-quay/202611302157/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026113012",
+      "icon": "2026113018",
+      "ewam": "2026113012"
+     },
+     "jours": [
+      {
+       "date": "2026-12-01",
+       "feu": "go",
+       "vent_kn": 15,
+       "rafales_kn": 21,
+       "hs_m": 0.9
+      },
+      {
+       "date": "2026-12-02",
+       "feu": "go",
+       "vent_kn": 17,
+       "rafales_kn": 23,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 16,
+       "rafales_kn": 21,
+       "hs_m": 0.7
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202611292148",
+     "label": "dim. 29/11 22 h 48 · IFS 29/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-29T22:48+01:00",
+     "path": "saint-quay/202611292148/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026112912",
+      "icon": "2026112918",
+      "ewam": "2026112912"
+     },
+     "jours": [
+      {
+       "date": "2026-11-30",
+       "feu": "go",
+       "vent_kn": 16,
+       "rafales_kn": 21,
+       "hs_m": 0.8
+      },
+      {
+       "date": "2026-12-01",
+       "feu": "go",
+       "vent_kn": 16,
+       "rafales_kn": 22,
+       "hs_m": 0.9
+      },
+      {
+       "date": "2026-12-02",
+       "feu": "go",
+       "vent_kn": 17,
+       "rafales_kn": 22,
+       "hs_m": 0.7
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202611282146",
+     "label": "sam. 28/11 22 h 46 · IFS 28/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-28T22:46+01:00",
+     "path": "saint-quay/202611282146/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026112812",
+      "icon": "2026112818",
+      "ewam": "2026112812"
+     },
+     "jours": [
+      {
+       "date": "2026-11-29",
+       "feu": "go",
+       "vent_kn": 10,
+       "rafales_kn": 14,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-11-30",
+       "feu": "go",
+       "vent_kn": 17,
+       "rafales_kn": 23,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-12-01",
+       "feu": "go",
+       "vent_kn": 17,
+       "rafales_kn": 22,
+       "hs_m": 0.9
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202611272156",
+     "label": "ven. 27/11 22 h 56 · IFS 27/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-27T22:56+01:00",
+     "path": "saint-quay/202611272156/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026112712",
+      "icon": "2026112718",
+      "ewam": "2026112712"
+     },
+     "jours": [
+      {
+       "date": "2026-11-28",
+       "feu": "prudence",
+       "vent_kn": 20,
+       "rafales_kn": 27,
+       "hs_m": 1.2
+      },
+      {
+       "date": "2026-11-29",
+       "feu": "go",
+       "vent_kn": 10,
+       "rafales_kn": 16,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-11-30",
+       "feu": "go",
+       "vent_kn": 16,
+       "rafales_kn": 22,
+       "hs_m": 0.7
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202611262155",
+     "label": "jeu. 26/11 22 h 55 · IFS 26/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-26T22:55+01:00",
+     "path": "saint-quay/202611262155/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026112612",
+      "icon": "2026112618",
+      "ewam": "2026112612"
+     },
+     "jours": [
+      {
+       "date": "2026-11-27",
+       "feu": "go",
+       "vent_kn": 15,
+       "rafales_kn": 20,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-11-28",
+       "feu": "go",
+       "vent_kn": 17,
+       "rafales_kn": 23,
+       "hs_m": 0.9
+      },
+      {
+       "date": "2026-11-29",
+       "feu": "go",
+       "vent_kn": 9,
+       "rafales_kn": 13,
+       "hs_m": 0.7
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202611251237",
+     "label": "mer. 25/11 13 h 37 · IFS 25/11 06 UTC, ICON 06 UTC",
+     "at": "2026-11-25T13:37+01:00",
+     "path": "saint-quay/202611251237/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026112506",
+      "icon": "2026112506",
+      "ewam": "2026112500"
+     },
+     "jours": [
+      {
+       "date": "2026-11-25",
+       "feu": "prudence",
+       "vent_kn": 18,
+       "rafales_kn": 26,
+       "hs_m": 1.3
+      },
+      {
+       "date": "2026-11-26",
+       "feu": "go",
+       "vent_kn": 12,
+       "rafales_kn": 15,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-11-27",
+       "feu": "go",
+       "vent_kn": 15,
+       "rafales_kn": 20,
+       "hs_m": 0.7
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202611242230",
+     "label": "mar. 24/11 23 h 30 · IFS 24/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-24T23:30+01:00",
+     "path": "saint-quay/202611242230/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026112412",
+      "icon": "2026112418",
+      "ewam": "2026112412"
+     },
+     "jours": [
+      {
+       "date": "2026-11-25",
+       "feu": "prudence",
+       "vent_kn": 18,
+       "rafales_kn": 25,
+       "hs_m": 1.6
+      },
+      {
+       "date": "2026-11-26",
+       "feu": "go",
+       "vent_kn": 10,
+       "rafales_kn": 15,
+       "hs_m": 0.7
+      },
+      {
+       "date": "2026-11-27",
+       "feu": "go",
+       "vent_kn": 16,
+       "rafales_kn": 22,
+       "hs_m": 0.7
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202611232153",
+     "label": "lun. 23/11 22 h 53 · IFS 23/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-23T22:53+01:00",
+     "path": "saint-quay/202611232153/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026112312",
+      "icon": "2026112318",
+      "ewam": "2026112312"
+     },
+     "jours": [
+      {
+       "date": "2026-11-24",
+       "feu": "prudence",
+       "vent_kn": 18,
+       "rafales_kn": 25,
+       "hs_m": 0.9
+      },
+      {
+       "date": "2026-11-25",
+       "feu": "prudence",
+       "vent_kn": 20,
+       "rafales_kn": 28,
+       "hs_m": 1.5
+      },
+      {
+       "date": "2026-11-26",
+       "feu": "go",
+       "vent_kn": 10,
+       "rafales_kn": 14,
+       "hs_m": 0.7
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202611222219",
+     "label": "dim. 22/11 23 h 19 · IFS 22/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-22T23:19+01:00",
+     "path": "saint-quay/202611222219/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026112212",
+      "icon": "2026112218",
+      "ewam": "2026112212"
+     },
+     "jours": [
+      {
+       "date": "2026-11-23",
+       "feu": "go",
+       "vent_kn": 11,
+       "rafales_kn": 15,
+       "hs_m": 1.0
+      },
+      {
+       "date": "2026-11-24",
+       "feu": "prudence",
+       "vent_kn": 20,
+       "rafales_kn": 28,
+       "hs_m": 0.9
+      },
+      {
+       "date": "2026-11-25",
+       "feu": "prudence",
+       "vent_kn": 18,
+       "rafales_kn": 24,
+       "hs_m": 1.7
+      }
+     ],
+     "type": "maree"
+    },
+    {
+     "id": "202611211657",
+     "label": "sam. 21/11 17 h 57 · IFS 21/11 06 UTC, ICON 12 UTC",
+     "at": "2026-11-21T17:57+01:00",
+     "path": "saint-quay/202611211657/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026112106",
+      "icon": "2026112112",
+      "ewam": "2026112112"
+     },
+     "jours": [
+      {
+       "date": "2026-11-22",
+       "feu": "nogo",
+       "vent_kn": 26,
+       "rafales_kn": 39,
+       "hs_m": 1.7
+      },
+      {
+       "date": "2026-11-23",
+       "feu": "go",
+       "vent_kn": 10,
+       "rafales_kn": 13,
+       "hs_m": 1.1
+      },
+      {
+       "date": "2026-11-24",
+       "feu": "prudence",
+       "vent_kn": 21,
+       "rafales_kn": 29,
+       "hs_m": 0.9
+      }
+     ],
+     "type": "maree"
+    }
+   ]
+  },
+  "porquerolles": {
+   "nom": "Porquerolles, Hyères et Toulon",
+   "court": "Porquerolles",
+   "lat": 43.00025,
+   "lon": 6.2023,
+   "versions": [
+    {
+     "id": "202612121856",
+     "label": "sam. 12/12 19 h 56 · IFS 12/12 06 UTC, ICON 12 UTC",
+     "at": "2026-12-12T19:56+01:00",
+     "path": "porquerolles/202612121856/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026121206",
+      "icon": "2026121212",
+      "ewam": "2026121212"
+     },
+     "jours": [
+      {
+       "date": "2026-12-13",
+       "feu": "prudence",
+       "vent_kn": 21,
+       "rafales_kn": 29,
+       "hs_m": 1.5
+      },
+      {
+       "date": "2026-12-14",
+       "feu": "go",
+       "vent_kn": 16,
+       "rafales_kn": 24,
+       "hs_m": 1.9
+      },
+      {
+       "date": "2026-12-15",
+       "feu": "go",
+       "vent_kn": 12,
+       "rafales_kn": 16,
+       "hs_m": 1.1
+      }
+     ],
+     "type": "mer",
+     "situation": {
+      "valid": "2026-12-13T12:00:00",
+      "run": "2026121206",
+      "hemisphere": [
+       "Lun. 14 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 200 km de Porquerolles, à 100 km au nord d'Ajaccio."
+      ],
+      "europe": [
+       "Dépression la plus proche 1 001 hPa à 450 km au sud de Helsinki, soit 500 km au nord-est de Varsovie.",
+       "Anticyclone 1 031 hPa à 200 km à l'ouest de Madrid."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 1001,
+        "lieu": "à 450 km au sud de Helsinki, soit 500 km au nord-est de Varsovie",
+        "lat": 56.0,
+        "lon": 25.0,
+        "km": 1970
+       },
+       {
+        "type": "D",
+        "hpa": 963,
+        "lieu": "à 450 km au sud-est du cap Farewell (Groenland)",
+        "lat": 57.0,
+        "lon": -38.0,
+        "km": 3440
+       },
+       {
+        "type": "A",
+        "hpa": 1031,
+        "lieu": "à 200 km à l'ouest de Madrid",
+        "lat": 41.0,
+        "lon": -6.0,
+        "km": 1030
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 600 km au nord de Madère, soit 800 km à l'ouest de Lisbonne",
+        "lat": 38.0,
+        "lon": -18.0,
+        "km": 2110
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612121412",
+     "label": "sam. 12/12 15 h 12 · IFS 12/12 06 UTC, ICON 06 UTC",
+     "at": "2026-12-12T15:12+01:00",
+     "path": "porquerolles/202612121412/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026121206",
+      "icon": "2026121206",
+      "ewam": "2026121200"
+     },
+     "jours": [
+      {
+       "date": "2026-12-13",
+       "feu": "prudence",
+       "vent_kn": 18,
+       "rafales_kn": 24,
+       "hs_m": 1.5
+      },
+      {
+       "date": "2026-12-14",
+       "feu": "prudence",
+       "vent_kn": 16,
+       "rafales_kn": 21,
+       "hs_m": 2.0
+      },
+      {
+       "date": "2026-12-15",
+       "feu": "go",
+       "vent_kn": 13,
+       "rafales_kn": 17,
+       "hs_m": 1.1
+      }
+     ],
+     "type": "mer",
+     "situation": {
+      "valid": "2026-12-13T12:00:00",
+      "run": "2026121206",
+      "hemisphere": [
+       "Lun. 14 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 200 km de Porquerolles, à 100 km au nord d'Ajaccio."
+      ],
+      "europe": [
+       "Dépression la plus proche 1 001 hPa à 450 km au sud de Helsinki, soit 500 km au nord-est de Varsovie.",
+       "Anticyclone 1 031 hPa à 200 km à l'ouest de Madrid."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 1001,
+        "lieu": "à 450 km au sud de Helsinki, soit 500 km au nord-est de Varsovie",
+        "lat": 56.0,
+        "lon": 25.0,
+        "km": 1970
+       },
+       {
+        "type": "D",
+        "hpa": 963,
+        "lieu": "à 450 km au sud-est du cap Farewell (Groenland)",
+        "lat": 57.0,
+        "lon": -38.0,
+        "km": 3440
+       },
+       {
+        "type": "A",
+        "hpa": 1031,
+        "lieu": "à 200 km à l'ouest de Madrid",
+        "lat": 41.0,
+        "lon": -6.0,
+        "km": 1030
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 600 km au nord de Madère, soit 800 km à l'ouest de Lisbonne",
+        "lat": 38.0,
+        "lon": -18.0,
+        "km": 2110
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612121030",
+     "label": "sam. 12/12 11 h 30 · IFS 12/12 00 UTC, ICON 06 UTC",
+     "at": "2026-12-12T11:30+01:00",
+     "path": "porquerolles/202612121030/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026121200",
+      "icon": "2026121206",
+      "ewam": "2026121200"
+     },
+     "jours": [
+      {
+       "date": "2026-12-12",
+       "feu": "prudence",
+       "vent_kn": 12,
+       "rafales_kn": 16,
+       "hs_m": 2.2
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "prudence",
+       "vent_kn": 18,
+       "rafales_kn": 24,
+       "hs_m": 1.5
+      },
+      {
+       "date": "2026-12-14",
+       "feu": "prudence",
+       "vent_kn": 16,
+       "rafales_kn": 21,
+       "hs_m": 2.0
+      }
+     ],
+     "type": "mer",
+     "situation": {
+      "valid": "2026-12-12T12:00:00",
+      "run": "2026121200",
+      "hemisphere": [
+       "Lun. 14 midi : courant-jet de 82 nd à 250 hPa (≈ 10 400 m) à 200 km de Porquerolles, à 100 km au nord d'Ajaccio."
+      ],
+      "europe": [
+       "Dépression la plus proche 998 hPa à 350 km au sud de Helsinki.",
+       "Anticyclone 1 027 hPa à 250 km à l'est de Vigo."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 350 km au sud de Helsinki",
+        "lat": 57.0,
+        "lon": 25.0,
+        "km": 2040
+       },
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 350 km à l'ouest des îles Féroé",
+        "lat": 63.0,
+        "lon": -13.0,
+        "km": 2550
+       },
+       {
+        "type": "A",
+        "hpa": 1027,
+        "lieu": "à 250 km à l'est de Vigo",
+        "lat": 42.0,
+        "lon": -6.0,
+        "km": 1010
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 400 km au sud-est des Açores",
+        "lat": 36.0,
+        "lon": -24.0,
+        "km": 2690
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612120317",
+     "label": "sam. 12/12 4 h 17 · IFS 11/12 18 UTC, ICON 00 UTC",
+     "at": "2026-12-12T04:17+01:00",
+     "path": "porquerolles/202612120317/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026121118",
+      "icon": "2026121200",
+      "ewam": "2026121112"
+     },
+     "jours": [
+      {
+       "date": "2026-12-12",
+       "feu": "prudence",
+       "vent_kn": 12,
+       "rafales_kn": 15,
+       "hs_m": 2.1
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "prudence",
+       "vent_kn": 21,
+       "rafales_kn": 29,
+       "hs_m": 1.3
+      },
+      {
+       "date": "2026-12-14",
+       "feu": "prudence",
+       "vent_kn": 20,
+       "rafales_kn": 28,
+       "hs_m": 2.5
+      }
+     ],
+     "type": "mer",
+     "situation": {
+      "valid": "2026-12-12T12:00:00",
+      "run": "2026121118",
+      "hemisphere": [
+       "Lun. 14 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Porquerolles, à 50 km à l'est de Nice."
+      ],
+      "europe": [
+       "Dépression la plus proche 998 hPa à 350 km au sud de Helsinki.",
+       "Anticyclone 1 027 hPa à 250 km à l'est de Vigo."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 350 km au sud de Helsinki",
+        "lat": 57.0,
+        "lon": 25.0,
+        "km": 2040
+       },
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 200 km à l'ouest des îles Féroé",
+        "lat": 62.0,
+        "lon": -11.0,
+        "km": 2400
+       },
+       {
+        "type": "A",
+        "hpa": 1027,
+        "lieu": "à 250 km à l'est de Vigo",
+        "lat": 42.0,
+        "lon": -6.0,
+        "km": 1010
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 400 km au sud-est des Açores",
+        "lat": 36.0,
+        "lon": -24.0,
+        "km": 2690
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612111240",
+     "label": "ven. 11/12 13 h 40 · IFS 11/12 06 UTC, ICON 06 UTC",
+     "at": "2026-12-11T13:40+01:00",
+     "path": "porquerolles/202612111240/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026121106",
+      "icon": "2026121106",
+      "ewam": "2026121100"
+     },
+     "jours": [
+      {
+       "date": "2026-12-11",
+       "feu": "nogo",
+       "vent_kn": 33,
+       "rafales_kn": 54,
+       "hs_m": 3.3
+      },
+      {
+       "date": "2026-12-12",
+       "feu": "prudence",
+       "vent_kn": 10,
+       "rafales_kn": 13,
+       "hs_m": 2.1
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 15,
+       "rafales_kn": 20,
+       "hs_m": 1.2
+      }
+     ],
+     "type": "mer",
+     "situation": {
+      "valid": "2026-12-11T12:00:00",
+      "run": "2026121106",
+      "hemisphere": [
+       "Ven. 11 midi : courant-jet de 90 nd à 250 hPa (≈ 10 400 m) au-dessus de Porquerolles.",
+       "Sam. 12 midi : courant-jet de 82 nd à 250 hPa (≈ 10 400 m) à 300 km de Porquerolles, à 200 km au sud de Milan."
+      ],
+      "europe": [
+       "Dépression la plus proche 991 hPa à 350 km au nord-est de Varsovie.",
+       "Anticyclone 1 031 hPa à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 991,
+        "lieu": "à 350 km au nord-est de Varsovie",
+        "lat": 54.0,
+        "lon": 25.0,
+        "km": 1840
+       },
+       {
+        "type": "A",
+        "hpa": 1031,
+        "lieu": "à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto",
+        "lat": 41.0,
+        "lon": -17.0,
+        "km": 1920
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612111128",
+     "label": "ven. 11/12 12 h 28 · IFS 11/12 00 UTC, ICON 06 UTC",
+     "at": "2026-12-11T12:28+01:00",
+     "path": "porquerolles/202612111128/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026121100",
+      "icon": "2026121106",
+      "ewam": "2026121100"
+     },
+     "jours": [
+      {
+       "date": "2026-12-11",
+       "feu": "nogo",
+       "vent_kn": 33,
+       "rafales_kn": 54,
+       "hs_m": 3.3
+      },
+      {
+       "date": "2026-12-12",
+       "feu": "prudence",
+       "vent_kn": 10,
+       "rafales_kn": 13,
+       "hs_m": 2.1
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 15,
+       "rafales_kn": 20,
+       "hs_m": 1.2
+      }
+     ],
+     "type": "mer",
+     "situation": {
+      "valid": "2026-12-11T12:00:00",
+      "run": "2026121100",
+      "hemisphere": [
+       "Ven. 11 midi : courant-jet de 90 nd à 250 hPa (≈ 10 400 m) au-dessus de Porquerolles."
+      ],
+      "europe": [
+       "Dépression la plus proche 991 hPa à 350 km au nord-est de Varsovie.",
+       "Anticyclone 1 030 hPa à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 991,
+        "lieu": "à 350 km au nord-est de Varsovie",
+        "lat": 54.0,
+        "lon": 25.0,
+        "km": 1840
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto",
+        "lat": 42.0,
+        "lon": -17.0,
+        "km": 1900
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612110944",
+     "label": "ven. 11/12 10 h 44 · IFS 11/12 00 UTC, ICON 06 UTC",
+     "at": "2026-12-11T10:44+01:00",
+     "path": "porquerolles/202612110944/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026121100",
+      "icon": "2026121106",
+      "ewam": "2026121100"
+     },
+     "jours": [
+      {
+       "date": "2026-12-11",
+       "feu": "nogo",
+       "vent_kn": 33,
+       "rafales_kn": 54,
+       "hs_m": 3.3
+      },
+      {
+       "date": "2026-12-12",
+       "feu": "prudence",
+       "vent_kn": 10,
+       "rafales_kn": 13,
+       "hs_m": 2.1
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 15,
+       "rafales_kn": 20,
+       "hs_m": 1.2
+      }
+     ],
+     "type": "mer",
+     "situation": {
+      "valid": "2026-12-11T12:00:00",
+      "run": "2026121100",
+      "hemisphere": [
+       "Ven. 11 midi : courant-jet de 90 nd à 250 hPa (≈ 10 400 m) au-dessus de Porquerolles."
+      ],
+      "europe": [
+       "Dépression la plus proche 991 hPa à 350 km au nord-est de Varsovie.",
+       "Anticyclone 1 030 hPa à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 991,
+        "lieu": "à 350 km au nord-est de Varsovie",
+        "lat": 54.0,
+        "lon": 25.0,
+        "km": 1840
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto",
+        "lat": 42.0,
+        "lon": -17.0,
+        "km": 1900
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612101858",
+     "label": "jeu. 10/12 19 h 58 · IFS 10/12 06 UTC, ICON 12 UTC",
+     "at": "2026-12-10T19:58+01:00",
+     "path": "porquerolles/202612101858/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026121006",
+      "icon": "2026121012",
+      "ewam": "2026121012"
+     },
+     "jours": [
+      {
+       "date": "2026-12-11",
+       "feu": "nogo",
+       "vent_kn": 33,
+       "rafales_kn": 52,
+       "hs_m": 3.1
+      },
+      {
+       "date": "2026-12-12",
+       "feu": "prudence",
+       "vent_kn": 9,
+       "rafales_kn": 14,
+       "hs_m": 2.3
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "nogo",
+       "vent_kn": 26,
+       "rafales_kn": 38,
+       "hs_m": 2.1
+      }
+     ],
+     "type": "mer",
+     "situation": {
+      "valid": "2026-12-11T12:00:00",
+      "run": "2026121006",
+      "hemisphere": [
+       "Ven. 11 midi : courant-jet de 92 nd à 250 hPa (≈ 10 400 m) au-dessus de Porquerolles.",
+       "Sam. 12 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 250 km de Porquerolles, à 150 km à l'est de Nice."
+      ],
+      "europe": [
+       "Dépression la plus proche 989 hPa à 350 km au nord-est de Varsovie.",
+       "Anticyclone 1 031 hPa à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 989,
+        "lieu": "à 350 km au nord-est de Varsovie",
+        "lat": 55.0,
+        "lon": 24.0,
+        "km": 1850
+       },
+       {
+        "type": "A",
+        "hpa": 1031,
+        "lieu": "à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto",
+        "lat": 42.0,
+        "lon": -17.0,
+        "km": 1900
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612100340",
+     "label": "jeu. 10/12 4 h 40 · IFS 09/12 18 UTC, ICON 00 UTC",
+     "at": "2026-12-10T04:40+01:00",
+     "path": "porquerolles/202612100340/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120918",
+      "icon": "2026121000",
+      "ewam": "2026120912"
+     },
+     "jours": [
+      {
+       "date": "2026-12-10",
+       "feu": "prudence",
+       "vent_kn": 14,
+       "rafales_kn": 19,
+       "hs_m": 2.2
+      },
+      {
+       "date": "2026-12-11",
+       "feu": "nogo",
+       "vent_kn": 30,
+       "rafales_kn": 48,
+       "hs_m": 2.9
+      },
+      {
+       "date": "2026-12-12",
+       "feu": "prudence",
+       "vent_kn": 10,
+       "rafales_kn": 14,
+       "hs_m": 2.3
+      }
+     ],
+     "type": "mer",
+     "situation": {
+      "valid": "2026-12-10T12:00:00",
+      "run": "2026120918",
+      "hemisphere": [
+       "Ven. 11 midi : courant-jet de 90 nd à 250 hPa (≈ 10 400 m) au-dessus de Porquerolles.",
+       "Sam. 12 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 250 km de Porquerolles, à 150 km à l'est de Nice."
+      ],
+      "europe": [
+       "Dépression la plus proche 984 hPa à 200 km au nord de Trondheim.",
+       "Anticyclone 1 033 hPa à 700 km au nord-est des Açores, soit 900 km à l'ouest de Vigo."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 984,
+        "lieu": "à 200 km au nord de Trondheim",
+        "lat": 65.0,
+        "lon": 10.0,
+        "km": 2460
+       },
+       {
+        "type": "A",
+        "hpa": 1033,
+        "lieu": "à 700 km au nord-est des Açores, soit 900 km à l'ouest de Vigo",
+        "lat": 41.0,
+        "lon": -19.0,
+        "km": 2090
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612091240",
+     "label": "mer. 09/12 13 h 40 · IFS 09/12 06 UTC, ICON 06 UTC",
+     "at": "2026-12-09T13:40+01:00",
+     "path": "porquerolles/202612091240/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120906",
+      "icon": "2026120906",
+      "ewam": "2026120900"
+     },
+     "jours": [
+      {
+       "date": "2026-12-09",
+       "feu": "go",
+       "vent_kn": 11,
+       "rafales_kn": 16,
+       "hs_m": 1.6
+      },
+      {
+       "date": "2026-12-10",
+       "feu": "prudence",
+       "vent_kn": 20,
+       "rafales_kn": 27,
+       "hs_m": 2.3
+      },
+      {
+       "date": "2026-12-11",
+       "feu": "nogo",
+       "vent_kn": 29,
+       "rafales_kn": 45,
+       "hs_m": 3.1
+      }
+     ],
+     "type": "mer",
+     "situation": {
+      "valid": "2026-12-09T12:00:00",
+      "run": "2026120906",
+      "hemisphere": [
+       "Mer. 9 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) au-dessus de Porquerolles.",
+       "Jeu. 10 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 250 km de Porquerolles, à 100 km au sud-est de Lyon.",
+       "Ven. 11 midi : courant-jet de 100 nd à 250 hPa (≈ 10 400 m) au-dessus de Porquerolles."
+      ],
+      "europe": [
+       "Dépression la plus proche 999 hPa à 300 km à l'est de Kiev.",
+       "Anticyclone 1 036 hPa à 600 km à l'ouest de Vigo, soit 600 km à l'ouest de La Corogne.",
+       "Goutte froide confirmée à 500 hPa (≈ 5 600 m) à 600 km au sud-est de Rabat, soit 700 km au sud-est de Gibraltar, à 1 500 km (cœur -24,0 °C, pourtour -16,7 °C)."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 999,
+        "lieu": "à 300 km à l'est de Kiev",
+        "lat": 51.0,
+        "lon": 35.0,
+        "km": 2340
+       },
+       {
+        "type": "D",
+        "hpa": 985,
+        "lieu": "à 400 km à l'ouest de Tromsø",
+        "lat": 70.0,
+        "lon": 9.0,
+        "km": 3010
+       },
+       {
+        "type": "A",
+        "hpa": 1036,
+        "lieu": "à 600 km à l'ouest de Vigo, soit 600 km à l'ouest de La Corogne",
+        "lat": 43.0,
+        "lon": -16.0,
+        "km": 1800
+       }
+      ],
+      "gouttes": [
+       {
+        "valid": "2026-12-09T12:00:00",
+        "lat": 31.0,
+        "lon": -1.0,
+        "km": 1478,
+        "lieu": "à 600 km au sud-est de Rabat, soit 700 km au sud-est de Gibraltar",
+        "niveau": 0
+       }
+      ]
+     }
+    },
+    {
+     "id": "202612081416",
+     "label": "mar. 08/12 15 h 16 · IFS 08/12 06 UTC, ICON 06 UTC",
+     "at": "2026-12-08T15:16+01:00",
+     "path": "porquerolles/202612081416/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120806",
+      "icon": "2026120806",
+      "ewam": "2026120800"
+     },
+     "jours": [
+      {
+       "date": "2026-12-09",
+       "feu": "go",
+       "vent_kn": 13,
+       "rafales_kn": 18,
+       "hs_m": 1.5
+      },
+      {
+       "date": "2026-12-10",
+       "feu": "prudence",
+       "vent_kn": 20,
+       "rafales_kn": 26,
+       "hs_m": 2.2
+      },
+      {
+       "date": "2026-12-11",
+       "feu": "nogo",
+       "vent_kn": 33,
+       "rafales_kn": 49,
+       "hs_m": 2.9
+      }
+     ],
+     "type": "mer",
+     "situation": {
+      "valid": "2026-12-09T12:00:00",
+      "run": "2026120806",
+      "hemisphere": [
+       "Mer. 9 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Porquerolles, au-dessus de Nice.",
+       "Jeu. 10 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 200 km de Porquerolles, à 150 km au sud de Lyon.",
+       "Ven. 11 midi : courant-jet de 92 nd à 250 hPa (≈ 10 400 m) au-dessus de Porquerolles."
+      ],
+      "europe": [
+       "Dépression la plus proche 985 hPa à 400 km à l'ouest de Tromsø.",
+       "Anticyclone 1 036 hPa à 500 km à l'ouest de La Corogne, soit 500 km au nord-ouest de Vigo.",
+       "Goutte froide confirmée à 500 hPa (≈ 5 600 m) à 600 km au sud-est de Rabat, soit 700 km au sud-est de Gibraltar, à 1 500 km (cœur -24,1 °C, pourtour -16,6 °C)."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 985,
+        "lieu": "à 400 km à l'ouest de Tromsø",
+        "lat": 70.0,
+        "lon": 8.0,
+        "km": 3000
+       },
+       {
+        "type": "A",
+        "hpa": 1036,
+        "lieu": "à 500 km à l'ouest de La Corogne, soit 500 km au nord-ouest de Vigo",
+        "lat": 44.0,
+        "lon": -15.0,
+        "km": 1710
+       }
+      ],
+      "gouttes": [
+       {
+        "valid": "2026-12-09T12:00:00",
+        "lat": 31.0,
+        "lon": -1.0,
+        "km": 1478,
+        "lieu": "à 600 km au sud-est de Rabat, soit 700 km au sud-est de Gibraltar",
+        "niveau": 0
+       }
+      ]
+     }
+    },
+    {
+     "id": "202612072112",
+     "label": "lun. 07/12 22 h 12 · IFS 07/12 12 UTC, ICON 12 UTC",
+     "at": "2026-12-07T22:12+01:00",
+     "path": "porquerolles/202612072112/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026120712",
+      "icon": "2026120712",
+      "ewam": "2026120712"
+     },
+     "jours": [
+      {
+       "date": "2026-12-08",
+       "feu": "go",
+       "vent_kn": 13,
+       "rafales_kn": 17,
+       "hs_m": 0.5
+      },
+      {
+       "date": "2026-12-09",
+       "feu": "go",
+       "vent_kn": 11,
+       "rafales_kn": 16,
+       "hs_m": 1.6
+      },
+      {
+       "date": "2026-12-10",
+       "feu": "prudence",
+       "vent_kn": 13,
+       "rafales_kn": 17,
+       "hs_m": 2.2
+      }
+     ],
+     "type": "mer",
+     "situation": {
+      "valid": "2026-12-08T12:00:00",
+      "run": "2026120712",
+      "hemisphere": [
+       "Mer. 9 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Porquerolles, au-dessus de Nice.",
+       "Jeu. 10 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 250 km de Porquerolles, à 150 km au sud de Lyon."
+      ],
+      "europe": [
+       "Dépression la plus proche 993 hPa à 900 km à l'est de Saint-Jean de Terre-Neuve.",
+       "Anticyclone 1 038 hPa à 250 km au sud de Brest.",
+       "Goutte froide confirmée à 500 hPa (≈ 5 600 m) à 350 km à l'est de Rabat, à 1 350 km (cœur -23,2 °C, pourtour -16,3 °C)."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 993,
+        "lieu": "à 900 km à l'est de Saint-Jean de Terre-Neuve",
+        "lat": 48.0,
+        "lon": -40.0,
+        "km": 3590
+       },
+       {
+        "type": "A",
+        "hpa": 1038,
+        "lieu": "à 250 km au sud de Brest",
+        "lat": 46.0,
+        "lon": -5.0,
+        "km": 950
+       }
+      ],
+      "gouttes": [
+       {
+        "valid": "2026-12-08T12:00:00",
+        "lat": 33.0,
+        "lon": -3.0,
+        "km": 1372,
+        "lieu": "à 350 km à l'est de Rabat",
+        "niveau": 0
+       },
+       {
+        "valid": "2026-12-09T12:00:00",
+        "lat": 31.0,
+        "lon": 0.0,
+        "km": 1442,
+        "lieu": "à 700 km au sud-ouest d'Alger, soit 800 km au sud-est de Gibraltar",
+        "niveau": 0
+       }
+      ]
+     }
+    },
+    {
+     "id": "202612040142",
+     "label": "ven. 04/12 2 h 42 · IFS 03/12 18 UTC, ICON 00 UTC",
+     "at": "2026-12-04T02:42+01:00",
+     "path": "porquerolles/202612040142/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120318",
+      "icon": "2026120300",
+      "ewam": "2026120312"
+     },
+     "jours": [
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": 0.2
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 6,
+       "hs_m": 0.2
+      },
+      {
+       "date": "2026-12-06",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": 0.7
+      }
+     ],
+     "type": "mer"
+    },
+    {
+     "id": "202612032133",
+     "label": "jeu. 03/12 22 h 33 · IFS 03/12 12 UTC, ICON 00 UTC",
+     "at": "2026-12-03T22:33+01:00",
+     "path": "porquerolles/202612032133/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120312",
+      "icon": "2026120300",
+      "ewam": "2026120312"
+     },
+     "jours": [
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": 0.2
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 6,
+       "hs_m": 0.2
+      },
+      {
+       "date": "2026-12-06",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": 0.7
+      }
+     ],
+     "type": "mer"
+    },
+    {
+     "id": "202611211650",
+     "label": "sam. 21/11 17 h 50 · IFS 21/11 06 UTC, ICON 12 UTC",
+     "at": "2026-11-21T17:50+01:00",
+     "path": "porquerolles/202611211650/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026112106",
+      "icon": "2026112112",
+      "ewam": "2026112112"
+     },
+     "jours": [
+      {
+       "date": "2026-11-22",
+       "feu": "nogo",
+       "vent_kn": 31,
+       "rafales_kn": 44,
+       "hs_m": 3.2
+      },
+      {
+       "date": "2026-11-23",
+       "feu": "nogo",
+       "vent_kn": 31,
+       "rafales_kn": 47,
+       "hs_m": 3.4
+      },
+      {
+       "date": "2026-11-24",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 10,
+       "hs_m": 0.8
+      }
+     ],
+     "type": "mer"
+    }
+   ]
+  },
+  "rolle": {
+   "nom": "Rolle, Léman",
+   "court": "Rolle",
+   "lat": 46.46015,
+   "lon": 6.33805,
+   "versions": [
+    {
+     "id": "202612121900",
+     "label": "sam. 12/12 20 h 00 · IFS 12/12 06 UTC, ICON 12 UTC",
+     "at": "2026-12-12T20:00+01:00",
+     "path": "rolle/202612121900/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026121206",
+      "icon": "2026121212",
+      "ewam": "2026121212"
+     },
+     "jours": [
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 9,
+       "rafales_kn": 14,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-14",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 8,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-15",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 3,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-13T12:00:00",
+      "run": "2026121206",
+      "hemisphere": [
+       "Dim. 13 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 250 km de Rolle, à 150 km au sud-est de Paris.",
+       "Lun. 14 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Rolle, au-dessus de Zurich."
+      ],
+      "europe": [
+       "Dépression la plus proche 1 001 hPa à 450 km au sud de Helsinki, soit 500 km au nord-est de Varsovie.",
+       "Anticyclone 1 031 hPa à 200 km à l'ouest de Madrid."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 1001,
+        "lieu": "à 450 km au sud de Helsinki, soit 500 km au nord-est de Varsovie",
+        "lat": 56.0,
+        "lon": 25.0,
+        "km": 1670
+       },
+       {
+        "type": "D",
+        "hpa": 963,
+        "lieu": "à 450 km au sud-est du cap Farewell (Groenland)",
+        "lat": 57.0,
+        "lon": -38.0,
+        "km": 3200
+       },
+       {
+        "type": "A",
+        "hpa": 1031,
+        "lieu": "à 200 km à l'ouest de Madrid",
+        "lat": 41.0,
+        "lon": -6.0,
+        "km": 1160
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 600 km au nord de Madère, soit 800 km à l'ouest de Lisbonne",
+        "lat": 38.0,
+        "lon": -18.0,
+        "km": 2200
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612121416",
+     "label": "sam. 12/12 15 h 16 · IFS 12/12 06 UTC, ICON 06 UTC",
+     "at": "2026-12-12T15:16+01:00",
+     "path": "rolle/202612121416/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026121206",
+      "icon": "2026121206",
+      "ewam": "2026121200"
+     },
+     "jours": [
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 13,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-14",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 8,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-15",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 4,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-13T12:00:00",
+      "run": "2026121206",
+      "hemisphere": [
+       "Dim. 13 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 250 km de Rolle, à 150 km au sud-est de Paris.",
+       "Lun. 14 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Rolle, au-dessus de Zurich."
+      ],
+      "europe": [
+       "Dépression la plus proche 1 001 hPa à 450 km au sud de Helsinki, soit 500 km au nord-est de Varsovie.",
+       "Anticyclone 1 031 hPa à 200 km à l'ouest de Madrid."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 1001,
+        "lieu": "à 450 km au sud de Helsinki, soit 500 km au nord-est de Varsovie",
+        "lat": 56.0,
+        "lon": 25.0,
+        "km": 1670
+       },
+       {
+        "type": "D",
+        "hpa": 963,
+        "lieu": "à 450 km au sud-est du cap Farewell (Groenland)",
+        "lat": 57.0,
+        "lon": -38.0,
+        "km": 3200
+       },
+       {
+        "type": "A",
+        "hpa": 1031,
+        "lieu": "à 200 km à l'ouest de Madrid",
+        "lat": 41.0,
+        "lon": -6.0,
+        "km": 1160
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 600 km au nord de Madère, soit 800 km à l'ouest de Lisbonne",
+        "lat": 38.0,
+        "lon": -18.0,
+        "km": 2200
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612121034",
+     "label": "sam. 12/12 11 h 34 · IFS 12/12 00 UTC, ICON 06 UTC",
+     "at": "2026-12-12T11:34+01:00",
+     "path": "rolle/202612121034/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026121200",
+      "icon": "2026121206",
+      "ewam": "2026121200"
+     },
+     "jours": [
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 13,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-14",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 8,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-12T12:00:00",
+      "run": "2026121200",
+      "hemisphere": [
+       "Sam. 12 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 150 km de Rolle, au-dessus de Zurich.",
+       "Dim. 13 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 200 km de Rolle, à 200 km au sud-est de Paris.",
+       "Lun. 14 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 200 km de Rolle, au-dessus de Zurich."
+      ],
+      "europe": [
+       "Dépression la plus proche 998 hPa à 350 km au sud de Helsinki.",
+       "Anticyclone 1 027 hPa à 250 km à l'est de Vigo."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 350 km au sud de Helsinki",
+        "lat": 57.0,
+        "lon": 25.0,
+        "km": 1730
+       },
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 350 km à l'ouest des îles Féroé",
+        "lat": 63.0,
+        "lon": -13.0,
+        "km": 2200
+       },
+       {
+        "type": "A",
+        "hpa": 1027,
+        "lieu": "à 250 km à l'est de Vigo",
+        "lat": 42.0,
+        "lon": -6.0,
+        "km": 1100
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 400 km au sud-est des Açores",
+        "lat": 36.0,
+        "lon": -24.0,
+        "km": 2770
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612120322",
+     "label": "sam. 12/12 4 h 22 · IFS 11/12 18 UTC, ICON 00 UTC",
+     "at": "2026-12-12T04:22+01:00",
+     "path": "rolle/202612120322/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026121118",
+      "icon": "2026121200",
+      "ewam": "2026121112"
+     },
+     "jours": [
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 9,
+       "rafales_kn": 13,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-14",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-12T12:00:00",
+      "run": "2026121118",
+      "hemisphere": [
+       "Sam. 12 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 150 km de Rolle, au-dessus de Zurich.",
+       "Lun. 14 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 200 km de Rolle, au-dessus de Zurich."
+      ],
+      "europe": [
+       "Dépression la plus proche 998 hPa à 350 km au sud de Helsinki.",
+       "Anticyclone 1 027 hPa à 250 km à l'est de Vigo."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 350 km au sud de Helsinki",
+        "lat": 57.0,
+        "lon": 25.0,
+        "km": 1730
+       },
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 200 km à l'ouest des îles Féroé",
+        "lat": 62.0,
+        "lon": -11.0,
+        "km": 2050
+       },
+       {
+        "type": "A",
+        "hpa": 1027,
+        "lieu": "à 250 km à l'est de Vigo",
+        "lat": 42.0,
+        "lon": -6.0,
+        "km": 1100
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 400 km au sud-est des Açores",
+        "lat": 36.0,
+        "lon": -24.0,
+        "km": 2770
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612111243",
+     "label": "ven. 11/12 13 h 43 · IFS 11/12 06 UTC, ICON 06 UTC",
+     "at": "2026-12-11T13:43+01:00",
+     "path": "rolle/202612111243/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026121106",
+      "icon": "2026121106",
+      "ewam": "2026121100"
+     },
+     "jours": [
+      {
+       "date": "2026-12-11",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 12,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 14,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-11T12:00:00",
+      "run": "2026121106",
+      "hemisphere": [
+       "Ven. 11 midi : courant-jet de 109 nd à 250 hPa (≈ 10 400 m) au-dessus de Rolle.",
+       "Sam. 12 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Rolle, au-dessus de Zurich.",
+       "Dim. 13 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) au-dessus de Rolle."
+      ],
+      "europe": [
+       "Dépression la plus proche 991 hPa à 350 km au nord-est de Varsovie.",
+       "Anticyclone 1 031 hPa à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 991,
+        "lieu": "à 350 km au nord-est de Varsovie",
+        "lat": 54.0,
+        "lon": 25.0,
+        "km": 1560
+       },
+       {
+        "type": "A",
+        "hpa": 1031,
+        "lieu": "à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto",
+        "lat": 41.0,
+        "lon": -17.0,
+        "km": 1960
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612111131",
+     "label": "ven. 11/12 12 h 31 · IFS 11/12 00 UTC, ICON 06 UTC",
+     "at": "2026-12-11T12:31+01:00",
+     "path": "rolle/202612111131/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026121100",
+      "icon": "2026121106",
+      "ewam": "2026121100"
+     },
+     "jours": [
+      {
+       "date": "2026-12-11",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 12,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 14,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-11T12:00:00",
+      "run": "2026121100",
+      "hemisphere": [
+       "Ven. 11 midi : courant-jet de 108 nd à 250 hPa (≈ 10 400 m) au-dessus de Rolle.",
+       "Sam. 12 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Rolle, à 50 km au sud de Zurich.",
+       "Dim. 13 midi : courant-jet de 83 nd à 250 hPa (≈ 10 400 m) au-dessus de Rolle."
+      ],
+      "europe": [
+       "Dépression la plus proche 991 hPa à 350 km au nord-est de Varsovie.",
+       "Anticyclone 1 030 hPa à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 991,
+        "lieu": "à 350 km au nord-est de Varsovie",
+        "lat": 54.0,
+        "lon": 25.0,
+        "km": 1560
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto",
+        "lat": 42.0,
+        "lon": -17.0,
+        "km": 1920
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612110948",
+     "label": "ven. 11/12 10 h 48 · IFS 11/12 00 UTC, ICON 06 UTC",
+     "at": "2026-12-11T10:48+01:00",
+     "path": "rolle/202612110948/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026121100",
+      "icon": "2026121106",
+      "ewam": "2026121100"
+     },
+     "jours": [
+      {
+       "date": "2026-12-11",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 12,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 14,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-11T12:00:00",
+      "run": "2026121100",
+      "hemisphere": [
+       "Ven. 11 midi : courant-jet de 108 nd à 250 hPa (≈ 10 400 m) au-dessus de Rolle.",
+       "Sam. 12 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Rolle, à 50 km au sud de Zurich.",
+       "Dim. 13 midi : courant-jet de 83 nd à 250 hPa (≈ 10 400 m) au-dessus de Rolle."
+      ],
+      "europe": [
+       "Dépression la plus proche 991 hPa à 350 km au nord-est de Varsovie.",
+       "Anticyclone 1 030 hPa à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 991,
+        "lieu": "à 350 km au nord-est de Varsovie",
+        "lat": 54.0,
+        "lon": 25.0,
+        "km": 1560
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto",
+        "lat": 42.0,
+        "lon": -17.0,
+        "km": 1920
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612101903",
+     "label": "jeu. 10/12 20 h 03 · IFS 10/12 06 UTC, ICON 12 UTC",
+     "at": "2026-12-10T20:03+01:00",
+     "path": "rolle/202612101903/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026121006",
+      "icon": "2026121012",
+      "ewam": "2026121012"
+     },
+     "jours": [
+      {
+       "date": "2026-12-11",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 12,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 11,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 12,
+       "rafales_kn": 18,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-11T12:00:00",
+      "run": "2026121006",
+      "hemisphere": [
+       "Ven. 11 midi : courant-jet de 105 nd à 250 hPa (≈ 10 400 m) au-dessus de Rolle.",
+       "Sam. 12 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) au-dessus de Rolle.",
+       "Dim. 13 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Rolle, à 150 km au nord de Morges."
+      ],
+      "europe": [
+       "Dépression la plus proche 989 hPa à 350 km au nord-est de Varsovie.",
+       "Anticyclone 1 031 hPa à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 989,
+        "lieu": "à 350 km au nord-est de Varsovie",
+        "lat": 55.0,
+        "lon": 24.0,
+        "km": 1560
+       },
+       {
+        "type": "A",
+        "hpa": 1031,
+        "lieu": "à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto",
+        "lat": 42.0,
+        "lon": -17.0,
+        "km": 1920
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612100344",
+     "label": "jeu. 10/12 4 h 44 · IFS 09/12 18 UTC, ICON 00 UTC",
+     "at": "2026-12-10T04:44+01:00",
+     "path": "rolle/202612100344/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120918",
+      "icon": "2026121000",
+      "ewam": "2026120912"
+     },
+     "jours": [
+      {
+       "date": "2026-12-10",
+       "feu": "go",
+       "vent_kn": 13,
+       "rafales_kn": 19,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-11",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 12,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 8,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-10T12:00:00",
+      "run": "2026120918",
+      "hemisphere": [
+       "Jeu. 10 midi : courant-jet de 84 nd à 250 hPa (≈ 10 400 m) au-dessus de Rolle.",
+       "Ven. 11 midi : courant-jet de 106 nd à 250 hPa (≈ 10 400 m) au-dessus de Rolle.",
+       "Sam. 12 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) au-dessus de Rolle."
+      ],
+      "europe": [
+       "Dépression la plus proche 984 hPa à 200 km au nord de Trondheim.",
+       "Anticyclone 1 033 hPa à 700 km au nord-est des Açores, soit 900 km à l'ouest de Vigo."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 984,
+        "lieu": "à 200 km au nord de Trondheim",
+        "lat": 65.0,
+        "lon": 10.0,
+        "km": 2070
+       },
+       {
+        "type": "A",
+        "hpa": 1033,
+        "lieu": "à 700 km au nord-est des Açores, soit 900 km à l'ouest de Vigo",
+        "lat": 41.0,
+        "lon": -19.0,
+        "km": 2110
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612091243",
+     "label": "mer. 09/12 13 h 43 · IFS 09/12 06 UTC, ICON 06 UTC",
+     "at": "2026-12-09T13:43+01:00",
+     "path": "rolle/202612091243/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120906",
+      "icon": "2026120906",
+      "ewam": "2026120900"
+     },
+     "jours": [
+      {
+       "date": "2026-12-09",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-10",
+       "feu": "go",
+       "vent_kn": 13,
+       "rafales_kn": 18,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-11",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 11,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-09T12:00:00",
+      "run": "2026120906",
+      "hemisphere": [
+       "Mer. 9 midi : courant-jet de 96 nd à 250 hPa (≈ 10 400 m) au-dessus de Rolle.",
+       "Jeu. 10 midi : courant-jet de 85 nd à 250 hPa (≈ 10 400 m) au-dessus de Rolle.",
+       "Ven. 11 midi : courant-jet de 109 nd à 250 hPa (≈ 10 400 m) au-dessus de Rolle."
+      ],
+      "europe": [
+       "Dépression la plus proche 999 hPa à 300 km à l'est de Kiev.",
+       "Anticyclone 1 036 hPa à 600 km à l'ouest de Vigo, soit 600 km à l'ouest de La Corogne."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 999,
+        "lieu": "à 300 km à l'est de Kiev",
+        "lat": 51.0,
+        "lon": 35.0,
+        "km": 2150
+       },
+       {
+        "type": "D",
+        "hpa": 985,
+        "lieu": "à 400 km à l'ouest de Tromsø",
+        "lat": 70.0,
+        "lon": 9.0,
+        "km": 2620
+       },
+       {
+        "type": "A",
+        "hpa": 1036,
+        "lieu": "à 600 km à l'ouest de Vigo, soit 600 km à l'ouest de La Corogne",
+        "lat": 43.0,
+        "lon": -16.0,
+        "km": 1800
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612081420",
+     "label": "mar. 08/12 15 h 20 · IFS 08/12 06 UTC, ICON 06 UTC",
+     "at": "2026-12-08T15:20+01:00",
+     "path": "rolle/202612081420/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120806",
+      "icon": "2026120806",
+      "ewam": "2026120800"
+     },
+     "jours": [
+      {
+       "date": "2026-12-09",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 8,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-10",
+       "feu": "go",
+       "vent_kn": 13,
+       "rafales_kn": 19,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-11",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 14,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-09T12:00:00",
+      "run": "2026120806",
+      "hemisphere": [
+       "Mer. 9 midi : courant-jet de 92 nd à 250 hPa (≈ 10 400 m) au-dessus de Rolle.",
+       "Jeu. 10 midi : courant-jet de 87 nd à 250 hPa (≈ 10 400 m) au-dessus de Rolle.",
+       "Ven. 11 midi : courant-jet de 94 nd à 250 hPa (≈ 10 400 m) au-dessus de Rolle."
+      ],
+      "europe": [
+       "Dépression la plus proche 985 hPa à 400 km à l'ouest de Tromsø.",
+       "Anticyclone 1 036 hPa à 500 km à l'ouest de La Corogne, soit 500 km au nord-ouest de Vigo."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 985,
+        "lieu": "à 400 km à l'ouest de Tromsø",
+        "lat": 70.0,
+        "lon": 8.0,
+        "km": 2620
+       },
+       {
+        "type": "A",
+        "hpa": 1036,
+        "lieu": "à 500 km à l'ouest de La Corogne, soit 500 km au nord-ouest de Vigo",
+        "lat": 44.0,
+        "lon": -15.0,
+        "km": 1690
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612072116",
+     "label": "lun. 07/12 22 h 16 · IFS 07/12 12 UTC, ICON 12 UTC",
+     "at": "2026-12-07T22:16+01:00",
+     "path": "rolle/202612072116/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026120712",
+      "icon": "2026120712",
+      "ewam": "2026120712"
+     },
+     "jours": [
+      {
+       "date": "2026-12-08",
+       "feu": "go",
+       "vent_kn": 1,
+       "rafales_kn": 2,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-09",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-10",
+       "feu": "go",
+       "vent_kn": 11,
+       "rafales_kn": 16,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-08T12:00:00",
+      "run": "2026120712",
+      "hemisphere": [
+       "Mer. 9 midi : courant-jet de 97 nd à 250 hPa (≈ 10 400 m) au-dessus de Rolle.",
+       "Jeu. 10 midi : courant-jet de 88 nd à 250 hPa (≈ 10 400 m) au-dessus de Rolle."
+      ],
+      "europe": [
+       "Dépression la plus proche 993 hPa à 900 km à l'est de Saint-Jean de Terre-Neuve.",
+       "Anticyclone 1 038 hPa à 250 km au sud de Brest."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 993,
+        "lieu": "à 900 km à l'est de Saint-Jean de Terre-Neuve",
+        "lat": 48.0,
+        "lon": -40.0,
+        "km": 3450
+       },
+       {
+        "type": "A",
+        "hpa": 1038,
+        "lieu": "à 250 km au sud de Brest",
+        "lat": 46.0,
+        "lon": -5.0,
+        "km": 870
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612040143",
+     "label": "ven. 04/12 2 h 43 · IFS 03/12 18 UTC, ICON 00 UTC",
+     "at": "2026-12-04T02:43+01:00",
+     "path": "rolle/202612040143/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120318",
+      "icon": "2026120300",
+      "ewam": "2026120312"
+     },
+     "jours": [
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 6,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-06",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 7,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202612032135",
+     "label": "jeu. 03/12 22 h 35 · IFS 03/12 12 UTC, ICON 00 UTC",
+     "at": "2026-12-03T22:35+01:00",
+     "path": "rolle/202612032135/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120312",
+      "icon": "2026120300",
+      "ewam": "2026120312"
+     },
+     "jours": [
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 6,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 9,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-06",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 7,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202611302200",
+     "label": "lun. 30/11 23 h 00 · IFS 30/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-30T23:00+01:00",
+     "path": "rolle/202611302200/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026113012",
+      "icon": "2026113018",
+      "ewam": "2026113012"
+     },
+     "jours": [
+      {
+       "date": "2026-12-01",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 6,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-02",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 3,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 3,
+       "rafales_kn": 4,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202611292152",
+     "label": "dim. 29/11 22 h 52 · IFS 29/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-29T22:52+01:00",
+     "path": "rolle/202611292152/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026112912",
+      "icon": "2026112918",
+      "ewam": "2026112912"
+     },
+     "jours": [
+      {
+       "date": "2026-11-30",
+       "feu": "go",
+       "vent_kn": 9,
+       "rafales_kn": 13,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-01",
+       "feu": "go",
+       "vent_kn": 3,
+       "rafales_kn": 6,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-02",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 4,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202611282148",
+     "label": "sam. 28/11 22 h 48 · IFS 28/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-28T22:48+01:00",
+     "path": "rolle/202611282148/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026112812",
+      "icon": "2026112818",
+      "ewam": "2026112812"
+     },
+     "jours": [
+      {
+       "date": "2026-11-29",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 3,
+       "hs_m": null
+      },
+      {
+       "date": "2026-11-30",
+       "feu": "go",
+       "vent_kn": 9,
+       "rafales_kn": 14,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-01",
+       "feu": "go",
+       "vent_kn": 3,
+       "rafales_kn": 5,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202611272159",
+     "label": "ven. 27/11 22 h 59 · IFS 27/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-27T22:59+01:00",
+     "path": "rolle/202611272159/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026112712",
+      "icon": "2026112718",
+      "ewam": "2026112712"
+     },
+     "jours": [
+      {
+       "date": "2026-11-28",
+       "feu": "go",
+       "vent_kn": 10,
+       "rafales_kn": 14,
+       "hs_m": null
+      },
+      {
+       "date": "2026-11-29",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 3,
+       "hs_m": null
+      },
+      {
+       "date": "2026-11-30",
+       "feu": "go",
+       "vent_kn": 14,
+       "rafales_kn": 21,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202611262158",
+     "label": "jeu. 26/11 22 h 58 · IFS 26/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-26T22:58+01:00",
+     "path": "rolle/202611262158/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026112612",
+      "icon": "2026112618",
+      "ewam": "2026112612"
+     },
+     "jours": [
+      {
+       "date": "2026-11-27",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 4,
+       "hs_m": null
+      },
+      {
+       "date": "2026-11-28",
+       "feu": "go",
+       "vent_kn": 9,
+       "rafales_kn": 13,
+       "hs_m": null
+      },
+      {
+       "date": "2026-11-29",
+       "feu": "go",
+       "vent_kn": 1,
+       "rafales_kn": 2,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202611251240",
+     "label": "mer. 25/11 13 h 40 · IFS 25/11 06 UTC, ICON 06 UTC",
+     "at": "2026-11-25T13:40+01:00",
+     "path": "rolle/202611251240/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026112506",
+      "icon": "2026112506",
+      "ewam": "2026112500"
+     },
+     "jours": [
+      {
+       "date": "2026-11-25",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 8,
+       "hs_m": null
+      },
+      {
+       "date": "2026-11-26",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 12,
+       "hs_m": null
+      },
+      {
+       "date": "2026-11-27",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 7,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202611242233",
+     "label": "mar. 24/11 23 h 33 · IFS 24/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-24T23:33+01:00",
+     "path": "rolle/202611242233/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026112412",
+      "icon": "2026112418",
+      "ewam": "2026112412"
+     },
+     "jours": [
+      {
+       "date": "2026-11-25",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 10,
+       "hs_m": null
+      },
+      {
+       "date": "2026-11-26",
+       "feu": "go",
+       "vent_kn": 9,
+       "rafales_kn": 14,
+       "hs_m": null
+      },
+      {
+       "date": "2026-11-27",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 6,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202611232245",
+     "label": "lun. 23/11 23 h 45 · IFS 23/11 12 UTC, ICON 18 UTC",
+     "at": "2026-11-23T23:45+01:00",
+     "path": "rolle/202611232245/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026112312",
+      "icon": "2026112318",
+      "ewam": "2026112312"
+     },
+     "jours": [
+      {
+       "date": "2026-11-24",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 10,
+       "hs_m": null
+      },
+      {
+       "date": "2026-11-25",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 13,
+       "hs_m": null
+      },
+      {
+       "date": "2026-11-26",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 10,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202611211653",
+     "label": "sam. 21/11 17 h 53 · IFS 21/11 06 UTC, ICON 12 UTC",
+     "at": "2026-11-21T17:53+01:00",
+     "path": "rolle/202611211653/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026112106",
+      "icon": "2026112112",
+      "ewam": "2026112112"
+     },
+     "jours": [
+      {
+       "date": "2026-11-22",
+       "feu": "prudence",
+       "vent_kn": 18,
+       "rafales_kn": 31,
+       "hs_m": null
+      },
+      {
+       "date": "2026-11-23",
+       "feu": "prudence",
+       "vent_kn": 18,
+       "rafales_kn": 30,
+       "hs_m": null
+      },
+      {
+       "date": "2026-11-24",
+       "feu": "go",
+       "vent_kn": 9,
+       "rafales_kn": 14,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    }
+   ]
+  },
+  "gps-46p509_6p498": {
+   "nom": "Morges, District de Morges, Vaud",
+   "court": "Point GPS",
+   "lat": 46.5093,
+   "lon": 6.4983,
+   "versions": [
+    {
+     "id": "202612121912",
+     "label": "sam. 12/12 20 h 12 · IFS 12/12 06 UTC, ICON 12 UTC",
+     "at": "2026-12-12T20:12+01:00",
+     "path": "gps-46p509_6p498/202612121912/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026121206",
+      "icon": "2026121212",
+      "ewam": "2026121212"
+     },
+     "jours": [
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 10,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-14",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 5,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-15",
+       "feu": "go",
+       "vent_kn": 3,
+       "rafales_kn": 5,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-13T12:00:00",
+      "run": "2026121206",
+      "hemisphere": [
+       "Dim. 13 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 250 km de Point GPS, à 150 km au sud-est de Paris.",
+       "Lun. 14 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, au-dessus de Zurich."
+      ],
+      "europe": [
+       "Dépression la plus proche 1 001 hPa à 450 km au sud de Helsinki, soit 500 km au nord-est de Varsovie.",
+       "Anticyclone 1 031 hPa à 200 km à l'ouest de Madrid."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 1001,
+        "lieu": "à 450 km au sud de Helsinki, soit 500 km au nord-est de Varsovie",
+        "lat": 56.0,
+        "lon": 25.0,
+        "km": 1660
+       },
+       {
+        "type": "D",
+        "hpa": 963,
+        "lieu": "à 450 km au sud-est du cap Farewell (Groenland)",
+        "lat": 57.0,
+        "lon": -38.0,
+        "km": 3210
+       },
+       {
+        "type": "A",
+        "hpa": 1031,
+        "lieu": "à 200 km à l'ouest de Madrid",
+        "lat": 41.0,
+        "lon": -6.0,
+        "km": 1170
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 600 km au nord de Madère, soit 800 km à l'ouest de Lisbonne",
+        "lat": 38.0,
+        "lon": -18.0,
+        "km": 2220
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612121352",
+     "label": "sam. 12/12 14 h 52 · IFS 12/12 06 UTC, ICON 06 UTC",
+     "at": "2026-12-12T14:52+01:00",
+     "path": "gps-46p509_6p498/202612121352/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026121206",
+      "icon": "2026121206",
+      "ewam": "2026121200"
+     },
+     "jours": [
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 12,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 9,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-14",
+       "feu": "go",
+       "vent_kn": 3,
+       "rafales_kn": 5,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-12T12:00:00",
+      "run": "2026121206",
+      "hemisphere": [
+       "Sam. 12 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, au-dessus de Zurich.",
+       "Dim. 13 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 250 km de Point GPS, à 150 km au sud-est de Paris.",
+       "Lun. 14 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, au-dessus de Zurich."
+      ],
+      "europe": [
+       "Dépression la plus proche 998 hPa à 350 km au sud de Helsinki.",
+       "Anticyclone 1 028 hPa à 250 km à l'est de Vigo."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 350 km au sud de Helsinki",
+        "lat": 57.0,
+        "lon": 25.0,
+        "km": 1720
+       },
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 350 km à l'ouest des îles Féroé",
+        "lat": 63.0,
+        "lon": -13.0,
+        "km": 2200
+       },
+       {
+        "type": "A",
+        "hpa": 1028,
+        "lieu": "à 250 km à l'est de Vigo",
+        "lat": 42.0,
+        "lon": -6.0,
+        "km": 1110
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 400 km au sud-est des Açores",
+        "lat": 36.0,
+        "lon": -24.0,
+        "km": 2780
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612121259",
+     "label": "sam. 12/12 13 h 59 · IFS 12/12 06 UTC, ICON 06 UTC",
+     "at": "2026-12-12T13:59+01:00",
+     "path": "gps-46p509_6p498/202612121259/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026121206",
+      "icon": "2026121206",
+      "ewam": "2026121200"
+     },
+     "jours": [
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 12,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 9,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-14",
+       "feu": "go",
+       "vent_kn": 3,
+       "rafales_kn": 5,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-12T12:00:00",
+      "run": "2026121206",
+      "hemisphere": [
+       "Sam. 12 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, au-dessus de Zurich.",
+       "Dim. 13 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 250 km de Point GPS, à 150 km au sud-est de Paris.",
+       "Lun. 14 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, au-dessus de Zurich."
+      ],
+      "europe": [
+       "Dépression la plus proche 998 hPa à 350 km au sud de Helsinki.",
+       "Anticyclone 1 028 hPa à 250 km à l'est de Vigo."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 350 km au sud de Helsinki",
+        "lat": 57.0,
+        "lon": 25.0,
+        "km": 1720
+       },
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 350 km à l'ouest des îles Féroé",
+        "lat": 63.0,
+        "lon": -13.0,
+        "km": 2200
+       },
+       {
+        "type": "A",
+        "hpa": 1028,
+        "lieu": "à 250 km à l'est de Vigo",
+        "lat": 42.0,
+        "lon": -6.0,
+        "km": 1110
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 400 km au sud-est des Açores",
+        "lat": 36.0,
+        "lon": -24.0,
+        "km": 2780
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612121132",
+     "label": "sam. 12/12 12 h 32 · IFS 12/12 00 UTC, ICON 06 UTC",
+     "at": "2026-12-12T12:32+01:00",
+     "path": "gps-46p509_6p498/202612121132/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026121200",
+      "icon": "2026121206",
+      "ewam": "2026121200"
+     },
+     "jours": [
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 8,
+       "rafales_kn": 12,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 9,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-14",
+       "feu": "go",
+       "vent_kn": 3,
+       "rafales_kn": 5,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-12T12:00:00",
+      "run": "2026121200",
+      "hemisphere": [
+       "Sam. 12 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, au-dessus de Zurich.",
+       "Dim. 13 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 200 km de Point GPS, à 200 km au sud-est de Paris.",
+       "Lun. 14 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, au-dessus de Zurich."
+      ],
+      "europe": [
+       "Dépression la plus proche 998 hPa à 350 km au sud de Helsinki.",
+       "Anticyclone 1 027 hPa à 250 km à l'est de Vigo."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 350 km au sud de Helsinki",
+        "lat": 57.0,
+        "lon": 25.0,
+        "km": 1720
+       },
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 350 km à l'ouest des îles Féroé",
+        "lat": 63.0,
+        "lon": -13.0,
+        "km": 2200
+       },
+       {
+        "type": "A",
+        "hpa": 1027,
+        "lieu": "à 250 km à l'est de Vigo",
+        "lat": 42.0,
+        "lon": -6.0,
+        "km": 1110
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 400 km au sud-est des Açores",
+        "lat": 36.0,
+        "lon": -24.0,
+        "km": 2780
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612120828",
+     "label": "sam. 12/12 9 h 28 · IFS 12/12 00 UTC, ICON 00 UTC",
+     "at": "2026-12-12T09:28+01:00",
+     "path": "gps-46p509_6p498/202612120828/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026121200",
+      "icon": "2026121200",
+      "ewam": "2026121200"
+     },
+     "jours": [
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 10,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-14",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 7,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-12T12:00:00",
+      "run": "2026121200",
+      "hemisphere": [
+       "Sam. 12 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, au-dessus de Zurich.",
+       "Dim. 13 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 200 km de Point GPS, à 200 km au sud-est de Paris.",
+       "Lun. 14 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, au-dessus de Zurich."
+      ],
+      "europe": [
+       "Dépression la plus proche 998 hPa à 350 km au sud de Helsinki.",
+       "Anticyclone 1 027 hPa à 250 km à l'est de Vigo."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 350 km au sud de Helsinki",
+        "lat": 57.0,
+        "lon": 25.0,
+        "km": 1720
+       },
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 350 km à l'ouest des îles Féroé",
+        "lat": 63.0,
+        "lon": -13.0,
+        "km": 2200
+       },
+       {
+        "type": "A",
+        "hpa": 1027,
+        "lieu": "à 250 km à l'est de Vigo",
+        "lat": 42.0,
+        "lon": -6.0,
+        "km": 1110
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 400 km au sud-est des Açores",
+        "lat": 36.0,
+        "lon": -24.0,
+        "km": 2780
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612120823",
+     "label": "sam. 12/12 9 h 23 · IFS 12/12 00 UTC, ICON 00 UTC",
+     "at": "2026-12-12T09:23+01:00",
+     "path": "gps-46p509_6p498/202612120823/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026121200",
+      "icon": "2026121200",
+      "ewam": "2026121200"
+     },
+     "jours": [
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 10,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 10,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-14",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 7,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-12T12:00:00",
+      "run": "2026121200",
+      "hemisphere": [
+       "Sam. 12 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, au-dessus de Zurich.",
+       "Dim. 13 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 200 km de Point GPS, à 200 km au sud-est de Paris.",
+       "Lun. 14 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, au-dessus de Zurich."
+      ],
+      "europe": [
+       "Dépression la plus proche 998 hPa à 350 km au sud de Helsinki.",
+       "Anticyclone 1 027 hPa à 250 km à l'est de Vigo."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 350 km au sud de Helsinki",
+        "lat": 57.0,
+        "lon": 25.0,
+        "km": 1720
+       },
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 350 km à l'ouest des îles Féroé",
+        "lat": 63.0,
+        "lon": -13.0,
+        "km": 2200
+       },
+       {
+        "type": "A",
+        "hpa": 1027,
+        "lieu": "à 250 km à l'est de Vigo",
+        "lat": 42.0,
+        "lon": -6.0,
+        "km": 1110
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 400 km au sud-est des Açores",
+        "lat": 36.0,
+        "lon": -24.0,
+        "km": 2780
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612040145",
+     "label": "ven. 04/12 2 h 45 · IFS 03/12 18 UTC, ICON 00 UTC",
+     "at": "2026-12-04T02:45+01:00",
+     "path": "gps-46p509_6p498/202612040145/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120318",
+      "icon": "2026120300",
+      "ewam": "2026120312"
+     },
+     "jours": [
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 8,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 11,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-06",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 10,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202612032137",
+     "label": "jeu. 03/12 22 h 37 · IFS 03/12 12 UTC, ICON 00 UTC",
+     "at": "2026-12-03T22:37+01:00",
+     "path": "gps-46p509_6p498/202612032137/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120312",
+      "icon": "2026120300",
+      "ewam": "2026120312"
+     },
+     "jours": [
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 8,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 11,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-06",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 10,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202612031301",
+     "label": "jeu. 03/12 14 h 01 · IFS 03/12 06 UTC, ICON 00 UTC",
+     "at": "2026-12-03T14:01+01:00",
+     "path": "gps-46p509_6p498/202612031301/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120306",
+      "icon": "2026120300",
+      "ewam": "2026120300"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 8,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 8,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 11,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    },
+    {
+     "id": "202612031023",
+     "label": "jeu. 03/12 11 h 23 · IFS 03/12 00 UTC, ICON 00 UTC",
+     "at": "2026-12-03T11:23+01:00",
+     "path": "gps-46p509_6p498/202612031023/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120300",
+      "icon": "2026120300",
+      "ewam": "2026120300"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 8,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 8,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 7,
+       "rafales_kn": 11,
+       "hs_m": null
+      }
+     ],
+     "type": "lac"
+    }
+   ]
+  },
+  "gps-52p589_8p084": {
+   "nom": "52°35,317' N  008°05,041' E",
+   "court": "Point GPS",
+   "lat": 52.5886,
+   "lon": 8.084,
+   "versions": [
+    {
+     "id": "202612091245",
+     "label": "mer. 09/12 13 h 45 · IFS 09/12 06 UTC, ICON 06 UTC",
+     "at": "2026-12-09T13:45+01:00",
+     "path": "gps-52p589_8p084/202612091245/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120906",
+      "icon": "2026120906",
+      "ewam": "2026120900"
+     },
+     "jours": [
+      {
+       "date": "2026-12-09",
+       "feu": "go",
+       "vent_kn": 12,
+       "rafales_kn": 24,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-10",
+       "feu": "go",
+       "vent_kn": 12,
+       "rafales_kn": 24,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-11",
+       "feu": "prudence",
+       "vent_kn": 13,
+       "rafales_kn": 31,
+       "hs_m": null
+      }
+     ],
+     "type": "terre",
+     "situation": {
+      "valid": "2026-12-09T12:00:00",
+      "run": "2026120906",
+      "hemisphere": [
+       "Mer. 9 midi : courant-jet de 82 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS.",
+       "Jeu. 10 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 250 km de Point GPS, à 100 km au nord-est de Bruxelles.",
+       "Ven. 11 midi : courant-jet de 112 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS."
+      ],
+      "europe": [
+       "Dépression la plus proche 999 hPa à 300 km à l'est de Kiev.",
+       "Anticyclone 1 036 hPa à 600 km à l'ouest de Vigo, soit 600 km à l'ouest de La Corogne."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 999,
+        "lieu": "à 300 km à l'est de Kiev",
+        "lat": 51.0,
+        "lon": 35.0,
+        "km": 1850
+       },
+       {
+        "type": "D",
+        "hpa": 985,
+        "lieu": "à 400 km à l'ouest de Tromsø",
+        "lat": 70.0,
+        "lon": 9.0,
+        "km": 1940
+       },
+       {
+        "type": "A",
+        "hpa": 1036,
+        "lieu": "à 600 km à l'ouest de Vigo, soit 600 km à l'ouest de La Corogne",
+        "lat": 43.0,
+        "lon": -16.0,
+        "km": 2080
+       }
+      ],
+      "gouttes": [
+       {
+        "valid": "2026-12-10T12:00:00",
+        "lat": 65.0,
+        "lon": 10.0,
+        "km": 1384,
+        "lieu": "à 200 km au nord de Trondheim",
+        "niveau": 0
+       },
+       {
+        "valid": "2026-12-11T12:00:00",
+        "lat": 59.0,
+        "lon": 20.0,
+        "km": 1028,
+        "lieu": "à 100 km à l'est de Stockholm",
+        "niveau": 0
+       }
+      ]
+     }
+    },
+    {
+     "id": "202612090110",
+     "label": "mer. 09/12 2 h 10 · IFS 08/12 18 UTC, ICON 18 UTC",
+     "at": "2026-12-09T02:10+01:00",
+     "path": "gps-52p589_8p084/202612090110/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120818",
+      "icon": "2026120818",
+      "ewam": "2026120812"
+     },
+     "jours": [
+      {
+       "date": "2026-12-09",
+       "feu": "go",
+       "vent_kn": 12,
+       "rafales_kn": 25,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-10",
+       "feu": "go",
+       "vent_kn": 13,
+       "rafales_kn": 26,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-11",
+       "feu": "prudence",
+       "vent_kn": 13,
+       "rafales_kn": 28,
+       "hs_m": null
+      }
+     ],
+     "type": "terre",
+     "situation": {
+      "valid": "2026-12-09T12:00:00",
+      "run": "2026120818",
+      "hemisphere": [
+       "Mer. 9 midi : courant-jet de 82 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS.",
+       "Jeu. 10 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 200 km de Point GPS, à 100 km au nord-est de Bruxelles.",
+       "Ven. 11 midi : courant-jet de 104 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS."
+      ],
+      "europe": [
+       "Dépression la plus proche 985 hPa à 400 km à l'ouest de Tromsø.",
+       "Anticyclone 1 036 hPa à 600 km à l'ouest de Vigo, soit 600 km à l'ouest de La Corogne."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 985,
+        "lieu": "à 400 km à l'ouest de Tromsø",
+        "lat": 70.0,
+        "lon": 9.0,
+        "km": 1940
+       },
+       {
+        "type": "A",
+        "hpa": 1036,
+        "lieu": "à 600 km à l'ouest de Vigo, soit 600 km à l'ouest de La Corogne",
+        "lat": 43.0,
+        "lon": -16.0,
+        "km": 2080
+       }
+      ],
+      "gouttes": [
+       {
+        "valid": "2026-12-10T12:00:00",
+        "lat": 65.0,
+        "lon": 10.0,
+        "km": 1384,
+        "lieu": "à 200 km au nord de Trondheim",
+        "niveau": 0
+       },
+       {
+        "valid": "2026-12-11T12:00:00",
+        "lat": 58.0,
+        "lon": 20.0,
+        "km": 963,
+        "lieu": "à 200 km au sud-est de Stockholm",
+        "niveau": 0
+       }
+      ]
+     }
+    },
+    {
+     "id": "202612081423",
+     "label": "mar. 08/12 15 h 23 · IFS 08/12 06 UTC, ICON 06 UTC",
+     "at": "2026-12-08T15:23+01:00",
+     "path": "gps-52p589_8p084/202612081423/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120806",
+      "icon": "2026120806",
+      "ewam": "2026120800"
+     },
+     "jours": [
+      {
+       "date": "2026-12-09",
+       "feu": "go",
+       "vent_kn": 12,
+       "rafales_kn": 24,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-10",
+       "feu": "go",
+       "vent_kn": 13,
+       "rafales_kn": 25,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-11",
+       "feu": "prudence",
+       "vent_kn": 12,
+       "rafales_kn": 28,
+       "hs_m": null
+      }
+     ],
+     "type": "terre",
+     "situation": {
+      "valid": "2026-12-09T12:00:00",
+      "run": "2026120806",
+      "hemisphere": [
+       "Mer. 9 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS.",
+       "Jeu. 10 midi : courant-jet de 83 nd à 250 hPa (≈ 10 400 m) à 300 km de Point GPS, à 100 km au sud-est de Bruxelles.",
+       "Ven. 11 midi : courant-jet de 102 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS."
+      ],
+      "europe": [
+       "Dépression la plus proche 985 hPa à 400 km à l'ouest de Tromsø.",
+       "Anticyclone 1 036 hPa à 500 km à l'ouest de La Corogne, soit 500 km au nord-ouest de Vigo."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 985,
+        "lieu": "à 400 km à l'ouest de Tromsø",
+        "lat": 70.0,
+        "lon": 8.0,
+        "km": 1940
+       },
+       {
+        "type": "A",
+        "hpa": 1036,
+        "lieu": "à 500 km à l'ouest de La Corogne, soit 500 km au nord-ouest de Vigo",
+        "lat": 44.0,
+        "lon": -15.0,
+        "km": 1940
+       }
+      ],
+      "gouttes": [
+       {
+        "valid": "2026-12-10T12:00:00",
+        "lat": 65.0,
+        "lon": 11.0,
+        "km": 1390,
+        "lieu": "à 200 km au nord de Trondheim",
+        "niveau": 0
+       },
+       {
+        "valid": "2026-12-11T12:00:00",
+        "lat": 59.0,
+        "lon": 20.0,
+        "km": 1028,
+        "lieu": "à 100 km à l'est de Stockholm",
+        "niveau": 0
+       }
+      ]
+     }
+    },
+    {
+     "id": "202612080308",
+     "label": "mar. 08/12 4 h 08 · IFS 07/12 18 UTC, ICON 18 UTC",
+     "at": "2026-12-08T04:08+01:00",
+     "path": "gps-52p589_8p084/202612080308/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120718",
+      "icon": "2026120718",
+      "ewam": "2026120712"
+     },
+     "jours": [
+      {
+       "date": "2026-12-08",
+       "feu": "go",
+       "vent_kn": 10,
+       "rafales_kn": 19,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-09",
+       "feu": "go",
+       "vent_kn": 12,
+       "rafales_kn": 27,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-10",
+       "feu": "go",
+       "vent_kn": 12,
+       "rafales_kn": 24,
+       "hs_m": null
+      }
+     ],
+     "type": "terre",
+     "situation": {
+      "valid": "2026-12-08T12:00:00",
+      "run": "2026120718",
+      "hemisphere": [
+       "Mar. 8 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 250 km de Point GPS, à 100 km au nord-ouest de Berlin.",
+       "Mer. 9 midi : courant-jet de 83 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS.",
+       "Jeu. 10 midi : courant-jet de 83 nd à 250 hPa (≈ 10 400 m) à 300 km de Point GPS, au-dessus de Bruxelles."
+      ],
+      "europe": [
+       "Une dorsale passe à 750 km de Point GPS, axe à 50 km à l'est d'Aberdeen.",
+       "Dépression la plus proche 994 hPa à 1000 km à l'est de Saint-Jean de Terre-Neuve.",
+       "Anticyclone 1 039 hPa à 250 km au sud-ouest de Nantes."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 994,
+        "lieu": "à 1000 km à l'est de Saint-Jean de Terre-Neuve",
+        "lat": 48.0,
+        "lon": -39.0,
+        "km": 3320
+       },
+       {
+        "type": "A",
+        "hpa": 1039,
+        "lieu": "à 250 km au sud-ouest de Nantes",
+        "lat": 46.0,
+        "lon": -4.0,
+        "km": 1140
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612071306",
+     "label": "lun. 07/12 14 h 06 · IFS 07/12 06 UTC, ICON 06 UTC",
+     "at": "2026-12-07T14:06+01:00",
+     "path": "gps-52p589_8p084/202612071306/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120706",
+      "icon": "2026120706",
+      "ewam": "2026120700"
+     },
+     "jours": [
+      {
+       "date": "2026-12-07",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 12,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-08",
+       "feu": "go",
+       "vent_kn": 10,
+       "rafales_kn": 19,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-09",
+       "feu": "go",
+       "vent_kn": 12,
+       "rafales_kn": 23,
+       "hs_m": null
+      }
+     ],
+     "type": "terre",
+     "situation": {
+      "valid": "2026-12-07T12:00:00",
+      "run": "2026120706",
+      "hemisphere": [
+       "Mar. 8 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 300 km de Point GPS, à 100 km au nord-ouest de Berlin.",
+       "Mer. 9 midi : courant-jet de 83 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS."
+      ],
+      "europe": [
+       "Dépression la plus proche 984 hPa à 800 km à l'est de Saint-Jean de Terre-Neuve.",
+       "Anticyclone 1 041 hPa à 100 km au sud-ouest de Lille."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 984,
+        "lieu": "à 800 km à l'est de Saint-Jean de Terre-Neuve",
+        "lat": 46.0,
+        "lon": -43.0,
+        "km": 3700
+       },
+       {
+        "type": "A",
+        "hpa": 1041,
+        "lieu": "à 100 km au sud-ouest de Lille",
+        "lat": 50.0,
+        "lon": 2.0,
+        "km": 510
+       },
+       {
+        "type": "A",
+        "hpa": 1028,
+        "lieu": "à 900 km au nord-ouest de Reykjavik",
+        "lat": 70.0,
+        "lon": -35.0,
+        "km": 2900
+       }
+      ]
+     }
+    },
+    {
+     "id": "202612040146",
+     "label": "ven. 04/12 2 h 46 · IFS 03/12 18 UTC, ICON 00 UTC",
+     "at": "2026-12-04T02:46+01:00",
+     "path": "gps-52p589_8p084/202612040146/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120318",
+      "icon": "2026120300",
+      "ewam": "2026120312"
+     },
+     "jours": [
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 12,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 9,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-06",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 6,
+       "hs_m": null
+      }
+     ],
+     "type": "terre"
+    },
+    {
+     "id": "202612032139",
+     "label": "jeu. 03/12 22 h 39 · IFS 03/12 12 UTC, ICON 00 UTC",
+     "at": "2026-12-03T22:39+01:00",
+     "path": "gps-52p589_8p084/202612032139/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120312",
+      "icon": "2026120300",
+      "ewam": "2026120312"
+     },
+     "jours": [
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 12,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 9,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-06",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 6,
+       "hs_m": null
+      }
+     ],
+     "type": "terre"
+    },
+    {
+     "id": "202612031303",
+     "label": "jeu. 03/12 14 h 03 · IFS 03/12 06 UTC, ICON 00 UTC",
+     "at": "2026-12-03T14:03+01:00",
+     "path": "gps-52p589_8p084/202612031303/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120306",
+      "icon": "2026120300",
+      "ewam": "2026120300"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 9,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 12,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 9,
+       "hs_m": null
+      }
+     ],
+     "type": "terre"
+    },
+    {
+     "id": "202612031025",
+     "label": "jeu. 03/12 11 h 25 · IFS 03/12 00 UTC, ICON 00 UTC",
+     "at": "2026-12-03T11:25+01:00",
+     "path": "gps-52p589_8p084/202612031025/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120300",
+      "icon": "2026120300",
+      "ewam": "2026120300"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 9,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 12,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 9,
+       "hs_m": null
+      }
+     ],
+     "type": "terre"
+    },
+    {
+     "id": "202612030507",
+     "label": "jeu. 03/12 6 h 07 · IFS 02/12 18 UTC, ICON 00 UTC",
+     "at": "2026-12-03T06:07+01:00",
+     "path": "gps-52p589_8p084/202612030507/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120218",
+      "icon": "2026120300",
+      "ewam": "2026120300"
+     },
+     "jours": [
+      {
+       "date": "2026-12-03",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 9,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-04",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 12,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-05",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 9,
+       "hs_m": null
+      }
+     ],
+     "type": "terre"
+    }
+   ]
+  },
+  "gps-46p516_6p537": {
+   "nom": "46°30,960' N  006°32,212' E",
+   "court": "Point GPS",
+   "lat": 46.516,
+   "lon": 6.5369,
+   "versions": [
+    {
+     "id": "202612121904",
+     "label": "sam. 12/12 20 h 04 · IFS 12/12 06 UTC, ICON 12 UTC",
+     "at": "2026-12-12T20:04+01:00",
+     "path": "gps-46p516_6p537/202612121904/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026121206",
+      "icon": "2026121212",
+      "ewam": "2026121212"
+     },
+     "jours": [
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 3,
+       "rafales_kn": 7,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-14",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 3,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-15",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 7,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-13T12:00:00",
+      "run": "2026121206",
+      "hemisphere": [
+       "Dim. 13 midi : courant-jet de 82 nd à 250 hPa (≈ 10 400 m) à 250 km de Point GPS, à 150 km au sud-est de Paris.",
+       "Lun. 14 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, au-dessus de Zurich."
+      ],
+      "europe": [
+       "Dépression la plus proche 1 001 hPa à 450 km au sud de Helsinki, soit 500 km au nord-est de Varsovie.",
+       "Anticyclone 1 031 hPa à 200 km à l'ouest de Madrid."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 1001,
+        "lieu": "à 450 km au sud de Helsinki, soit 500 km au nord-est de Varsovie",
+        "lat": 56.0,
+        "lon": 25.0,
+        "km": 1650
+       },
+       {
+        "type": "D",
+        "hpa": 963,
+        "lieu": "à 450 km au sud-est du cap Farewell (Groenland)",
+        "lat": 57.0,
+        "lon": -38.0,
+        "km": 3210
+       },
+       {
+        "type": "A",
+        "hpa": 1031,
+        "lieu": "à 200 km à l'ouest de Madrid",
+        "lat": 41.0,
+        "lon": -6.0,
+        "km": 1180
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 600 km au nord de Madère, soit 800 km à l'ouest de Lisbonne",
+        "lat": 38.0,
+        "lon": -18.0,
+        "km": 2220
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612121358",
+     "label": "sam. 12/12 14 h 58 · IFS 12/12 06 UTC, ICON 06 UTC",
+     "at": "2026-12-12T14:58+01:00",
+     "path": "gps-46p516_6p537/202612121358/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026121206",
+      "icon": "2026121206",
+      "ewam": "2026121200"
+     },
+     "jours": [
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 11,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 4,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-14",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 4,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-12T12:00:00",
+      "run": "2026121206",
+      "hemisphere": [
+       "Sam. 12 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, au-dessus de Zurich.",
+       "Dim. 13 midi : courant-jet de 82 nd à 250 hPa (≈ 10 400 m) à 250 km de Point GPS, à 150 km au sud-est de Paris.",
+       "Lun. 14 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, au-dessus de Zurich."
+      ],
+      "europe": [
+       "Dépression la plus proche 998 hPa à 350 km au sud de Helsinki.",
+       "Anticyclone 1 028 hPa à 250 km à l'est de Vigo."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 350 km au sud de Helsinki",
+        "lat": 57.0,
+        "lon": 25.0,
+        "km": 1710
+       },
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 350 km à l'ouest des îles Féroé",
+        "lat": 63.0,
+        "lon": -13.0,
+        "km": 2200
+       },
+       {
+        "type": "A",
+        "hpa": 1028,
+        "lieu": "à 250 km à l'est de Vigo",
+        "lat": 42.0,
+        "lon": -6.0,
+        "km": 1120
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 400 km au sud-est des Açores",
+        "lat": 36.0,
+        "lon": -24.0,
+        "km": 2780
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612121218",
+     "label": "sam. 12/12 13 h 18 · IFS 12/12 00 UTC, ICON 06 UTC",
+     "at": "2026-12-12T13:18+01:00",
+     "path": "gps-46p516_6p537/202612121218/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026121200",
+      "icon": "2026121206",
+      "ewam": "2026121200"
+     },
+     "jours": [
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 11,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 4,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-14",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 4,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-12T12:00:00",
+      "run": "2026121200",
+      "hemisphere": [
+       "Sam. 12 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, au-dessus de Zurich.",
+       "Dim. 13 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 200 km de Point GPS, à 200 km au sud-est de Paris.",
+       "Lun. 14 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, au-dessus de Zurich."
+      ],
+      "europe": [
+       "Dépression la plus proche 998 hPa à 350 km au sud de Helsinki.",
+       "Anticyclone 1 027 hPa à 250 km à l'est de Vigo."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 350 km au sud de Helsinki",
+        "lat": 57.0,
+        "lon": 25.0,
+        "km": 1710
+       },
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 350 km à l'ouest des îles Féroé",
+        "lat": 63.0,
+        "lon": -13.0,
+        "km": 2200
+       },
+       {
+        "type": "A",
+        "hpa": 1027,
+        "lieu": "à 250 km à l'est de Vigo",
+        "lat": 42.0,
+        "lon": -6.0,
+        "km": 1120
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 400 km au sud-est des Açores",
+        "lat": 36.0,
+        "lon": -24.0,
+        "km": 2780
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612120325",
+     "label": "sam. 12/12 4 h 25 · IFS 11/12 18 UTC, ICON 00 UTC",
+     "at": "2026-12-12T04:25+01:00",
+     "path": "gps-46p516_6p537/202612120325/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026121118",
+      "icon": "2026121200",
+      "ewam": "2026121112"
+     },
+     "jours": [
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 10,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 7,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-14",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 2,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-12T12:00:00",
+      "run": "2026121118",
+      "hemisphere": [
+       "Sam. 12 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, au-dessus de Zurich.",
+       "Lun. 14 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, au-dessus de Zurich."
+      ],
+      "europe": [
+       "Dépression la plus proche 998 hPa à 350 km au sud de Helsinki.",
+       "Anticyclone 1 027 hPa à 250 km à l'est de Vigo."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 350 km au sud de Helsinki",
+        "lat": 57.0,
+        "lon": 25.0,
+        "km": 1710
+       },
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 200 km à l'ouest des îles Féroé",
+        "lat": 62.0,
+        "lon": -11.0,
+        "km": 2050
+       },
+       {
+        "type": "A",
+        "hpa": 1027,
+        "lieu": "à 250 km à l'est de Vigo",
+        "lat": 42.0,
+        "lon": -6.0,
+        "km": 1120
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 400 km au sud-est des Açores",
+        "lat": 36.0,
+        "lon": -24.0,
+        "km": 2780
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612111744",
+     "label": "ven. 11/12 18 h 44 · IFS 11/12 06 UTC, ICON 12 UTC",
+     "at": "2026-12-11T18:44+01:00",
+     "path": "gps-46p516_6p537/202612111744/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026121106",
+      "icon": "2026121112",
+      "ewam": "2026121112"
+     },
+     "jours": [
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 9,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 3,
+       "rafales_kn": 5,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-14",
+       "feu": "go",
+       "vent_kn": 3,
+       "rafales_kn": 7,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-12T12:00:00",
+      "run": "2026121106",
+      "hemisphere": [
+       "Sam. 12 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS.",
+       "Dim. 13 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, à 100 km au nord-ouest de Genève.",
+       "Lun. 14 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, à 50 km au sud de Zurich."
+      ],
+      "europe": [
+       "Dépression la plus proche 998 hPa à 350 km au sud de Helsinki.",
+       "Anticyclone 1 028 hPa à 250 km à l'est de Vigo."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 350 km au sud de Helsinki",
+        "lat": 57.0,
+        "lon": 25.0,
+        "km": 1710
+       },
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 250 km au sud-ouest des îles Féroé",
+        "lat": 61.0,
+        "lon": -11.0,
+        "km": 1970
+       },
+       {
+        "type": "A",
+        "hpa": 1028,
+        "lieu": "à 250 km à l'est de Vigo",
+        "lat": 42.0,
+        "lon": -6.0,
+        "km": 1120
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 400 km au sud-est des Açores",
+        "lat": 36.0,
+        "lon": -24.0,
+        "km": 2780
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612110950",
+     "label": "ven. 11/12 10 h 50 · IFS 11/12 00 UTC, ICON 06 UTC",
+     "at": "2026-12-11T10:50+01:00",
+     "path": "gps-46p516_6p537/202612110950/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026121100",
+      "icon": "2026121106",
+      "ewam": "2026121100"
+     },
+     "jours": [
+      {
+       "date": "2026-12-11",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 12,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 10,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 3,
+       "rafales_kn": 6,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-11T12:00:00",
+      "run": "2026121100",
+      "hemisphere": [
+       "Ven. 11 midi : courant-jet de 110 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS.",
+       "Sam. 12 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, à 50 km au sud de Zurich.",
+       "Dim. 13 midi : courant-jet de 83 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS."
+      ],
+      "europe": [
+       "Dépression la plus proche 991 hPa à 350 km au nord-est de Varsovie.",
+       "Anticyclone 1 030 hPa à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 991,
+        "lieu": "à 350 km au nord-est de Varsovie",
+        "lat": 54.0,
+        "lon": 25.0,
+        "km": 1550
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto",
+        "lat": 42.0,
+        "lon": -17.0,
+        "km": 1930
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612101721",
+     "label": "jeu. 10/12 18 h 21 · IFS 10/12 06 UTC, ICON 12 UTC",
+     "at": "2026-12-10T18:21+01:00",
+     "path": "gps-46p516_6p537/202612101721/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026121006",
+      "icon": "2026121012",
+      "ewam": "2026121012"
+     },
+     "jours": [
+      {
+       "date": "2026-12-11",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 12,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 10,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 10,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-11T12:00:00",
+      "run": "2026121006",
+      "hemisphere": [
+       "Ven. 11 midi : courant-jet de 108 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS.",
+       "Sam. 12 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS.",
+       "Dim. 13 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, à 150 km au nord de Morges."
+      ],
+      "europe": [
+       "Dépression la plus proche 989 hPa à 350 km au nord-est de Varsovie.",
+       "Anticyclone 1 031 hPa à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 989,
+        "lieu": "à 350 km au nord-est de Varsovie",
+        "lat": 55.0,
+        "lon": 24.0,
+        "km": 1540
+       },
+       {
+        "type": "A",
+        "hpa": 1031,
+        "lieu": "à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto",
+        "lat": 42.0,
+        "lon": -17.0,
+        "km": 1930
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612100346",
+     "label": "jeu. 10/12 4 h 46 · IFS 09/12 18 UTC, ICON 00 UTC",
+     "at": "2026-12-10T04:46+01:00",
+     "path": "gps-46p516_6p537/202612100346/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120918",
+      "icon": "2026121000",
+      "ewam": "2026120912"
+     },
+     "jours": [
+      {
+       "date": "2026-12-10",
+       "feu": "go",
+       "vent_kn": 11,
+       "rafales_kn": 19,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-11",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 10,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 10,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-10T12:00:00",
+      "run": "2026120918",
+      "hemisphere": [
+       "Jeu. 10 midi : courant-jet de 85 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS.",
+       "Ven. 11 midi : courant-jet de 107 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS.",
+       "Sam. 12 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS."
+      ],
+      "europe": [
+       "Dépression la plus proche 984 hPa à 200 km au nord de Trondheim.",
+       "Anticyclone 1 033 hPa à 700 km au nord-est des Açores, soit 900 km à l'ouest de Vigo."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 984,
+        "lieu": "à 200 km au nord de Trondheim",
+        "lat": 65.0,
+        "lon": 10.0,
+        "km": 2070
+       },
+       {
+        "type": "A",
+        "hpa": 1033,
+        "lieu": "à 700 km au nord-est des Açores, soit 900 km à l'ouest de Vigo",
+        "lat": 41.0,
+        "lon": -19.0,
+        "km": 2130
+       }
+      ],
+      "gouttes": [
+       {
+        "valid": "2026-12-12T12:00:00",
+        "lat": 54.0,
+        "lon": 24.0,
+        "km": 1488,
+        "lieu": "à 300 km au nord-est de Varsovie",
+        "niveau": 0
+       }
+      ]
+     }
+    },
+    {
+     "id": "202612091247",
+     "label": "mer. 09/12 13 h 47 · IFS 09/12 06 UTC, ICON 06 UTC",
+     "at": "2026-12-09T13:47+01:00",
+     "path": "gps-46p516_6p537/202612091247/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120906",
+      "icon": "2026120906",
+      "ewam": "2026120900"
+     },
+     "jours": [
+      {
+       "date": "2026-12-09",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 7,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-10",
+       "feu": "go",
+       "vent_kn": 11,
+       "rafales_kn": 20,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-11",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 12,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-09T12:00:00",
+      "run": "2026120906",
+      "hemisphere": [
+       "Mer. 9 midi : courant-jet de 96 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS.",
+       "Jeu. 10 midi : courant-jet de 85 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS.",
+       "Ven. 11 midi : courant-jet de 112 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS."
+      ],
+      "europe": [
+       "Dépression la plus proche 999 hPa à 300 km à l'est de Kiev.",
+       "Anticyclone 1 036 hPa à 600 km à l'ouest de Vigo, soit 600 km à l'ouest de La Corogne."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 999,
+        "lieu": "à 300 km à l'est de Kiev",
+        "lat": 51.0,
+        "lon": 35.0,
+        "km": 2130
+       },
+       {
+        "type": "D",
+        "hpa": 985,
+        "lieu": "à 400 km à l'ouest de Tromsø",
+        "lat": 70.0,
+        "lon": 9.0,
+        "km": 2610
+       },
+       {
+        "type": "A",
+        "hpa": 1036,
+        "lieu": "à 600 km à l'ouest de Vigo, soit 600 km à l'ouest de La Corogne",
+        "lat": 43.0,
+        "lon": -16.0,
+        "km": 1820
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612090114",
+     "label": "mer. 09/12 2 h 14 · IFS 08/12 18 UTC, ICON 18 UTC",
+     "at": "2026-12-09T02:14+01:00",
+     "path": "gps-46p516_6p537/202612090114/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026120818",
+      "icon": "2026120818",
+      "ewam": "2026120812"
+     },
+     "jours": [
+      {
+       "date": "2026-12-09",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 8,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-10",
+       "feu": "go",
+       "vent_kn": 11,
+       "rafales_kn": 19,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-11",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 9,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-09T12:00:00",
+      "run": "2026120818",
+      "hemisphere": [
+       "Mer. 9 midi : courant-jet de 95 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS.",
+       "Jeu. 10 midi : courant-jet de 85 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS.",
+       "Ven. 11 midi : courant-jet de 97 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS."
+      ],
+      "europe": [
+       "Dépression la plus proche 985 hPa à 400 km à l'ouest de Tromsø.",
+       "Anticyclone 1 036 hPa à 600 km à l'ouest de Vigo, soit 600 km à l'ouest de La Corogne."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 985,
+        "lieu": "à 400 km à l'ouest de Tromsø",
+        "lat": 70.0,
+        "lon": 9.0,
+        "km": 2610
+       },
+       {
+        "type": "A",
+        "hpa": 1036,
+        "lieu": "à 600 km à l'ouest de Vigo, soit 600 km à l'ouest de La Corogne",
+        "lat": 43.0,
+        "lon": -16.0,
+        "km": 1820
+       }
+      ],
+      "gouttes": []
+     }
+    }
+   ]
+  },
+  "gps-46p521_6p554": {
+   "nom": "46°31,257' N  006°33,250' E",
+   "court": "Point GPS",
+   "lat": 46.521,
+   "lon": 6.5542,
+   "versions": [
+    {
+     "id": "202612121908",
+     "label": "sam. 12/12 20 h 08 · IFS 12/12 06 UTC, ICON 12 UTC",
+     "at": "2026-12-12T20:08+01:00",
+     "path": "gps-46p521_6p554/202612121908/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026121206",
+      "icon": "2026121212",
+      "ewam": "2026121212"
+     },
+     "jours": [
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 3,
+       "rafales_kn": 7,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-14",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 3,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-15",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 7,
+       "hs_m": null
+      }
+     ],
+     "type": "terre",
+     "situation": {
+      "valid": "2026-12-13T12:00:00",
+      "run": "2026121206",
+      "hemisphere": [
+       "Dim. 13 midi : courant-jet de 82 nd à 250 hPa (≈ 10 400 m) à 250 km de Point GPS, à 150 km au sud-est de Paris.",
+       "Lun. 14 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, au-dessus de Zurich."
+      ],
+      "europe": [
+       "Dépression la plus proche 1 001 hPa à 450 km au sud de Helsinki, soit 500 km au nord-est de Varsovie.",
+       "Anticyclone 1 031 hPa à 200 km à l'ouest de Madrid."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 1001,
+        "lieu": "à 450 km au sud de Helsinki, soit 500 km au nord-est de Varsovie",
+        "lat": 56.0,
+        "lon": 25.0,
+        "km": 1650
+       },
+       {
+        "type": "D",
+        "hpa": 963,
+        "lieu": "à 450 km au sud-est du cap Farewell (Groenland)",
+        "lat": 57.0,
+        "lon": -38.0,
+        "km": 3210
+       },
+       {
+        "type": "A",
+        "hpa": 1031,
+        "lieu": "à 200 km à l'ouest de Madrid",
+        "lat": 41.0,
+        "lon": -6.0,
+        "km": 1180
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 600 km au nord de Madère, soit 800 km à l'ouest de Lisbonne",
+        "lat": 38.0,
+        "lon": -18.0,
+        "km": 2220
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612120329",
+     "label": "sam. 12/12 4 h 29 · IFS 11/12 18 UTC, ICON 00 UTC",
+     "at": "2026-12-12T04:29+01:00",
+     "path": "gps-46p521_6p554/202612120329/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026121118",
+      "icon": "2026121200",
+      "ewam": "2026121112"
+     },
+     "jours": [
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 10,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 7,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-14",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 2,
+       "hs_m": null
+      }
+     ],
+     "type": "terre",
+     "situation": {
+      "valid": "2026-12-12T12:00:00",
+      "run": "2026121118",
+      "hemisphere": [
+       "Sam. 12 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, au-dessus de Zurich.",
+       "Lun. 14 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, au-dessus de Zurich."
+      ],
+      "europe": [
+       "Dépression la plus proche 998 hPa à 350 km au sud de Helsinki.",
+       "Anticyclone 1 027 hPa à 250 km à l'est de Vigo."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 350 km au sud de Helsinki",
+        "lat": 57.0,
+        "lon": 25.0,
+        "km": 1710
+       },
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 200 km à l'ouest des îles Féroé",
+        "lat": 62.0,
+        "lon": -11.0,
+        "km": 2050
+       },
+       {
+        "type": "A",
+        "hpa": 1027,
+        "lieu": "à 250 km à l'est de Vigo",
+        "lat": 42.0,
+        "lon": -6.0,
+        "km": 1120
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 400 km au sud-est des Açores",
+        "lat": 36.0,
+        "lon": -24.0,
+        "km": 2790
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612110953",
+     "label": "ven. 11/12 10 h 53 · IFS 11/12 00 UTC, ICON 06 UTC",
+     "at": "2026-12-11T10:53+01:00",
+     "path": "gps-46p521_6p554/202612110953/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026121100",
+      "icon": "2026121106",
+      "ewam": "2026121100"
+     },
+     "jours": [
+      {
+       "date": "2026-12-11",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 12,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 10,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 3,
+       "rafales_kn": 6,
+       "hs_m": null
+      }
+     ],
+     "type": "terre",
+     "situation": {
+      "valid": "2026-12-11T12:00:00",
+      "run": "2026121100",
+      "hemisphere": [
+       "Ven. 11 midi : courant-jet de 110 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS.",
+       "Sam. 12 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, à 50 km au sud de Zurich.",
+       "Dim. 13 midi : courant-jet de 83 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS."
+      ],
+      "europe": [
+       "Dépression la plus proche 991 hPa à 350 km au nord-est de Varsovie.",
+       "Anticyclone 1 030 hPa à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 991,
+        "lieu": "à 350 km au nord-est de Varsovie",
+        "lat": 54.0,
+        "lon": 25.0,
+        "km": 1550
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto",
+        "lat": 42.0,
+        "lon": -17.0,
+        "km": 1930
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612110850",
+     "label": "ven. 11/12 9 h 50 · IFS 11/12 00 UTC, ICON 00 UTC",
+     "at": "2026-12-11T09:50+01:00",
+     "path": "gps-46p521_6p554/202612110850/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026121100",
+      "icon": "2026121100",
+      "ewam": "2026121100"
+     },
+     "jours": [
+      {
+       "date": "2026-12-11",
+       "feu": "go",
+       "vent_kn": 6,
+       "rafales_kn": 13,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 9,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 2,
+       "rafales_kn": 6,
+       "hs_m": null
+      }
+     ],
+     "type": "terre",
+     "situation": {
+      "valid": "2026-12-11T12:00:00",
+      "run": "2026121100",
+      "hemisphere": [
+       "Ven. 11 midi : courant-jet de 110 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS.",
+       "Sam. 12 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, à 50 km au sud de Zurich.",
+       "Dim. 13 midi : courant-jet de 83 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS."
+      ],
+      "europe": [
+       "Dépression la plus proche 991 hPa à 350 km au nord-est de Varsovie.",
+       "Anticyclone 1 030 hPa à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 991,
+        "lieu": "à 350 km au nord-est de Varsovie",
+        "lat": 54.0,
+        "lon": 25.0,
+        "km": 1550
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto",
+        "lat": 42.0,
+        "lon": -17.0,
+        "km": 1930
+       }
+      ],
+      "gouttes": []
+     }
+    }
+   ]
+  },
+  "gps-46p467_6p572": {
+   "nom": "46°28,046' N  006°34,299' E",
+   "court": "Point GPS",
+   "lat": 46.4674,
+   "lon": 6.5717,
+   "versions": [
+    {
+     "id": "202612121916",
+     "label": "sam. 12/12 20 h 16 · IFS 12/12 06 UTC, ICON 12 UTC",
+     "at": "2026-12-12T20:16+01:00",
+     "path": "gps-46p467_6p572/202612121916/index.html",
+     "auto": true,
+     "runs": {
+      "ifs": "2026121206",
+      "icon": "2026121212",
+      "ewam": "2026121212"
+     },
+     "jours": [
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 7,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-14",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 7,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-15",
+       "feu": "go",
+       "vent_kn": 3,
+       "rafales_kn": 6,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-13T12:00:00",
+      "run": "2026121206",
+      "hemisphere": [
+       "Dim. 13 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 250 km de Point GPS, à 150 km au sud-est de Paris.",
+       "Lun. 14 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, au-dessus de Zurich."
+      ],
+      "europe": [
+       "Dépression la plus proche 1 001 hPa à 450 km au sud de Helsinki, soit 500 km au nord-est de Varsovie.",
+       "Anticyclone 1 031 hPa à 200 km à l'ouest de Madrid."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 1001,
+        "lieu": "à 450 km au sud de Helsinki, soit 500 km au nord-est de Varsovie",
+        "lat": 56.0,
+        "lon": 25.0,
+        "km": 1660
+       },
+       {
+        "type": "D",
+        "hpa": 963,
+        "lieu": "à 450 km au sud-est du cap Farewell (Groenland)",
+        "lat": 57.0,
+        "lon": -38.0,
+        "km": 3220
+       },
+       {
+        "type": "A",
+        "hpa": 1031,
+        "lieu": "à 200 km à l'ouest de Madrid",
+        "lat": 41.0,
+        "lon": -6.0,
+        "km": 1180
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 600 km au nord de Madère, soit 800 km à l'ouest de Lisbonne",
+        "lat": 38.0,
+        "lon": -18.0,
+        "km": 2220
+       }
+      ],
+      "gouttes": []
+     }
+    },
+    {
+     "id": "202612120834",
+     "label": "sam. 12/12 9 h 34 · IFS 12/12 00 UTC, ICON 00 UTC",
+     "at": "2026-12-12T09:34+01:00",
+     "path": "gps-46p467_6p572/202612120834/index.html",
+     "auto": false,
+     "runs": {
+      "ifs": "2026121200",
+      "icon": "2026121200",
+      "ewam": "2026121200"
+     },
+     "jours": [
+      {
+       "date": "2026-12-12",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 7,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-13",
+       "feu": "go",
+       "vent_kn": 5,
+       "rafales_kn": 8,
+       "hs_m": null
+      },
+      {
+       "date": "2026-12-14",
+       "feu": "go",
+       "vent_kn": 4,
+       "rafales_kn": 7,
+       "hs_m": null
+      }
+     ],
+     "type": "lac",
+     "situation": {
+      "valid": "2026-12-12T12:00:00",
+      "run": "2026121200",
+      "hemisphere": [
+       "Sam. 12 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, au-dessus de Zurich.",
+       "Dim. 13 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 250 km de Point GPS, à 200 km au sud-est de Paris.",
+       "Lun. 14 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, au-dessus de Zurich."
+      ],
+      "europe": [
+       "Dépression la plus proche 998 hPa à 350 km au sud de Helsinki.",
+       "Anticyclone 1 027 hPa à 250 km à l'est de Vigo."
+      ],
+      "centres": [
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 350 km au sud de Helsinki",
+        "lat": 57.0,
+        "lon": 25.0,
+        "km": 1720
+       },
+       {
+        "type": "D",
+        "hpa": 998,
+        "lieu": "à 350 km à l'ouest des îles Féroé",
+        "lat": 63.0,
+        "lon": -13.0,
+        "km": 2210
+       },
+       {
+        "type": "A",
+        "hpa": 1027,
+        "lieu": "à 250 km à l'est de Vigo",
+        "lat": 42.0,
+        "lon": -6.0,
+        "km": 1120
+       },
+       {
+        "type": "A",
+        "hpa": 1030,
+        "lieu": "à 400 km au sud-est des Açores",
+        "lat": 36.0,
+        "lon": -24.0,
+        "km": 2790
+       }
+      ],
+      "gouttes": []
+     }
+    }
+   ]
+  }
+ },
+ "updated": "2026-12-12T20:16+01:00"
+}

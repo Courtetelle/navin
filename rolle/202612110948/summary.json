@@ -1,0 +1,68 @@
+{
+ "id": "202612110948",
+ "zone": "rolle",
+ "at": "2026-12-11T10:50+01:00",
+ "label": "11/12 10 h 50",
+ "runs": {
+  "ifs": "2026121100",
+  "icon": "2026121106",
+  "ewam": "2026121100"
+ },
+ "jours": [
+  {
+   "date": "2026-12-11",
+   "feu": "go",
+   "vent_kn": 8,
+   "rafales_kn": 12,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-12",
+   "feu": "go",
+   "vent_kn": 6,
+   "rafales_kn": 9,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-13",
+   "feu": "go",
+   "vent_kn": 8,
+   "rafales_kn": 14,
+   "hs_m": null
+  }
+ ],
+ "type": "lac",
+ "nom": "Rolle, Léman",
+ "situation": {
+  "valid": "2026-12-11T12:00:00",
+  "run": "2026121100",
+  "hemisphere": [
+   "Ven. 11 midi : courant-jet de 108 nd à 250 hPa (≈ 10 400 m) au-dessus de Rolle.",
+   "Sam. 12 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Rolle, à 50 km au sud de Zurich.",
+   "Dim. 13 midi : courant-jet de 83 nd à 250 hPa (≈ 10 400 m) au-dessus de Rolle."
+  ],
+  "europe": [
+   "Dépression la plus proche 991 hPa à 350 km au nord-est de Varsovie.",
+   "Anticyclone 1 030 hPa à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto."
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 991,
+    "lieu": "à 350 km au nord-est de Varsovie",
+    "lat": 54.0,
+    "lon": 25.0,
+    "km": 1560
+   },
+   {
+    "type": "A",
+    "hpa": 1030,
+    "lieu": "à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto",
+    "lat": 42.0,
+    "lon": -17.0,
+    "km": 1920
+   }
+  ],
+  "gouttes": []
+ }
+}

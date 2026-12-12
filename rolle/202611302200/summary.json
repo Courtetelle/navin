@@ -1,0 +1,36 @@
+{
+ "id": "202611302200",
+ "zone": "rolle",
+ "at": "2026-11-30T23:02+01:00",
+ "label": "30/11 23 h 02",
+ "runs": {
+  "ifs": "2026113012",
+  "icon": "2026113018",
+  "ewam": "2026113012"
+ },
+ "jours": [
+  {
+   "date": "2026-12-01",
+   "feu": "go",
+   "vent_kn": 4,
+   "rafales_kn": 6,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-02",
+   "feu": "go",
+   "vent_kn": 2,
+   "rafales_kn": 3,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-03",
+   "feu": "go",
+   "vent_kn": 3,
+   "rafales_kn": 4,
+   "hs_m": null
+  }
+ ],
+ "type": "lac",
+ "nom": "Rolle, Léman"
+}

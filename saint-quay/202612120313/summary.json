@@ -1,0 +1,83 @@
+{
+ "id": "202612120313",
+ "zone": "saint-quay",
+ "at": "2026-12-12T04:17+01:00",
+ "label": "12/12 4 h 17",
+ "runs": {
+  "ifs": "2026121118",
+  "icon": "2026121200",
+  "ewam": "2026121112"
+ },
+ "jours": [
+  {
+   "date": "2026-12-12",
+   "feu": "go",
+   "vent_kn": 8,
+   "rafales_kn": 14,
+   "hs_m": 0.5
+  },
+  {
+   "date": "2026-12-13",
+   "feu": "go",
+   "vent_kn": 11,
+   "rafales_kn": 17,
+   "hs_m": 0.6
+  },
+  {
+   "date": "2026-12-14",
+   "feu": "go",
+   "vent_kn": 10,
+   "rafales_kn": 13,
+   "hs_m": 0.5
+  }
+ ],
+ "type": "maree",
+ "nom": "Saint-Quay-Portrieux",
+ "situation": {
+  "valid": "2026-12-12T12:00:00",
+  "run": "2026121118",
+  "hemisphere": [
+   "Dim. 13 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) au-dessus de Saint-Quay."
+  ],
+  "europe": [
+   "Une dorsale passe à 250 km de Saint-Quay, axe à 150 km à l'ouest de Plymouth.",
+   "Dépression la plus proche 998 hPa à 200 km à l'ouest des îles Féroé.",
+   "Anticyclone 1 027 hPa à 250 km à l'est de Vigo."
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 998,
+    "lieu": "à 200 km à l'ouest des îles Féroé",
+    "lat": 62.0,
+    "lon": -11.0,
+    "km": 1570
+   },
+   {
+    "type": "D",
+    "hpa": 998,
+    "lieu": "à 350 km au sud de Helsinki",
+    "lat": 57.0,
+    "lon": 25.0,
+    "km": 2070
+   },
+   {
+    "type": "A",
+    "hpa": 1027,
+    "lieu": "à 250 km à l'est de Vigo",
+    "lat": 42.0,
+    "lon": -6.0,
+    "km": 780
+   },
+   {
+    "type": "A",
+    "hpa": 1030,
+    "lieu": "à 400 km au sud-est des Açores",
+    "lat": 36.0,
+    "lon": -24.0,
+    "km": 2220
+   }
+  ],
+  "gouttes": []
+ }
+}

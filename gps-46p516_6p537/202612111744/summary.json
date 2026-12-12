@@ -1,0 +1,84 @@
+{
+ "id": "202612111744",
+ "zone": "gps-46p516_6p537",
+ "at": "2026-12-11T18:48+01:00",
+ "label": "11/12 18 h 48",
+ "runs": {
+  "ifs": "2026121106",
+  "icon": "2026121112",
+  "ewam": "2026121112"
+ },
+ "jours": [
+  {
+   "date": "2026-12-12",
+   "feu": "go",
+   "vent_kn": 5,
+   "rafales_kn": 9,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-13",
+   "feu": "go",
+   "vent_kn": 3,
+   "rafales_kn": 5,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-14",
+   "feu": "go",
+   "vent_kn": 3,
+   "rafales_kn": 7,
+   "hs_m": null
+  }
+ ],
+ "type": "lac",
+ "nom": "Position GPS 46°30,974' N  006°32,213' E",
+ "situation": {
+  "valid": "2026-12-12T12:00:00",
+  "run": "2026121106",
+  "hemisphere": [
+   "Sam. 12 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS.",
+   "Dim. 13 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, à 100 km au nord-ouest de Genève.",
+   "Lun. 14 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 150 km de Point GPS, à 50 km au sud de Zurich."
+  ],
+  "europe": [
+   "Dépression la plus proche 998 hPa à 350 km au sud de Helsinki.",
+   "Anticyclone 1 028 hPa à 250 km à l'est de Vigo."
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 998,
+    "lieu": "à 350 km au sud de Helsinki",
+    "lat": 57.0,
+    "lon": 25.0,
+    "km": 1710
+   },
+   {
+    "type": "D",
+    "hpa": 998,
+    "lieu": "à 250 km au sud-ouest des îles Féroé",
+    "lat": 61.0,
+    "lon": -11.0,
+    "km": 1970
+   },
+   {
+    "type": "A",
+    "hpa": 1028,
+    "lieu": "à 250 km à l'est de Vigo",
+    "lat": 42.0,
+    "lon": -6.0,
+    "km": 1120
+   },
+   {
+    "type": "A",
+    "hpa": 1030,
+    "lieu": "à 400 km au sud-est des Açores",
+    "lat": 36.0,
+    "lon": -24.0,
+    "km": 2780
+   }
+  ],
+  "gouttes": []
+ }
+}
