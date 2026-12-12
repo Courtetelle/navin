@@ -104,7 +104,7 @@ Chaque règle est à « Oui » (choix de Corban du 3/12). Les précisions de Cor
 ### G. Présentation
 
 - **G1** Maquette A (texte officiel) de base, avec le choix Texte | Frise dans Prévision (Q7, section 4).
-- **G2** Police A− / A+, aucun texte qui déborde.
+- **G2** Police : la taille du texte de NavIn (A− / A+ de Paramétrages), que l'Analyse complète suit aussi ; aucun texte qui déborde.
 - **G3** Cartes annotées par défaut ; un bouton « Annotations » les masque. Sur chaque carte : le lieu de la zone consultée, toujours, avec son nom ; et le bateau (signe de la carte de navigation), dès qu'une trace s'enregistre ou que le GPS est sur un plan d'eau, partout où il tombe dans le cadre.
 - **G4** La nuit, tout est rouge ; la gravité se lit aussi par le mot, écrit après le feu de chaque avis (À surveiller, Prudence, No-go) et de chaque jour de la tendance (Go, Prudence, No-go), pas seulement par la couleur.
 - **G5** « 📤 Partager » en dernier, sous le Complément IA : le bulletin court, en image (WhatsApp) ou en PDF comme tout « Partager » de NavIn : les avis avec leur gravité en mots, le feu du jour, les périodes, la tendance et la source ; la Situation, le pied et les couches restent dans NavIn (`src/pages/weather/bulletinShare.ts`).
@@ -199,9 +199,10 @@ Les mots viennent de `lemanWind` et `lemanLocalWind` (`src/model/zoneBulletin.ts
 
 ## 7. L'Analyse complète
 
-Faite par le workflow « Analyse météo » (`analyse/`, sans IA), toutes les 30 minutes si ECMWF ou DWD ont publié un nouveau run, pour Saint-Quay (carte « Zone » sur tout le golfe normand-breton depuis le 11/12/2026), Porquerolles (de Toulon à Saint-Tropez et le large), Rolle et la position suivie du bateau ; ouverte depuis Prévisions › Situation › « Analyse complète ». Elle montre les causes, de l'hémisphère au local ; le vent, la mer, les avis et les feux du bateau sont dans le bulletin et le GoNoGo, pas dans l'analyse (lot 6 : son tableau des feux et son tableau horaire sont retirés).
+Faite par le workflow « Analyse météo » (`analyse/`, sans IA), toutes les 30 minutes si ECMWF ou DWD ont publié un nouveau run, pour Saint-Quay (carte « Zone » sur tout le golfe normand-breton depuis le 11/12/2026), Porquerolles (de Toulon à Saint-Tropez et le large), Rolle et la position suivie du bateau ; ouverte depuis Prévisions › Situation › « Analyse complète », dans NavIn et en plein écran (F21 du guide de style). Elle montre les causes, de l'hémisphère au local ; le vent, la mer, les avis et les feux du bateau sont dans le bulletin et le GoNoGo, pas dans l'analyse (lot 6 : son tableau des feux et son tableau horaire sont retirés).
 
 - Bouton « Prévisions » toujours visible en haut, qui revient à NavIn (A5, H3).
+- Sur écran couché (X, iPad) : colonne fixe à gauche avec « Prévisions » et les boutons de la carte à l'écran, cartes toutes à la même hauteur, texte de l'échelle sous sa carte, une échéance à la fois pour la carte DWD « 500 hPa + pression mer » ; heures « sam. 16:00 » ; taille du texte et nuit de NavIn (F21 du guide de style).
 - L'essentiel : seulement la grande échelle pertinente (jets, A et D, thalwegs et dorsales qui touchent la zone), chaque structure située par un lieu (anciennes règles 13 à 15).
 - Hémisphère Nord centré sur l'Europe, jours J à J+4, bouton des courants-jets (ancienne règle 12) ; Europe (cartes DWD et ses calques), Région, Zone, courants, goutte froide (deux cartes, sol et altitude, seulement si le cœur froid est confirmé : ancienne règle 6) ; plans et coupes des vents régionaux.
 - Annotations par défaut, bouton « Annotations » pour les masquer ; sur chaque carte, seulement le lieu de la zone (G3).

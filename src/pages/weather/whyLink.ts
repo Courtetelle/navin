@@ -166,3 +166,34 @@ export function layerTrail(why?: { name: string; line: string }): TrailStep[] {
   }
   return steps;
 }
+
+/**
+ * The start of the argument of the screen of the full analysis
+ * (« Analyse complète », rule F21): `analyse:<zone>/<version>/index.html`,
+ * the page relative to `analyse/v/`.
+ */
+export const ANALYSIS = 'analyse:';
+
+/**
+ * Open the full analysis inside NavIn, over the whole screen (F21).
+ * @param path - The page, relative to `analyse/v/`.
+ */
+export function openAnalysis(path: string): void {
+  buzz();
+  go('weather', `${ANALYSIS}${path}`);
+}
+
+/** A page of the analysis: `<zone>/<version>/index.html`. */
+const ANALYSIS_PAGE = /^[\w-]+\/\d{12}\/index\.html$/;
+
+/**
+ * Whether the argument of the screen names a page of the analysis.
+ * @param path - The page, relative to `analyse/v/`.
+ * @returns True when it is one.
+ */
+export function isAnalysisPage(path: string): boolean {
+  return ANALYSIS_PAGE.test(path);
+}
+
+/** What the page of the analysis posts when its « Prévisions » is touched. */
+export const ANALYSIS_BACK = 'analysis-back';
