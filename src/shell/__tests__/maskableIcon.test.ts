@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { inflateSync } from 'node:zlib';
 
-import { PNG } from 'pngjs';
 import { expect, test } from 'vitest';
 
 const PUBLIC = join(import.meta.dirname, '../../../public');
@@ -20,7 +20,72 @@ function manifests(): string[] {
   return [join(PUBLIC, 'manifest.webmanifest'), ...icons];
 }
 
-function maskables(file: string): Array<{ icon: ManifestIcon; png: PNG }> {
+interface Png {
+  width: number;
+  height: number;
+  /** RGBA, four bytes a pixel. */
+  data: Uint8Array;
+}
+
+/**
+ * Read an 8-bit, non-interlaced RGB or RGBA PNG (those of the icons).
+ * `PNG.sync.read` of pngjs fails on Node 27 (`zlib.Inflate` without `new`).
+ */
+function readPng(file: Buffer): Png {
+  let width = 0;
+  let height = 0;
+  let channels = 0;
+  const idat: Buffer[] = [];
+  for (let at = 8; at < file.length;) {
+    const length = file.readUInt32BE(at);
+    const type = file.toString('latin1', at + 4, at + 8);
+    const chunk = file.subarray(at + 8, at + 8 + length);
+    if (type === 'IHDR') {
+      width = chunk.readUInt32BE(0);
+      height = chunk.readUInt32BE(4);
+      const [depth, colour, , , interlace] = chunk.subarray(8, 13);
+      channels = colour === 2 ? 3 : colour === 6 ? 4 : 0;
+      if (depth !== 8 || channels === 0 || interlace !== 0) {
+        throw new Error('PNG: 8-bit RGB or RGBA, non-interlaced only');
+      }
+    }
+    if (type === 'IDAT') idat.push(chunk);
+    at += length + 12;
+  }
+  const raw = inflateSync(Buffer.concat(idat));
+  const stride = width * channels;
+  const rows = new Uint8Array(stride * height);
+  for (let y = 0; y < height; y++) {
+    const filter = raw[y * (stride + 1)];
+    for (let x = 0; x < stride; x++) {
+      const value = raw[y * (stride + 1) + 1 + x] ?? 0;
+      const left = x >= channels ? (rows[y * stride + x - channels] ?? 0) : 0;
+      const up = y > 0 ? (rows[(y - 1) * stride + x] ?? 0) : 0;
+      const corner =
+        x >= channels && y > 0
+          ? (rows[(y - 1) * stride + x - channels] ?? 0)
+          : 0;
+      const guess = left + up - corner;
+      const near = [left, up, corner].map((v) => Math.abs(guess - v));
+      const paeth =
+        (near[0] ?? 0) <= (near[1] ?? 0) && (near[0] ?? 0) <= (near[2] ?? 0)
+          ? left
+          : (near[1] ?? 0) <= (near[2] ?? 0)
+            ? up
+            : corner;
+      const predicted = [0, left, up, (left + up) >> 1, paeth][filter ?? 0];
+      if (predicted === undefined) throw new Error(`PNG: filter ${filter}`);
+      rows[y * stride + x] = (value + predicted) & 0xff;
+    }
+  }
+  const data = new Uint8Array(width * height * 4).fill(255);
+  for (let i = 0; i < width * height; i++) {
+    data.set(rows.subarray(i * channels, (i + 1) * channels), i * 4);
+  }
+  return { width, height, data };
+}
+
+function maskables(file: string): Array<{ icon: ManifestIcon; png: Png }> {
   const manifest = JSON.parse(readFileSync(file, 'utf8')) as {
     icons: ManifestIcon[];
   };
@@ -28,11 +93,11 @@ function maskables(file: string): Array<{ icon: ManifestIcon; png: PNG }> {
     .filter((icon) => (icon.purpose ?? '').split(' ').includes('maskable'))
     .map((icon) => ({
       icon,
-      png: PNG.sync.read(readFileSync(join(dirname(file), icon.src))),
+      png: readPng(readFileSync(join(dirname(file), icon.src))),
     }));
 }
 
-function pixel(png: PNG, x: number, y: number): number[] {
+function pixel(png: Png, x: number, y: number): number[] {
   const at = (y * png.width + x) * 4;
   return [...png.data.subarray(at, at + 4)];
 }
