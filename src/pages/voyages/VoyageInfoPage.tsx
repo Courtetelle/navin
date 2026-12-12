@@ -8,7 +8,6 @@ import { useChapterEdit } from '../../features/voyages/useChapterEdit.tsx';
 import { dayText } from '../../features/voyages/voyageDates.ts';
 import { voyageBack, voyageWord } from '../../features/voyages/voyageWords.ts';
 import { useTr } from '../../i18n/useTr.ts';
-import { showsUtc } from '../../lib/clockMode.ts';
 import { buzz } from '../../lib/dom.ts';
 import { infoFieldsOf } from '../../model/voyages.ts';
 import { PageBack } from '../../shell/navbar/PageBack.tsx';
@@ -79,11 +78,9 @@ export function VoyageInfoPage() {
               className={`cf voy-${key} ${kind === 'date' || kind === 'time' ? '' : 'wide'}`}
             >
               <label htmlFor={`vi-${key}`}>
+                {/* Typed in the phone's time, even when the clock shows UTC:
+                    not red, so local, without its zone (rule F22). */}
                 {tr(label)}
-                {/* Typed in the phone's time, even when the clock shows UTC. */}
-                {kind === 'time' && showsUtc() ? (
-                  <small>{` (${tr('heure locale')})`}</small>
-                ) : null}
               </label>
               {kind === 'area' ? (
                 <textarea

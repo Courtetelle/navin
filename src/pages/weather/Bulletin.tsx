@@ -258,7 +258,7 @@ export function Bulletin() {
         {data ? (
           <p className="keep-help" data-bl-source>
             {tr(
-              `PRÉVISION, pas une mesure : ${data.src}, écrite par les règles de NavIn, sans IA. Heures ${showsUtc() ? 'en UTC' : french ? 'françaises, aussi aux îles Anglo-Normandes (leur heure légale a une heure de moins)' : 'locales du lieu'}. Unités : vent en nœuds (nd) et force Beaufort${profile.kmh ? ', rafales aussi en km/h' : ''}, ${kind === 'lac' ? 'clapot en centimètres' : 'mer et houle en mètres, périodes en secondes'}${kind === 'manche' ? ', courant en nœuds' : ''}, pluie en millimètres.`,
+              `PRÉVISION, pas une mesure : ${data.src}, écrite par les règles de NavIn, sans IA.${!showsUtc() && french ? ' Aux îles Anglo-Normandes, l’heure légale a une heure de moins que celle du bulletin.' : ''} Unités : vent en nœuds (nd) et force Beaufort${profile.kmh ? ', rafales aussi en km/h' : ''}, ${kind === 'lac' ? 'clapot en centimètres' : 'mer et houle en mètres, périodes en secondes'}${kind === 'manche' ? ', courant en nœuds' : ''}, pluie en millimètres.`,
             )}
           </p>
         ) : null}
@@ -684,7 +684,7 @@ function Frise({ bulletin }: { bulletin: BulletinText }) {
         <thead>
           <tr>
             <th className="bl-fr-name" scope="col">
-              {tr(showsUtc() ? 'Heure UTC' : 'Heure locale')}
+              {tr(showsUtc() ? 'Heure UTC' : 'Heure')}
             </th>
             {bulletin.frise.map((column) => (
               <th

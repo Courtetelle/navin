@@ -10,6 +10,7 @@ import cartopy.crs as ccrs, cartopy.feature as cf, eccodes
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import climlib
 from geo import situer
+import heures   # heures UTC en rouge (F22, 12/12/2026)
 import reperes   # points Morges, Saint-Malo, Toulon posés par reperes.py (Corban, 9/11/2026)   # repères géographiques (Corban, 9/11/2026)
 B='https://storage.googleapis.com/ecmwf-open-data/'
 def get(url,rng=None):
@@ -90,10 +91,10 @@ for k,v in enumerate(VT):
         ax.quiver(Lo[m],La[m],(uu[::st,::st]/ss[::st,::st].clip(1))[m],(ww[::st,::st]/ss[::st,::st].clip(1))[m],transform=ccrs.PlateCarree(),scale=55,width=0.0022,color='#1f2937',regrid_shape=None)
         ax.plot(vmax['lon'],vmax['lat'],marker='x',ms=9,color='#7f1d1d',mew=2,transform=ccrs.PlateCarree())
         cb=plt.colorbar(cs,ax=ax,orientation='horizontal',shrink=0.75,pad=0.03); cb.set_label(lbl)
-        ax.set_title(f"ECMWF IFS 0,25°, run du {RUN:%d/%m/%Y %H} UTC, +{s} h, valable {lab(v)}\n"
+        heures.titre(ax,f"ECMWF IFS 0,25°, run du {RUN:%d/%m/%Y %H} UTC, +{s} h, valable {lab(v)}\n"
                      +("Courant-jet : vent à 250 hPa (≈ 10 400 m) (couleurs, kn), flèches = sens du vent ≥ 70 kn, Z500 (≈ 5 600 m) (dam, traits)" if kind=='base' else
                        "Écart à la normale ERA5 1990-2019 (orange = plus fort, violet = plus faible), trait rouge = jet ≥ 80 kn")
-                     +f"\n× = vent maximal Atlantique Nord–Europe {vmax['kn']} kn, {vmax['lieu']}",fontsize=8.5,loc='left')
+                     +f"\n× = vent maximal Atlantique Nord–Europe {vmax['kn']} kn, {vmax['lieu']}",fontsize=8.5)
         fig.savefig(f'fig/jet_nh_{k}_{kind}.png',bbox_inches='tight'); plt.close(fig)
     pt={}
     for n,a,b in SITES:

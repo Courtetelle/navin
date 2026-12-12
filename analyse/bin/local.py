@@ -29,6 +29,7 @@ sys.path.insert(1, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import icon  # ICON-EU à sa nouvelle adresse, remis sur la grille régulière (7/12/2026)
 from geo import situer, situer_local
 import reperes  # le lieu de la zone sur toutes les cartes et leur géoréférencement (G3, lot 3c)
+import heures  # heure locale sans sa zone, heures UTC en rouge (F22, 12/12/2026)
 
 PARIS = ZoneInfo('Europe/Paris'); UTC = dt.timezone.utc
 KN = 1 / 0.514444
@@ -52,12 +53,8 @@ def paris(V):
     return V.replace(tzinfo=UTC).astimezone(PARIS)
 
 
-def hhmm(t):
-    return f"{t.hour} h" if t.minute == 0 else f"{t.hour} h {t.minute:02d}"
-
-
 def quand(V):
-    t = paris(V); return f"{J[t.weekday()]} {t.day}/{t.month} {hhmm(t)}"
+    return heures.local(V)   # « sam. 12/12 14:00 » (F3, F22)
 
 
 # ---------------------------------------------------------------- téléchargements
@@ -365,7 +362,7 @@ for V in REGT:
                                    Line2D([], [], color='#7b1fa2', lw=2, ls='--', label='Rafales 35 nd (rouge)'),
                                    Line2D([], [], marker='*', ls='', color='#d62728', ms=11, label=f"Vent max {round(float(sp[jm, im]))} nd")],
                           loc='lower left', fontsize=7, framealpha=0.9).set_zorder(20)
-            fig.text(0.01, 0.975, f"Régional · {Z['reg_nom']} · ECMWF IFS 0,25°, run {r_ifs:%d/%m %H} UTC, +{s} h · {quand(V)} (heure de Paris)", fontsize=9, weight='bold', va='top')
+            heures.ligne(fig, 0.01, 0.975, f"Régional · {Z['reg_nom']} · ECMWF IFS 0,25°, run {r_ifs:%d/%m %H} UTC, +{s} h · {quand(V)}", fontsize=9, weight='bold', va='top')
             fig.text(0.01, 0.945, 'Vent moyen 10 m (nd, couleurs et barbules) · pression mer (hPa, traits noirs)', fontsize=8, va='top')
             cbar(fig, cf_, 'Vent moyen à 10 m (nd)', WLEV[:-1])
             fig.savefig(f"fig/reg_{tag}_{'annot' if annot else 'base'}.png"); plt.close(fig)
@@ -414,8 +411,8 @@ for V in REGT:
                 ax.legend(handles=hd, loc=Z.get('legende', 'lower right'), fontsize=7, framealpha=0.9).set_zorder(20)
             src = (f"Vagues DWD EWAM 0,05° (Hs, m, couleurs ; flèches bleues), run {r_ewam:%d/%m %H} UTC +{e['s']} h · " if SEA and e is not None else '') + \
                   f"vent DWD ICON-EU 6,5 km (barbules, nd), run {r_icon:%d/%m %H} UTC +{w['s']} h"
-            fig.text(0.01, 0.975, f"Local · {Z['bassin']} · {quand(V)} (heure de Paris)", fontsize=9, weight='bold', va='top')
-            fig.text(0.01, 0.945, src, fontsize=7.2, va='top')
+            fig.text(0.01, 0.975, f"Local · {Z['bassin']} · {quand(V)}", fontsize=9, weight='bold', va='top')
+            heures.ligne(fig, 0.01, 0.945, src, fontsize=7.2, va='top')
             cbar(fig, cf_, cl, ct)
             fig.savefig(f"fig/loc_{tag}_{'annot' if annot else 'base'}.png"); plt.close(fig)
     OUT['echeances'].append(info)
@@ -533,7 +530,7 @@ if CUR:
                     ij = nearest_finite(c['lat'], c['lon'], c['s'], (a, b), 4)
                     if ij:
                         t = ax.text(b + .02, a + .02, f"{c['s'][ij]:.1f} nd".replace('.', ','), fontsize=8, color='#4a148c', weight='bold', transform=P, zorder=10); t.set_path_effects(HALO)
-            fig.text(0.01, 0.975, f"Courants de surface · {Z['bassin']} · {quand(V)} (heure de Paris), pic de {p['phase']}", fontsize=9, weight='bold', va='top')
+            fig.text(0.01, 0.975, f"Courants de surface · {Z['bassin']} · {quand(V)}, pic de {p['phase']}", fontsize=9, weight='bold', va='top')
             fig.text(0.01, 0.945, 'Copernicus Marine IBI 0,027° (marée et météo), champ instantané · vitesse en nd, flèches dans le sens du courant' + (' · rouge : vent ICON-EU contre le courant' if annot and w else ''), fontsize=7.2, va='top')
             cbar(fig, cf_, 'Vitesse du courant (nd)', CLEV[:-1])
             fig.savefig(f"fig/cur_{tag}_{'annot' if annot else 'base'}.png"); plt.close(fig)

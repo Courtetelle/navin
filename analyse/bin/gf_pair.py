@@ -7,7 +7,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt, matplotlib.patheffects as pe, cartopy.crs as ccrs, cartopy.feature as cf
 from scipy.ndimage import gaussian_filter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import featlib, reperes
+import featlib, reperes, heures
 run = dt.datetime.strptime(os.environ['RUN'], '%Y%m%d%H'); s = int(sys.argv[1]); la0, lo0 = float(sys.argv[2]), float(sys.argv[3])
 F = featlib.champs(run, s)
 lat = 90 - 0.25 * np.arange(721); lon = -180 + 0.25 * np.arange(1440)
@@ -35,5 +35,5 @@ for k in range(2):
         ax.set_title('500 hPa (≈ 5 600 m) : géopotentiel (dam) et température (°C)', fontsize=10)
     for (a, b, _), lab, col in ((ds, 'D', '#c62828'), (dz, 'GF', '#6d28d9')):
         tx = ax.text(b, a, lab, color=col, fontsize=16, weight='bold', ha='center', va='center', transform=ccrs.PlateCarree()); tx.set_path_effects(H)
-fig.suptitle(f'ECMWF IFS run {run:%d/%m %H} UTC +{s} h, valable {V:%d/%m %H} UTC · D : centre au sol ({ds[2]:.0f} hPa) · GF : cœur à 500 hPa ({dz[2]:.0f} dam)', fontsize=10)
+heures.ligne(fig, 0.5, 0.98, f'ECMWF IFS run {run:%d/%m %H} UTC +{s} h, valable {V:%d/%m %H} UTC · D : centre au sol ({ds[2]:.0f} hPa) · GF : cœur à 500 hPa ({dz[2]:.0f} dam)', ha='center', fontsize=10, va='top')  # heures UTC en rouge (F22)
 fig.savefig('fig/gf_pair.png', bbox_inches='tight'); print('gf_pair ok', ds, dz)

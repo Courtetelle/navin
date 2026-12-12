@@ -53,6 +53,15 @@
 :root[data-theme='night'] .back-app svg {
   color: var(--fg);
 }
+/* Une heure UTC : l'heure et « UTC » en rouge, le rouge de NavIn ; la nuit,
+   où tout est rouge, soulignée (règle F22 du guide de style, Corban 12/12/2026). */
+.utc {
+  color: #d70015;
+}
+:root[data-theme='night'] .utc {
+  color: #ff4d4d;
+  text-decoration: underline;
+}
 html {
   font-size: 16px;
 }
