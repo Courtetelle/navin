@@ -8,6 +8,8 @@
  * exact position (rounded to 0.1°, about 10 km).
  */
 
+import { utcClock } from '../lib/clockMode.ts';
+
 import { MAP_SCALE_NAMES } from './analysisMaps.ts';
 import type { Bulletin } from './bulletin.ts';
 import { GRAVITY_WORDS } from './bulletin.ts';
@@ -63,13 +65,24 @@ export function roundedPlace(lat: number, lon: number): string {
   return `${tenth(lat)}° ${ns}, ${tenth(lon)}° ${ew}`;
 }
 
-function hourOf(now: number, offset: number): string {
-  const local = new Date(now + offset * 1000).toISOString();
+function hourOf(now: number): string {
+  const utc = new Date(now).toISOString();
+  return `${utc.slice(0, 10)} à ${utc.slice(11, 16)} UTC`;
+}
+
+/**
+ * For an AI, the offset of the times written without « UTC » (rule F23: a
+ * local time never names its zone; the AI still needs it once).
+ * @param offset - Offset of the place's local time (s).
+ * @returns The sentence, or nothing when the clock shows UTC (every time
+ * then says « UTC »).
+ */
+export function offsetNote(offset: number): string {
+  if (utcClock.peek()) return '';
   const sign = offset >= 0 ? '+' : '−';
   const hours = Math.floor(Math.abs(offset) / 3600);
   const minutes = Math.round((Math.abs(offset) % 3600) / 60);
-  const utc = `UTC${sign}${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
-  return `${local.slice(0, 10)} à ${local.slice(11, 16)}, heure locale du lieu (${utc})`;
+  return ` Heures sans « UTC » : UTC${sign}${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}.`;
 }
 
 const pair = ([low, high]: readonly [number, number], digits = 0): string =>
@@ -123,7 +136,7 @@ export function aiRequest(input: AiInput): string {
   const lines: string[] = [
     'Tu es un prévisionniste marine expérimenté. Voici le bulletin de NavIn, écrit par des règles, sans IA. Réponds en français, sans inventer de données.',
     `Zone : ${where} (à 0,1° près).`,
-    `Bulletin du ${hourOf(now, offset)}. Prévision : ${src}.`,
+    `Bulletin du ${hourOf(now)}.${offsetNote(offset)} Prévision : ${src}.`,
     '',
     'Avis officiels lus par NavIn :',
   ];

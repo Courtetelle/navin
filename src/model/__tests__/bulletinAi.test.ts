@@ -79,9 +79,11 @@ test('the two uses, in their order (F3)', () => {
 test('what leaves NavIn: the bulletin, the zone and the hour, never the exact position (F5)', () => {
   const text = request('relire', 'Rolle');
   expect(text).toContain('Zone : Rolle (Léman et lacs), vers 46,5° N, 6,3° E');
+  // The hour in UTC, the offset of the other times said once (F23).
   expect(text).toContain(
-    '2026-12-07 à 18:25, heure locale du lieu (UTC+01:00)',
+    '2026-12-07 à 17:25 UTC. Heures sans « UTC » : UTC+01:00.',
   );
+  expect(text).not.toContain('heure locale');
   expect(text).toContain('Vent, maintenant : NE 5 (18 nd)');
   expect(text).toContain('Bise, NE 4 à 5');
   expect(text).toContain('Région : Zurich − Genève');

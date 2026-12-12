@@ -1,4 +1,3 @@
-import { utcMark } from '../../lib/clockMode.ts';
 import {
   fmtDateTime,
   fmtDur,
@@ -178,7 +177,7 @@ export function routeItems(routes: readonly NavRoute[]): PublishItem[] {
     ];
     if (times) {
       const start = new Date(times[0] as number);
-      rows.push(['Départ', `${fmtDateTime(start)}${utcMark()}`]);
+      rows.push(['Départ', fmtDateTime(start)]);
     }
     const legs = routeLegs(route.points);
     const points: PublishRowData[] = route.points.map((point, index) => {

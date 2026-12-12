@@ -44,11 +44,25 @@ export function frN(value: unknown): string {
  * Time `HH:MM` on screen (legacy `fmtTime`): the phone's time, or UTC when
  * the top bar clock shows UTC (then red on screen).
  * @param date - Date to format.
+ * @param bare - Without « UTC » (a range, a column whose head says it).
  * @returns The time.
  */
-export function fmtTime(date: Date): string {
+export function fmtTime(date: Date, bare = false): string {
   const shown = shownParts(date);
-  return `${pad(shown.hours)}:${pad(shown.minutes)}`;
+  return utcAfter(`${pad(shown.hours)}:${pad(shown.minutes)}`, bare);
+}
+
+/**
+ * « UTC » after a time when the clock shows UTC: every hour shown in UTC says
+ * so, the hour and « UTC » in red (rule F23 of docs/STYLE.md, Corban
+ * 12/12/2026). `bare` leaves it out where one « UTC » already says it: the
+ * end of a range « 14:00–17:00 UTC », the head of a column of hours.
+ * @param time - The time as shown.
+ * @param bare - Without « UTC ».
+ * @returns The time.
+ */
+function utcAfter(time: string, bare: boolean): string {
+  return utcClock.value && !bare ? `${time} UTC` : time;
 }
 
 /**
@@ -68,7 +82,7 @@ export function fmtLocalTime(date: Date): string {
  * @returns The time.
  */
 export function fmtTimeShared(date: Date): string {
-  return utcClock.value ? fmtUtc(date) : fmtTime(date);
+  return fmtTime(date);
 }
 
 /**
@@ -116,11 +130,15 @@ export function fmtShortDate(date: Date): string {
  * the clock shows UTC (the day may differ from the phone's near midnight)
  * (rule F3).
  * @param date - Date.
+ * @param bare - Without « UTC » (a range, a column whose head says it).
  * @returns The date and time.
  */
-export function fmtDateTime(date: Date): string {
+export function fmtDateTime(date: Date, bare = false): string {
   const shown = shownParts(date);
-  return `${pad(shown.day)}.${pad(shown.month)}.${pad(shown.year % 100)} · ${pad(shown.hours)}:${pad(shown.minutes)}`;
+  return utcAfter(
+    `${pad(shown.day)}.${pad(shown.month)}.${pad(shown.year % 100)} · ${pad(shown.hours)}:${pad(shown.minutes)}`,
+    bare,
+  );
 }
 
 const WEEKDAYS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
@@ -149,11 +167,12 @@ function placeParts(t: number, offset?: number) {
  * The hour of a forecast, `hh:mm`, e.g. `14:00` (rule F3).
  * @param t - Epoch ms.
  * @param offset - Offset of the place's local time (s); none: the phone's.
+ * @param bare - Without « UTC » (a range, a column whose head says it).
  * @returns The hour.
  */
-export function fmtHourAt(t: number, offset?: number): string {
+export function fmtHourAt(t: number, offset?: number, bare = false): string {
   const shown = placeParts(t, offset);
-  return `${pad(shown.hours)}:${pad(shown.minutes)}`;
+  return utcAfter(`${pad(shown.hours)}:${pad(shown.minutes)}`, bare);
 }
 
 /**
@@ -178,9 +197,26 @@ export function fmtWeekday(t: number, offset?: number): string {
  * @param t - Epoch ms.
  * @param now - Epoch ms.
  * @param offset - Offset of the place's local time (s); none: the phone's.
+ * @param bare - Without « UTC » (a range, a column whose head says it).
  * @returns The words.
  */
-export function fmtWhen(t: number, now: number, offset?: number): string {
+export function fmtWhen(
+  t: number,
+  now: number,
+  offset?: number,
+  bare = false,
+): string {
+  return utcAfter(whenWords(t, now, offset), bare);
+}
+
+/**
+ * {@link fmtWhen} without « UTC ».
+ * @param t - Epoch ms.
+ * @param now - Epoch ms.
+ * @param offset - Offset of the place's local time (s).
+ * @returns The words.
+ */
+function whenWords(t: number, now: number, offset?: number): string {
   const at = placeParts(t, offset);
   const today = placeParts(now, offset);
   const dayIndex = (parts: typeof at) =>
@@ -251,11 +287,15 @@ export function fromLocalInput(value: string): number {
  * `HH:MM:SS` on screen (legacy `hms`): the phone's time, or UTC when the
  * clock shows UTC.
  * @param date - Date.
+ * @param bare - Without « UTC » (a range, a column whose head says it).
  * @returns The time with seconds.
  */
-export function hms(date: Date): string {
+export function hms(date: Date, bare = false): string {
   const shown = shownParts(date);
-  return `${pad(shown.hours)}:${pad(shown.minutes)}:${pad(shown.seconds)}`;
+  return utcAfter(
+    `${pad(shown.hours)}:${pad(shown.minutes)}:${pad(shown.seconds)}`,
+    bare,
+  );
 }
 
 /**

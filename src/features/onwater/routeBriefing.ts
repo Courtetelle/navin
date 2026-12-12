@@ -6,11 +6,11 @@
  * (for the point of sail), and the same rules as at one point.
  */
 
-import { showsUtc, utcMark } from '../../lib/clockMode.ts';
 import { fmtHourAt, fmtWeekday } from '../../lib/format.ts';
 import type { LatLon } from '../../lib/geo.ts';
 import { bearing, destination, distNM } from '../../lib/geo.ts';
 import { bft, compassPoint } from '../../lib/wind.ts';
+import { offsetNote } from '../../model/bulletinAi.ts';
 import type {
   DayVerdict,
   Hour,
@@ -573,7 +573,7 @@ export const POINT_WORDS: Readonly<Record<PointOfSail, string>> = {
 export function whenWords(ms: number, offset: number, withDay = true): string {
   // To 5 minutes: a plan, not a timetable.
   const rounded = Math.round(ms / 300_000) * 300_000;
-  const time = `${fmtHourAt(rounded, offset)}${utcMark()}`;
+  const time = fmtHourAt(rounded, offset);
   return withDay ? `${fmtWeekday(rounded, offset)} ${time}` : time;
 }
 
@@ -855,7 +855,7 @@ export function routePrompt(name: string, briefing: RouteBriefing): string {
   return [
     '',
     `Route prévue « ${name} » : ${lines[0] ?? ''}`,
-    `Heure par heure le long de la route (${showsUtc() ? 'UTC' : 'heure locale'}) : heure | position | cap ° | allure | vent nd | direction ° | rafales nd | Hs m | courant nd vers °`,
+    `Heure par heure le long de la route :${offsetNote(offset)} heure | position | cap ° | allure | vent nd | direction ° | rafales nd | Hs m | courant nd vers °`,
     ...hours.map(
       (one) =>
         `${whenWords(one.hour.t, offset)} | ${fr(one.lat, 3)}, ${fr(one.lon, 3)} | ${one.course} | ${POINT_WORDS[one.point]} | ${one.hour.windKn == null ? '–' : fr(one.hour.windKn)} | ${one.hour.windFrom == null ? '–' : fr(one.hour.windFrom)} | ${one.hour.gustKn == null ? '–' : fr(one.hour.gustKn)} | ${one.hour.hs == null ? '–' : fr(one.hour.hs, 1)} | ${one.hour.currentKn == null ? '–' : `${fr(one.hour.currentKn, 1)} vers ${fr(one.hour.currentToward ?? 0)}`}`,

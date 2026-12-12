@@ -311,7 +311,7 @@ function rowsOf(input: BulletinInput): Row[] {
 
 /** A time of the forecast, `14:00`, `dem. 14:00` (rule F3), with « UTC ». */
 function when(input: BulletinInput, t: number): string {
-  return `${fmtWhen(t, input.now, input.data.offset)}${utcMark()}`;
+  return fmtWhen(t, input.now, input.data.offset);
 }
 
 /** The delay words of B2, from the time a warning starts. */
@@ -321,7 +321,7 @@ function delayWords(input: BulletinInput, t: number): string {
   if (ahead < 6 * HOUR) return 'imminent';
   if (ahead < 12 * HOUR) return 'bientôt';
   if (ahead < 24 * HOUR) return 'plus tard';
-  const words = fmtWhen(t, input.now, input.data.offset);
+  const words = fmtWhen(t, input.now, input.data.offset, true);
   return words.includes(' ') ? (words.split(' ', 1)[0] ?? words) : words;
 }
 
@@ -512,7 +512,8 @@ function spanWords(
   start: number,
   end: number | null,
 ): string {
-  const at = (t: number) => fmtWhen(t, input.now, input.data.offset);
+  // One « UTC » at the end of the range (rule F23).
+  const at = (t: number) => fmtWhen(t, input.now, input.data.offset, true);
   const mark = utcMark();
   if (delay === 'maintenant') {
     return end == null ? ', durable' : ` jusqu’à ${at(end)}${mark}`;
@@ -1089,7 +1090,8 @@ function friseOf(input: BulletinInput, rows: readonly Row[]): FriseColumn[] {
     };
     return {
       t,
-      head: fmtHourAt(t, input.data.offset),
+      // The head of the frieze says « Heure UTC » (rule F23).
+      head: fmtHourAt(t, input.data.offset, true),
       day:
         previous && previous.date !== date
           ? fmtWeekday(t, input.data.offset)
@@ -1374,7 +1376,7 @@ function situationOf(
       ...large.europe.map((text) => ({ scale: 'europe' as const, text })),
       ...local,
     ],
-    note: `Hémisphère et Europe : analyse de ${near.place}${far}, faite à ${when}${utcMark()}${run}${age > ANALYSIS_OLD_MS ? ' ; ancienne, plus de 6 h' : ''}.`,
+    note: `Hémisphère et Europe : analyse de ${near.place}${far}, faite à ${when}${run}${age > ANALYSIS_OLD_MS ? ' ; ancienne, plus de 6 h' : ''}.`,
     missing: [],
   };
 }

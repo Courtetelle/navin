@@ -3,7 +3,6 @@ import { useState } from 'react';
 
 import { TitleInNav } from '../../components/shared/TitleInNav.tsx';
 import { useTr } from '../../i18n/useTr.ts';
-import { utcMark } from '../../lib/clockMode.ts';
 import { fmtWhen } from '../../lib/format.ts';
 import { versionDir } from '../../model/analysisMaps.ts';
 import { PageBack } from '../../shell/navbar/PageBack.tsx';
@@ -97,7 +96,7 @@ export function WindPlan({ arg }: { arg: string }) {
       </p>
     );
   } else {
-    const when = `${fmtWhen(plan.valid, now)}${utcMark()}`;
+    const when = fmtWhen(plan.valid, now);
     body = (
       <>
         <KeptNote near={found} now={now} />

@@ -6,7 +6,6 @@
  * bulletin itself is written by `bulletin.ts`.
  */
 
-import { utcMark } from '../lib/clockMode.ts';
 import { fmtWhen } from '../lib/format.ts';
 import { bft } from '../lib/wind.ts';
 
@@ -203,7 +202,7 @@ export function whenLocal(
   offset: number,
   mark = true,
 ): string {
-  return `${fmtWhen(t, now, offset)}${mark ? utcMark() : ''}`;
+  return fmtWhen(t, now, offset, !mark);
 }
 
 /** The smallest angle between two directions, degrees. */

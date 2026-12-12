@@ -41,7 +41,6 @@ import { ROUTING_MODELS } from '../../features/map/routingWeather.ts';
 import { tracker } from '../../features/map/trackerState.ts';
 import { SwipeRow } from '../../features/prep/index.ts';
 import { useTr } from '../../i18n/useTr.ts';
-import { utcMark } from '../../lib/clockMode.ts';
 import { buzz } from '../../lib/dom.ts';
 import {
   fmtDateTime,
@@ -367,11 +366,7 @@ function RoutingOutcome({ run, route, prefs }: OutcomeProps) {
   const summary = routingSummary(result, depart);
   // Kept in « Routages » under one id, however many buttons are touched.
   const keep = () => {
-    const shape = routingShape(
-      `Routage ${when(depart)}${utcMark()}`,
-      result,
-      route.points,
-    );
+    const shape = routingShape(`Routage ${when(depart)}`, result, route.points);
     const shown = {
       ...shape,
       id,
@@ -643,10 +638,10 @@ function StepTable({ steps }: { steps: readonly RoutingStep[] }) {
 function routingText(result: Done, route: NavRoute, depart: number): string {
   const lines = [
     `Routage NavIn · ${routeLabel(route, state.data.routes.peek())}`,
-    `Départ ${when(depart)}${utcMark()} · arrivée ${when(result.arriveMs)}${utcMark()}`,
+    `Départ ${when(depart)} · arrivée ${when(result.arriveMs)}`,
     routingSummary(result, depart),
     '',
-    `Heure${utcMark()} · cap (°) · vitesse surface (nd) · route fond (° / nd) · vent (° / nd) · courant (vers ° / nd) · vagues (m) · angle au vent · voiles`,
+    `Heure · cap (°) · vitesse surface (nd) · route fond (° / nd) · vent (° / nd) · courant (vers ° / nd) · vagues (m) · angle au vent · voiles`,
   ];
   for (const step of hourly(result.steps)) {
     lines.push(

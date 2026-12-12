@@ -25,10 +25,8 @@ function files(dir: string): string[] {
 }
 
 describe('local times without their zone (F23)', () => {
-  it('on the screens of NavIn', () => {
-    const named = ['src/pages', 'src/components', 'src/shell']
-      .flatMap(files)
-      .filter((path) => ZONE_WORDS.test(read(path)));
+  it('on the screens of NavIn and in the texts copied for an AI', () => {
+    const named = files('src').filter((path) => ZONE_WORDS.test(read(path)));
     expect(named).toStrictEqual([]);
   });
 
