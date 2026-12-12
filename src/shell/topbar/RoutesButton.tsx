@@ -20,7 +20,12 @@ import { inMenu, menuButtonPress } from '../menuOwner.ts';
 import { navBack } from '../navbar/navActions.ts';
 import { navinRowChosen } from '../navinRow.ts';
 import { go } from '../router.ts';
-import { routesRowOpen } from '../routesRow.ts';
+import {
+  closeRoutesRow,
+  openRoutesRow,
+  routesRowFading,
+  routesRowOpen,
+} from '../routesRow.ts';
 
 /** A routing on the map: Routes leaves it (back to the map, and the track). */
 function leaveRouting(): void {
@@ -63,14 +68,16 @@ export function RoutesButton({ rail = false }: { rail?: boolean }) {
       onClick={() => {
         buzz();
         if (shownRouting.peek()) {
-          routesRowOpen.value = false;
+          closeRoutesRow();
           leaveRouting();
           return;
         }
         navinRowChosen();
-        // In the column, it only unrolls its two buttons (Corban, 30/11).
+        // In the column, it only unrolls its two buttons (Corban, 30/11),
+        // which roll back on their own as ＋ and − (Corban, 12/12).
         if (rail) {
-          routesRowOpen.value = !routesRowOpen.peek();
+          if (routesRowOpen.peek()) closeRoutesRow();
+          else openRoutesRow();
           return;
         }
         menuButtonPress('routes', navBack);
@@ -109,16 +116,16 @@ export function RoutesButton({ rail = false }: { rail?: boolean }) {
 /**
  * « Nouvelle route », drawn at once on the map of NavIn, and « Routages
  * météo » (its own screen), unrolled by Routes: at its right in the column
- * sideways, under it in the row upright (rule H1).
+ * sideways, under it in the row upright (rule H1); they roll back on their
+ * own, 3 s shown then 3 s fading, as ＋ and − of the boat (rule G7).
  * @returns The two buttons, or nothing while rolled.
  */
 export function RoutesUnroll() {
   useSignals();
   if (!routesRowOpen.value) return null;
-  const done = () => {
-    routesRowOpen.value = false;
-  };
-  const sub = 'rail-btn routes-rail-sub';
+  const done = closeRoutesRow;
+  // As ＋ and −: 3 s fully shown, then 3 s fading out (rule G7).
+  const sub = `rail-btn routes-rail-sub${routesRowFading.value ? ' fading' : ''}`;
   return (
     <>
       <Button

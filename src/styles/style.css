@@ -15416,6 +15416,42 @@ html body .bl-beside .wx-page.wx-one {
     right: calc(var(--rb-side-r) + var(--rb-w) + 10px) !important;
   }
 }
+/* X sideways: the boat and NavIn share one button under the clock, two
+   touches within 2 s turn it into the other (rule G13, Corban 12/12/2026):
+   NavIn stands on the place of the boat, and only the face shown takes the
+   finger. */
+@media (orientation: landscape) and (min-width: 560px) and (min-height: 521px) {
+  html:root
+    body
+    header.topbar
+    nav.topnav
+    .top-tab.top-tab[data-view='tracker'] {
+    top: calc(
+      var(--rb-row-top) + var(--ri-boat, 0) * var(--rb-step)
+    ) !important;
+    translate: 0 calc(var(--rp-boat, 0) * 100vh);
+  }
+  html:root
+    body:not(.rail-navin)
+    header.topbar
+    nav.topnav
+    .top-tab.top-tab[data-view='tracker'],
+  html:root body.rail-navin .side-rail-left .rail-btn.rail-boat {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  /* The logo of NavIn a little smaller and lower right: its top left
+     corner free for the arrow of the boat (rule G12) */
+  html:root
+    body
+    header.topbar
+    nav.topnav
+    .top-tab.top-tab[data-view='tracker']
+    svg.tb-navin {
+    width: 74% !important;
+    translate: 9px 5px;
+  }
+}
 /* The white figures: a swipe left or right shows the other five; two dots
    under them say which. */
 .trk-dash {
@@ -16738,14 +16774,24 @@ button.trash-line {
     display: inline;
   }
 }
-/* The north needle: its red tip, its tail drawn only. */
-.lp-north {
+/* North up, the sign is the blue arrow of course up, upright and red, the
+   same shape and size (Corban 12/12/2026, in place of the north needle). */
+.lp-boat-up {
   color: var(--north);
 }
-.lp-north .lp-north-tail {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.2;
+/* The N of NavIn on the boat button of X (rule G13): the ink of NavIn,
+   white on the red button of course up. */
+.lp-navin {
+  color: var(--primary);
+}
+:root:not([data-theme='night']) .rail-boat.course-up .lp-navin {
+  color: var(--primary-fg);
+}
+:root[data-theme='night'] .lp-navin {
+  color: var(--fg);
+}
+:root[data-theme='night'] .rail-boat.course-up .lp-navin {
+  color: var(--danger-fg);
 }
 /* Course up, the sign is the blue arrow of north up, leaning right (Corban
    2/12/2026): a white edge keeps it seen on the red button. */
@@ -16759,6 +16805,15 @@ button.trash-line {
 :root[data-theme='night'] .lp-boat {
   color: var(--danger-fg);
   stroke: none;
+}
+/* On NavIn (X, rule G13) the arrow stands on the glass, not on the red
+   button: at night, the red of the boat; on NavIn lit (the map shown), the
+   ink of the red buttons, as on the boat course up. */
+:root[data-theme='night'] .top-tab:not(.active) .lp-boat {
+  color: var(--boat);
+}
+:root[data-theme='night'] .top-tab.active .lp-boat-up {
+  color: var(--danger-fg);
 }
 
 /* Buttons of a bubble: « Annuler » and « 🗑 Poubelle » after a deletion

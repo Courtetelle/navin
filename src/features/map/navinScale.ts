@@ -10,6 +10,7 @@ import { leaflet } from './leaflet.ts';
 import { mapOrientation, toggleOrientation } from './mapOrientation.ts';
 import { seaCenter } from './seaCenter.ts';
 import { setFollow, tracker } from './trackerState.ts';
+import { showZoom } from './zoomShown.ts';
 
 /** Where a scale is centred: the place of NavIn, or the boat. */
 type Centre = 'navin' | 'boat';
@@ -155,6 +156,15 @@ export function boatArrowTap(tries = WAIT_TRIES): void {
   }
   setFollow(true);
   map.setView(boat, ARROW_ZOOM);
+}
+
+/**
+ * A touch on the boat button: the map on the boat, ＋ and − shown beside it
+ * for a moment.
+ */
+export function boatTouch(): void {
+  boatArrowTap();
+  showZoom();
 }
 
 /**
