@@ -7,6 +7,8 @@ import {
   lakeLimits,
   thresholdsOf,
 } from '../../model/goNoGo.ts';
+import { isBoatPolar } from '../../model/polars.ts';
+import type { NavRoute } from '../../model/routes.ts';
 import type { Boat, Cruise } from '../../model/types.ts';
 import type { ZoneKind } from '../../model/zoneBulletin.ts';
 import { onLeman, zoneKindOf } from '../../model/zoneBulletin.ts';
@@ -18,6 +20,7 @@ import {
 } from '../../state/index.ts';
 import { store } from '../../storage/store.ts';
 import { allLakeTracks } from '../map/trackStats.ts';
+import { voyageBoat } from '../voyages/voyageBoat.ts';
 
 /*
  * The boat whose thresholds the go / no-go and the warnings of the bulletin
@@ -187,6 +190,31 @@ export function forecastBoat(
   const fromTrace = traceBoat(point, kind);
   if (fromTrace) return { boat: fromTrace, why: 'trace' };
   return { boat: undefined, why: 'reference' };
+}
+
+/**
+ * The boat that sails a route, for its routing in the go / no-go (Corban,
+ * 13/12/2026: « ce bateau n'a pas de polaire » although Monarque, the boat
+ * of the active cruise, has its polars). The forecast boat follows rule B5,
+ * where the cruise counts only on its dates; the route belongs to its
+ * cruise whatever the day: the boat of the cruise of the route, else of the
+ * active cruise or outing, when it has a polar; else the forecast boat.
+ * @param route - The route, or undefined.
+ * @param boat - The forecast boat.
+ * @returns The boat of the routing.
+ */
+export function routeBoat(
+  route: NavRoute | undefined,
+  boat: Boat | undefined,
+): Boat | undefined {
+  const voyages = state.data.voyageStore.value;
+  const own = typeof route?.voyage === 'string' ? route.voyage : null;
+  for (const id of [own, voyages.active]) {
+    const voyage = id ? voyages.list.find((one) => one.id === id) : undefined;
+    const sails = voyage ? voyageBoat(voyage) : undefined;
+    if (sails && isBoatPolar(sails.polar)) return sails;
+  }
+  return boat;
 }
 
 /** Why this boat, in words. */

@@ -17,7 +17,7 @@ import {
   LEMAN_FR_CONTACTS,
 } from '../../model/contacts.ts';
 import type { CruiseInfo } from '../../model/types.ts';
-import { lastKnownPos, navZone, state } from '../../state/index.ts';
+import { lastKnownPos, navZone, sailingNow } from '../../state/index.ts';
 
 import { PositionSection } from './SosPosition.tsx';
 import {
@@ -83,14 +83,14 @@ export function SosAll({ onScript, onRedraw, onEnded }: SosAllProps) {
 }
 
 function readScreen() {
-  const cruise = state.data.cruise.value;
+  const sailing = sailingNow();
   const fallback = navZone() === 'lac' ? LAKE_CONTACTS : DEFAULT_CONTACTS;
-  const info: Readonly<CruiseInfo> = cruise
-    ? cruise.info
+  const info: Readonly<CruiseInfo> = sailing
+    ? { contacts: fallback, ...sailing.info }
     : { contacts: fallback };
   return {
     info,
     position: lastKnownPos(),
-    crew: cruise ? cruise.crew : [],
+    crew: sailing ? sailing.crew : [],
   };
 }

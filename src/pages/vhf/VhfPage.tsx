@@ -9,7 +9,7 @@ import type { VhfCallKey } from '../../features/safety/vhfTypes.ts';
 import { buzz } from '../../lib/dom.ts';
 import type { PageProps } from '../../shell/pageTypes.ts';
 import { go } from '../../shell/router.ts';
-import { navZone, state } from '../../state/index.ts';
+import { navZone, sailingNow } from '../../state/index.ts';
 
 import { PhoneBook } from './PhoneBook.tsx';
 import { VhfCallScreen } from './VhfCallScreen.tsx';
@@ -24,7 +24,7 @@ import { VhfSea } from './VhfSea.tsx';
 export function VhfPage({ arg }: PageProps) {
   const [call, setCall] = useState<VhfCallKey | null>(null);
   const { version } = useRedraw();
-  const hasCruise = untracked(() => state.data.cruise.value !== null);
+  const hasCruise = untracked(() => sailingNow() !== null);
   const zone =
     arg === 'int' || arg === 'ext'
       ? arg
@@ -44,7 +44,7 @@ function VhfWithoutCruise() {
       <PageTitle
         helps={[
           {
-            text: 'Les appels de routine en mer reprennent le bateau, l’indicatif et le MMSI de la navigation : ouvrez ou créez d’abord une navigation en mer.',
+            text: 'Les appels de routine en mer reprennent le bateau, l’indicatif, le MMSI et l’équipage de la croisière active : choisissez-la d’abord dans Croisières.',
             nextIsRow: true,
           },
         ]}
@@ -54,13 +54,13 @@ function VhfWithoutCruise() {
       <ButtonRow>
         <Button
           className="btn big primary"
-          data-go="cruises"
+          data-go="voyages"
           onClick={() => {
             buzz();
-            go('cruises');
+            go('voyages');
           }}
         >
-          ⛵ Mes navigations
+          ⛵ Croisières
         </Button>
       </ButtonRow>
     </>

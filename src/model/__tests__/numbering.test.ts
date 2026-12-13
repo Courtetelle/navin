@@ -111,3 +111,16 @@ test('two devices: the highest ranks, a trace keeps the lower code', () => {
     mergedCodes({ a: 'C27-01 T10', b: 'C27-01 T1' }, { a: 'C27-01 T9' }),
   ).toEqual({ a: 'C27-01 T9', b: 'C27-01 T1' });
 });
+
+test('a trace waiting « H26 » never wins over the code of its outing (Corban, 13/12)', () => {
+  expect(
+    mergedCodes({ 'n@1': 'S26-04 T1' }, { 'n@1': 'H26 T3', 'n@2': 'H26 T4' }),
+  ).toEqual({ 'n@1': 'S26-04 T1', 'n@2': 'H26 T4' });
+  expect(mergedCodes({ 'n@1': 'H26 T3' }, { 'n@1': 'S26-04 T1' })).toEqual({
+    'n@1': 'S26-04 T1',
+  });
+  // Two codes of the same kind: the lower, the same on both devices.
+  expect(mergedCodes({ 'n@1': 'C27-01 T3' }, { 'n@1': 'C27-01 T2' })).toEqual({
+    'n@1': 'C27-01 T2',
+  });
+});

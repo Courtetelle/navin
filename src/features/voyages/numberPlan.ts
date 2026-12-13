@@ -13,7 +13,9 @@ import { voyageCode, voyagePrefix } from '../../model/voyages.ts';
 /*
  * What the numbering changes (rule F16): the code of every cruise, outing,
  * trace, route, routing and mark, at the head of its name. Pure: the state
- * applies it (numbering.ts).
+ * applies it (numbering.ts). A new rank comes right after the highest one
+ * still held, in the lists or in the Poubelle; none held anywhere, it starts
+ * again at 1 (Corban, 13/12/2026).
  */
 
 /** A cruise or outing, as numbered. */
@@ -66,8 +68,25 @@ export interface NumberPlan {
   marks: Map<string, Coded>;
   /** The codes of the traces, when one changes. */
   traceCodes: Record<string, string> | null;
-  /** The highest ranks, when one changes. */
-  tops: RankTops | null;
+}
+
+/**
+ * The highest rank held under each prefix by codes still kept (the
+ * Poubelle): « C27-01 R4 » holds 4 under « C27-01 R », « C27-01 R4.1 » holds
+ * 1 under « C27-01 R4. », « C27-01 » holds 1 under « C27- ».
+ * @param codes - The codes.
+ * @returns The ranks held.
+ */
+export function heldTops(codes: readonly string[]): RankTops {
+  const held: RankTops = {};
+  for (const code of codes) {
+    const parts = /^(?<prefix>.*?)(?<rank>\d+)$/u.exec(code);
+    if (!parts?.groups) continue;
+    const { prefix = '', rank = '0' } = parts.groups;
+    if (!prefix) continue;
+    held[prefix] = Math.max(held[prefix] ?? 0, Number(rank));
+  }
+  return held;
 }
 
 const timeOf = (iso: string) => {
@@ -84,10 +103,6 @@ function leaves(voyage: VoyageIn): string {
   const day = voyage.info?.du?.trim() ?? '';
   return /^\d{4}-\d\d-\d\d$/u.test(day) ? `${day}T12:00:00` : voyage.created;
 }
-
-const sameTops = (a: RankTops, b: RankTops) =>
-  Object.keys(a).length === Object.keys(b).length &&
-  Object.entries(a).every(([key, rank]) => b[key] === rank);
 
 /**
  * The codes of records of one letter, and their names.
@@ -139,7 +154,7 @@ function codeRecords<Item extends RecordIn>(
  * @param input.routings - Routings kept.
  * @param input.marks - Marks.
  * @param input.traces - Traces with their cruise or outing.
- * @param input.tops - Highest ranks given.
+ * @param input.binned - Codes of the records in the Poubelle, still held.
  * @param input.traceCodes - Codes of the traces.
  * @returns The changes; empty when all is numbered.
  */
@@ -149,10 +164,12 @@ export function numberPlan(input: {
   routings: readonly RoutingIn[];
   marks: readonly RecordIn[];
   traces: readonly TraceIn[];
-  tops: Readonly<RankTops> | undefined;
+  binned?: readonly string[] | undefined;
   traceCodes: Readonly<Record<string, string>> | undefined;
 }): NumberPlan {
-  const tops: RankTops = { ...input.tops };
+  // The ranks the lists hold are seen as they are numbered; those of the
+  // Poubelle are held too, until it forgets them.
+  const tops: RankTops = heldTops(input.binned ?? []);
   // Cruises and outings: « C27-01 », « S26-14 », the year they leave
   // (Corban, 11/12), else the year they were made.
   const { codes: voyageCodes, tops: afterVoyages } = numbered(
@@ -278,6 +295,5 @@ export function numberPlan(input: {
     routings,
     marks: changed(input.marks, markCodes),
     traceCodes: tracesChanged ? traceCodes : null,
-    tops: sameTops(tops, { ...input.tops }) ? null : tops,
   };
 }

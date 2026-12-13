@@ -29,6 +29,26 @@ export interface SheetPart {
 }
 
 /**
+ * The words under the name of a port in the list (Corban, 13/12/2026): its
+ * place when the name does not say it, its region and its country, from
+ * « Lieu », « Bretagne Nord · France ».
+ * @param name - The name of the port.
+ * @param lieu - Its « Lieu », parts separated by commas.
+ * @returns The words, or '' when « Lieu » is empty.
+ */
+export function portPlace(name: string, lieu: string | undefined): string {
+  const own = plain(name);
+  return (lieu ?? '')
+    .split(',')
+    .map((part) => part.trim())
+    .filter((part) => {
+      const flat = plain(part);
+      return flat !== '' && !own.includes(flat) && !flat.includes(own);
+    })
+    .join(' · ');
+}
+
+/**
  * The parts of the sheet, in their order (R1 to R12 of Corban's choices of
  * 11/12/2026). The four fields of « Port d’attache » keep their keys, so a
  * cruise that ticks the port still takes its VHF, phone, site and coast
@@ -39,7 +59,7 @@ export const SHEET_PARTS: readonly SheetPart[] = [
     key: 'lieu',
     label: 'Lieu',
     line: true,
-    ask: 'île, côte ou région, et pays',
+    ask: 'lieu (île, ville, baie) s’il n’est pas dans le nom du port, région de navigation (Bretagne Nord, Côte varoise, Péloponnèse…) et pays, séparés par des virgules',
   },
   {
     key: 'position',

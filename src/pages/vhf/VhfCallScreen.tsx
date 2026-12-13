@@ -15,7 +15,7 @@ import { buzz } from '../../lib/dom.ts';
 import { textOf } from '../../lib/format.ts';
 import { PageBack } from '../../shell/navbar/PageBack.tsx';
 import { useNavFields } from '../../shell/navbar/navHooks.ts';
-import { state, updateSettings } from '../../state/index.ts';
+import { sailingNow, updateSettings } from '../../state/index.ts';
 
 /** Props of {@link VhfCallScreen}. */
 interface VhfCallScreenProps {
@@ -34,7 +34,7 @@ export function VhfCallScreen({ call, onBack }: VhfCallScreenProps) {
   useNavFields();
   const definition = VHF_CALLS[call];
   const context = currentVhfContext(call);
-  const info = state.data.cruise.value?.info;
+  const info = sailingNow()?.info;
   useLayoutEffect(() => {
     globalThis.scrollTo(0, 0);
   }, []);

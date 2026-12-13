@@ -4,6 +4,7 @@ import {
   BASIN_STATUS,
   linePieces,
   parsePortSheet,
+  portPlace,
   portRequest,
   positionOf,
   positionText,
@@ -174,5 +175,22 @@ describe('the request of a sheet', () => {
         .map((part) => part.key)
         .toSorted(),
     );
+  });
+});
+
+describe('portPlace', () => {
+  it('gives the place, the region and the country of a label (Corban, 13/12)', () => {
+    expect(portPlace('Binic', 'Bretagne Nord, France')).toBe(
+      'Bretagne Nord · France',
+    );
+    expect(
+      portPlace('Porquerolles', 'îles d’Hyères, Côte varoise, France'),
+    ).toBe('îles d’Hyères · Côte varoise · France');
+  });
+  it('leaves out a place the name already says', () => {
+    expect(portPlace('Bréhat', 'île de Bréhat, Bretagne Nord, France')).toBe(
+      'Bretagne Nord · France',
+    );
+    expect(portPlace('Port', undefined)).toBe('');
   });
 });

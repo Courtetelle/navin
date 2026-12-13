@@ -16,6 +16,7 @@ import {
 import { store } from '../../storage/store.ts';
 import { inSwissArea, trkChooseStart } from '../map/index.ts';
 import { startTracking } from '../tracking/index.ts';
+import { voyageBoat } from '../voyages/voyageBoat.ts';
 
 import { navPageRefresh } from './navPage.ts';
 import { newNavCruise } from './prepCruise.ts';
@@ -23,7 +24,11 @@ import { newNavCruise } from './prepCruise.ts';
 /**
  * Start a track at once (legacy `quickStart`): the outing of the day is
  * resumed; else the most recent navigation goes on (cruise) or gives its boat
- * and crew to a new outing; the PréP can complete it later.
+ * and crew to a new outing; the PréP can complete it later. The cruise or
+ * outing active is the master (Corban, 13/12): a navigation of another one,
+ * or of none, is never resumed while it is active; a new navigation of the
+ * active one starts, with its boat and its crew, and the trace takes its
+ * code.
  */
 export function quickStart(): void {
   buzz();
@@ -34,7 +39,7 @@ export function quickStart(): void {
   }
   const open = state.data.cruise.value;
   let message: string;
-  if (usedToday(open)) {
+  if (usedToday(open) && ofActive(open)) {
     go('tracker');
     if (extendableTrip()) {
       toast('Sortie du jour reprise : prolonger ou nouvelle trace ?');
@@ -58,7 +63,36 @@ export function quickStart(): void {
  * @returns `true` when it does.
  */
 export function startUnrolls(): boolean {
-  return usedToday(state.data.cruise.value) && extendableTrip() !== null;
+  const open = state.data.cruise.value;
+  return usedToday(open) && ofActive(open) && extendableTrip() !== null;
+}
+
+/**
+ * The navigation belongs to the cruise or outing active, or none is active.
+ * @param cruise - The navigation, or null.
+ * @returns Whether it may go on.
+ */
+function ofActive(cruise: Cruise | null): boolean {
+  const { active } = state.data.voyageStore.peek();
+  return !active || cruise?.voyage === active;
+}
+
+/**
+ * A new navigation of the cruise or outing active: its boat (Données ›
+ * Bateaux) and its crew; null when none is active.
+ * @returns The message, or null.
+ */
+function activeNavigation(): string | null {
+  const { active, list } = state.data.voyageStore.peek();
+  const voyage = list.find((item) => item.id === active);
+  if (!voyage) return null;
+  const boat = voyageBoat(voyage) ?? null;
+  if (voyage.lake) {
+    newNavCruise('lacj', boat ?? lastLakeBoat(), '', true);
+  } else {
+    newNavCruise('mer', null, boat?.info.boat ?? '', true);
+  }
+  return `⏺ Trace démarrée · ${voyage.name}`;
 }
 
 function usedToday(cruise: Cruise | null): boolean {
@@ -72,6 +106,7 @@ function usedToday(cruise: Cruise | null): boolean {
 
 function openNavigation(open: Cruise | null): string {
   const last = open ?? latestCruise();
+  if (!ofActive(last)) return activeNavigation() ?? '';
   const mode = last ? modeOf(last) : null;
   if (last && (mode === 'mer' || mode === 'lacc')) {
     if (open?.id !== last.id) openCruise(last.id);

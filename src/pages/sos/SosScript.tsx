@@ -10,7 +10,7 @@ import type { SosKind } from '../../features/safety/sosScripts.ts';
 import { SOS } from '../../features/safety/sosScripts.ts';
 import { buzz } from '../../lib/dom.ts';
 import { PageBack } from '../../shell/navbar/PageBack.tsx';
-import { lastKnownPos, state } from '../../state/index.ts';
+import { lastKnownPos, sailingNow } from '../../state/index.ts';
 
 /** Props of {@link SosScript}. */
 interface SosScriptProps {
@@ -31,13 +31,13 @@ export function SosScript({ kind, nature, onNature, onBack }: SosScriptProps) {
   const chosen =
     procedure.natures && nature != null ? procedure.natures[nature] : null;
   const lines = untracked(() => {
-    const cruise = state.data.cruise.value;
-    if (!cruise) return [];
+    const sailing = sailingNow();
+    if (!sailing) return [];
     return procedure.script(
       sosContext(
         {
-          info: cruise.info,
-          crew: cruise.crew,
+          info: sailing.info,
+          crew: sailing.crew,
           position: lastKnownPos(),
           now: new Date(),
         },

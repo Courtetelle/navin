@@ -12,7 +12,7 @@ import type { VhfCallKey } from '../../features/safety/vhfTypes.ts';
 import { buzz } from '../../lib/dom.ts';
 import { keyedItems } from '../../lib/keyedItems.ts';
 import { PageBack } from '../../shell/navbar/PageBack.tsx';
-import { state } from '../../state/index.ts';
+import { sailingNow } from '../../state/index.ts';
 
 const OTHER_BOAT = 'ALBATROS';
 
@@ -30,11 +30,11 @@ interface VhfSeaProps {
 export function VhfSea({ onCall }: VhfSeaProps) {
   // The example speaks with the boat of the active cruise (Corban, 29/11).
   const boat = untracked(() => {
-    const cruise = state.data.cruise.value;
+    const sailing = sailingNow();
     return sosContext(
       {
-        info: cruise?.info ?? {},
-        crew: cruise?.crew ?? [],
+        info: sailing?.info ?? {},
+        crew: sailing?.crew ?? [],
         position: null,
         now: new Date(),
       },

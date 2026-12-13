@@ -1,7 +1,8 @@
 import { produce } from 'immer';
 
 import { uid } from '../lib/format.ts';
-import { coded, freeOf, mergedTops } from '../model/numbering.ts';
+import type { RankTops } from '../model/numbering.ts';
+import { coded, freeOf } from '../model/numbering.ts';
 import type { Cruise } from '../model/types.ts';
 import type {
   Voyage,
@@ -88,6 +89,19 @@ export function openVoyage(id: string | null): void {
   store.set('ldb.voyageOpen', id);
 }
 
+/** The ranks still held in the Poubelle, told by the Poubelle (F16). */
+let heldRanks: () => RankTops = () => ({});
+
+/**
+ * Who tells the ranks still held in the Poubelle: a new cruise takes the
+ * rank after the highest one held, in the list or the Poubelle (Corban,
+ * 13/12).
+ * @param read - Reads them.
+ */
+export function whenHeldRanks(read: () => RankTops): void {
+  heldRanks = read;
+}
+
 /**
  * Create a cruise, with the sections ticked, and open it.
  * @param sections - Sections ticked.
@@ -99,24 +113,18 @@ export function createVoyage(
   active: boolean,
   lake = false,
 ): Voyage {
-  const { list, tops } = data.voyageStore.value;
+  const { list } = data.voyageStore.value;
   const voyage = blankVoyage(list, {
     id: uid(),
     sections,
     now: new Date(),
     newId: uid,
     lake,
-    tops: tops ?? {},
+    tops: heldRanks(),
   });
   updateVoyageStore((draft) => {
     draft.list.push(voyage);
     if (active) draft.active = voyage.id;
-    // Its rank is never given again (F16).
-    const prefix = voyage.code?.replace(/\d+$/u, '') ?? '';
-    const rank = Number(voyage.code?.slice(prefix.length) ?? 0);
-    if (prefix && rank > 0) {
-      draft.tops = mergedTops(draft.tops, { [prefix]: rank });
-    }
   });
   openVoyage(voyage.id);
   return voyage;
