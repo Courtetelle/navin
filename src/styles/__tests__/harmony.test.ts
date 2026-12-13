@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest';
 /** Ceilings counted on main after #89 (2/12/2026), lowered by the bulletin (7/12). */
 const HEX = 263;
 /** Colours written in the stylesheet, all uses (bulletin, 7/12/2026). */
-const HEX_USES = 853;
+const HEX_USES = 852;
 const BACK_LABELS = 35;
 const EFFACER = 0;
 /** Double taps left, all for actions that destroy nothing (rule C7). */

@@ -2406,14 +2406,28 @@ async function sharedButton(page: Page, theme: string): Promise<void> {
   const turned = await face();
   check(
     theme,
-    'X: two touches within 2 s turn the boat into NavIn, its arrow blinking top left',
+    'X: two touches within 2 s turn the boat into NavIn, its arrow blinking top left, ＋ and − beside it',
     turned.navin &&
       !turned.boatSeen &&
       turned.navinSeen &&
       (await raw
         .locator(`${NAVIN} .lp-mark-top-left.lp-blink .lp-boat`)
         .count()) === 1 &&
-      (await raw.locator('.rail-zoom-in').count()) === 0,
+      (await raw.locator('.rail-zoom-in').count()) === 1,
+  );
+  // The logo of NavIn at its size before 12/12, the top left corner free
+  // for the arrow (Corban 13/12/2026).
+  const logo = await page.evaluate((navin) => {
+    const button = document.querySelector(navin)?.getBoundingClientRect();
+    const svg = document
+      .querySelector(`${navin} svg.tb-navin`)
+      ?.getBoundingClientRect();
+    return button && svg ? svg.width / button.width : 1;
+  }, NAVIN);
+  check(
+    theme,
+    'X: the logo of NavIn leaves its top left corner to the arrow',
+    logo < 0.8,
   );
   await page.waitForTimeout(2200);
   await raw.locator(NAVIN).click();
@@ -2428,18 +2442,6 @@ async function sharedButton(page: Page, theme: string): Promise<void> {
       back.boatSeen &&
       !back.navinSeen &&
       (await raw.locator('.rail-zoom-in').count()) === 1,
-  );
-  await page.waitForTimeout(2200);
-  await page.locator('#routesBtn').click();
-  await page.waitForTimeout(3300);
-  const routesAt = async () =>
-    `${await raw.locator('#routeNewBtn').count()}${await raw.locator('#routeNewBtn.fading').count()}`;
-  const fading = await routesAt();
-  await page.waitForTimeout(3000);
-  check(
-    theme,
-    'X: Routes rolls its buttons back as ＋ and −, 3 s shown, 3 s fading',
-    fading === '11' && (await routesAt()) === '00',
   );
 }
 
@@ -2530,30 +2532,21 @@ async function tablet(page: Page, theme: string): Promise<void> {
         (await page.locator('#routesBtn').count()) === 1,
     );
     await page.locator('#routesBtn').click();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(800);
     check(
       theme,
-      'tablet: Routes only unrolls its buttons, no page opens',
-      (await page.locator('#rtList, #rtgSaved, #rtgNoRoute').count()) === 0,
+      'tablet: Routes draws a new route at once, nothing unrolls beside it',
+      (await page.locator('#rtList, #rtgSaved, #rtgNoRoute').count()) === 0 &&
+        (await page.locator('.route-panel').isVisible()) &&
+        (await page.locator('.rail-routes-line .rail-btn').count()) === 1,
     );
-    const made = await page.locator('#routeNewBtn').boundingBox();
-    const wx = await page.locator('#routeWxBtn').boundingBox();
-    check(
-      theme,
-      'tablet: Routes unrolls Nouvelle route and Routage météo at its right',
-      routes !== null &&
-        made !== null &&
-        wx !== null &&
-        Math.abs(made.y - routes.y) < 2 &&
-        made.x > routes.x + routes.width &&
-        wx.x > made.x + made.width,
-    );
+    await page.waitForTimeout(1500);
     await page.locator('#routesBtn').click();
     await page.waitForTimeout(500);
     check(
       theme,
-      'tablet: a second touch rolls them back',
-      (await page.locator('#routeNewBtn').count()) === 0,
+      'tablet: a second touch after 2 s leaves the route',
+      (await page.locator('.route-panel').count()) === 0,
     );
     await page.locator(NAVIN).click();
     await page.waitForTimeout(400);
@@ -2592,8 +2585,9 @@ async function tablet(page: Page, theme: string): Promise<void> {
   );
   check(
     theme,
-    'tablet: ＋ hides until the arrow is touched',
-    (await page.locator('.rail-zoom-in').count()) === 0,
+    'tablet: a touch on NavIn shows ＋ beside the boat too, its small arrow top right',
+    (await page.locator('.rail-zoom-in').count()) === 1 &&
+      (await page.locator(`${NAVIN} .navin-unroll .lp-unroll`).isVisible()),
   );
   await page.locator('.rail-boat').click();
   await page.waitForTimeout(300);
@@ -2950,56 +2944,64 @@ async function liveButtons(page: Page, theme: string): Promise<void> {
     'LiveMétéo: the zone button takes it away',
     (await page.locator('.live-btns').count()) === 0,
   );
-  // Sideways: Routes in the column, its two buttons at its right; upright
-  // in the row, its two buttons under it (rule H1).
-  const inColumn = await page.evaluate(
-    () => !globalThis.matchMedia('(orientation: portrait)').matches,
+  // Routes: Nouvelle route and Tous les routages at one place, two touches
+  // within 2 s turn one into the other (rule G14).
+  const routesFace = () =>
+    page.evaluate(
+      () => document.querySelector<HTMLElement>('#routesBtn')?.dataset.face,
+    );
+  check(
+    theme,
+    'Routes: Nouvelle route shown, Tous les routages small top left, the list bottom right, no arrow',
+    (await routesFace()) === 'route' &&
+      (await page
+        .locator('#routesBtn .lp-mark-top-left .routes-other-routing')
+        .count()) === 1 &&
+      (await page.locator('#routesBtn .rail-list-sign').count()) === 1 &&
+      (await page.locator('#routesBtn .lp-unroll').count()) === 0,
   );
   await page.locator('#routesBtn').click();
-  // The button touched sinks in a moment (pressFeedback): wait it is back.
-  await page.waitForTimeout(1100);
-  const unrolled = await page.evaluate((side) => {
-    const routes = document
-      .querySelector('#routesBtn')
-      ?.getBoundingClientRect();
-    const made = document
-      .querySelector('#routeNewBtn')
-      ?.getBoundingClientRect();
-    const wx = document.querySelector('#routeWxBtn')?.getBoundingClientRect();
-    if (!routes || !made || !wx) return false;
-    return side
-      ? Math.abs(made.y - routes.y) < 2 &&
-          made.x > routes.right &&
-          Math.abs(wx.y - routes.y) < 2 &&
-          wx.x > made.right
-      : Math.abs(made.x - routes.x) < 1 &&
-          made.y > routes.bottom &&
-          Math.abs(wx.x - routes.x) < 1 &&
-          wx.y > made.bottom;
-  }, inColumn);
+  await page.waitForTimeout(2300);
   check(
     theme,
-    'Routes: Nouvelle route and Routage météo unroll beside it',
-    unrolled,
+    'Routes: a touch draws a new route on the map, the red cross on Routes',
+    (await page.locator('.route-panel').isVisible()) &&
+      (await page.locator('#routesBtn.routing-on .routes-x').isVisible()),
   );
-  await page.locator('#routeWxBtn').click();
-  await page.waitForTimeout(500);
+  await page.locator('#routesBtn').click();
+  await page.waitForTimeout(400);
   check(
     theme,
-    'Routes: Routages météo opens its own page',
-    (await page.locator('#rtgForm, #rtgNoRoute').count()) === 1 &&
-      (await page.locator('#rtList').count()) === 0,
+    'Routes: the red cross leaves the route mode',
+    (await page.locator('.route-panel').count()) === 0 &&
+      (await page.locator('#routesBtn.routing-on').count()) === 0,
+  );
+  await page.waitForTimeout(2200);
+  await page.locator('#routesBtn').click();
+  await page.waitForTimeout(250);
+  await page.locator('#routesBtn').click();
+  await page.waitForTimeout(700);
+  check(
+    theme,
+    'Routes: two touches within 2 s, Tous les routages opens, Nouvelle route blinking top left',
+    (await routesFace()) === 'routing' &&
+      (await page.locator('#rtgForm, #rtgNoRoute').count()) === 1 &&
+      (await page.locator('.route-panel').count()) === 0 &&
+      (await page
+        .locator('#routesBtn .lp-mark-top-left.lp-blink .routes-other-route')
+        .count()) === 1,
   );
   await page.locator(NAVIN).click();
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(2300);
   await page.locator('#routesBtn').click();
-  await page.waitForTimeout(1100);
-  await page.locator('#routeNewBtn').click();
+  await page.waitForTimeout(250);
+  await page.locator('#routesBtn').click();
   await page.waitForTimeout(800);
   check(
     theme,
-    'Routes: Nouvelle route opens the route panel on the map',
-    await page.locator('.route-panel').isVisible(),
+    'Routes: two touches again, Nouvelle route on the map',
+    (await routesFace()) === 'route' &&
+      (await page.locator('.route-panel').isVisible()),
   );
   await page.locator('.route-panel [data-rp="done"]').click();
   await page.waitForTimeout(300);
@@ -3309,17 +3311,38 @@ async function shomSection(page: Page, theme: string): Promise<void> {
 }
 
 /**
- * Open Routages météo: Routes unrolls it (in the column sideways, in the
- * row upright).
+ * A touch on a face of Routes (rule G14): out of a mode first (its red
+ * cross), then one touch on the face shown, or two within 2 s on the other.
+ * @param page - The page.
+ * @param face - `route` (Nouvelle route) or `routing` (Tous les routages).
+ */
+async function touchRoutes(
+  page: Page,
+  face: 'route' | 'routing',
+): Promise<void> {
+  if ((await page.locator('#routesBtn.routing-on').count()) > 0) {
+    await page.locator('#routesBtn').click();
+    await page.waitForTimeout(2200);
+  }
+  const shown = await page.evaluate(
+    () => document.querySelector<HTMLElement>('#routesBtn')?.dataset.face,
+  );
+  await page.locator('#routesBtn').click();
+  if (shown !== face) {
+    await page.waitForTimeout(250);
+    await page.locator('#routesBtn').click();
+  }
+  await page.waitForTimeout(800);
+}
+
+/**
+ * Open Tous les routages: the face of Routes (rule G14).
  * @param page - The page.
  */
 async function openRoutings(page: Page): Promise<void> {
   await page.locator(NAVIN).click();
   await page.waitForTimeout(600);
-  await page.locator('#routesBtn').click();
-  await page.waitForTimeout(1100);
-  await page.locator('#routeWxBtn').click();
-  await page.waitForTimeout(500);
+  await touchRoutes(page, 'routing');
 }
 
 async function routingWeather(page: Page, theme: string): Promise<void> {
@@ -3424,8 +3447,26 @@ async function routingWeather(page: Page, theme: string): Promise<void> {
       'pris en compte',
     ),
   );
-  const last = (await page.locator('#view .btn').last().textContent()) ?? '';
+  const last =
+    (await page.locator('#rtgResult .btn').last().textContent()) ?? '';
   check(theme, 'and Partager comes last', last.includes('Partager'));
+  // Kept as soon as computed, in the list under the buttons that make a
+  // routing; no « Enregistrer » (Corban 13/12/2026).
+  check(
+    theme,
+    'the routing is kept at once in the list under the form, no button Enregistrer',
+    (await page.locator('#rtgSave').count()) === 0 &&
+      (await page.locator('#rtgSaved [data-routing]').count()) > 0 &&
+      (await page.evaluate(() => {
+        const form = document.querySelector('#rtgForm');
+        const list = document.querySelector('#rtgSaved');
+        return Boolean(
+          form &&
+          list &&
+          form.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING,
+        );
+      })),
+  );
   await page.locator('#rtgShow').click();
   await page.waitForTimeout(1500);
   check(
@@ -3452,6 +3493,13 @@ async function routingWeather(page: Page, theme: string): Promise<void> {
       ),
   );
   const label = (await page.locator('#rtgLabel').textContent()) ?? '';
+  check(
+    theme,
+    'the label shows the sign of Paramétrages bottom right, its long press (G8)',
+    (await page
+      .locator('#rtgLabel .lp-mark-bottom-right .lp-settings')
+      .count()) === 1,
+  );
   check(
     theme,
     `a label gives the length, manoeuvres, wind, gusts, waves and storms (${label.slice(0, 160)})`,
@@ -4355,11 +4403,8 @@ async function routeByHand(page: Page, theme: string): Promise<void> {
           .length,
     );
   const before = await kept();
-  // Routes unrolls Nouvelle route (in the row upright, rule H1).
-  await page.locator('#routesBtn').click();
-  await page.waitForTimeout(1100);
-  await page.locator('#routeNewBtn').click();
-  await page.waitForTimeout(400);
+  // Routes on its face Nouvelle route (rule G14).
+  await touchRoutes(page, 'route');
   check(
     theme,
     'the route button opens its panel',
@@ -4414,13 +4459,54 @@ async function routeByHand(page: Page, theme: string): Promise<void> {
       (await page.locator('.route-panel .rp-sum').textContent()) ?? '',
     ) && (await page.locator('.route-panel [data-rp="speed"]').count()) === 0,
   );
-  await page.locator('.route-panel [data-rp="list"]').click();
+  await page.locator('.route-panel [data-rp="done"]').click();
   await page.waitForTimeout(900);
   const after = await kept();
   check(theme, 'the route is kept', after === before + 1);
+  // ✓ Terminer leaves the route solid on the map, its bar below, the red
+  // cross on Routes (Corban 13/12/2026).
   check(
     theme,
-    'the route is listed, the panel gone',
+    'Terminer: the route stays solid on the map, its bar below, the red cross on Routes',
+    (await page.locator('.route-panel').count()) === 0 &&
+      (await page.locator('.route-solid-pt').count()) === 3 &&
+      (await page.locator('.route-bar').isVisible()) &&
+      (await page.locator('#routesBtn.routing-on .routes-x').isVisible()),
+  );
+  await page.locator('.route-bar .ruler-bar-sum').click();
+  await page.waitForTimeout(300);
+  check(
+    theme,
+    'the bar of the route unfolds its legs, ✎ Modifier and ⛵ Routage',
+    (await page.locator('.route-bar.open li').count()) === 2 &&
+      (await page.locator('.route-bar [data-edit]').isVisible()) &&
+      (await page.locator('.route-bar [data-routing]').isVisible()),
+  );
+  await page.locator('#routesBtn').click();
+  await page.waitForTimeout(400);
+  check(
+    theme,
+    'the red cross takes the route off the map',
+    (await page.locator('.route-solid-pt').count()) === 0 &&
+      (await page.locator('.route-bar').count()) === 0 &&
+      (await page.locator('#routesBtn.routing-on').count()) === 0,
+  );
+  await page.waitForTimeout(2200);
+  // The long press of Routes opens the list of its face (rule G14).
+  const button = await page.locator('#routesBtn').boundingBox();
+  if (button) {
+    await page.mouse.move(
+      button.x + button.width / 2,
+      button.y + button.height / 2,
+    );
+    await page.mouse.down();
+    await page.waitForTimeout(800);
+    await page.mouse.up();
+  }
+  await page.waitForTimeout(900);
+  check(
+    theme,
+    'the long press of Routes opens Toutes les routes, where the route is listed',
     (await page.locator('#rtList .rt-band').count()) === after &&
       (await page.locator('.route-panel').count()) === 0,
   );

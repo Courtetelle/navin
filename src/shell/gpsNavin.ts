@@ -1,31 +1,31 @@
-import { signal } from '@preact/signals-react';
-
+import { makeTwoFaces } from '../lib/twoFaces.ts';
 import { tabletSideways } from '../lib/useWide.ts';
 
 import { setBodyClass } from './bodyClass.ts';
 
+export { TWICE_MS } from '../lib/twoFaces.ts';
+
 /** What the shared button of X is: the boat (on the GPS) or NavIn. */
 export type RailFace = 'gps' | 'navin';
 
-/** Two touches closer than this turn the button (Corban 12/12/2026). */
-export const TWICE_MS = 2000;
-
 /**
  * On X sideways the boat and NavIn share one button, under the clock (rule
- * G13, Corban 12/12/2026): its face now. Every launch starts on the GPS.
+ * G13, Corban 12/12/2026). Every launch starts on the GPS.
  */
-export const railFace = signal<RailFace>('gps');
+const faces = makeTwoFaces<RailFace>('gps', 'navin', {
+  active: tabletSideways,
+  onSet: (face) => setBodyClass('rail-navin', face === 'navin'),
+});
 
-let last: { face: RailFace; at: number } | null = null;
+/** The face of the shared button of X now. */
+export const railFace = faces.face;
 
 /**
  * Show one face of the shared button (body class `rail-navin` for NavIn).
  * @param face - The boat or NavIn.
  */
 export function setRailFace(face: RailFace): void {
-  last = null;
-  railFace.value = face;
-  setBodyClass('rail-navin', face === 'navin');
+  faces.set(face);
 }
 
 /**
@@ -37,12 +37,5 @@ export function setRailFace(face: RailFace): void {
  * @returns The face the touch acts as.
  */
 export function touchFace(face: RailFace, now = Date.now()): RailFace {
-  if (!tabletSideways()) return face;
-  if (last?.face === face && now - last.at <= TWICE_MS) {
-    const other = face === 'gps' ? 'navin' : 'gps';
-    setRailFace(other);
-    return other;
-  }
-  last = { face, at: now };
-  return face;
+  return faces.touch(face, now);
 }

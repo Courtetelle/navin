@@ -1,6 +1,8 @@
 import { useSignals } from '@preact/signals-react/runtime';
 import { useEffect, useRef, useState } from 'react';
 
+import { LongPressMark } from '../../components/shared/LongPressMark.tsx';
+import { SettingsIcon } from '../../components/shared/SettingsIcon.tsx';
 import { useLongPress } from '../../components/shared/useLongPress.ts';
 import { hourText, labelLines } from '../../features/map/routingLabel.ts';
 import { routingRules } from '../../features/map/routingRules.ts';
@@ -41,7 +43,10 @@ function stepText(minutes: number): string {
     : `${minutes} min`;
 }
 
-/** Long press on an arrow: Paramétrages › Routages (◀ comes back here). */
+/**
+ * Long press on an arrow or on the label: Paramétrages › Routages (◀ comes
+ * back here), where the span of the best departure (6 h by default) is set.
+ */
 function openPrefs(): void {
   go('settings', 'routages');
 }
@@ -472,12 +477,14 @@ const DRAG_PX = 8;
  * The figures of the routing shown on a label the finger moves anywhere on
  * the screen (kept there): ETD and ETA, length (and against the best
  * departure of the next hours), manoeuvres, motor, strongest wind and
- * gusts, highest waves, storm risk.
+ * gusts, highest waves, storm risk. A long press opens Paramétrages ›
+ * Routages, its small sign bottom right (Corban 13/12/2026, rule G8).
  * @returns The label.
  */
 function RoutingLabel() {
   useSignals();
   const tr = useTr();
+  const press = useLongPress(openPrefs);
   const shown = shownRouting.value;
   const best = bestAhead.value;
   const [place, setPlace] = useState<LabelPlace>(
@@ -512,10 +519,12 @@ function RoutingLabel() {
       : Math.max(4, Math.min(height - 60, place.y));
   return (
     <div
-      className="rtg-label"
+      className={`rtg-label${press.hit ? ' lp-hit' : ''}`}
       id="rtgLabel"
       role="status"
-      aria-label={tr('Routage, à déplacer du doigt')}
+      aria-label={tr(
+        'Routage, à déplacer du doigt · appui long : Paramétrages › Routages',
+      )}
       style={
         left === undefined || top === undefined
           ? undefined
@@ -526,9 +535,12 @@ function RoutingLabel() {
               bottom: 'auto',
             }
       }
+      onContextMenu={press.handlers.onContextMenu}
+      onClickCapture={press.handlers.onClickCapture}
       onPointerDown={(event) => {
         // The ✕ hears its own touch.
         if ((event.target as Element).closest('.rtg-label-x')) return;
+        press.handlers.onPointerDown(event);
         try {
           event.currentTarget.setPointerCapture(event.pointerId);
         } catch {
@@ -544,6 +556,7 @@ function RoutingLabel() {
         };
       }}
       onPointerMove={(event) => {
+        press.handlers.onPointerMove(event);
         const start = drag.current;
         if (!start) return;
         if (
@@ -556,6 +569,7 @@ function RoutingLabel() {
         setPlace({ x: event.clientX - start.dx, y: event.clientY - start.dy });
       }}
       onPointerUp={(event) => {
+        press.handlers.onPointerUp();
         const start = drag.current;
         drag.current = null;
         if (!start?.moved) return;
@@ -565,6 +579,7 @@ function RoutingLabel() {
         });
       }}
       onPointerCancel={() => {
+        press.handlers.onPointerCancel();
         drag.current = null;
       }}
     >
@@ -584,6 +599,10 @@ function RoutingLabel() {
       {lines.map((line) => (
         <span key={line}>{tr(line)}</span>
       ))}
+      {/* Its long press opens Paramétrages › Routages (G8) */}
+      <LongPressMark>
+        <SettingsIcon className="lp-settings" />
+      </LongPressMark>
     </div>
   );
 }
