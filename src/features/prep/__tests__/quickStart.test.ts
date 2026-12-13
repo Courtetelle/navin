@@ -68,6 +68,9 @@ test('the last track of the day can be extended', () => {
   setCruise(blankCruise('Du jour', null));
   saveCruise();
   store.set(`ldb.lastTrip.${state.data.cruise.value?.id}`, { det: {} });
+  store.set(`ldb.track.${state.data.cruise.value?.id}`, [
+    [Date.now() - 1000, 46.5, 6.5],
+  ]);
   quickStart();
   expect(state.view.toast.value?.message).toBe(
     'Sortie du jour reprise : prolonger ou nouvelle trace ?',
@@ -142,4 +145,16 @@ test('mooring forgets the docking points and opens the check-out', async () => {
   expect(state.view.toast.value?.message).toBe('Trace terminée : amarré');
   expect(navigation.value.view).toBe('checklist');
   expect(navigation.value.arg).toBe('quit');
+});
+
+test('a deleted trace cannot be extended: START begins a new one (Corban, 13/12)', () => {
+  setCruise(blankCruise('Du jour', null));
+  saveCruise();
+  const id = state.data.cruise.value?.id;
+  store.set(`ldb.lastTrip.${id}`, { det: {}, start: Date.now() - 3_600_000 });
+  quickStart();
+  expect(store.get(`ldb.lastTrip.${id}`, null)).toBeNull();
+  expect(state.view.toast.value?.message).not.toBe(
+    'Sortie du jour reprise : prolonger ou nouvelle trace ?',
+  );
 });

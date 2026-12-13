@@ -4,6 +4,7 @@ import { uid } from '../../lib/format.ts';
 import { applyWake } from '../../shell/wake.ts';
 import {
   addEntry,
+  extendableTrip,
   lastTripKey,
   loadTrack,
   saveTrack,
@@ -121,7 +122,7 @@ export async function stopTracking(withArrival: boolean): Promise<void> {
  * line (legacy `extendLastTrip`).
  */
 export function extendLastTrip(): void {
-  const last = store.get<LiveTrip | null>(lastTripKey(), null);
+  const last = extendableTrip() as LiveTrip | null;
   if (!last) {
     startTracking(false);
     return;

@@ -1,5 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 
+import { createMemoryStorage } from '../../storage/memoryStorage.ts';
 import { hasBodyClass } from '../bodyClass.ts';
 import { TWICE_MS, railFace, setRailFace, touchFace } from '../gpsNavin.ts';
 
@@ -36,4 +37,20 @@ test('the boat and NavIn keep their own buttons away from X', () => {
   expect(touchFace('gps', 0)).toBe('gps');
   expect(touchFace('gps', 100)).toBe('gps');
   expect(railFace.value).toBe('gps');
+});
+
+test('the face chosen survives a new launch (Corban, 13/12)', async () => {
+  const memory = createMemoryStorage({});
+  vi.stubGlobal('localStorage', memory);
+  touchFace('gps', 0);
+  touchFace('gps', 100);
+  expect(localStorage.getItem('ldb.railFace')).toBe('navin');
+  vi.resetModules();
+  const again = await import('../gpsNavin.ts');
+  expect(again.railFace.value).toBe('navin');
+  again.setRailFace('gps');
+  vi.resetModules();
+  const third = await import('../gpsNavin.ts');
+  expect(third.railFace.value).toBe('gps');
+  vi.unstubAllGlobals();
 });

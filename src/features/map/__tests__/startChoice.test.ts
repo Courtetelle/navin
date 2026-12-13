@@ -28,6 +28,7 @@ afterEach(() => {
 test('around the map, Prolonger and Nouvelle trace stand beside START 3 s, then fade 3 s', () => {
   state.data.cruise.value = { id: 'c1' } as never;
   store.set('ldb.lastTrip.c1', { end: Date.now(), det: { dist: 1 } });
+  store.set('ldb.track.c1', [[Date.now() - 1000, 46.5, 6.5]]);
   state.view.currentView.value = 'tracker';
   trkChooseStart();
   expect(startChoice.value).toBe(true);

@@ -64,6 +64,21 @@ export function useFieldLock(
   if (locked) classes.push(field.contact ? 'contact-on' : 'locked');
   if (locked && asking) classes.push('lock-ask');
   if (open) classes.push('unlocked');
+  // The long press opens the input and gives it the keyboard. Android ends a
+  // long press with its own menu (contextmenu) and may cancel the pointer
+  // before 650 ms: the menu opens it too (Corban, 13/12, passport on X).
+  const unlock = () => {
+    clearTimeout(press.current);
+    if (open) return;
+    setOpen(true);
+    setAsking(false);
+    justOpened.current = true;
+    buzz();
+    toast(`${label} : modification autorisée · saisissez`);
+    // Writable before the focus, so that the keyboard comes at once.
+    input.current?.removeAttribute('readonly');
+    input.current?.focus();
+  };
   return {
     readOnly: locked,
     classes,
@@ -72,19 +87,18 @@ export function useFieldLock(
       onPointerDown: () => {
         if (!locked || reading) return;
         clearTimeout(press.current);
-        press.current = setTimeout(() => {
-          setOpen(true);
-          setAsking(false);
-          justOpened.current = true;
-          buzz();
-          toast(`${label} : modification autorisée · relâchez puis saisissez`);
-        }, 650);
+        press.current = setTimeout(unlock, 650);
       },
-      onPointerUp: release,
+      onPointerUp: () => {
+        release();
+        if (justOpened.current) input.current?.focus();
+      },
       onPointerLeave: release,
       onPointerCancel: release,
       onContextMenu: (event) => {
-        if (protectedField && !reading) event.preventDefault();
+        if (!protectedField || reading) return;
+        event.preventDefault();
+        if (locked) unlock();
       },
       onClick: (event) => {
         if (!protectedField) return;

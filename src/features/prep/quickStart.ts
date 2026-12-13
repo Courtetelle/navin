@@ -5,6 +5,7 @@ import type { Boat, Cruise } from '../../model/types.ts';
 import { go } from '../../shell/router.ts';
 import {
   boatById,
+  extendableTrip,
   herePos,
   lastTripKey,
   openCruise,
@@ -35,7 +36,7 @@ export function quickStart(): void {
   let message: string;
   if (usedToday(open)) {
     go('tracker');
-    if (store.get(lastTripKey(), null)) {
+    if (extendableTrip()) {
       toast('Sortie du jour reprise : prolonger ou nouvelle trace ?');
       setTimeout(trkChooseStart, 60);
       return;
@@ -57,10 +58,7 @@ export function quickStart(): void {
  * @returns `true` when it does.
  */
 export function startUnrolls(): boolean {
-  return (
-    usedToday(state.data.cruise.value) &&
-    store.get(lastTripKey(), null) !== null
-  );
+  return usedToday(state.data.cruise.value) && extendableTrip() !== null;
 }
 
 function usedToday(cruise: Cruise | null): boolean {

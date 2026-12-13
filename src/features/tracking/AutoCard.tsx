@@ -10,8 +10,8 @@ import { buzz } from '../../lib/dom.ts';
 import { fmtDur, fmtTime, fr, pad } from '../../lib/format.ts';
 import { go } from '../../shell/router.ts';
 import {
+  extendableTrip,
   isLake,
-  lastTripKey,
   state,
   toast,
   tripKey,
@@ -145,7 +145,7 @@ function StartButton() {
         id="autoStart"
         onClick={() => {
           buzz();
-          if (store.get(lastTripKey(), null)) {
+          if (extendableTrip()) {
             go('tracker');
             setTimeout(trkChooseStart, 50);
             return;
