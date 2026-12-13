@@ -1,5 +1,6 @@
 import { makeTwoFaces } from '../lib/twoFaces.ts';
 import { tabletSideways } from '../lib/useWide.ts';
+import { store } from '../storage/store.ts';
 
 import { setBodyClass } from './bodyClass.ts';
 
@@ -8,14 +9,23 @@ export { TWICE_MS } from '../lib/twoFaces.ts';
 /** What the shared button of X is: the boat (on the GPS) or NavIn. */
 export type RailFace = 'gps' | 'navin';
 
+/** The face last chosen, on this device only (never synchronised). */
+const FACE_KEY = 'ldb.railFace';
+
 /**
  * On X sideways the boat and NavIn share one button, under the clock (rule
- * G13, Corban 12/12/2026). Every launch starts on the GPS.
+ * G13, Corban 12/12/2026). The button stays on the face last chosen, even
+ * when Android closes NavIn and opens it again (Corban, 13/12): nothing
+ * brings it back to the GPS but two touches.
  */
 const faces = makeTwoFaces<RailFace>('gps', 'navin', {
   active: tabletSideways,
-  onSet: (face) => setBodyClass('rail-navin', face === 'navin'),
+  onSet: (face) => {
+    setBodyClass('rail-navin', face === 'navin');
+    store.setRaw(FACE_KEY, face);
+  },
 });
+if (store.raw(FACE_KEY) === 'navin') faces.set('navin');
 
 /** The face of the shared button of X now. */
 export const railFace = faces.face;

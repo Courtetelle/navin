@@ -12,12 +12,26 @@ import { remarks, remarksDigest, saveRemarks } from './remarkContext.ts';
 
 /**
  * « 📋 Mes remarques » in the remark window (nav.js:1462-1475): newest first,
- * copy all, empty the list with a long press.
+ * copy all, empty the list with a long press. Each remark has its pencil ✎
+ * (B5): the text opens in a box, kept as it is typed, « ✔ Terminé » closes
+ * it (E7); a remark changed goes back to « en attente », to be copied or
+ * sent again (Corban, 13/12).
  * @param props - Close action.
  * @returns The list content of the window box.
  */
 export function RemarkList({ onClose }: { onClose: () => void }) {
   const [list, setList] = useState(remarks);
+  // The remark being changed, by its time; it is kept as it is typed (E7).
+  const [editing, setEditing] = useState<string | null>(null);
+  const write = (t: string, text: string) => {
+    const next = remarks().map((remark) =>
+      remark.t === t && text !== remark.text
+        ? { ...remark, text, sent: false, copied: false }
+        : remark,
+    );
+    saveRemarks(next);
+    setList(next);
+  };
   const copy = async () => {
     try {
       const all = remarks();
@@ -37,18 +51,57 @@ export function RemarkList({ onClose }: { onClose: () => void }) {
         {list.length === 0 ? (
           <EmptyList>Aucune remarque pour l’instant.</EmptyList>
         ) : null}
-        {list.toReversed().map((remark) => (
-          <div
-            className={remark.sent ? 'rem-it rem-sent' : 'rem-it'}
-            key={`${remark.t}${remark.text}`}
-          >
-            <small>
-              {fmtDateTime(new Date(remark.t))}
-              {statusLabel(remark)}
-            </small>
-            <div>{lines(remark.text)}</div>
-          </div>
-        ))}
+        {list.toReversed().map((remark) =>
+          editing === remark.t ? (
+            <div className="rem-it rem-edit" key={remark.t}>
+              <small>{fmtDateTime(new Date(remark.t))}</small>
+              <textarea
+                className="text"
+                data-rl="text"
+                aria-label="Texte de la remarque"
+                rows={5}
+                value={remark.text}
+                onChange={(event) => {
+                  write(remark.t, event.target.value);
+                }}
+              />
+              <Button
+                type="button"
+                className="btn primary"
+                data-rl="done"
+                onClick={() => {
+                  setEditing(null);
+                }}
+              >
+                ✔ Terminé
+              </Button>
+            </div>
+          ) : (
+            <div
+              className={remark.sent ? 'rem-it rem-sent' : 'rem-it'}
+              key={`${remark.t}${remark.text}`}
+            >
+              <div className="rem-head">
+                <small>
+                  {fmtDateTime(new Date(remark.t))}
+                  {statusLabel(remark)}
+                </small>
+                <Button
+                  type="button"
+                  className="btn rem-pen"
+                  data-rl="edit"
+                  aria-label="Modifier la remarque"
+                  onClick={() => {
+                    setEditing(remark.t);
+                  }}
+                >
+                  ✎
+                </Button>
+              </div>
+              <div>{lines(remark.text)}</div>
+            </div>
+          ),
+        )}
       </div>
       <div className="row c2">
         <Button

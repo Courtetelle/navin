@@ -1,7 +1,7 @@
 import { store } from '../storage/store.ts';
 
 import { data } from './data.ts';
-import type { TrackPoint } from './view.ts';
+import type { TrackPoint, Trip } from './view.ts';
 import { view } from './view.ts';
 
 /**
@@ -52,6 +52,29 @@ export function lastTripKey(
   id: string | undefined = data.cruise.value?.id,
 ): string {
   return `ldb.lastTrip.${id}`;
+}
+
+/**
+ * The last finished recording, when it can still be extended: « Prolonger »
+ * is offered only while its trace is still there. A trace deleted (here or on
+ * another device) takes its « Prolonger » with it (Corban, 13/12): the key is
+ * dropped and the next START begins a new trace.
+ * @param id - Cruise id (the open one by default).
+ * @returns The last trip, or null.
+ */
+export function extendableTrip(
+  id: string | undefined = data.cruise.value?.id,
+): Trip | null {
+  const key = lastTripKey(id);
+  const last = store.get<Trip | null>(key, null);
+  if (!last) return null;
+  const from = (typeof last.start === 'number' ? last.start : 0) - 60_000;
+  const to = (typeof last.end === 'number' ? last.end : Date.now()) + 60_000;
+  const track = store.get<TrackPoint[]>(trackKey(id), []);
+  const alive = track.some((point) => point[0] >= from && point[0] <= to);
+  if (alive) return last;
+  store.del(key);
+  return null;
 }
 
 /**

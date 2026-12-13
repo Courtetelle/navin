@@ -2674,6 +2674,10 @@ a.btn.link-btn small {
   gap: 8px;
   margin: 0 0 10px;
 }
+/* Under the buttons of the page, the gap of the rows (Corban, 13/12). */
+.row + .ck-cats {
+  margin-top: var(--gap);
+}
 .ck-cats .btn,
 .ck-catpick .btn {
   min-height: 48px;
@@ -7543,6 +7547,11 @@ html {
 .btn.ck-pub.share-wide {
   width: 100%;
 }
+/* Two buttons one above the other never touch (Corban, 13/12): « Partager »
+   at the foot of a page keeps the gap of the rows above it. */
+:not(.row, .sw-menu) > .btn.share-btn:not(:first-child) {
+  margin-top: var(--gap);
+}
 .btn.big.ck-pub {
   background: #2f3337;
   color: var(--primary-fg);
@@ -7993,6 +8002,26 @@ details[data-b]:not([open]) > summary .b-editbtn {
 }
 .rem-it small {
   color: var(--muted, #888);
+}
+/* The pencil of each remark (B5), its touch of 48 px (F2). */
+.rem-it .rem-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rem-it .rem-pen {
+  min-width: 48px;
+  min-height: 48px;
+  flex: none;
+}
+.rem-it.rem-edit {
+  display: grid;
+  gap: 8px;
+}
+.rem-it.rem-edit textarea {
+  width: 100%;
+  font-size: var(--fs-text);
 }
 .rem-it.rem-sent {
   opacity: 0.7;

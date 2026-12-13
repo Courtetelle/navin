@@ -156,3 +156,17 @@ test('the NavIn logo stays inside the safe zone of the maskable icon', () => {
     expect({ src: icon.src, outside }).toEqual({ src: icon.src, outside: 0 });
   }
 });
+
+test('the page names the manifest of the app from its first byte (Corban, 13/12)', () => {
+  // Chrome updates the icon of the installed app only when the address of the
+  // manifest stays the same: the script of the icon must not change it.
+  const page = readFileSync(join(PUBLIC, '../index.html'), 'utf8');
+  expect(page).toContain(
+    '<link rel="manifest" href="icons/manifest-navin1.webmanifest" />',
+  );
+  const script = readFileSync(
+    join(PUBLIC, '../src/features/data/appIcon.ts'),
+    'utf8',
+  );
+  expect(script).toContain("const ICON_ID = 'navin1';");
+});

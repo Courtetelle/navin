@@ -97,6 +97,10 @@ test('trkChooseStart needs the tracker on screen and a previous track', () => {
     end: Date.parse('2026-07-15T10:30:00+02:00'),
     det: { dist: 1.25 },
   });
+  // Its trace is still there: « Prolonger » can be offered.
+  store.set('ldb.track.c1', [
+    [Date.parse('2026-07-15T10:29:00+02:00'), 46.5, 6.5],
+  ]);
   state.view.currentView.value = 'more';
   trkChooseStart();
   expect(trackerOverlay.value.kind).toBe('idle');

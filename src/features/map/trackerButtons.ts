@@ -4,8 +4,12 @@ import { buzz } from '../../lib/dom.ts';
 import { fmtTime, fr } from '../../lib/format.ts';
 import { makeUnroll } from '../../lib/unroll.ts';
 import { railsScreen } from '../../lib/useWide.ts';
-import type { Trip } from '../../state/index.ts';
-import { lastTripKey, state, toast } from '../../state/index.ts';
+import {
+  extendableTrip,
+  lastTripKey,
+  state,
+  toast,
+} from '../../state/index.ts';
 import { store } from '../../storage/store.ts';
 
 import { extendLastTrip, quickStart, startTracking } from './external.ts';
@@ -70,7 +74,7 @@ export function drawTrkButtons(): void {
  * `trkChooseStart`).
  */
 export function trkChooseStart(): void {
-  const last = store.get<Trip | null>(lastTripKey(), null);
+  const last = extendableTrip();
   if (state.view.currentView.value !== 'tracker' || !last) return;
   // Around the map, the two choices are buttons beside START, for 3 s.
   if (railsScreen()) {

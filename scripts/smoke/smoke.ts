@@ -541,6 +541,11 @@ async function titlesOf(
     if (title !== null && title !== label) {
       wrong.push(`${where} › ${label} → ${title}`);
     }
+    // Two buttons one above the other never touch, « Partager » at the foot
+    // of the page too (Corban, 13/12).
+    for (const pair of await tightButtons(page)) {
+      wrong.push(`${where} › ${label} : boutons collés ${pair}`);
+    }
   }
   /* eslint-enable no-await-in-loop */
   return wrong;
@@ -599,7 +604,7 @@ async function titlesAsButtons(page: Page, theme: string): Promise<void> {
   );
   check(
     theme,
-    `every entry opens a screen titled as itself (E9)${wrong.length > 0 ? `: ${wrong.join(' ; ')}` : ''}`,
+    `every entry opens a screen titled as itself (E9), its buttons apart${wrong.length > 0 ? `: ${wrong.join(' ; ')}` : ''}`,
     wrong.length === 0,
   );
   await toMap();
