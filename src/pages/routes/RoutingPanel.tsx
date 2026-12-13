@@ -1,5 +1,5 @@
 import { useSignals } from '@preact/signals-react/runtime';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
 import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
@@ -10,6 +10,7 @@ import { useLongPress } from '../../components/shared/useLongPress.ts';
 import { boatsByNav } from '../../features/boats/navOrder.ts';
 import { shownMap } from '../../features/map/mapFull.ts';
 import { editRoute } from '../../features/map/routeEditor.ts';
+import { takeWantedRoute } from '../../features/map/routeMode.ts';
 import type {
   RoutingPrefs,
   RoutingRun,
@@ -28,6 +29,7 @@ import {
 import type {
   RoutingStats,
   SavedRouting,
+  ShownRouting,
 } from '../../features/map/routingState.ts';
 import {
   removeRouting,
@@ -152,9 +154,14 @@ export function RoutingPanel() {
   );
   const boats = boatsByNav();
   const [prefs, setPrefs] = useState<RoutingPrefs>(() => routingPrefs());
-  const [routeId, setRouteId] = useState(() => routes[0]?.id ?? '');
+  // « ⛵ Routage » of a route on the map opens on it; else the route
+  // changed last.
+  const [routeId, setRouteId] = useState(
+    () => takeWantedRoute() ?? routes[0]?.id ?? '',
+  );
   const [depart, setDepart] = useState(nextHour);
   const [run, setRun] = useState<RoutingRun | 'busy' | null>(null);
+  const [runId, setRunId] = useState('');
   const boatId =
     boats.find((boat) => boat.id === prefs.boatId)?.id ??
     boats.find((boat) => isBoatPolar(boat.polar))?.id ??
@@ -205,7 +212,6 @@ export function RoutingPanel() {
         voiles, vers le point. Avec une carte hors ligne (Fonds de cartes) qui
         couvre la route, la trace reste dans l’eau.
       </HelpText>
-      <SavedRoutings />
       <div className="section rtg-form" id="rtgForm">
         <Choice
           id="rtgRoute"
@@ -315,31 +321,98 @@ export function RoutingPanel() {
             buzz();
             setRun('busy');
             const departMs = new Date(depart).getTime();
-            void runRouting(route, boat, departMs, { ...prefs, boatId }).then(
-              setRun,
-            );
+            const asked = { ...prefs, boatId };
+            void runRouting(route, boat, departMs, asked).then((next) => {
+              // Kept in « Routages » as soon as it is computed (Corban
+              // 13/12/2026): no button « Enregistrer ».
+              const id = uid();
+              if (next.kind === 'result' && next.result.kind === 'done') {
+                keepRouting(id, next.result, next.wind.model, route, asked);
+              }
+              setRunId(id);
+              setRun(next);
+            });
           }}
         >
           {tr(run === 'busy' ? 'Calcul…' : 'Calculer le routage')}
         </Button>
       </ButtonRow>
       {run && run !== 'busy' && route ? (
-        <RoutingOutcome run={run} route={route} prefs={{ ...prefs, boatId }} />
+        <RoutingOutcome
+          id={runId}
+          run={run}
+          route={route}
+          prefs={{ ...prefs, boatId }}
+        />
       ) : null}
+      {/* The routings kept, under the buttons that make one (Corban
+          13/12/2026). */}
+      <SavedRoutings />
     </>
   );
 }
 
+/**
+ * Keep a routing in « Routages », under one id however often it is kept:
+ * as soon as it is computed, and again by the buttons that show it.
+ * @param id - Its id.
+ * @param result - The routing.
+ * @param model - The weather model read.
+ * @param route - The route it follows.
+ * @param prefs - The boat, the motor and the model asked.
+ * @returns The routing as the map shows it.
+ */
+function keepRouting(
+  id: string,
+  result: Done,
+  model: string,
+  route: NavRoute,
+  prefs: RoutingPrefs,
+): ShownRouting {
+  const depart = result.steps[0]?.ms ?? result.arriveMs;
+  const shape = routingShape(`Routage ${when(depart)}`, result, route.points);
+  const shown = {
+    ...shape,
+    id,
+    plan: {
+      routeId: route.id,
+      boatId: prefs.boatId,
+      motorBelow: prefs.motorBelow,
+      motorKn: prefs.motorKn,
+      motorAssist: prefs.motorAssist,
+      model: prefs.model,
+      base: {
+        departMs: depart,
+        arriveMs: result.arriveMs,
+        stats: shape.stats as RoutingStats,
+      },
+    },
+  };
+  saveRouting({
+    id,
+    at: new Date().toISOString(),
+    departMs: depart,
+    arriveMs: result.arriveMs,
+    nm: result.nm,
+    summary: routingSummary(result, depart),
+    model,
+    route: routeLabel(route, state.data.routes.peek()),
+    shown,
+  });
+  return shown;
+}
+
 interface OutcomeProps {
+  /** Its id in « Routages ». */
+  id: string;
   run: RoutingRun;
   route: NavRoute;
   /** The boat, the motor and the model asked. */
   prefs: RoutingPrefs;
 }
 
-function RoutingOutcome({ run, route, prefs }: OutcomeProps) {
+function RoutingOutcome({ id, run, route, prefs }: OutcomeProps) {
   const tr = useTr();
-  const id = useMemo(() => (run ? uid() : ''), [run]);
   if (run.kind === 'error') {
     return (
       <p className="help rtg-msg" id="rtgMsg">
@@ -364,39 +437,8 @@ function RoutingOutcome({ run, route, prefs }: OutcomeProps) {
   }
   const depart = result.steps[0]?.ms ?? result.arriveMs;
   const summary = routingSummary(result, depart);
-  // Kept in « Routages » under one id, however many buttons are touched.
-  const keep = () => {
-    const shape = routingShape(`Routage ${when(depart)}`, result, route.points);
-    const shown = {
-      ...shape,
-      id,
-      plan: {
-        routeId: route.id,
-        boatId: prefs.boatId,
-        motorBelow: prefs.motorBelow,
-        motorKn: prefs.motorKn,
-        motorAssist: prefs.motorAssist,
-        model: prefs.model,
-        base: {
-          departMs: depart,
-          arriveMs: result.arriveMs,
-          stats: shape.stats as RoutingStats,
-        },
-      },
-    };
-    saveRouting({
-      id,
-      at: new Date().toISOString(),
-      departMs: depart,
-      arriveMs: result.arriveMs,
-      nm: result.nm,
-      summary,
-      model: wind.model,
-      route: routeLabel(route, state.data.routes.peek()),
-      shown,
-    });
-    return shown;
-  };
+  // The same routing in « Routages », under one id, whatever is touched.
+  const keep = () => keepRouting(id, result, wind.model, route, prefs);
   return (
     <div className="section rtg-result" id="rtgResult">
       <p className="rtg-eta">
@@ -451,19 +493,6 @@ function RoutingOutcome({ run, route, prefs }: OutcomeProps) {
           }}
         >
           {tr('Go to le long du routage, segment par segment')}
-        </Button>
-      </ButtonRow>
-      <ButtonRow>
-        <Button
-          className="btn"
-          id="rtgSave"
-          onClick={() => {
-            buzz();
-            keep();
-            toast('Routage enregistré dans Routages');
-          }}
-        >
-          {tr('Enregistrer dans Routages')}
         </Button>
       </ButtonRow>
       <ButtonRow>
@@ -677,8 +706,8 @@ function SavedRoutings() {
         list.map((saved) => <SavedItem key={saved.id} saved={saved} />)
       ) : (
         <EmptyList>
-          Aucun routage pour l’instant : calculez-en un, puis « Enregistrer » ou
-          « Terminer ».
+          Aucun routage pour l’instant : « Calculer le routage » en enregistre
+          un.
         </EmptyList>
       )}
     </section>

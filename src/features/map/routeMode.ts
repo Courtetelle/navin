@@ -1,10 +1,53 @@
 import { signal } from '@preact/signals-react';
 
+import { store } from '../../storage/store.ts';
+
 /**
  * A route is being drawn on the map: a tap lays a point of the route, not
  * the cross.
  */
 export const routeEditing = signal(false);
+
+const SHOWN_KEY = 'ldb.routeShown';
+
+/**
+ * The route shown solid on the map after ✓ Terminer (its id), until the red
+ * cross of Routes takes it away (Corban 13/12/2026); kept on the device
+ * through a reload, as the routing shown.
+ */
+export const shownRouteId = signal<string | null>(
+  store.get<string | null>(SHOWN_KEY, null),
+);
+
+/**
+ * Show a route solid on the map, or none.
+ * @param id - The route, or `null`.
+ */
+export function showRoute(id: string | null): void {
+  shownRouteId.value = id;
+  store.set(SHOWN_KEY, id);
+}
+
+/** The route « ⛵ Routage » asked for: the routings open on it. */
+let wanted: string | null = null;
+
+/**
+ * The routings to open on a route (« ⛵ Routage » of a route on the map).
+ * @param id - The route.
+ */
+export function wantRoutingOf(id: string): void {
+  wanted = id;
+}
+
+/**
+ * The route the routings were asked to open on, once.
+ * @returns Its id, or `null`.
+ */
+export function takeWantedRoute(): string | null {
+  const id = wanted;
+  wanted = null;
+  return id;
+}
 
 /** « Nouvelle route »: a broken line with a ＋ at its end. */
 export const ROUTE_NEW_ICON =

@@ -15,11 +15,6 @@ export function showZoom(): void {
   zoom.show();
 }
 
-/** Roll ＋ and − back at once (the boat button turned into NavIn). */
-export function hideZoom(): void {
-  zoom.hide();
-}
-
 /** A mark or a trace shown on the map: ＋ and − for a moment once it is there. */
 export function showZoomOnMap(): void {
   setTimeout(showZoom, MAP_OPENS_MS);

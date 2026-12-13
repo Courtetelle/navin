@@ -23,6 +23,7 @@ import { leaflet } from './leaflet.ts';
 import { isMapLive } from './mapExtras.ts';
 import { mapBearing } from './mapOrientation.ts';
 import { marksMaps } from './marksDraw.ts';
+import { showRoute } from './routeMode.ts';
 import type { RoutingMark, ShownRouting } from './routingState.ts';
 import {
   ROUTING_KEY,
@@ -41,6 +42,8 @@ import {
  * @param shown - The routing.
  */
 export function showRouting(shown: ShownRouting): void {
+  // One at a time on the map: the routing takes the place of a route.
+  showRoute(null);
   shownRouting.value = shown;
   store.set(ROUTING_KEY, shown);
 }

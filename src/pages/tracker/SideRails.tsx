@@ -34,7 +34,6 @@ import {
 import { trkPointNow } from '../../features/map/trackerPoint.ts';
 import { tracker } from '../../features/map/trackerState.ts';
 import {
-  hideZoom,
   showZoom,
   zoomFading,
   zoomShown,
@@ -51,10 +50,7 @@ import { go } from '../../shell/router.ts';
 import type { FunctionEntry } from '../../shell/search/searchIndex.ts';
 import { functionEntries } from '../../shell/search/searchIndex.ts';
 import { GpsNavinSign } from '../../shell/topbar/GpsNavinSign.tsx';
-import {
-  RoutesButton,
-  RoutesUnroll,
-} from '../../shell/topbar/RoutesButton.tsx';
+import { RoutesButton } from '../../shell/topbar/RoutesButton.tsx';
 import { domainActions } from '../../shell/topbar/tabDisplays.ts';
 import { MOOR_SVG } from '../../shell/topbar/tabIcons.ts';
 import { navinRailTap } from '../../shell/topbar/topTabGestures.ts';
@@ -155,8 +151,8 @@ function run(key: string): void {
  *
  * The column of the landscape tablet, on the left of the map, top to bottom:
  * the clock, the arrow of the boat with ＋ and − at its right (3 s after
- * the arrow), NavIn, START (and Amarrage at its right during a track),
- * Routes (Nouvelle route and Routage météo unrolled at its right), the mark,
+ * the arrow or NavIn), NavIn, START (and Amarrage at its right during a
+ * track), Routes (Nouvelle route or Tous les routages, rule G14), the mark,
  * the dividers, the photo, Météo, data, Paramétrages, and SOS at the very
  * bottom. NavIn unrolls at its right PréP and the phone or the VHF.
  * @returns The column, or nothing on a phone held upright.
@@ -176,11 +172,11 @@ export function SideRails() {
         </div>
         <div className="rail-navin-place" aria-hidden="true" />
         <StartLine />
-        {/* Routes under START, its two buttons at its right (under it
-            upright), on every screen (rule H1). */}
+        {/* Routes under START, on every screen (rule H1): Nouvelle route
+            and Tous les routages at one place, two touches turn one into
+            the other (rule G14). */}
         <div className="rail-line rail-routes-line">
           <RoutesButton rail />
-          <RoutesUnroll />
         </div>
         <PinButton />
         <RulerButton />
@@ -375,7 +371,6 @@ function BoatButton() {
         // The second touch within 2 s: the button turns into NavIn (G13).
         if (touchFace('gps') === 'navin') {
           buzz();
-          hideZoom();
           navinRailTap();
           return;
         }

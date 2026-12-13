@@ -27,7 +27,8 @@ import { aroundLand, autoOptions } from './autoRoute.ts';
 import { escapeHtml } from './escapeHtml.ts';
 import { setGoto } from './goto.ts';
 import { leaflet } from './leaflet.ts';
-import { routeEditing } from './routeMode.ts';
+import { routeEditing, showRoute, wantRoutingOf } from './routeMode.ts';
+import { autoNamed } from './routeName.ts';
 import { endsLongPress } from './tapCross.ts';
 import { setFollow, tracker } from './trackerState.ts';
 
@@ -39,7 +40,7 @@ const PANEL_HTML = `
     <button type="button" class="btn" data-rp="undo">↶ Annuler</button>
     <button type="button" class="btn danger" data-rp="drop" hidden></button>
     <button type="button" class="btn" data-rp="goto">🎯 Go to</button>
-    <button type="button" class="btn" data-rp="list">✏️ Routes</button>
+    <button type="button" class="btn" data-rp="routing">⛵ Routage</button>
     <button type="button" class="btn primary" data-rp="done">✓ Terminer</button>
   </div>
   <div class="rp-msg" hidden></div>`;
@@ -60,6 +61,29 @@ let pending: string | 'new' | null = null;
 
 /** The opener of the route editor of each map. */
 const openers = new WeakMap<LeafletMap, (id: string | null) => void>();
+
+/** Closes the route open on the map, if any, without showing it solid. */
+let closeOpen: (() => void) | null = null;
+
+/**
+ * The red cross of Routes: out of the route mode altogether, the route
+ * being drawn kept as it is and none left solid on the map (Corban
+ * 13/12/2026).
+ */
+export function leaveRouteMode(): void {
+  closeOpen?.();
+  showRoute(null);
+}
+
+/**
+ * « ⛵ Routage » of a route on the map: the routings open on it, ready to
+ * be computed.
+ * @param id - The route.
+ */
+export function routingOf(id: string): void {
+  wantRoutingOf(id);
+  go('routings');
+}
 
 /**
  * Open a route on the map of NavIn to see and change it, or start a new one.
@@ -160,12 +184,16 @@ export function addRouteControl(map: LeafletMap): void {
   const save = () => {
     rounded = false;
     if (!route && points.length < 2) return;
+    // Named by its ends, « Portrieux - Jersey », until named by hand
+    // (Corban 13/12/2026).
+    const named = autoNamed(route ?? { name: '' }, points);
     route = saveRoute({
       ...route,
       points,
       speed,
       depart,
       how,
+      ...named,
     });
   };
 
@@ -483,11 +511,11 @@ export function addRouteControl(map: LeafletMap): void {
   const finish = () => {
     if (busy) return;
     if (!autoOptions().aroundOnDone || points.length < 2 || rounded) {
-      close();
+      close(true);
       return;
     }
     goAround((answer) => {
-      if (answer?.kind !== 'done') close();
+      if (answer?.kind !== 'done') close(true);
     });
   };
 
@@ -511,9 +539,14 @@ export function addRouteControl(map: LeafletMap): void {
         lon: point.lon,
         name: `${route?.name ?? 'Route'} · ${pointName(points, index)}`,
       });
-    } else if (action === 'list') {
+    } else if (action === 'routing') {
+      const id = route?.id;
+      if (!id || points.length < 2) {
+        toast('Posez au moins deux points : le routage suit la route.');
+        return;
+      }
       close();
-      go('routes');
+      routingOf(id);
     } else if (action === 'done') {
       finish();
     } else if (action === 'cartes') {
@@ -568,6 +601,8 @@ export function addRouteControl(map: LeafletMap): void {
 
   const open = (id: string | null) => {
     close();
+    // The route drawn again is no longer shown solid.
+    showRoute(null);
     route = id
       ? (state.data.routes.peek().find((item) => item.id === id) ?? null)
       : null;
@@ -598,11 +633,17 @@ export function addRouteControl(map: LeafletMap): void {
       map.panTo([only.lat, only.lon]);
     }
     drawAll();
+    closeOpen = closeHere;
     if (!route) toast('Touchez la carte pour poser le premier point.');
   };
 
-  function close() {
+  /**
+   * Close the route on the map.
+   * @param solid - ✓ Terminer: the route stays on the map, solid.
+   */
+  function close(solid = false) {
     if (!isOpen()) return;
+    if (closeOpen === closeHere) closeOpen = null;
     map.off('click', onMapTap);
     map.off('zoomend rotate', redrawLegs);
     for (const marker of [...dots, ...extras]) marker.remove();
@@ -620,12 +661,17 @@ export function addRouteControl(map: LeafletMap): void {
       toast(`${route.name} supprimée : moins de deux points.`);
     } else if (route) {
       toast(`${route.name} enregistrée · ${routeSummary({ points, speed })}`);
+      if (solid) showRoute(route.id);
     }
     route = null;
   }
 
+  function closeHere() {
+    close();
+  }
+
   openers.set(map, open);
-  map.on('unload', close);
+  map.on('unload', () => close());
   if (pending) {
     const id = pending === 'new' ? null : pending;
     pending = null;

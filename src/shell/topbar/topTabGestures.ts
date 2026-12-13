@@ -1,4 +1,5 @@
 import { boatTouch } from '../../features/map/navinScale.ts';
+import { showZoom } from '../../features/map/zoomShown.ts';
 import { buzz } from '../../lib/dom.ts';
 import { railsScreen, tabletSideways } from '../../lib/useWide.ts';
 import { state, toast } from '../../state/index.ts';
@@ -142,15 +143,19 @@ export function tabClick(key: TopTabKey, active: boolean): void {
  * A touch on NavIn among the buttons around the map: away from the map, the
  * map back and the row rolled; on the map, the map back on the place of the
  * zone (from the GPS, back to the zone where the boat is), the row of the
- * phone rolling in or out (none on X, the phone stands under Météo).
+ * phone rolling in or out (none on X, the phone stands under Météo). Either
+ * way ＋ and − show beside the boat for a moment, as after a touch on the
+ * boat (Corban 13/12/2026, rule G7).
  */
 export function navinRailTap(): void {
   if (state.view.currentView.value !== 'tracker') {
     closeNavinRow();
     go('tracker');
+    showZoom();
     return;
   }
   topMenuDomainActions().zoneTap();
+  showZoom();
   if (!tabletSideways()) toggleNavinRow();
 }
 
