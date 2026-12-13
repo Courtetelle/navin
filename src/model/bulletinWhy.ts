@@ -1,7 +1,7 @@
 /*
  * The second layer of the bulletin, « pourquoi » (recadrage des bulletins,
  * lot 3, rule H): touched, a line of wind opens the low and the high that
- * make it, each placed by a known place and from the point, the gap of
+ * make it, each placed from the position then by two known places, the gap of
  * pressure between them and the gradients of the region. Written by rules
  * with fixed words, without AI (H7), from the centres of action found by
  * the analysis of the workflow (ECMWF IFS at sea level).
@@ -12,6 +12,7 @@ import { angDiff, bearing, distNM } from '../lib/geo.ts';
 import { compassPoint } from '../lib/wind.ts';
 
 import type { AnalysisCentre } from './analysis.ts';
+import { landmark, ofPosition } from './positionWords.ts';
 
 /** The wind a line speaks of. */
 export interface WhyWind {
@@ -30,6 +31,8 @@ export interface WhyInput {
   wind: WhyWind;
   lat: number;
   lon: number;
+  /** The place of observation, as `positionWords` gives it. */
+  position: string;
   /** The centres of the analysis, with where they are. */
   centres: readonly AnalysisCentre[];
   /** ISO time of the centres (UTC), or null. */
@@ -120,9 +123,22 @@ function toward(dir: number): string {
   return /^[EO]/u.test(point) ? `à l’${point}` : `au ${point}`;
 }
 
-function placed(found: { centre: AnalysisCentre; dir: number; km: number }) {
+/**
+ * « 1029 hPa à 2 100 km à l’OSO de ta position (…), triangulé à … » : from
+ * the position first, then the landmarks (Corban, 13/12/2026).
+ * @param found - The centre, its direction and distance from the position.
+ * @param found.centre - The centre.
+ * @param found.dir - Its direction, degrees.
+ * @param found.km - Its distance, km.
+ * @param position - The position, as `positionWords` gives it.
+ * @returns The words.
+ */
+function placed(
+  found: { centre: AnalysisCentre; dir: number; km: number },
+  position: string,
+) {
   const { centre, dir, km } = found;
-  return `${centre.hpa} hPa ${centre.lieu}, à ${spaced(round(km, 50))} km ${toward(dir)} du point`;
+  return `${centre.hpa} hPa à ${spaced(round(km, 50))} km ${toward(dir)} ${ofPosition(position)}, ${landmark(centre.lieu, centre.type === 'D')}`;
 }
 
 /**
@@ -131,7 +147,7 @@ function placed(found: { centre: AnalysisCentre; dir: number; km: number }) {
  * @returns The layer.
  */
 export function whyWind(input: WhyInput): Why {
-  const { wind, centres, place, region, valid, now, offset } = input;
+  const { wind, centres, place, region, valid, now, offset, position } = input;
   const when = fmtWhen(wind.t, now, offset);
   const title = `${wind.name ? `${wind.name[0]?.toUpperCase() ?? ''}${wind.name.slice(1)}, vent` : 'Vent'} de ${compassPoint(wind.from)}, ${Math.round(wind.kn)} nd, ${when}`;
   const notes: string[] = [];
@@ -139,7 +155,7 @@ export function whyWind(input: WhyInput): Why {
     'L’air va des hautes vers les basses pressions, dévié vers la droite par la rotation de la Terre : dos au vent, la dépression est à gauche et un peu devant, l’anticyclone à droite et un peu derrière (loi de Buys-Ballot).';
   if (centres.length === 0 || !place) {
     notes.push(
-      'Centres d’action non lus : aucune analyse récente près du point ; « Analyse complète » pour en demander une.',
+      'Centres d’action non lus : aucune analyse récente près de la position ; « Analyse complète » pour en demander une.',
     );
     return {
       title,
@@ -192,8 +208,8 @@ export function whyWind(input: WhyInput): Why {
   }
   return {
     title,
-    low: low ? `Dépression ${placed(low)}.` : null,
-    high: high ? `Anticyclone ${placed(high)}.` : null,
+    low: low ? `Dépression ${placed(low, position)}.` : null,
+    high: high ? `Anticyclone ${placed(high, position)}.` : null,
     gap,
     rule,
     region: [...region],

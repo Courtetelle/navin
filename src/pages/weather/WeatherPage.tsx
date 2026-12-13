@@ -3,9 +3,7 @@ import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 
 import { Button } from '../../components/shared/Button.tsx';
-import { ButtonRow } from '../../components/shared/ButtonRow.tsx';
 import { ExitIcon } from '../../components/shared/ExitIcon.tsx';
-import { HoldDeleteButton } from '../../components/shared/HoldDeleteButton.tsx';
 import { MenuEntry } from '../../components/shared/MenuEntry.tsx';
 import { MenuSortButton } from '../../components/shared/MenuSortButton.tsx';
 import { SettingsIcon } from '../../components/shared/SettingsIcon.tsx';
@@ -17,22 +15,11 @@ import { bubbleBack } from '../../features/onwater/index.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
 import { useTabletSideways } from '../../lib/useWide.ts';
-import type { WeatherCheck } from '../../model/weatherChecks.ts';
 import { exitOrigin } from '../../shell/exitOrigin.ts';
 import { PageBack } from '../../shell/navbar/PageBack.tsx';
 import type { PageProps } from '../../shell/pageTypes.ts';
 import { go } from '../../shell/router.ts';
-import {
-  isLake,
-  navZone,
-  newWxCheck,
-  setWxChecks,
-  state,
-  toast,
-  toggleWxCheck,
-  wxChecks,
-  wxTicked,
-} from '../../state/index.ts';
+import { isLake, navZone, state, toast } from '../../state/index.ts';
 import { showLiveAround } from '../tracker/liveOnMap.ts';
 
 import { AnalysisScreen } from './AnalysisScreen.tsx';
@@ -47,11 +34,6 @@ import { LightningAlert } from './LightningAlert.tsx';
 import { WindPlan } from './WindPlan.tsx';
 import { ANALYSIS, MAPS, PLAN, WHY } from './whyLink.ts';
 
-function toggle(id: string): void {
-  buzz();
-  toggleWxCheck(id);
-}
-
 function openForecast() {
   buzz();
   go('weather', FORECAST);
@@ -60,14 +42,6 @@ function openForecast() {
 /** Argument of the screen for the forecast part. */
 const FORECAST = 'forecast';
 
-/** Argument of the screen for the weather briefing (the checks before leaving). */
-const BRIEFING = 'briefing';
-
-function openBriefing() {
-  buzz();
-  go('weather', BRIEFING);
-}
-
 /**
  * The Météo screen of the NavIn menu: an entry to its two menus, the
  * forecast (with the checks before leaving) and LiveMétéo.
@@ -75,8 +49,7 @@ function openBriefing() {
  * @returns The screen content.
  */
 export function WeatherPage({ arg }: PageProps) {
-  if (arg === FORECAST) return <ForecastPage part="forecast" />;
-  if (arg === BRIEFING) return <ForecastPage part="briefing" />;
+  if (arg === FORECAST) return <ForecastPage />;
   if (arg === LIGHTNING) return <LightningPage />;
   if (arg === LAKE_LIGHTS) return <LakeLightsPage />;
   if (arg === FIXED) return <FixedAlertsPage />;
@@ -384,13 +357,6 @@ function WeatherMenu() {
       sub: 'raz, courants, plateaux, passes et vents locaux : ce qui s’y passe et comment s’y conduire',
       open: openFixed,
     },
-    {
-      key: 'check',
-      ico: '✅',
-      title: 'Briefing météo',
-      sub: 'les points à vérifier avant le départ',
-      open: openBriefing,
-    },
   ];
   const entries = inMenuOrder(
     'weather',
@@ -448,21 +414,12 @@ function WeatherMenu() {
 }
 
 /**
- * Prévisions: the bulletin of the zone (recadrage des bulletins, lot 1);
- * Briefing météo: the weather checks before leaving, ticked for the day.
- * @param props - Which part.
- * @param props.part - The forecast or the briefing.
+ * Prévisions: the bulletin of the zone (recadrage des bulletins, lot 1).
+ * The « Briefing météo » checks before leaving are gone (Corban, 13/12/2026).
  * @returns The screen content.
  */
-function ForecastPage({ part }: { part: 'forecast' | 'briefing' }) {
-  useSignals();
+function ForecastPage() {
   const tr = useTr();
-  const lake = isLake() || navZone() === 'lac';
-  const tracking = state.view.tracking.value;
-  const [editing, setEditing] = useState(false);
-  const ticked = wxTicked();
-  const checks = wxChecks(lake);
-  const done = checks.filter((check) => ticked.includes(check.id)).length;
   return (
     <>
       <PageBack
@@ -476,160 +433,9 @@ function ForecastPage({ part }: { part: 'forecast' | 'briefing' }) {
         {tr('◀ Météo')}
       </PageBack>
       <TitleInNav>
-        <h1>
-          {tr(part === 'forecast' ? '📈 Prévisions' : '✅ Briefing météo')}
-        </h1>
+        <h1>{tr('📈 Prévisions')}</h1>
       </TitleInNav>
-      {part === 'forecast' ? (
-        <Bulletin />
-      ) : (
-        <div className="wx-page wx-one">
-          <section className="wx-checks">
-            <div className="wx-checks-head">
-              <h2>
-                {tr(
-                  tracking
-                    ? `Procédure météo · ${done}/${checks.length}`
-                    : `Avant le départ · ${done}/${checks.length}`,
-                )}
-              </h2>
-              <Button
-                className={editing ? 'btn wx-edit on' : 'btn wx-edit'}
-                id="wxEdit"
-                aria-label={tr(editing ? 'Terminer' : 'Modifier la liste')}
-                onClick={() => {
-                  buzz();
-                  setEditing(!editing);
-                }}
-              >
-                {editing ? '✔' : '✎'}
-              </Button>
-            </div>
-            {editing ? <WxChecksEditor lake={lake} /> : null}
-            <ul className="wx-list" hidden={editing}>
-              {checks.map((check) => {
-                const on = ticked.includes(check.id);
-                return (
-                  <li key={check.id}>
-                    <Button
-                      className={on ? 'btn wx-check on' : 'btn wx-check'}
-                      aria-pressed={on}
-                      onClick={() => toggle(check.id)}
-                    >
-                      <span className="wx-box">{on ? '✔' : ''}</span>
-                      <span>{tr(check.text)}</span>
-                    </Button>
-                  </li>
-                );
-              })}
-            </ul>
-            {done === checks.length && checks.length > 0 ? (
-              <p className="wx-done">
-                {tr('✅ Météo vérifiée pour aujourd’hui')}
-              </p>
-            ) : null}
-            <p className="keep-help">
-              {tr(
-                'Les coches valent pour la journée et repartent à zéro demain.',
-              )}
-            </p>
-          </section>
-        </div>
-      )}
+      <Bulletin />
     </>
-  );
-}
-
-/**
- * The pencil of the weather checks: each check can be reworded or deleted,
- * new ones added, and the list put back as it came.
- * @param props - Lake or sea list.
- * @returns The editor.
- */
-function WxChecksEditor({ lake }: { lake: boolean }) {
-  useSignals();
-  const tr = useTr();
-  const checks = wxChecks(lake);
-  const [text, setText] = useState('');
-  const save = (next: WeatherCheck[]) => setWxChecks(lake, next);
-  return (
-    <div className="wx-editor">
-      {checks.map((check, index) => (
-        <div className="wx-edit-row" key={check.id}>
-          <textarea
-            className="text"
-            rows={2}
-            data-wxedit={check.id}
-            defaultValue={check.text}
-            onBlur={(event) => {
-              const value = event.target.value.trim();
-              if (value && value !== check.text) {
-                save(
-                  checks.map((one) =>
-                    one.id === check.id ? { ...one, text: value } : one,
-                  ),
-                );
-              }
-            }}
-          />
-          <Button
-            className="btn"
-            aria-label={tr('Monter')}
-            disabled={index === 0}
-            onClick={() => {
-              buzz();
-              const next = [...checks];
-              const [moved] = next.splice(index, 1);
-              if (moved) next.splice(index - 1, 0, moved);
-              save(next);
-            }}
-          >
-            ▲
-          </Button>
-          <HoldDeleteButton
-            className="btn danger"
-            aria-label={tr('Supprimer')}
-            compact
-            onClick={buzz}
-            onDelete={() => save(checks.filter((one) => one.id !== check.id))}
-          >
-            🗑
-          </HoldDeleteButton>
-        </div>
-      ))}
-      <div className="wx-edit-row">
-        <input
-          className="text"
-          id="wxNew"
-          placeholder={tr.placeholder('Nouveau point à vérifier…')}
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-        />
-        <Button
-          className="btn primary"
-          id="wxAdd"
-          disabled={!text.trim()}
-          onClick={() => {
-            buzz();
-            save([...checks, newWxCheck(text.trim())]);
-            setText('');
-          }}
-        >
-          {tr('＋ Ajouter')}
-        </Button>
-      </div>
-      <ButtonRow>
-        <Button
-          className="btn"
-          id="wxReset"
-          onClick={() => {
-            buzz();
-            setWxChecks(lake, null);
-          }}
-        >
-          {tr('Revenir à la liste d’origine')}
-        </Button>
-      </ButtonRow>
-    </div>
   );
 }

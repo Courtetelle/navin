@@ -40,7 +40,7 @@ const ANNOTATIONS: Readonly<Record<MapScale, string>> = {
   zone: 'Annotations : vent maximal, vagues de 1 et 2 m en mer.',
 };
 
-/** The button of the other map of each kind (H2, 11/12). */
+/** The title of the other map of each kind, a section of its own (H2). */
 const LAYER_NAMES: Readonly<Record<MapLayer['kind'], string>> = {
   jets: 'Courants-jets',
   fronts: 'Fronts (DWD)',
@@ -65,8 +65,10 @@ const LAYER_WORDS: Readonly<
  * and G3): the maps of the analysis nearest the point at the four scales,
  * day by day with ◀ ▶, with their annotations by default and the button
  * that hides them, the place of the zone and the boat on each map where
- * they fall; at the scales Hémisphère and Europe, the button of their other
- * map, the jet streams and the DWD chart with its fronts (H2, 11/12). Its back button goes up one layer (H3): to the layer
+ * they fall; at the scales Hémisphère and Europe, their other map, the jet
+ * streams and the DWD chart with its fronts, in a section of its own under
+ * the map of the analysis (H2: Corban 13/12/2026, a button that swapped the
+ * maps before). Its back button goes up one layer (H3): to the layer
  * « pourquoi » it was opened from, else to the bulletin.
  * @param props - The screen.
  * @param props.arg - `region`, `region:1765123200000:p0`… (scale, time and
@@ -81,7 +83,6 @@ export function AnnotatedMaps({ arg }: { arg: string }) {
   const [scale, setScale] = useState<MapScale>(first.scale);
   const [at, setAt] = useState<number>(first.t ?? now);
   const [annotated, setAnnotated] = useState(true);
-  const [other, setOther] = useState(false);
   const analysis = read === 'reading' ? null : read.analysis;
   const found = analysis && now - analysis.at <= STALE_MS ? analysis : null;
   const dir = found
@@ -124,7 +125,7 @@ export function AnnotatedMaps({ arg }: { arg: string }) {
     body = (
       <p className="bl-missing" data-maps="none">
         {tr(
-          '⚠ Aucune analyse de moins de 24 h à moins de 250 km du point : « Analyse complète » dans Prévisions › Situation pour en demander une.',
+          '⚠ Aucune analyse de moins de 24 h à moins de 250 km de la position : « Analyse complète » dans Prévisions › Situation pour en demander une.',
         )}
       </p>
     );
@@ -148,29 +149,35 @@ export function AnnotatedMaps({ arg }: { arg: string }) {
     };
     const when = day ? fmtWhen(day.valid, now) : '';
     const kind = days.find((one) => one.layer)?.layer?.kind;
-    const layer = other ? day?.layer : undefined;
-    const shown: MapDay | undefined = layer
+    const layer = day?.layer;
+    const layerDay: MapDay | undefined = layer
       ? { valid: layer.valid, annot: layer.img, base: null, geo: layer.geo }
-      : day;
+      : undefined;
     const timeOf = (t: number) => fmtWhen(t, now);
-    let caption = `Analyse de ${found.place}${found.km < 5 ? '' : `, à ${Math.round(found.km)} km du point`}. ${ANNOTATIONS[scale]}`;
-    if (layer) {
-      caption = `${LAYER_WORDS[layer.kind].what}${layer.run === null ? '' : `, run de ${timeOf(layer.run)}`}, valable ${timeOf(layer.valid)}.`;
-    } else if (other && kind) {
-      caption = `${LAYER_WORDS[kind].none} ${caption}`;
-    }
-    const otherButton = kind ? (
-      <Button
-        className={other ? 'btn on' : 'btn'}
-        aria-pressed={other}
-        data-map-layer={kind}
-        onClick={() => {
-          buzz();
-          setOther(!other);
-        }}
-      >
-        {tr(LAYER_NAMES[kind])}
-      </Button>
+    const caption = `Analyse de ${found.place}${found.km < 5 ? '' : `, à ${Math.round(found.km)} km de la position`}. ${ANNOTATIONS[scale]}`;
+    const other = kind ? (
+      <section className="bl-block" data-maps-layer={kind}>
+        <h2>{tr(LAYER_NAMES[kind])}</h2>
+        {layer && layerDay ? (
+          <AnalysisMap
+            dir={dir}
+            day={layerDay}
+            marks={layer.kind === 'fronts' ? allMarks : marks}
+            alt={`${LAYER_NAMES[layer.kind]}, ${timeOf(layer.valid)}`}
+            annotated={annotated}
+            onAnnotated={setAnnotated}
+            missing={`⚠ Carte ${LAYER_NAMES[layer.kind]} absente de l’analyse de ${found.place} pour ${when} : « Analyse complète » dans Prévisions › Situation.`}
+          >
+            {tr(
+              `${LAYER_WORDS[layer.kind].what}${layer.run === null ? '' : `, run de ${timeOf(layer.run)}`}, valable ${timeOf(layer.valid)}.`,
+            )}
+          </AnalysisMap>
+        ) : (
+          <p className="keep-help" data-maps-layer-none>
+            {tr(LAYER_WORDS[kind].none)}
+          </p>
+        )}
+      </section>
     ) : null;
     body = (
       <>
@@ -216,20 +223,15 @@ export function AnnotatedMaps({ arg }: { arg: string }) {
             </div>
           ) : null}
         </div>
-        {shown ? (
+        {day ? (
           <AnalysisMap
             dir={dir}
-            day={shown}
-            marks={layer?.kind === 'fronts' ? allMarks : marks}
-            alt={
-              layer
-                ? `${LAYER_NAMES[layer.kind]}, ${timeOf(layer.valid)}`
-                : `Carte ${MAP_SCALE_NAMES[scale]} de l’analyse de ${found.place}, ${when}`
-            }
+            day={day}
+            marks={marks}
+            alt={`Carte ${MAP_SCALE_NAMES[scale]} de l’analyse de ${found.place}, ${when}`}
             annotated={annotated}
             onAnnotated={setAnnotated}
-            missing={`⚠ Carte ${layer ? LAYER_NAMES[layer.kind] : MAP_SCALE_NAMES[scale]} absente de l’analyse de ${found.place} pour ${when} : « Analyse complète » dans Prévisions › Situation.`}
-            extra={otherButton}
+            missing={`⚠ Carte ${MAP_SCALE_NAMES[scale]} absente de l’analyse de ${found.place} pour ${when} : « Analyse complète » dans Prévisions › Situation.`}
           >
             {tr(caption)}
           </AnalysisMap>
@@ -240,6 +242,7 @@ export function AnnotatedMaps({ arg }: { arg: string }) {
             )}
           </p>
         )}
+        {other}
       </>
     );
   }

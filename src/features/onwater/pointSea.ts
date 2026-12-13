@@ -2,9 +2,11 @@ import { fmtPos } from '../../lib/geo.ts';
 import { cruisePlaceAt } from '../../model/cruiseAreas.ts';
 import type { Fetch } from '../../model/fetchWaves.ts';
 import { fetchOf, fetchSea } from '../../model/fetchWaves.ts';
+import { positionWords } from '../../model/positionWords.ts';
 import { lastKnownPos, state } from '../../state/index.ts';
 import { contextPlace } from '../map/contextPlace.ts';
 import { lakePlace } from '../map/lakeCenter.ts';
+import { placeWithin } from '../map/routeName.ts';
 import { seaPlace } from '../map/seaCenter.ts';
 import { wxNext } from '../tracking/weatherSources.ts';
 
@@ -23,6 +25,27 @@ export interface ScalePoint {
   /** Its name: the place of the zone, else its position. */
   name: string;
 }
+
+/**
+ * The place of observation of a point, for the general rule of locating
+ * (Corban, 13/12/2026): « ta position (Binic, 48°36,0' N 002°49,2' W) »
+ * for the boat's GPS, else the place within 5 km (or the zone's) and the
+ * coordinates, or the coordinates alone.
+ * @param point - The point read.
+ * @returns The words.
+ */
+export function pointPosition(point: ScalePoint): string {
+  const zone = point.kind === 'zone-sea' || point.kind === 'zone-lake';
+  return positionWords({
+    lat: point.lat,
+    lon: point.lon,
+    mine: point.kind === 'gps',
+    near: placeWithin(point, NEAR_KM) ?? (zone ? point.name : null),
+  });
+}
+
+/** « Le lieu le plus proche à 5 km ». */
+const NEAR_KM = 5;
 
 /**
  * The name of a position: in a cruising area of Corban, the port or the

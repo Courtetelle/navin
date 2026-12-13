@@ -68,9 +68,15 @@ test('the lines of the sea read as in LiveMétéo', () => {
       t: 0,
     }),
   ).toStrictEqual([
-    ['Mer totale (Hs)', '1,2 m · 6 s · du OSO'],
-    ['Mer du vent (Hs)', '0,9 m · 4 s · du SO'],
-    ['Houle (Hs)', '0,7 m · 10 s · du O'],
+    [
+      'Mer totale (Hs)',
+      '1,2 m · 6 s (56 m entre les crêtes, calculé) · du OSO',
+    ],
+    [
+      'Mer du vent (Hs)',
+      '0,9 m · 4 s (25 m entre les crêtes, calculé) · du SO',
+    ],
+    ['Houle (Hs)', '0,7 m · 10 s (156 m entre les crêtes, calculé) · du O'],
     ['Cambrure', '1/53 · houle douce'],
     ['Courant', '0,4 nd · porte vers E'],
     ['Eau', '15,3 °C'],

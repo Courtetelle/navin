@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { TitleInNav } from '../../components/shared/TitleInNav.tsx';
 import type { ScalePoint } from '../../features/onwater/pointSea.ts';
+import { pointPosition } from '../../features/onwater/pointSea.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { fmtWhen } from '../../lib/format.ts';
 import type { NearAnalysis } from '../../model/analysis.ts';
@@ -259,6 +260,7 @@ export function BulletinWhy({ line }: { line: string }) {
     wind,
     lat: point.lat,
     lon: point.lon,
+    position: pointPosition(point),
     centres: large?.centres ?? [],
     valid: large?.valid ?? null,
     place: near && large ? near.place : null,

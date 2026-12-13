@@ -1,5 +1,6 @@
 import { openMeteoFetch } from '../../lib/openMeteo.ts';
 import { compassPoint } from '../../lib/wind.ts';
+import { crestWords } from '../../model/waveLength.ts';
 
 import { currentAgainst, steepnessOf } from './steepness.ts';
 
@@ -116,7 +117,10 @@ const fr = (value: number) => value.toFixed(1).replace('.', ',');
 
 function trainText(wave: WaveTrain): string {
   const parts = [`${fr(wave.height)} m`];
-  if (wave.period != null) parts.push(`${Math.round(wave.period)} s`);
+  if (wave.period != null) {
+    const period = Math.round(wave.period);
+    parts.push(`${period} s (${crestWords(period)})`);
+  }
   if (wave.dir != null) parts.push(`du ${compassPoint(wave.dir)}`);
   return parts.join(' · ');
 }

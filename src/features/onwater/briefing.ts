@@ -11,6 +11,7 @@ import {
   correctedDirection,
   dayVerdict,
 } from '../../model/goNoGo.ts';
+import { crestWords } from '../../model/waveLength.ts';
 import { store } from '../../storage/store.ts';
 
 import { steepnessOf } from './steepness.ts';
@@ -439,6 +440,7 @@ const max = (values: ReadonlyArray<number | null>) => {
  * @param limits - The thresholds of the boat.
  * @param course - Planned course, degrees, or null.
  * @param measure - The measure typed at sea, or null.
+ * @param lake - On a lake: no word of the sea.
  * @param now - Now, epoch ms.
  * @returns Up to 4 days.
  */
@@ -447,6 +449,7 @@ export function briefingDays(
   limits: Thresholds,
   course: number | null,
   measure: SeaMeasure | null,
+  lake = false,
   now = Date.now(),
 ): BriefingDay[] {
   const all = hoursOf(data, measure);
@@ -470,7 +473,7 @@ export function briefingDays(
     });
     if (hours.every((hour) => hour.windKn == null)) continue;
     days.push(
-      dayOf(date, days.length, hours, all, limits, course, data.offset),
+      dayOf(date, days.length, hours, all, limits, course, data.offset, lake),
     );
     if (days.length === 4) break;
   }
@@ -485,6 +488,7 @@ function dayOf(
   limits: Thresholds,
   course: number | null,
   offset: number,
+  lake: boolean,
 ): BriefingDay {
   const verdict = dayVerdict(hours, all, limits, course);
   const hourOf = (hour: Hour | undefined) =>
@@ -515,10 +519,14 @@ function dayOf(
         : `Pression en baisse (${fr(last - first)} hPa dans la journée) : dégradation en cours.`,
     );
   }
+  // A lake: no word of the sea, and nothing when its waves are not known
+  // (Corban, 13/12/2026); at sea, the missing model is said.
   if (hsMax == null) {
-    lines.push(
-      'Mer : pas de prévision de vagues ici (lac, ou modèle de vagues absent).',
-    );
+    if (!lake) {
+      lines.push(
+        'Mer : pas de prévision de vagues ici (modèle de vagues absent).',
+      );
+    }
   } else if (highest) {
     const parts: string[] = [];
     if (highest.windSeaHs != null) {
@@ -530,7 +538,7 @@ function dayOf(
       );
     }
     lines.push(
-      `Mer ${force ?? '–'}/${degree}, Hs ${fr(hsMax, 1)} m${highest.period == null ? '' : ` (${fr(highest.period, 1)} s)`} vers ${hourOf(highest)}${parts.length > 0 ? ` : ${parts.join(', ')}` : ''}.`,
+      `Mer ${force ?? '–'}/${degree}, Hs ${fr(hsMax, 1)} m${highest.period == null ? '' : ` (${fr(highest.period, 1)} s, ${crestWords(highest.period)})`} vers ${hourOf(highest)}${parts.length > 0 ? ` : ${parts.join(', ')}` : ''}.`,
     );
   }
   let rain = 0;

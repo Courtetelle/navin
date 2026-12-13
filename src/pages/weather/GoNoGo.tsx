@@ -206,6 +206,7 @@ export function GoNoGo() {
         limits,
         courseDeg == null ? null : courseDeg % 360,
         measure,
+        lake,
       )
     : [];
   const departMs = plan ? new Date(plan.depart).getTime() : Number.NaN;
@@ -400,7 +401,7 @@ export function GoNoGo() {
             </Button>
           </div>
           <PacketState packets={packets} />
-          <ThresholdTable limits={limits} />
+          <ThresholdTable limits={limits} lake={lake} />
           <HelpText>
             {`Prévision ${data.src}, vagues Open-Meteo, lue le ${fmtDateTime(new Date(data.at))}. Fenêtre de navigation de ${WINDOW.from} h à ${WINDOW.to} h. Règles sans IA : un critère compte s’il est dépassé 2 heures de suite ; le feu du jour est le pire ; deux critères orange en même temps donnent rouge ; une rafale orange ne compte que 12 nœuds au-dessus du vent moyen (toujours pour un multicoque). Seuils du Dufour 445 GL décalés selon la longueur (−6 nœuds et −1 m sous 8 m, −3 et −0,5 de 8 à 11 m, +3 et +0,5 au-delà de 14 m), plafonnés par la catégorie CE ; catégorie CE et type (monocoque, multicoque, dériveur) lus dans la fiche du bateau, Données techniques ; quel que soit le bateau, no-go dès ${NOGO_WIND_MAX} nœuds de vent moyen, sous force 7 ; équipage réduit : −3 nœuds et −0,5 m. Ce sont des valeurs de départ, à corriger. Toujours lire le bulletin côtier, le BMS en cours et la vigilance.`}
           </HelpText>
@@ -770,7 +771,7 @@ function Overview({ days }: { days: readonly BriefingDay[] }) {
     <tr>
       <th>{tr('Jour')}</th>
       <th>{tr('Feu')}</th>
-      <th>{tr('B / D')}</th>
+      <th>{tr('Bft / Dss')}</th>
       <th>{tr('Vent / rafales (nd)')}</th>
     </tr>
   );
@@ -986,9 +987,16 @@ function PacketState({ packets }: { packets: Packets }) {
  * The thresholds of the boat, units at top and bottom.
  * @param props - The thresholds.
  * @param props.limits - The thresholds.
+ * @param props.lake - On a lake: waves, never « mer » (Corban, 13/12).
  * @returns The table.
  */
-function ThresholdTable({ limits }: { limits: Thresholds }) {
+function ThresholdTable({
+  limits,
+  lake,
+}: {
+  limits: Thresholds;
+  lake: boolean;
+}) {
   const tr = useTr();
   const rows: Array<[string, string, string, string]> = [
     [
@@ -1023,7 +1031,7 @@ function ThresholdTable({ limits }: { limits: Thresholds }) {
     ],
     ['Hauteur Hs', 'm', `≥ ${fr(limits.hs[0], 1)}`, `≥ ${fr(limits.hs[1], 1)}`],
     [
-      'Mer courte (période < 6 s)',
+      lake ? 'Vagues courtes (période < 6 s)' : 'Mer courte (période < 6 s)',
       'm',
       `≥ ${fr(limits.shortHs[0], 1)}`,
       `≥ ${fr(limits.shortHs[1], 1)}`,
@@ -1114,7 +1122,7 @@ async function shareBriefing(
   await shareCards(
     {
       title: `GoNoGo · ${onRoute ? onRoute.name : data.name}`,
-      kicker: 'Briefing météo',
+      kicker: 'Prévisions',
       sub: boat,
       sections: [
         ...routeSections,

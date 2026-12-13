@@ -651,7 +651,7 @@ function Periods({ bulletin }: { bulletin: BulletinText }) {
                 </span>
               ),
             )}
-            <small className="bl-unroll">{tr('par pas de 2 h')}</small>
+            <small className="bl-unroll">{tr('heure par heure')}</small>
           </summary>
           <ul className="bl-steps">
             {period.steps.map((step) => (

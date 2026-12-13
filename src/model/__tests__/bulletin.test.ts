@@ -120,7 +120,7 @@ const allText = (one: Bulletin): string =>
     ...one.missing,
   ].join(' ');
 
-test('calm: no warning, three periods of fixed rubrics, unrolled every 2 h', () => {
+test('calm: no warning, three periods of fixed rubrics, unrolled hour by hour (Corban, 13/12)', () => {
   const one = bulletin(calm);
   expect(one.avis).toStrictEqual([]);
   expect(one.periods.map((period) => period.span)).toStrictEqual([
@@ -137,7 +137,7 @@ test('calm: no warning, three periods of fixed rubrics, unrolled every 2 h', () 
   ]);
   expect(first?.lines.length).toBeLessThanOrEqual(4);
   expect(one.periods.map((period) => period.steps.length)).toStrictEqual([
-    3, 3, 6,
+    6, 6, 12,
   ]);
   expect(first?.lines[0]).toBe('Vent : SO 3 (8 nd).');
   expect(first?.lines[1]).toContain('peu agitée (1,2 m) ; houle O 1 m, 10 s');

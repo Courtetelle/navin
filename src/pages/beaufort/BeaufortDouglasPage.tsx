@@ -29,6 +29,8 @@ import { inInland } from '../../model/contacts.ts';
 import { OPEN_FETCH_KM } from '../../model/fetchWaves.ts';
 import { BEAUFORT_TBL, DOUGLAS, DOUGLAS_EN } from '../../model/lists.ts';
 
+import { summaryLine } from './bdSummary.ts';
+
 /**
  * Screens `beaufort` and `douglas`: the two scales in one table, read
  * together (« B / D » with a colour per kind of conditions), and a tool that
@@ -79,9 +81,9 @@ function BdChip({
   const sea = groupOfDegree(degree);
   return (
     <span className="bd-chip" data-bd={`${force}/${degree}`}>
-      <span style={paint(wind)}>{force}</span>
+      <span style={paint(wind)}>{`Bft ${force}`}</span>
       <span className="bd-slash">/</span>
-      <span style={paint(sea)}>{degree}</span>
+      <span style={paint(sea)}>{`Dss ${degree}`}</span>
       {tail ? <span className="bd-tail">{tail}</span> : null}
     </span>
   );
@@ -104,7 +106,7 @@ function ScaleTable({ english }: { english: boolean }) {
     <table className="scale-tbl bd-tbl">
       <thead>
         <tr>
-          <th>{tr('B / D')}</th>
+          <th>{tr('Bft / Dss')}</th>
           <th>{tr(english ? 'Wind (knots)' : 'Vent (nœuds)')}</th>
           <th>
             {tr(english ? 'Sea (wave height)' : 'Mer (hauteur des vagues)')}
@@ -147,7 +149,7 @@ function ScaleTable({ english }: { english: boolean }) {
       </tbody>
       <tfoot>
         <tr>
-          <th>{tr('B / D')}</th>
+          <th>{tr('Bft / Dss')}</th>
           <th>{tr(english ? 'Wind (knots)' : 'Vent (nœuds)')}</th>
           <th>
             {tr(english ? 'Sea (wave height)' : 'Mer (hauteur des vagues)')}
@@ -240,6 +242,11 @@ function CombineTool({ english }: { english: boolean }) {
   return (
     <section className="bd-tool" aria-label={english ? 'Combine' : 'Combiner'}>
       <h2>{tr(english ? 'Read wind and sea together' : 'Lecture combinée')}</h2>
+      {combined ? (
+        <p className="bd-sum" data-bd="sum">
+          {tr(summaryLine(combined, waveM, periodS, english))}
+        </p>
+      ) : null}
       <p className="bd-point" data-bd-point={point.kind}>
         {tr(`📍 ${point.name} · ${english ? kindEn : kindFr}`)}
       </p>
@@ -247,11 +254,11 @@ function CombineTool({ english }: { english: boolean }) {
         {tr(
           read === 'reading'
             ? english
-              ? 'Reading the wind and the sea at the point…'
-              : 'Lecture du vent et de la mer au point…'
+              ? 'Reading the wind and the sea at the position…'
+              : 'Lecture du vent et de la mer à la position…'
             : english
-              ? 'Filled with the wind of the model and the sea of Open-Meteo at the point (on a lake, the sea of the fetch). Type over a field to correct it; an empty field is the open-sea theory. Opened again, the page reads the point again.'
-              : 'Rempli avec le vent du modèle et la mer d’Open-Meteo au point (sur un lac, la mer calculée par le fetch). Écrivez dans une case pour la corriger ; une case vide est la théorie en pleine mer. Rouverte, la page relit le point.',
+              ? 'Filled with the wind of the model and the sea of Open-Meteo at the position (on a lake, the sea of the fetch). Type over a field to correct it; an empty field is the open-sea theory. Opened again, the page reads the position again.'
+              : 'Rempli avec le vent du modèle et la mer d’Open-Meteo à la position (sur un lac, la mer calculée par le fetch). Écrivez dans une case pour la corriger ; une case vide est la théorie en pleine mer. Rouverte, la page relit la position.',
         )}
       </p>
       <div className="bd-fields">
@@ -298,7 +305,7 @@ function CombineTool({ english }: { english: boolean }) {
             setPeriod(null);
           }}
         >
-          {tr(english ? 'Data of the point' : 'Données du point')}
+          {tr(english ? 'Data of the position' : 'Données de la position')}
         </Button>
       ) : null}
       {combined ? (
@@ -314,8 +321,8 @@ function CombineTool({ english }: { english: boolean }) {
         <p className="bd-how">
           {tr(
             english
-              ? 'No data at the point (no network?): type the wind or the sea.'
-              : 'Pas de données au point (hors réseau ?) : saisissez le vent ou la mer.',
+              ? 'No data at the position (no network?): type the wind or the sea.'
+              : 'Pas de données à la position (hors réseau ?) : saisissez le vent ou la mer.',
           )}
         </p>
       ) : null}
@@ -431,12 +438,14 @@ function Compare({
       <th>{tr(english ? 'Source' : 'Source')}</th>
       <th>{tr('Hs (m)')}</th>
       <th>{tr('T (s)')}</th>
-      <th>{tr('D')}</th>
+      <th>{tr('Dss')}</th>
     </tr>
   );
   return (
     <div className="bd-compare" data-bd="compare">
-      <h3>{tr(english ? 'The sea at the point' : 'La mer au point')}</h3>
+      <h3>
+        {tr(english ? 'The sea at the position' : 'La mer à la position')}
+      </h3>
       {wind ? (
         <p>
           {tr(
@@ -454,16 +463,16 @@ function Compare({
                 ? `Fetch: more than ${OPEN_FETCH_KM} km of water up the wind: an open-sea wind, the sea can build fully.`
                 : `Fetch : plus de ${OPEN_FETCH_KM} km d’eau au vent : vent du large, la mer peut se former entièrement.`
               : english
-                ? `Fetch: ${Math.round(fetch.km)} km of water up the wind (${Math.round(fetch.straightKm)} km straight from ${compassPoint(wind?.from ?? 0)}): the length over which this wind raises the waves before the point.`
-                : `Fetch : ${Math.round(fetch.km)} km d’eau au vent (${Math.round(fetch.straightKm)} km droit vers le ${compassPoint(wind?.from ?? 0)}) : la longueur sur laquelle ce vent lève les vagues avant le point.`,
+                ? `Fetch: ${Math.round(fetch.km)} km of water up the wind (${Math.round(fetch.straightKm)} km straight from ${compassPoint(wind?.from ?? 0)}): the length over which this wind raises the waves before the position.`
+                : `Fetch : ${Math.round(fetch.km)} km d’eau au vent (${Math.round(fetch.straightKm)} km droit vers le ${compassPoint(wind?.from ?? 0)}) : la longueur sur laquelle ce vent lève les vagues avant la position.`,
           )}
         </p>
       ) : wind ? (
         <p>
           {tr(
             english
-              ? 'Fetch: not computed here (point on land, or the coast map is not read).'
-              : 'Fetch : pas calculé ici (point à terre, ou carte des côtes non lue).',
+              ? 'Fetch: not computed here (position on land, or the coast map is not read).'
+              : 'Fetch : pas calculé ici (position à terre, ou carte des côtes non lue).',
           )}
         </p>
       ) : null}
@@ -489,8 +498,8 @@ function Compare({
         <p className="bd-cmp-key">
           {tr(
             english
-              ? 'Hs: significant height · T: period · D: Douglas degree'
-              : 'Hs : hauteur significative · T : période · D : degré Douglas',
+              ? 'Hs: significant height · T: period · Dss: Douglas sea state'
+              : 'Hs : hauteur significative · T : période · Dss : état de la mer Douglas (Douglas sea state)',
           )}
         </p>
       ) : null}
@@ -596,13 +605,10 @@ function Result({
   const tr = useTr();
   const height = waveM ?? null;
   const steep = steepnessOf(height, periodS);
-  const tail = combined.note.includes('(')
-    ? combined.note.slice(combined.note.indexOf('('))
-    : '';
   return (
     <div className="bd-result" aria-live="polite">
       <div className="bd-big">
-        <BdChip force={combined.force} degree={combined.degree} tail={tail} />
+        <BdChip force={combined.force} degree={combined.degree} />
       </div>
       <h3>{tr(english ? 'Assembled' : 'Lecture assemblée')}</h3>
       {assembledReading(combined, english).map((line) => (
@@ -617,8 +623,8 @@ function Result({
           <li>
             {tr(
               english
-                ? `Steepness 1/${steep.oneIn} (wavelength ≈ ${Math.round(steep.length)} m): ${steep.steep.name}${steep.small ? ', waves under 1 m: discomfort rather than danger' : ''}.`
-                : `Cambrure 1/${steep.oneIn} (longueur ≈ ${Math.round(steep.length)} m) : ${steep.steep.name}, ${steep.steep.text}${steep.small ? ' ; vagues de moins de 1 m : inconfort plutôt que danger' : ''}.`,
+                ? `Steepness 1/${steep.oneIn} (${Math.round(steep.length)} m between crests, computed): ${steep.steep.name}${steep.small ? ', waves under 1 m: discomfort rather than danger' : ''}.`
+                : `Cambrure 1/${steep.oneIn} (${Math.round(steep.length)} m entre les crêtes, calculé) : ${steep.steep.name}, ${steep.steep.text}${steep.small ? ' ; vagues de moins de 1 m : inconfort plutôt que danger' : ''}.`,
             )}
           </li>
         ) : null}

@@ -56,7 +56,7 @@ test('Morges – Lausanne: by the name of the wind', () => {
 
 test('Saint-Quay: by the sector of the wind, and wind against current', () => {
   expect(navWords(saintQuay, hour(250), null, [])).toMatch(
-    /^mer plate de Saint-Quay à Binic.*éviter le large vers Erquy\. Allures au cap direct : Bréhat 328° travers, Binic 180° travers, Erquy 95° vent arrière\.$/u,
+    /^mer plate de Saint-Quay à Binic.*éviter de traverser la baie vers Erquy : la mer s’y forme et la côte d’Erquy est sous le vent\. Allures au cap direct : Bréhat 328° travers, Binic 180° travers, Erquy 95° vent arrière\.$/u,
   );
   expect(navWords(saintQuay, hour(315), null, [])).toMatch(
     /^rade de Saint-Quay/u,
