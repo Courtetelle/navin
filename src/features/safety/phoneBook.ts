@@ -1,6 +1,6 @@
 import { PHONE_RE, PROCHES } from '../../lib/phone.ts';
 import type { Member } from '../../model/recordTypes.ts';
-import { memberName, state } from '../../state/index.ts';
+import { memberName, sailingNow, state } from '../../state/index.ts';
 import { store } from '../../storage/store.ts';
 import { throwAway } from '../trash/trash.ts';
 
@@ -314,7 +314,8 @@ export function searchPhones(
  * @returns The entries, by name.
  */
 export function currentPhoneBook(): PhoneEntry[] {
-  const info = state.data.cruise.value?.info;
+  const sailing = sailingNow();
+  const info = sailing?.info;
   const texts = [info?.contacts, info?.base].filter(
     (text): text is string => typeof text === 'string',
   );
@@ -322,6 +323,6 @@ export function currentPhoneBook(): PhoneEntry[] {
     savedPhones(),
     state.data.members.value,
     texts,
-    state.data.cruise.value?.crew ?? [],
+    sailing?.crew ?? [],
   );
 }

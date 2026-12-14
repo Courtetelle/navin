@@ -59,10 +59,16 @@ test('a mark renamed keeps its code; moved, it takes a rank in the other cruise'
   setMarkVoyage(mark.id, second.id);
   numberRecords();
   expect(markById(mark.id)?.name).toBe(`${second.code} M01 · Roches de Bréhat`);
-  // A new mark of the first cruise: M01 is never given again there.
+  // A new mark of the first cruise: after the highest rank it still holds
+  // (Corban, 13/12).
+  const held = state.data.marks.value
+    .map((item) => item.name)
+    .filter((name) => name.startsWith(`${first.code} M`));
   const next = addMark(48.72, -2.92);
   numberRecords();
-  expect(markById(next.id)?.name).toBe(`${first.code} M03`);
+  expect(markById(next.id)?.name).toBe(
+    `${first.code} M${String(held.length + 1).padStart(2, '0')}`,
+  );
 });
 
 test('a routing takes the code of its route, and keeps it at another hour', () => {

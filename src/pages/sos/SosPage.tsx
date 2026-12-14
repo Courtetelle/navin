@@ -1,10 +1,11 @@
+import { untracked } from '@preact/signals-react';
 import { useEffect, useState } from 'react';
 
 import { sosRefresh } from '../../features/safety/safetyState.ts';
 import type { SosKind } from '../../features/safety/sosScripts.ts';
 import { useRedraw } from '../../features/safety/useRedraw.ts';
 import type { PageProps } from '../../shell/pageTypes.ts';
-import { state } from '../../state/index.ts';
+import { sailingNow } from '../../state/index.ts';
 
 import { SosAll } from './SosAll.tsx';
 import { SosMain } from './SosMain.tsx';
@@ -53,7 +54,7 @@ export function SosPage({ arg }: PageProps) {
     );
   }
   const openScript = (script: SosKind) => {
-    if (state.data.cruise.peek()) setScreen({ script, nature: null });
+    if (untracked(sailingNow)) setScreen({ script, nature: null });
   };
   if (screen === 'all') {
     return (

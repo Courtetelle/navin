@@ -37,6 +37,7 @@ import {
   keepBoatSettings,
   keepCourse,
   limitsOf,
+  routeBoat,
   typedCourse,
 } from '../../features/onwater/forecastBoat.ts';
 import { scalePoint } from '../../features/onwater/pointSea.ts';
@@ -208,7 +209,8 @@ export function GoNoGo() {
       )
     : [];
   const departMs = plan ? new Date(plan.depart).getTime() : Number.NaN;
-  const routingBoat = routingBoatOf(boat);
+  const sailing = routeBoat(route, boat);
+  const routingBoat = routingBoatOf(sailing);
   let trackNote: string | null = null;
   let onRoute: RouteBriefing | { error: string } | null = null;
   if (route && plan && routeRead !== 'reading') {
@@ -289,6 +291,7 @@ export function GoNoGo() {
               route={route}
               plan={plan}
               routing={routingBoat}
+              sailing={boatName(sailing)}
               onRoute={(id) => {
                 buzz();
                 store.set(ROUTE_KEY, id);
@@ -502,6 +505,7 @@ function routingBoatOf(boat: Boat | undefined): RoutingBoat | null {
  * @param props.route - The route chosen, or undefined.
  * @param props.plan - Its departure and speed.
  * @param props.routing - The polar and motor of the boat, or null.
+ * @param props.sailing - The name of the boat that sails the route.
  * @param props.onRoute - Choose a route by its id ('' : none).
  * @param props.onPlan - Change the departure or the speed.
  * @returns The block.
@@ -511,12 +515,14 @@ function RouteChooser({
   route,
   plan,
   routing,
+  sailing,
   onRoute,
   onPlan,
 }: {
   routes: readonly NavRoute[];
   route: NavRoute | undefined;
   plan: RoutePlan | null;
+  sailing: string;
   routing: RoutingBoat | null;
   onRoute: (id: string) => void;
   onPlan: (plan: Partial<RoutePlan>) => void;
@@ -578,7 +584,7 @@ function RouteChooser({
           {routing ? (
             <p className="bd-how" data-gng="route-routing">
               {tr(
-                `Durée : routage polaire du bateau avec le vent, les vagues et les courants prévus, moteur sous ${fr(routing.motorBelow, 1)} nd à ${fr(routing.motorKn, 1)} nd (réglages de Routages météo).`,
+                `Durée : routage polaire de ${sailing} avec le vent, les vagues et les courants prévus, moteur sous ${fr(routing.motorBelow, 1)} nd à ${fr(routing.motorKn, 1)} nd (réglages de Routages météo).`,
               )}
             </p>
           ) : null}

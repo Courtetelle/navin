@@ -20,6 +20,7 @@ import {
 import { useChapterEdit } from '../../features/voyages/useChapterEdit.tsx';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
+import { portPlace } from '../../model/portSheet.ts';
 import { infoFieldsOf } from '../../model/voyages.ts';
 import { PageBack } from '../../shell/navbar/PageBack.tsx';
 import { go } from '../../shell/router.ts';
@@ -52,6 +53,45 @@ function homeOf(id: string): string[] {
     .map((voyage) => voyage.name);
 }
 
+/**
+ * One port of the list, as a label (Corban, 13/12/2026): its name, then its
+ * place when it is not the name, its region and its country, from « Lieu »;
+ * touched, it unrolls what was gathered, and under the pencil ✎ of the page
+ * its sheet to fill, like the boats.
+ * @param props - The port.
+ * @param props.port - The port.
+ * @param props.editing - The pencil of the page is on.
+ * @param props.fresh - Just added: open.
+ * @returns The label and its content.
+ */
+function PortCard({
+  port,
+  editing,
+  fresh,
+}: {
+  port: HomePort;
+  editing: boolean;
+  fresh: boolean;
+}) {
+  const tr = useTr();
+  const [open, setOpen] = useState(fresh);
+  const where = portPlace(port.name, port.fields.lieu);
+  return (
+    <details
+      className="section port-card"
+      data-port={port.id}
+      open={open}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
+      <summary>
+        <span className="port-nm">{`${port.lake ? '🏞' : '⚓'} ${port.name || tr('Nouveau port')}`}</span>
+        {where ? <small>{where}</small> : null}
+      </summary>
+      {editing ? <PortEdit port={port} /> : <PortReading port={port} />}
+    </details>
+  );
+}
+
 function PortReading({ port }: { port: HomePort }) {
   const tr = useTr();
   const lines = portFields(port.lake).filter(([key]) =>
@@ -59,8 +99,7 @@ function PortReading({ port }: { port: HomePort }) {
   );
   const home = homeOf(port.id);
   return (
-    <section className="field voy-plan" data-port={port.id}>
-      <h2>{`${port.lake ? '🏞' : '⚓'} ${port.name}`}</h2>
+    <section className="field voy-plan">
       {home.length > 0 ? (
         <HelpText>{`Port d’attache de : ${home.join(', ')}`}</HelpText>
       ) : null}
@@ -85,7 +124,7 @@ function PortEdit({ port }: { port: HomePort }) {
   const tr = useTr();
   const [name, setName] = useState(port.name);
   return (
-    <section className="field voy-plan" data-port={port.id}>
+    <section className="field voy-plan">
       <div className="cgrid">
         <div className="cf wide">
           <label htmlFor={`pt-${port.id}-name`}>{tr('Nom du port')}</label>
@@ -147,6 +186,7 @@ export function PortsPage() {
   const { list } = homePorts.value;
   const { editing, validate } = useChapterEdit(undefined, list.length === 0);
   const [query, setQuery] = useState('');
+  const [added, setAdded] = useState<string | null>(null);
   const found = (port: (typeof list)[number]) =>
     editing || matchesSearch(query, port.name, ...Object.values(port.fields));
   const groups = [
@@ -190,13 +230,14 @@ export function PortsPage() {
         return (
           <div key={group.title} className="ports-group">
             <h3>{tr(group.title)}</h3>
-            {ports.map((port) =>
-              editing ? (
-                <PortEdit key={port.id} port={port} />
-              ) : (
-                <PortReading key={port.id} port={port} />
-              ),
-            )}
+            {ports.map((port) => (
+              <PortCard
+                key={port.id}
+                port={port}
+                editing={editing}
+                fresh={port.id === added}
+              />
+            ))}
             {editing ? (
               <ButtonRow>
                 <Button
@@ -204,7 +245,7 @@ export function PortsPage() {
                   data-portadd={group.lake ? 'lake' : 'sea'}
                   onClick={() => {
                     buzz();
-                    addHomePort('', group.lake);
+                    setAdded(addHomePort('', group.lake).id);
                   }}
                 >
                   {tr(group.lake ? '＋ Port lacustre' : '＋ Port maritime')}

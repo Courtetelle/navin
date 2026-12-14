@@ -791,7 +791,8 @@ export interface VoyageStore {
   v?: number;
   /**
    * Highest rank given under each prefix of code (« C27- », « C27-01 R »),
-   * so that a rank is never given twice (F16).
+   * written by the versions before 13/12/2026, kept for them; a new rank
+   * now comes after the highest one still held (F16).
    * @default undefined
    */
   tops?: RankTops;
@@ -964,7 +965,7 @@ export function voyageCode(
  * @param options.now - Creation time.
  * @param options.newId - Makes the ids of its contracts.
  * @param options.lake - A lake outing.
- * @param options.tops - Highest ranks given, never given again.
+ * @param options.tops - Highest ranks still held in the Poubelle.
  * @returns The cruise.
  */
 export function blankVoyage(

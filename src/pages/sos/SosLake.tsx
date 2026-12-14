@@ -7,9 +7,9 @@ import { lakeMessage } from '../../features/safety/vhfContext.ts';
 import { radioDesc } from '../../lib/boatDescription.ts';
 import {
   lastKnownPos,
+  sailingNow,
   sosLogActive,
   sosLogAdd,
-  state,
 } from '../../state/index.ts';
 
 /**
@@ -20,14 +20,14 @@ import {
  */
 export function SosLake({ french }: { french: boolean }) {
   const message = untracked(() => {
-    const cruise = state.data.cruise.value;
-    const info = cruise?.info ?? {};
+    const sailing = sailingNow();
+    const info = sailing?.info ?? {};
     return lakeMessage({
       boat: info.boat,
       registration: info.reg,
       position: lastKnownPos(),
       french,
-      onBoard: cruise?.crew.length ?? 0,
+      onBoard: sailing?.crew.length ?? 0,
       description: radioDesc(info, 'fr'),
     });
   });

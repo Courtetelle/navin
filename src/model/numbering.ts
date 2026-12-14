@@ -5,8 +5,9 @@
  * made). Each record adds its letter and its rank in the cruise: trace
  * « C27-01 T3 », route « C27-01 R2 », routing « C27-01 R2.1 » (the first
  * routing of route 2), mark « C27-01 M05 ». The free name follows the
- * code: « C27-01 R2 · Portrieux → Bréhat ». A rank is never given twice:
- * the highest given under each prefix is kept (`tops`).
+ * code: « C27-01 R2 · Portrieux → Bréhat ». A new rank comes right after
+ * the highest one still held, in the lists or in the Poubelle, and starts
+ * again at 1 when none is held anywhere (Corban, 13/12/2026; `numberPlan`).
  */
 
 /** Between the code and the free name. */
@@ -243,8 +244,17 @@ export function cleanCodes(raw: unknown): Record<string, string> | undefined {
 }
 
 /**
+ * A code of no cruise yet, « H26 … ».
+ * @param code - The code.
+ * @returns True when waiting for a cruise.
+ */
+const waiting = (code: string): boolean => code.startsWith('H');
+
+/**
  * The codes of two devices: a record numbered on both keeps the lower code,
- * the same on both devices.
+ * the same on both devices; but a code « H26 … » (of no cruise, waiting)
+ * never wins over the code of a cruise or outing: the active one is the
+ * master (Corban, 13/12 : « S26-04 » and its trace « H26 T3 »).
  * @param a - Codes of one.
  * @param b - Codes of the other.
  * @returns The codes kept.
@@ -256,11 +266,12 @@ export function mergedCodes(
   const out: Record<string, string> = { ...a };
   for (const [key, code] of Object.entries(b ?? {})) {
     const known = out[key];
+    if (known === undefined || waiting(known) !== waiting(code)) {
+      out[key] = known === undefined || waiting(known) ? code : known;
+      continue;
+    }
     out[key] =
-      known === undefined ||
-      code.localeCompare(known, 'en', { numeric: true }) < 0
-        ? code
-        : known;
+      code.localeCompare(known, 'en', { numeric: true }) < 0 ? code : known;
   }
   return out;
 }

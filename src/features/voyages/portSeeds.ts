@@ -7,6 +7,8 @@
  * Loaded once per version, by loadPortSeeds; « À vérifier » until Corban
  * checks them. Version 2 (11/12/2026): the 9 ports of Toulon – Saint-Tropez,
  * for the same boat. Version 3: the 5 anchorages of the roadbook.
+ * Version 6 (13/12/2026): « Lieu » gives the place when the name does not,
+ * the sailing region and the country, for the labels of the list.
  * A position « lieu contrôlé par Corban » is the place he found right on the
  * map on 11/12/2026: no page read gave the visitors' berth.
  */
@@ -96,10 +98,11 @@ export const PORT_SEEDS: readonly PortSeed[] = [
   {
     id: 'seed-roscoff',
     day: DAY,
+    fixed: 6,
     match: ['roscoff', 'bloscon'],
     text: `FICHE NAVIN 1
 Nom : Roscoff (Bloscon)
-Lieu : Finistère, France
+Lieu : Bretagne Nord, France
 Position : 48.7190, -3.9660 (lieu contrôlé par Corban le 11.12.26 ; poste visiteurs à préciser)
 Canal VHF de la marina : 9 [1]
 Téléphone de la marina : +33 2 98 79 79 49 [1]
@@ -135,10 +138,11 @@ FIN FICHE NAVIN`,
   {
     id: 'seed-treguier',
     day: DAY,
+    fixed: 6,
     match: ['treguier'],
     text: `FICHE NAVIN 1
 Nom : Tréguier
-Lieu : Côtes-d’Armor, France
+Lieu : Bretagne Nord, France
 Position : 48.7860, -3.2220 (lieu contrôlé par Corban le 11.12.26 ; poste visiteurs à préciser)
 Canal VHF de la marina : 9 [1]
 Téléphone de la marina : +33 2 96 92 42 37 [1]
@@ -177,10 +181,11 @@ FIN FICHE NAVIN`,
   {
     id: 'seed-lezardrieux',
     day: DAY,
+    fixed: 6,
     match: ['lezardrieux'],
     text: `FICHE NAVIN 1
 Nom : Lézardrieux
-Lieu : Côtes-d’Armor, France
+Lieu : Bretagne Nord, France
 Position : 48.7870, -3.1010 (lieu contrôlé par Corban le 11.12.26 ; poste visiteurs à préciser)
 Canal VHF de la marina : 9 [1]
 Téléphone de la marina : +33 2 96 20 14 22 [1]
@@ -216,10 +221,11 @@ FIN FICHE NAVIN`,
   {
     id: 'seed-brehat',
     day: DAY,
+    fixed: 6,
     match: ['brehat'],
     text: `FICHE NAVIN 1
 Nom : Bréhat
-Lieu : île de Bréhat, Côtes-d’Armor, France
+Lieu : Bretagne Nord, France
 Position : 48.8400, -3.0000 (lieu contrôlé par Corban le 11.12.26 ; poste visiteurs à préciser)
 Canal VHF de la marina : 9 [1]
 Téléphone de la marina : +33 7 57 76 44 97 [1]
@@ -254,10 +260,11 @@ FIN FICHE NAVIN`,
   {
     id: 'seed-saint-quay',
     day: DAY,
+    fixed: 6,
     match: ['saint-quay', 'portrieux', 'port d’armor', "port d'armor"],
     text: `FICHE NAVIN 1
 Nom : Saint-Quay-Portrieux (Port d’Armor)
-Lieu : Côtes-d’Armor, France
+Lieu : Bretagne Nord, France
 Position : 48.6465, -2.8184 [2]
 Canal VHF de la marina : 9 [1]
 Téléphone de la marina : +33 2 96 70 81 30 [1]
@@ -298,10 +305,11 @@ FIN FICHE NAVIN`,
   {
     id: 'seed-binic',
     day: DAY,
+    fixed: 6,
     match: ['binic'],
     text: `FICHE NAVIN 1
 Nom : Binic
-Lieu : Côtes-d’Armor, France
+Lieu : Bretagne Nord, France
 Position : 48.6000, -2.8200 (lieu contrôlé par Corban le 11.12.26 ; poste visiteurs à préciser)
 Canal VHF de la marina : 9 [1]
 Téléphone de la marina : +33 2 96 73 61 86 [1]
@@ -336,10 +344,11 @@ FIN FICHE NAVIN`,
   {
     id: 'seed-erquy',
     day: DAY,
+    fixed: 6,
     match: ['erquy'],
     text: `FICHE NAVIN 1
 Nom : Erquy
-Lieu : Côtes-d’Armor, France
+Lieu : Bretagne Nord, France
 Position : 48.6350, -2.4783 [1]
 Canal VHF de la marina : 9 [1]
 Téléphone de la marina : +33 6 89 89 75 52 [1]
@@ -370,10 +379,11 @@ FIN FICHE NAVIN`,
   {
     id: 'seed-saint-cast',
     day: DAY,
+    fixed: 6,
     match: ['saint-cast', 'st cast', 'st-cast'],
     text: `FICHE NAVIN 1
 Nom : Saint-Cast-le-Guildo
-Lieu : Côtes-d’Armor, France
+Lieu : Bretagne Nord, France
 Position : 48.6380, -2.2490 (lieu contrôlé par Corban le 11.12.26 ; poste visiteurs à préciser)
 Canal VHF de la marina : 9 [1]
 Téléphone de la marina : +33 2 96 81 04 43 [1]
@@ -411,10 +421,11 @@ FIN FICHE NAVIN`,
   {
     id: 'seed-saint-malo',
     day: DAY,
+    fixed: 6,
     match: ['saint-malo', 'st malo', 'sablons'],
     text: `FICHE NAVIN 1
 Nom : Saint-Malo (port des Sablons)
-Lieu : Ille-et-Vilaine, France
+Lieu : Bretagne Nord, France
 Position : 48.6396, -2.0263 [2]
 Canal VHF de la marina : 9 [1]
 Téléphone de la marina : +33 2 99 81 71 34 [1]
@@ -457,10 +468,11 @@ FIN FICHE NAVIN`,
   {
     id: 'seed-cherbourg',
     day: DAY,
+    fixed: 6,
     match: ['cherbourg', 'chantereyne'],
     text: `FICHE NAVIN 1
 Nom : Cherbourg (Port Chantereyne)
-Lieu : Manche, France
+Lieu : Cotentin, Normandie, France
 Position : 49.6474, -1.6215 [2]
 Canal VHF de la marina : 9 [1]
 Téléphone de la marina : +33 2 33 87 65 70 [1]
@@ -504,6 +516,7 @@ FIN FICHE NAVIN`,
   {
     id: 'seed-st-peter-port',
     day: DAY,
+    fixed: 6,
     match: [
       'st peter port',
       'saint-pierre-port',
@@ -512,7 +525,7 @@ FIN FICHE NAVIN`,
     ],
     text: `FICHE NAVIN 1
 Nom : St Peter Port
-Lieu : Guernesey, bailliage de Guernesey
+Lieu : Guernesey, îles Anglo-Normandes, bailliage de Guernesey
 Position : 49.4552, -2.5275 [5]
 Canal VHF de la marina : 80 [1]
 Téléphone de la marina : +44 1481 725987 [2][6]
@@ -572,10 +585,11 @@ FIN FICHE NAVIN`,
   {
     id: 'seed-st-helier',
     day: DAY,
+    fixed: 6,
     match: ['st helier', 'saint-helier', 'saint helier', 'st-helier'],
     text: `FICHE NAVIN 1
 Nom : St Helier
-Lieu : Jersey, bailliage de Jersey
+Lieu : Jersey, îles Anglo-Normandes, bailliage de Jersey
 Position : 49.1790, -2.1130 (lieu contrôlé par Corban le 11.12.26 ; poste visiteurs à préciser)
 Canal VHF de la marina : 80 [1]
 Téléphone de la marina : +44 1534 447730 [1]
@@ -622,10 +636,11 @@ FIN FICHE NAVIN`,
   {
     id: 'seed-gorey',
     day: DAY,
+    fixed: 6,
     match: ['gorey'],
     text: `FICHE NAVIN 1
 Nom : Gorey
-Lieu : Jersey, bailliage de Jersey
+Lieu : Jersey, îles Anglo-Normandes, bailliage de Jersey
 Position : 49.1983, -2.0217 [1]
 Canal VHF de la marina : 14 [1]
 Téléphone de la marina : +44 1534 447722 [1]
@@ -662,10 +677,11 @@ FIN FICHE NAVIN`,
   {
     id: 'seed-braye',
     day: DAY,
+    fixed: 6,
     match: ['braye', 'aurigny', 'alderney'],
     text: `FICHE NAVIN 1
 Nom : Braye (Aurigny)
-Lieu : Aurigny, bailliage de Guernesey
+Lieu : îles Anglo-Normandes, bailliage de Guernesey
 Position : 49.7220, -2.1970 (lieu contrôlé par Corban le 11.12.26 ; poste visiteurs à préciser)
 Canal VHF de la marina : 74 [1]
 Téléphone de la marina : +44 1481 822070 [1]
@@ -709,10 +725,11 @@ FIN FICHE NAVIN`,
   {
     id: 'seed-toulon',
     day: DAY,
+    fixed: 6,
     match: ['toulon', 'darse vieille'],
     text: `FICHE NAVIN 1
 Nom : Toulon (Darse Vieille)
-Lieu : Var, France
+Lieu : Côte varoise, France
 Position : 43.1190, 5.9310 (lieu contrôlé par Corban le 11.12.26 ; poste visiteurs à préciser)
 Canal VHF de la marina : 9 [1]
 Téléphone de la marina : +33 4 22 54 13 25 [1]
@@ -747,10 +764,11 @@ FIN FICHE NAVIN`,
   {
     id: 'seed-saint-mandrier',
     day: DAY,
+    fixed: 6,
     match: ['mandrier'],
     text: `FICHE NAVIN 1
 Nom : Saint-Mandrier-sur-Mer
-Lieu : Var, France
+Lieu : rade de Toulon, Côte varoise, France
 Position : 43.0805, 5.9252 [2]
 Canal VHF de la marina : 9 [1]
 Téléphone de la marina : +33 4 94 22 88 55 [1]
@@ -790,10 +808,11 @@ FIN FICHE NAVIN`,
   {
     id: 'seed-hyeres',
     day: DAY,
+    fixed: 6,
     match: ['hyeres', 'port saint-pierre'],
     text: `FICHE NAVIN 1
 Nom : Hyères (Port Saint-Pierre)
-Lieu : Var, France
+Lieu : Côte varoise, France
 Position : 43.0810, 6.1580 (lieu contrôlé par Corban le 11.12.26 ; poste visiteurs à préciser)
 Canal VHF de la marina : 9 [1]
 Téléphone de la marina : +33 4 94 12 54 40 [1]
@@ -831,10 +850,11 @@ FIN FICHE NAVIN`,
   {
     id: 'seed-porquerolles',
     day: DAY,
+    fixed: 6,
     match: ['porquerolles'],
     text: `FICHE NAVIN 1
 Nom : Porquerolles
-Lieu : Île de Porquerolles, Var, France
+Lieu : îles d’Hyères, Côte varoise, France
 Position : 43.0000, 6.2030 (lieu contrôlé par Corban le 11.12.26 ; poste visiteurs à préciser)
 Canal VHF de la marina : 9 [1]
 Téléphone de la marina : +33 4 98 04 63 10 [1]
@@ -872,10 +892,11 @@ FIN FICHE NAVIN`,
   {
     id: 'seed-port-cros',
     day: DAY,
+    fixed: 6,
     match: ['port-cros', 'port cros'],
     text: `FICHE NAVIN 1
 Nom : Port-Cros
-Lieu : Île de Port-Cros, Parc national, Var, France
+Lieu : îles d’Hyères, Parc national de Port-Cros, Côte varoise, France
 Position : 43.0086, 6.3815 [2]
 Canal VHF de la marina : 9 [1]
 Téléphone de la marina : +33 4 94 01 40 72 [1]
@@ -919,10 +940,11 @@ FIN FICHE NAVIN`,
   {
     id: 'seed-lavandou',
     day: DAY,
+    fixed: 6,
     match: ['lavandou'],
     text: `FICHE NAVIN 1
 Nom : Le Lavandou
-Lieu : Var, France
+Lieu : Côte varoise, France
 Position : 43.1358, 6.3722 [2]
 Canal VHF de la marina : 9 [1]
 Téléphone de la marina : +33 4 94 00 41 10 [1]
@@ -959,10 +981,11 @@ FIN FICHE NAVIN`,
   {
     id: 'seed-cavalaire',
     day: DAY,
+    fixed: 6,
     match: ['cavalaire', 'heraclea'],
     text: `FICHE NAVIN 1
 Nom : Cavalaire-sur-Mer (Port Heraclea)
-Lieu : Var, France
+Lieu : Côte varoise, France
 Position : 43.1720, 6.5350 (lieu contrôlé par Corban le 11.12.26 ; poste visiteurs à préciser)
 Canal VHF de la marina : 9 [1]
 Téléphone de la marina : +33 4 94 64 17 81 [1]
@@ -999,10 +1022,11 @@ FIN FICHE NAVIN`,
   {
     id: 'seed-saint-tropez',
     day: DAY,
+    fixed: 6,
     match: ['saint-tropez', 'st tropez', 'st-tropez'],
     text: `FICHE NAVIN 1
 Nom : Saint-Tropez
-Lieu : Var, France
+Lieu : Côte varoise, France
 Position : 43.2725, 6.6333 [2]
 Canal VHF de la marina : 9 [1]
 Téléphone de la marina : +33 4 94 56 68 70 [1]
@@ -1044,13 +1068,13 @@ FIN FICHE NAVIN`,
   {
     id: 'seed-port-cogolin',
     day: DAY,
+    fixed: 6,
     match: ['port cogolin', 'port-cogolin'],
     // The sources differ on the length; the depth keeps out the 2.20 m of
     // the boat (11/12/2026).
-    fixed: 5,
     text: `FICHE NAVIN 1
 Nom : Port Cogolin
-Lieu : Golfe de Saint-Tropez, Var, France
+Lieu : golfe de Saint-Tropez, Côte varoise, France
 Position : 43.2696, 6.5873 [2]
 Canal VHF de la marina : 9 [1]
 Téléphone de la marina : +33 4 94 56 30 39 [1]
@@ -1084,10 +1108,11 @@ FIN FICHE NAVIN`,
   {
     id: 'seed-marines-de-cogolin',
     day: DAY,
+    fixed: 6,
     match: ['marines de cogolin'],
     text: `FICHE NAVIN 1
 Nom : Les Marines de Cogolin
-Lieu : Golfe de Saint-Tropez, Var, France
+Lieu : golfe de Saint-Tropez, Côte varoise, France
 Position : 43.2678, 6.5899 [2] (poste visiteurs à préciser)
 Canal VHF de la marina : 9 [1][3]
 Téléphone de la marina : +33 4 94 56 07 31 [1][3]
@@ -1136,10 +1161,11 @@ FIN FICHE NAVIN`,
   {
     id: 'seed-sercq-havre-gosselin',
     day: DAY,
+    fixed: 6,
     match: ['havre gosselin'],
     text: `FICHE NAVIN 1
 Nom : Sercq, Havre Gosselin
-Lieu : Côte ouest de Sercq, bailliage de Guernesey
+Lieu : côte ouest de Sercq, îles Anglo-Normandes, bailliage de Guernesey
 Position : 49.4310, -2.3830 (lieu contrôlé par Corban le 11.12.26 ; mouillage à préciser)
 Où accoster : bouée jaune visiteurs, au premier arrivé ; sinon au mouillage [1][3]
 Bassins et zones :
@@ -1164,10 +1190,11 @@ FIN FICHE NAVIN`,
   {
     id: 'seed-sercq-greve-de-la-ville',
     day: DAY,
+    fixed: 6,
     match: ['greve de la ville'],
     text: `FICHE NAVIN 1
 Nom : Sercq, Grève de la Ville
-Lieu : Côte est de Sercq, bailliage de Guernesey
+Lieu : côte est de Sercq, îles Anglo-Normandes, bailliage de Guernesey
 Position : 49.4410, -2.3490 (lieu contrôlé par Corban le 11.12.26 ; mouillage à préciser)
 Où accoster : bouée jaune visiteurs, au premier arrivé ; sinon au mouillage par 4 m près de la plage de galets [1][3]
 Bassins et zones :
@@ -1190,10 +1217,11 @@ FIN FICHE NAVIN`,
   {
     id: 'seed-herm-shell-beach',
     day: DAY,
+    fixed: 6,
     match: ['shell beach'],
     text: `FICHE NAVIN 1
 Nom : Herm, Shell Beach
-Lieu : Nord-est de Herm, bailliage de Guernesey
+Lieu : nord-est de Herm, îles Anglo-Normandes, bailliage de Guernesey
 Position : 49.4740, -2.4430 (lieu contrôlé par Corban le 11.12.26 ; mouillage à préciser)
 Où accoster : au mouillage, au sud de Shell Beach [1]
 Bassins et zones :
@@ -1223,10 +1251,11 @@ FIN FICHE NAVIN`,
   {
     id: 'seed-jersey-st-brelade',
     day: DAY,
+    fixed: 6,
     match: ['st brelade', 'saint-brelade', 'saint brelade'],
     text: `FICHE NAVIN 1
 Nom : Jersey, St Brelade’s Bay
-Lieu : Côte sud de Jersey
+Lieu : côte sud de Jersey, îles Anglo-Normandes, bailliage de Jersey
 Position : 49.1830, -2.2000 (lieu contrôlé par Corban le 11.12.26 ; mouillage à préciser)
 Station côtière radio : Jersey Coastguard, VHF 82 (travail) et 16 [1]
 Où accoster : au mouillage, à l’est de la jetée intérieure des corps-morts [1]
@@ -1252,10 +1281,11 @@ FIN FICHE NAVIN`,
   {
     id: 'seed-jersey-bouley-bay',
     day: DAY,
+    fixed: 6,
     match: ['bouley'],
     text: `FICHE NAVIN 1
 Nom : Jersey, Bouley Bay
-Lieu : Côte nord de Jersey
+Lieu : côte nord de Jersey, îles Anglo-Normandes, bailliage de Jersey
 Position : 49.2400, -2.0800 (lieu contrôlé par Corban le 11.12.26 ; mouillage à préciser)
 Station côtière radio : Jersey Coastguard, VHF 82 (travail) et 16 [1]
 Où accoster : au mouillage, en eau profonde ; le port sèche [1][3]

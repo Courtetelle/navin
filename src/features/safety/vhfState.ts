@@ -1,5 +1,4 @@
-import { dayKey } from '../../lib/format.ts';
-import { lastKnownPos, state } from '../../state/index.ts';
+import { lastKnownPos, sailingNow, state } from '../../state/index.ts';
 import { nearestPort } from '../onwater/index.ts';
 
 import { vhfContext } from './vhfContext.ts';
@@ -12,15 +11,15 @@ import type { VhfCallKey, VhfContext } from './vhfTypes.ts';
  * @returns The values of the script.
  */
 export function currentVhfContext(call: VhfCallKey): VhfContext {
-  const cruise = state.data.cruise.value;
-  if (!cruise) throw new Error('VHF call without an open cruise');
+  const sailing = sailingNow();
+  if (!sailing) throw new Error('VHF call without an active cruise');
   const position = lastKnownPos();
   return vhfContext(call, {
-    info: cruise.info,
-    crew: cruise.crew,
+    info: sailing.info,
+    crew: sailing.crew,
     position,
     now: new Date(),
-    day: cruise.days[dayKey(new Date())] ?? {},
+    day: sailing.day,
     remembered: (state.preferences.settings.value.vhf ?? {}) as Record<
       string,
       unknown

@@ -1514,6 +1514,15 @@ async function portSheets(page: Page, theme: string): Promise<void> {
       .count()) === 1 &&
       (await page.locator('[data-port-ai="todo"]').count()) >= 14,
   );
+  // Each port is a label: name, then place, region and country (13/12).
+  check(
+    theme,
+    'a port is a label with its region and its country',
+    ((await page
+      .locator('[data-port="seed-binic"] > summary small')
+      .textContent()) ?? '') === 'Bretagne Nord · France',
+  );
+  await page.locator('[data-port="seed-st-peter-port"] > summary').click();
   const sheet = page.locator('[data-port-sheet="seed-st-peter-port"]');
   await sheet.locator('summary').click();
   await page.waitForTimeout(200);
@@ -1537,6 +1546,7 @@ async function portSheets(page: Page, theme: string): Promise<void> {
   );
   await button.click();
   await page.waitForTimeout(400);
+  await page.locator('[data-port="seed-binic"] > summary').click();
   const ask = page.locator('[data-port-ask="seed-binic"]');
   check(
     theme,

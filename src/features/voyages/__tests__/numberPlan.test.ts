@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 
 import type { RecordIn, RoutingIn, VoyageIn } from '../numberPlan.ts';
-import { numberPlan } from '../numberPlan.ts';
+import { heldTops, numberPlan } from '../numberPlan.ts';
 
 const cruise: VoyageIn = {
   id: 'v1',
@@ -49,7 +49,6 @@ const plan = () =>
       { key: 'n1@200', time: 200, voyage: 'v1' },
       { key: 'n1@100', time: 100, voyage: 'v1' },
     ],
-    tops: undefined,
     traceCodes: undefined,
   });
 
@@ -98,7 +97,6 @@ test('once numbered, nothing changes', () => {
       { key: 'n1@200', time: 200, voyage: 'v1' },
       { key: 'n1@100', time: 100, voyage: 'v1' },
     ],
-    tops: out.tops ?? undefined,
     traceCodes: out.traceCodes ?? undefined,
   });
   expect(again.voyages.size).toBe(0);
@@ -106,7 +104,6 @@ test('once numbered, nothing changes', () => {
   expect(again.routings.size).toBe(0);
   expect(again.marks.size).toBe(0);
   expect(again.traceCodes).toBeNull();
-  expect(again.tops).toBeNull();
 });
 
 test('a name changed without its code keeps the code', () => {
@@ -124,7 +121,6 @@ test('a name changed without its code keeps the code', () => {
     routings: [],
     marks: [],
     traces: [],
-    tops: { 'C26-': 1, 'C26-01 R': 4 },
     traceCodes: undefined,
   });
   expect(out.routes.get('r1')).toEqual({
@@ -166,7 +162,6 @@ test('a cruise takes the year it leaves; its records keep their rank', () => {
     ],
     marks: [],
     traces: [{ key: 'n1@100', time: 100, voyage: 'v1' }],
-    tops: { 'C26-': 1, 'C26-01 R': 2, 'C26-01 R2.': 1, 'C26-01 T': 1 },
     traceCodes: { 'n1@100': 'C26-01 T1' },
   });
   expect(out.voyages.get('v1')).toEqual({
@@ -176,6 +171,48 @@ test('a cruise takes the year it leaves; its records keep their rank', () => {
   expect(out.routes.get('r1')?.name).toBe('C27-01 R2 · Portrieux → Bréhat');
   expect(out.routings.get('g1')?.name).toBe('C27-01 R2.1 · 05/06 08:00');
   expect(out.traceCodes?.['n1@100']).toBe('C27-01 T1');
-  // C26-01 is never given again.
-  expect(out.tops?.['C26-']).toBe(1);
+});
+
+const newRoute = (id: string, at: string): RecordIn => ({
+  id,
+  name: '',
+  at,
+  voyage: 'v1',
+});
+const coded = { ...cruise, code: 'C26-01', name: 'C26-01 · Bretagne' };
+
+test('a new route comes after the highest rank still held, in the list or the Poubelle (Corban, 13/12)', () => {
+  const held = numberPlan({
+    voyages: [coded],
+    routes: [
+      { ...newRoute('r2', '2026-11-26T10:00:00Z'), code: 'C26-01 R2' },
+      newRoute('r9', '2026-12-13T10:00:00Z'),
+    ],
+    routings: [],
+    marks: [],
+    traces: [],
+    binned: ['C26-01 R3', 'H26 R7'],
+    traceCodes: undefined,
+  });
+  // R3 waits in the Poubelle: the next is R4, whatever was given before.
+  expect(held.routes.get('r9')?.code).toBe('C26-01 R4');
+});
+
+test('no route held anywhere: the rank starts again at 1 (Corban, 13/12)', () => {
+  const alone = numberPlan({
+    voyages: [coded],
+    routes: [newRoute('r9', '2026-12-13T10:00:00Z')],
+    routings: [],
+    marks: [],
+    traces: [],
+    binned: [],
+    traceCodes: undefined,
+  });
+  expect(alone.routes.get('r9')?.code).toBe('C26-01 R1');
+});
+
+test('the ranks held by codes of the Poubelle', () => {
+  expect(heldTops(['C27-01 R4', 'C27-01 R4.2', 'C27-01', 'S26-04 T3'])).toEqual(
+    { 'C27-01 R': 4, 'C27-01 R4.': 2, 'C27-': 1, 'S26-04 T': 3 },
+  );
 });

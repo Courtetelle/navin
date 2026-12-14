@@ -25,8 +25,8 @@ import type { CruiseInfo } from '../../model/types.ts';
 import {
   lastKnownPos,
   navZone,
+  sailingNow,
   sosLogActive,
-  state,
 } from '../../state/index.ts';
 
 import { SosLake } from './SosLake.tsx';
@@ -136,11 +136,11 @@ export function SosMain({ onScript, onRedraw }: SosMainProps) {
 }
 
 function readScreen() {
-  const cruise = state.data.cruise.value;
+  const sailing = sailingNow();
   const lake = navZone() === 'lac';
   const fallback = lake ? LAKE_CONTACTS : DEFAULT_CONTACTS;
-  const info: Readonly<CruiseInfo> = cruise
-    ? cruise.info
+  const info: Readonly<CruiseInfo> = sailing
+    ? { contacts: fallback, ...sailing.info }
     : { contacts: fallback };
   // The position given to rescuers stays the GPS one; the services to call
   // follow the place of the menus (the zone chosen with NavIn).
@@ -153,7 +153,7 @@ function readScreen() {
     french: lake && inFrenchLeman(place),
     rescue: lake ? null : seaRescueAt(place),
     positionShown: !sosLogActive() && !sosSimulation(),
-    crew: cruise ? cruise.crew : [],
+    crew: sailing ? sailing.crew : [],
   };
 }
 

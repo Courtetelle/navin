@@ -4,11 +4,13 @@ import type { Cruise } from '../../../model/types.ts';
 import { navigation } from '../../../shell/router.ts';
 import {
   blankCruise,
+  createVoyage,
   initState,
   saveCruise,
   setCruise,
   setZoneSim,
   state,
+  updateVoyageStore,
 } from '../../../state/index.ts';
 import { createMemoryStorage } from '../../../storage/memoryStorage.ts';
 import { store } from '../../../storage/store.ts';
@@ -157,4 +159,23 @@ test('a deleted trace cannot be extended: START begins a new one (Corban, 13/12)
   expect(state.view.toast.value?.message).not.toBe(
     'Sortie du jour reprise : prolonger ou nouvelle trace ?',
   );
+});
+
+test('the outing active is the master: START opens a navigation of it, with its boat (Corban, 13/12)', () => {
+  // A navigation of the day, of no outing.
+  setCruise(blankCruise('Du jour', null));
+  saveCruise();
+  const before = state.data.cruise.value?.id;
+  const boat = state.data.boats.value[0];
+  const outing = createVoyage(['boat'], true, true);
+  updateVoyageStore((draft) => {
+    const found = draft.list.find((item) => item.id === outing.id);
+    if (found && boat) found.boat = boat.id;
+  });
+  quickStart();
+  const now = state.data.cruise.value;
+  expect(now?.id).not.toBe(before);
+  expect(now?.voyage).toBe(outing.id);
+  expect(now?.boatId).toBe(boat?.id);
+  expect(now?.info.boat).toBe(boat?.info.boat);
 });

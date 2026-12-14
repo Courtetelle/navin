@@ -1,3 +1,4 @@
+import { codeOf } from '../../model/numbering.ts';
 import type { NavRoute } from '../../model/routes.ts';
 import type { Mark } from '../../model/types.ts';
 import {
@@ -8,6 +9,7 @@ import {
   updateVoyageStore,
 } from '../../state/index.ts';
 import { codeRoutings, savedRoutings } from '../map/routingState.ts';
+import { trashLines } from '../trash/trash.ts';
 
 import { numberPlan } from './numberPlan.ts';
 import { classedTraces, traceOrigin } from './voyageRecords.ts';
@@ -22,6 +24,20 @@ const codeIn = (item: Record<string, unknown>) =>
   typeof item.code === 'string' ? item.code : undefined;
 const voyageIn = (item: Record<string, unknown>) =>
   typeof item.voyage === 'string' ? item.voyage : undefined;
+
+/**
+ * The codes of what waits in the Poubelle: their ranks stay held until it
+ * forgets them (Corban, 13/12).
+ * @returns The codes.
+ */
+export function binnedCodes(): string[] {
+  const codes: string[] = [];
+  for (const line of trashLines.peek()) {
+    const code = codeOf(line.label);
+    if (code) codes.push(code);
+  }
+  return codes;
+}
 
 /** Number what is not yet, or no longer right (moved to another cruise). */
 export function numberRecords(): void {
@@ -57,11 +73,11 @@ export function numberRecords(): void {
       const { cruise, first } = traceOrigin(track);
       return { key: traceKey(cruise, first), time: first, voyage };
     }),
-    tops: kept.tops,
+    binned: binnedCodes(),
     traceCodes: kept.traceCodes,
   });
   const now = new Date().toISOString();
-  if (plan.voyages.size > 0 || plan.tops || plan.traceCodes) {
+  if (plan.voyages.size > 0 || plan.traceCodes) {
     updateVoyageStore((draft) => {
       for (const voyage of draft.list) {
         const next = plan.voyages.get(voyage.id);
@@ -70,7 +86,6 @@ export function numberRecords(): void {
         voyage.name = next.name;
         voyage.mod = now;
       }
-      if (plan.tops) draft.tops = plan.tops;
       if (plan.traceCodes) draft.traceCodes = plan.traceCodes;
     });
   }

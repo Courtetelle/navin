@@ -8,12 +8,14 @@ import {
   state,
   traceCutTimes,
   traceVoyagesVersion,
+  whenHeldRanks,
 } from '../../state/index.ts';
 import { store } from '../../storage/store.ts';
 import { savedRoutings } from '../map/routingState.ts';
 import { traceListVersion } from '../map/traceList.ts';
 
-import { numberRecords } from './numbering.ts';
+import { heldTops } from './numberPlan.ts';
+import { binnedCodes, numberRecords } from './numbering.ts';
 import { openIsLake } from './voyageWords.ts';
 
 // The back button of an outing goes to « Sorties lacustres ».
@@ -42,6 +44,10 @@ effect(() => {
     ]);
   }
 });
+
+// A new cruise takes the rank after the highest one still held, in the list
+// or the Poubelle (F16, Corban 13/12).
+whenHeldRanks(() => heldTops(binnedCodes()));
 
 // Every cruise, outing, trace, route, routing and mark is numbered (F16),
 // a moment after each change of them; once all are, nothing is written.
