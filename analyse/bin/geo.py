@@ -22,6 +22,7 @@ P=[("Saint-Malo",48.65,-2.02),("Brest",48.39,-4.49),("Cherbourg",49.64,-1.62),("
    ("Spitzberg",78.22,15.65),("Mourmansk",68.97,33.08),("Arkhangelsk",64.54,40.54),("Ekaterinbourg",56.84,60.61),("Tbilissi",41.72,44.79),
    ("Téhéran",35.69,51.39),("Bagdad",33.31,44.37),("Riyad",24.71,46.68),("Tel-Aviv",32.08,34.78),("Chypre",35.0,33.2),("Crète",35.24,24.81),
    ("Malte",35.90,14.51),("Tamanrasset",22.79,5.53),("Nouadhibou",20.94,-17.04)]
+def nb(x): return f"{x:,}".replace(',', '\u202f')
 DIRS=['au nord','au nord-est',"à l'est",'au sud-est','au sud','au sud-ouest',"à l'ouest",'au nord-ouest']
 def dist(a,b,c,d):
     a,b,c,d=map(math.radians,(a,b,c,d))
@@ -37,19 +38,56 @@ def de(n):
     if n.startswith('cap '): return 'du '+n
     return ("d'" if n[0].lower() in 'aeiouéèêîôâ' else 'de ')+n
 def situer(lat,lon,lieux=None):
-    """Phrase courte : « au-dessus de Tolède » (< 60 km) sinon « à 500 km à l'ouest de Vigo » (distance arrondie)."""
+    """Phrase courte : « au-dessus de Tolède » (< 60 km) sinon « à 500 km à l'ouest de Vigo et à 600 km au nord-ouest de
+    Porto » (distances arrondies ; le second repère sert à trianguler, Corban 13/12/2026)."""
     L=sorted(((dist(la,lo,lat,lon),n,la,lo) for n,la,lo in (lieux or P)))
     d,n,la,lo=L[0]
     if d<60: return 'au-dessus '+de(n)
     r=50 if d<500 else 100
     dd=int(round(d/r)*r)
-    txt=f"à {dd} km {DIRS[int(((cap(la,lo,lat,lon)+22.5)%360)//45)]} {de(n)}"
-    if d>=400 and lieux is None:   # loin de tout : ajouter un repère européen connu (ex. « soit 1000 km à l'ouest de La Corogne »)
-        E=[q for q in P if 35<=q[1]<=72 and -10<=q[2]<=40 and q[0]!=n]
+    txt=f"à {nb(dd)} km {DIRS[int(((cap(la,lo,lat,lon)+22.5)%360)//45)]} {de(n)}"
+    if lieux is None:   # second repère pour trianguler (Corban, 13/12/2026) : « … et à 800 km à l'ouest de Porto »
+        E=[q for q in P if (d<400 or (35<=q[1]<=72 and -10<=q[2]<=40)) and q[0]!=n]
         d2,n2,la2,lo2=min((dist(la,lo,lat,lon),q,la,lo) for q,la,lo in E)
-        if d2<=1.6*d and d2<=1500:
-            txt+=f", soit {int(round(d2/100)*100)} km {DIRS[int(((cap(la2,lo2,lat,lon)+22.5)%360)//45)]} {de(n2)}"
+        if d2<=max(1.6*d,d+200) and d2<=1500:
+            r2=50 if d2<500 else 100
+            txt+=f" et à {nb(int(round(d2/r2)*r2))} km {DIRS[int(((cap(la2,lo2,lat,lon)+22.5)%360)//45)]} {de(n2)}"
     return txt
+
+# Repérage général (Corban, 13/12/2026) : la position par rapport au lieu d'observation d'abord, puis la triangulation :
+# « Anticyclone 1029 hPa à 2 100 km à l'ouest-sud-ouest de ta position (Binic, 48°36,0' N 002°49,0' W), triangulé à
+# 700 km à l'ouest de Lisbonne et à 800 km à l'ouest de Porto ».
+DIRS16=['au nord','au nord-nord-est','au nord-est',"à l'est-nord-est","à l'est","à l'est-sud-est",'au sud-est','au sud-sud-est',
+        'au sud','au sud-sud-ouest','au sud-ouest',"à l'ouest-sud-ouest","à l'ouest","à l'ouest-nord-ouest",'au nord-ouest','au nord-nord-ouest']
+def dms(lat,lon):
+    """48.652, -2.83 -> « 48°39,1' N 002°49,8' W » (comme zones.dms et NavIn)."""
+    def one(v,w):
+        a=abs(v); d=int(a); m=(a-d)*60
+        if round(m,1)>=60: d+=1; m=0
+        return f"{d:0{w}d}°{m:04.1f}'".replace('.',',')
+    return f"{one(lat,2)} {'N' if lat>=0 else 'S'} {one(lon,3)} {'E' if lon>=0 else 'W'}"
+def position(lat,lon,nom=None):
+    """Le lieu d'observation : « ta position (Binic, 48°36,0' N 002°49,0' W) » pour un point GPS (le lieu connu le plus
+    proche à 5 km au plus, sinon les coordonnées seules) ; « Saint-Quay (48°39,1' N 002°49,8' W) » pour une zone."""
+    if nom: return f"{nom} ({dms(lat,lon)})"
+    d,n=min((dist(la,lo,lat,lon),n) for n,la,lo in LOCAUX+P)
+    return f"ta position ({n}, {dms(lat,lon)})" if d<=5 else f"ta position ({dms(lat,lon)})"
+def de_pos(pos):
+    return 'de '+pos if pos.startswith('ta position') else de(pos)
+def reperer(lat,lon,plat,plon,pos,fem=False):
+    """« à 2 100 km à l'ouest-sud-ouest de <pos>, triangulé à 700 km à l'ouest de Lisbonne et à 800 km à l'ouest de
+    Porto » ; « au-dessus de <pos> » à moins de 5 km ; fem : « triangulée » (dépression, goutte froide)."""
+    d=dist(plat,plon,lat,lon)
+    if d<5: return 'au-dessus '+de_pos(pos)
+    r=10 if d<100 else 50 if d<500 else 100
+    head=f"à {nb(int(round(d/r)*r))} km {DIRS16[int(((cap(plat,plon,lat,lon)+11.25)%360)//22.5)]} {de_pos(pos)}"
+    return head+', '+repere(situer(lat,lon),fem)
+def repere(lieu,fem=False):
+    """Le repère d'une structure après sa position : « triangulé à … et à … », « situé à … », « au-dessus de Tolède »."""
+    lieu=lieu.replace(', soit ',' et à ')
+    if lieu.startswith('au-dessus'): return lieu
+    return ('triangulée ' if fem else 'triangulé ')+lieu if ' et à ' in lieu else ('située ' if fem else 'situé ')+lieu
+
 if __name__=='__main__': print(situer(float(sys.argv[1]),float(sys.argv[2])))
 
 # Repères de l'échelle locale (≈ 70 km) : à 60 km près, « au-dessus de Saint-Malo » ne dit rien dans la baie.

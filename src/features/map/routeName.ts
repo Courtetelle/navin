@@ -112,6 +112,38 @@ export function placeNear(
   return best?.name ?? null;
 }
 
+/** The places of {@link placeWithin}, with their full names. */
+const WITHIN: readonly Place[] = PLACES.map((place) => ({
+  ...place,
+  name:
+    Object.entries(SHORT).find(([, short]) => short === place.name)?.[0] ??
+    place.name,
+}));
+
+/**
+ * The known place nearest a point within a few km (the general rule of
+ * locating, Corban 13/12/2026: « le lieu le plus proche à 5 km »): an
+ * island by its centre, a port, a town, an anchorage.
+ * @param point - The point.
+ * @param maxKm - The farthest, km.
+ * @returns Its full name, or null.
+ */
+export function placeWithin(
+  point: Pick<RoutePoint, 'lat' | 'lon'>,
+  maxKm: number,
+): string | null {
+  let best: string | null = null;
+  let bestKm = maxKm;
+  for (const place of [...ISLANDS, ...WITHIN]) {
+    const far = distKm(point.lat, point.lon, place.lat, place.lon);
+    if (far <= bestKm) {
+      best = place.name;
+      bestKm = far;
+    }
+  }
+  return best;
+}
+
 /**
  * The name of a route by its ends: « Portrieux - Jersey ».
  * @param points - The route.

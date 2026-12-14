@@ -177,7 +177,10 @@ function lemanRow(name: string | null): string | null {
  */
 function saintQuayWords(from: number, currentNW: boolean): string {
   if (inSector(from, 202.5, 292.5)) {
-    return 'mer plate de Saint-Quay à Binic, mouillages de la Comtesse, du Casino ou de Binic ; éviter le large vers Erquy.';
+    // « éviter le large vers Erquy » was not clear (Corban, 13/12/2026): the
+    // wind blows off the shore of Saint-Quay, the sea builds across the bay
+    // and breaks on the coast of Erquy, under the wind.
+    return 'mer plate de Saint-Quay à Binic, mouillages de la Comtesse, du Casino ou de Binic ; éviter de traverser la baie vers Erquy : la mer s’y forme et la côte d’Erquy est sous le vent.';
   }
   if (inSector(from, 292.5, 337.5)) {
     return 'rade de Saint-Quay, abritée par la digue de Port d’Armor sauf forte houle de nord ; éviter l’approche de la Madeux par mer formée.';

@@ -1789,7 +1789,7 @@ async function layoutGaps(page: Page, theme: string): Promise<void> {
     }
   };
   /* eslint-disable no-await-in-loop -- one page after the other */
-  for (const entry of ['', 'forecast', 'lightning', 'check']) {
+  for (const entry of ['', 'forecast', 'lightning']) {
     await page.locator(NAVIN).click();
     await page.waitForTimeout(500);
     await page.locator('.rail-weather').first().click();
@@ -4362,27 +4362,27 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
       (await page.locator('#navBack .nav-back-name').textContent()) ===
         'Prévisions',
   );
-  // H2 (11/12): the DWD chart with its fronts, unmodified, instead of the map
-  // of the analysis, with the place and its own caption; pressed again, back.
-  await page.locator('[data-map-layer="fronts"]').click();
-  await page.waitForTimeout(200);
-  const frontsSrc = await page.locator('[data-map] img').getAttribute('src');
-  const frontsCaption = await page
+  // H2 (13/12): the other map of the day is a section of its own under the
+  // map of the analysis: the DWD chart with its fronts, unmodified, with the
+  // place and its own caption; the jet streams on the hemisphere.
+  const fronts = page.locator('[data-maps-layer="fronts"]');
+  const frontsSrc = await fronts.locator('[data-map] img').getAttribute('src');
+  const frontsCaption = await fronts
     .locator('[data-map] figcaption small')
     .textContent();
-  const frontsAnnot = await page.locator('[data-map-annot]').count();
-  const frontsMarks = await page.locator('[data-map-mark]').count();
-  await page.locator('[data-map-layer="fronts"]').click();
-  await page.waitForTimeout(200);
-  const backSrc = await page.locator('[data-map] img').getAttribute('src');
+  const frontsAnnot = await fronts.locator('[data-map-annot]').count();
+  const frontsMarks = await fronts.locator('[data-map-mark]').count();
+  const backSrc = await page
+    .locator('.bl-maps-page > [data-map] img')
+    .getAttribute('src');
   await page.locator('[data-maps-scale="hemisphere"]').click();
   await page.waitForTimeout(200);
-  const jetsButton = await page.locator('[data-map-layer="jets"]').count();
+  const jetsButton = await page.locator('[data-maps-layer="jets"]').count();
   await page.locator('[data-maps-scale="europe"]').click();
   await page.waitForTimeout(200);
   check(
     theme,
-    'Situation › Cartes annotées: « Fronts (DWD) » shows the DWD chart with the place or the boat, its caption, and goes back; « Courants-jets » on the hemisphere',
+    'Situation › Cartes annotées: « Fronts (DWD) », a section under the map, shows the DWD chart with the place or the boat and its caption; « Courants-jets » on the hemisphere',
     !!frontsSrc?.includes('/fig/dwd_tkb_') &&
       !!frontsCaption?.includes('Carte officielle du DWD, non modifiée') &&
       frontsAnnot === 0 &&

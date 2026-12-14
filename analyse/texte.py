@@ -6,7 +6,7 @@ import os, re, sys, glob, json, math, html, datetime as dt
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bin'))
-from geo import situer, dist
+from geo import situer, dist, position, reperer, repere, de_pos
 import htmlunits
 import heures  # heures UTC en rouge, heure locale sans sa zone (F23, Corban 12/12/2026)
 
@@ -49,6 +49,15 @@ def load(n):
 
 NH, JET, DWD, OVL, LOC, GF = (load(n) for n in ('nh_analyse.json', 'jet_nh.json', 'dwd.json', 'dwd_overlay.json', 'local.json', 'gf_auto.json'))
 ZP = (Z['lat'], Z['lon']); NAME = Z['court']
+# Lieu d'observation des phrases (Corban, 13/12/2026) : « ta position (Binic, 48°36,0' N 002°49,2' W) » pour un point
+# GPS, « Saint-Quay (48°39,1' N 002°49,8' W) » pour une zone ; ICI quand il est déjà dit.
+GPS_PT = NAME == 'Point GPS'
+POS = position(*ZP) if GPS_PT else position(*ZP, NAME)
+ICI = 'ta position' if GPS_PT else NAME
+
+
+def ici_de():
+    return 'de ta position' if GPS_PT else ('d’' if NAME[0].lower() in 'aeiouéèêîôâ' else 'de ') + NAME
 GEN = dt.datetime.now(UTC).astimezone(PARIS)
 DAYS = [dt.date.fromisoformat(d) for d in LOC['days']]
 SEA = LOC['type'] in ('maree', 'mer')
@@ -74,18 +83,19 @@ def grande_echelle():
         ax = sorted([a for a in ax if a[0]], key=lambda a: a[0][0])
         if ax and ax[0][0][0] < 800:
             d, la, lo = ax[0][0]
-            p = (f"une <b>{nom}</b> passe à {nb(int(round(d / 50) * 50))} km de {NAME}, axe {situer(la, lo)}" if d >= 75
-                 else f"l'axe d'une <b>{nom}</b> passe au-dessus de {NAME} ({situer(la, lo)})")
+            p = (f"une <b>{nom}</b> passe {reperer(la, lo, *ZP, POS, nom == 'dorsale')}" if d >= 75
+                 else f"l'axe d'une <b>{nom}</b> passe au-dessus {ici_de()} ({situer(la, lo)})")
             long_.append(p); court.append(p)
     D = sorted([c for c in NH['depressions'] if eu(c)], key=lambda c: dist(ZP[0], ZP[1], c['lat'], c['lon']))[:2]
     A = sorted([c for c in NH['anticyclones'] if eu(c)], key=lambda c: dist(ZP[0], ZP[1], c['lat'], c['lon']))[:1]
-    if D: long_.append('au sol, dépression' + ('s' if len(D) > 1 else '') + ' ' + ' ; '.join(f"{nb(c['val'])} hPa {c['lieu']}" for c in D))
-    if A: long_.append(f"anticyclone {nb(A[0]['val'])} hPa {A[0]['lieu']}")
-    if D: court.append(f"dépression la plus proche {nb(D[0]['val'])} hPa {D[0]['lieu']}")
-    if A: court.append(f"anticyclone {nb(A[0]['val'])} hPa {A[0]['lieu']}")
+    at = lambda c, fem: reperer(c['lat'], c['lon'], *ZP, POS, fem)
+    if D: long_.append('au sol, dépression' + ('s' if len(D) > 1 else '') + ' ' + ' ; '.join(f"{nb(c['val'])} hPa {at(c, True)}" for c in D))
+    if A: long_.append(f"anticyclone {nb(A[0]['val'])} hPa {at(A[0], False)}")
+    if D: court.append(f"dépression la plus proche {nb(D[0]['val'])} hPa {at(D[0], True)}")
+    if A: court.append(f"anticyclone {nb(A[0]['val'])} hPa {at(A[0], False)}")
     gf = [c for c in NH['depressions_500'] if c.get('froid') and dist(ZP[0], ZP[1], c['lat'], c['lon']) < 1500]
     for c in gf:
-        p = (f"<b>goutte froide</b> confirmée à 500 hPa (≈ 5 600 m) {c['lieu']}, à {nb(int(round(dist(ZP[0], ZP[1], c['lat'], c['lon']) / 50) * 50))} km "
+        p = (f"<b>goutte froide</b> confirmée à 500 hPa (≈ 5 600 m) {reperer(c['lat'], c['lon'], *ZP, POS, True)} "
              f"(cœur {num(c['tcoeur'], 1)} °C, pourtour {num(c['tpourtour'], 1)} °C)")
         long_.append(p); court.append(p)
     return long_, court
@@ -99,10 +109,10 @@ def jets_txt():
         V = utc(c['valid'])
         if paris(V).date() not in DAYS or not key: continue
         p = c['points'][key]; jp = p.get('jet_proche')
-        s = f"{jour(V).capitalize()} midi, {p['kn']} nd à 250 hPa (≈ 10 400 m) au-dessus de {NAME}"
+        s = f"{jour(V).capitalize()} midi, {p['kn']} nd à 250 hPa (≈ 10 400 m) au-dessus {ici_de()}"
         if jp:
             s += (f" : le jet (≥ 80 nd) passe au-dessus de la zone ({jp['kn']} nd {jp['lieu']})" if jp['km'] <= 100 else
-                  f" ; le jet le plus proche (≥ 80 nd) est à {nb(jp['km'])} km, {jp['kn']} nd {jp['lieu']}")
+                  f" ; le jet le plus proche (≥ 80 nd), {jp['kn']} nd, est {jet_ou(jp['km'], jp['lieu'], (jp['lat'], jp['lon']) if 'lat' in jp else None)}")
             if jp['km'] <= 300: court.append(f"{jour(V)} : jet à {nb(jp['km'])} km ({jp['kn']} nd)" if jp['km'] > 100 else f"{jour(V)} : jet au-dessus de la zone ({jp['kn']} nd)")
         else:
             s += ', aucun jet de 80 nd ou plus sur la carte'
@@ -279,7 +289,7 @@ if R:
     for e in R:
         r = e['regional']; V = utc(e['valid'])
         C = sorted(r['centres'], key=lambda c: dist(ZP[0], ZP[1], c['lat'], c['lon']))[:2]
-        s = f"{quand(V).capitalize()} : au-dessus de {NAME}, vent {du(r['zone_du'])} {r['zone_kn']} nd, pression {nb(r['zone_hpa'])} hPa"
+        s = f"{quand(V).capitalize()} : au-dessus {ici_de()}, vent {du(r['zone_du'])} {r['zone_kn']} nd, pression {nb(r['zone_hpa'])} hPa"
         if r.get('part_18') is not None:
             s += f" ; sur le cadre, {round(100 * r['part_18'])} % de la surface en eau au-dessus de 18 nd, {round(100 * r['part_25'])} % au-dessus de 25 nd"
         s += f" ; le plus fort {r['vent_max_kn']} nd {r['vent_max_ou']}"
@@ -378,7 +388,7 @@ if GF and GF.get('section'):
         pair = os.path.exists(os.path.join(W, 'fig', 'gf_pair.png'))
         parts.append(f"""<section aria-labelledby="h-gf">
   <h2 id="h-gf">Goutte froide</h2>
-  <div class="lead"><div class="note alert"><p>Goutte froide confirmée à 500 hPa (≈ 5 600 m) {g['lieu']}, à {nb(g['km'])} km de {NAME}, {quand(utc(g['valid']))} : cœur {num(g['tcoeur'], 1)} °C contre {num(g['tpourtour'], 1)} °C autour, géopotentiel {g['z500_dam']} dam. Déplacement : {num(g['deplacement_kn'], 1) + ' nd' if g['deplacement_kn'] is not None else 'non suivi'}. Niveau d'alerte {g['niveau']} sur 3.</p></div></div>
+  <div class="lead"><div class="note alert"><p>Goutte froide confirmée à 500 hPa (≈ 5 600 m) {jet_ou(g['km'], g['lieu'], g.get('centre'), True)}, {quand(utc(g['valid']))} : cœur {num(g['tcoeur'], 1)} °C contre {num(g['tpourtour'], 1)} °C autour, géopotentiel {g['z500_dam']} dam. Déplacement : {num(g['deplacement_kn'], 1) + ' nd' if g['deplacement_kn'] is not None else 'non suivi'}. Niveau d'alerte {g['niveau']} sur 3.</p></div></div>
   {f'<figure class="fig" data-fig="gf"><div class="map" data-zoom style="--ar:{ratio("gf_pair")}"><img class="base" src="fig/gf_pair.webp" alt="Goutte froide : pression au sol et 500 hPa côte à côte" loading="lazy"></div><figcaption>À gauche, pression au niveau de la mer (hPa) ; à droite, 500 hPa (≈ 5 600 m) : géopotentiel (dam) et température (°C). D : centre au sol ; GF : cœur de la goutte froide, pour voir le décalage. ECMWF IFS.</figcaption></figure>' if pair else ''}
 </section>""")
 
@@ -429,6 +439,13 @@ def phrase(s):
     return (s[0].upper() + s[1:] + ('' if s.endswith('.') else '.')) if s else s
 
 
+def jet_ou(km, lieu, pt, fem=False):
+    """« à 250 km au nord-est de ta position (…), triangulé à … » ; sans le point (ancien fichier) : « à 250 km de ta position
+    (…), triangulé à … »."""
+    if pt: return reperer(pt[0], pt[1], *ZP, POS, fem)
+    return f"à {nb(km)} km {de_pos(POS)}, {repere(lieu, fem)}"
+
+
 def jets_proches():
     """Hémisphère, pour le bloc Situation de NavIn : le jet de chaque jour étudié, s'il passe à moins de 300 km (règle 15)."""
     out = []
@@ -436,7 +453,7 @@ def jets_proches():
     for c in (JET['cartes'] if key else []):
         V = utc(c['valid']); jp = c['points'][key].get('jet_proche')
         if paris(V).date() not in DAYS or not jp or jp['km'] > 300: continue
-        where = f"au-dessus de {NAME}" if jp['km'] <= 100 else f"à {nb(jp['km'])} km de {NAME}, {jp['lieu']}"
+        where = f"au-dessus {ici_de()}" if jp['km'] <= 100 else jet_ou(jp['km'], jp['lieu'], (jp['lat'], jp['lon']) if 'lat' in jp else None)
         out.append(f"{jour(V, True).capitalize()} midi : courant-jet de {jp['kn']} nd à 250 hPa (≈ 10 400 m) {where}.")
     return out
 

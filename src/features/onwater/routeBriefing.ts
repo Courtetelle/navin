@@ -29,6 +29,7 @@ import type {
   Wind,
 } from '../../model/sailRouting.ts';
 import { routeSail } from '../../model/sailRouting.ts';
+import { crestWords } from '../../model/waveLength.ts';
 import { store } from '../../storage/store.ts';
 
 import type { BriefingData, SeaMeasure } from './briefing.ts';
@@ -755,7 +756,7 @@ function routeLines(
     lines.push('Mer : pas de prévision de vagues sur cette route.');
   } else if (highest) {
     lines.push(
-      `Mer : Hs ${fr(hsMax, 1)} m au plus${highest.hour.period == null ? '' : ` (${fr(highest.hour.period, 1)} s)`}, vers ${whenWords(highest.hour.t, offset, false)} sur ${legs[highest.leg]?.name ?? ''}.`,
+      `Mer : Hs ${fr(hsMax, 1)} m au plus${highest.hour.period == null ? '' : ` (${fr(highest.hour.period, 1)} s, ${crestWords(highest.hour.period)})`}, vers ${whenWords(highest.hour.t, offset, false)} sur ${legs[highest.leg]?.name ?? ''}.`,
     );
   }
   lines.push(...currentLines(hours, legs, offset));

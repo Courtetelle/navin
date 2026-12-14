@@ -9483,55 +9483,9 @@ body.has-navtop #view > h1.live-title,
   width: 100%;
   font-size: 20px;
 }
-.wx-fc h2,
-.wx-checks h2 {
+.wx-fc h2 {
   margin: 18px 0 6px;
   font-size: 20px;
-}
-.wx-list {
-  list-style: none;
-  margin: 12px 0 0;
-  padding: 0;
-}
-/* The same gap between the points as between the buttons of the menus */
-.wx-list li {
-  margin: 0 0 12px;
-}
-.wx-check {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  text-align: left;
-  font-size: 17px;
-  min-height: 64px;
-}
-.wx-box {
-  flex: 0 0 auto;
-  width: 30px;
-  height: 30px;
-  border: 2px solid currentColor;
-  border-radius: var(--r-small);
-  display: grid;
-  place-items: center;
-  font-weight: 900;
-}
-.wx-check.on .wx-box {
-  background: var(--ok);
-  border-color: var(--ok);
-  color: #fff;
-}
-.wx-done {
-  font-weight: 700;
-  color: var(--ok);
-}
-:root[data-theme='night'] .wx-check.on .wx-box {
-  background: var(--fg);
-  border-color: var(--fg);
-  color: #000;
-}
-:root[data-theme='night'] .wx-done {
-  color: var(--fg);
 }
 
 /* The magnifier in the middle of the nav bar, between ◀ and Sortir */
@@ -9611,13 +9565,6 @@ body.nav-search:not(.trk-mode) #searchBtn {
   }
   .wx-page > * {
     grid-column: 1;
-  }
-  .wx-page > .wx-checks {
-    grid-column: 2;
-    grid-row: 1 / span 4;
-  }
-  .wx-checks h2 {
-    margin-top: 0;
   }
 }
 
@@ -11019,35 +10966,6 @@ html body .leaflet-container .leaflet-control-layers.leaflet-control-layers {
 }
 :root[data-theme='night'] .map-layers .map-layer input {
   accent-color: #b00000;
-}
-
-/* Météo: the pencil of the weather checks, beside their title */
-.wx-checks-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.wx-checks-head h2 {
-  flex: 1;
-}
-.wx-checks-head .wx-edit {
-  min-width: 52px;
-  min-height: 48px;
-  font-size: 22px;
-}
-.wx-editor .wx-edit-row {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin-bottom: 8px;
-}
-.wx-editor .wx-edit-row .text {
-  flex: 1;
-  min-width: 0;
-}
-.wx-editor .wx-edit-row .btn {
-  min-width: 52px;
-  min-height: 48px;
 }
 
 /* Phone: the track button of its own on the map, bottom left; FIN beside it
@@ -12919,7 +12837,7 @@ html body .lx-modal .ck-ask-box {
 .scale-tbl td {
   overflow-wrap: anywhere;
 }
-/* Prévisions and Briefing météo are two pages now: one column each */
+/* Prévisions: one column */
 html body .wx-page.wx-one {
   display: block;
   max-width: 900px;
@@ -13848,6 +13766,19 @@ h1.menu-title {
 }
 .bd-tbl .bd-cell .bd-chip {
   font-size: var(--fs-text);
+}
+/* « Bft 5 » over « Dss 4 » in the narrow first column (Corban, 13/12). */
+.bd-tbl .bd-cell .bd-chip {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.bd-tbl .bd-cell .bd-slash {
+  display: none;
+}
+/* The one line above the combined reading. */
+.bd-sum {
+  font-weight: var(--fw-bold);
 }
 .scale-tbl.bd-tbl th:nth-child(1),
 .scale-tbl.bd-tbl td:nth-child(1) {

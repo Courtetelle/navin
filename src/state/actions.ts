@@ -31,7 +31,6 @@ export * from './deleteIntent.ts';
 export * from './traceParts.ts';
 export * from './traceVoyages.ts';
 export * from './tracking.ts';
-export * from './wxChecks.ts';
 export type { PrepState, PrepUse, PrepUseLog } from './data.ts';
 export type {
   CrewsEdit,

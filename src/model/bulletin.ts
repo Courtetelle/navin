@@ -30,6 +30,7 @@ import type { WhyWind } from './bulletinWhy.ts';
 import { fetchSea } from './fetchWaves.ts';
 import type { Hour, Light, Thresholds } from './goNoGo.ts';
 import { LAKE_GUSTS, dayVerdict, hourHits, hourLight } from './goNoGo.ts';
+import { crestWords } from './waveLength.ts';
 import type {
   BulletinData,
   Gradient,
@@ -95,7 +96,7 @@ export interface Period {
   label: string;
   /** The rubrics of the water, at most 4 lines. */
   lines: string[];
-  /** The same, every 2 h. */
+  /** The same, hour by hour. */
   steps: string[];
   /** The strongest wind of the period, for its « pourquoi » (H1). */
   wind: WhyWind | null;
@@ -896,7 +897,9 @@ function seaPhrase(rows: readonly Row[]): string | null {
         ? ''
         : `${compassPoint(swell.hour.swellDir)} `;
     const period =
-      swell.swellPeriod == null ? '' : `, ${fr(swell.swellPeriod)} s`;
+      swell.swellPeriod == null
+        ? ''
+        : `, ${fr(swell.swellPeriod)} s (${crestWords(swell.swellPeriod)})`;
     parts.push(`houle ${from}${fr(swell.hour.swellHs, 1)} m${period}`);
   }
   return parts.join(' ; ');
@@ -955,7 +958,7 @@ function chopPhrase(rows: readonly Row[]): string | null {
   const top = topBy(rows, (row) => row.chop?.cm);
   if (!top?.chop) return null;
   if (top.chop.cm < 5) return 'plat à ridé';
-  return `clapot jusqu’à ${fr(top.chop.cm)} cm, ${fr(top.chop.s, 1)} s`;
+  return `clapot jusqu’à ${fr(top.chop.cm)} cm, ${fr(top.chop.s, 1)} s (${crestWords(top.chop.s)})`;
 }
 
 /** The weather of a period, with the visibility when the air is saturated. */
@@ -1058,10 +1061,8 @@ function periodsOf(input: BulletinInput, rows: readonly Row[]): Period[] {
     const first = part[0];
     const last = part.at(-1);
     if (!first || !last) continue;
-    const steps: string[] = [];
-    for (let index = 0; index < part.length; index += 2) {
-      steps.push(stepLine(input, part.slice(index, index + 2)));
-    }
+    // Hour by hour (Corban, 13/12/2026; every 2 h before).
+    const steps = part.map((row) => stepLine(input, [row]));
     periods.push({
       span,
       label: `${when(input, first.t)} → ${when(input, last.t + HOUR)}`,

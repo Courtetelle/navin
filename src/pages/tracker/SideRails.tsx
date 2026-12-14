@@ -54,14 +54,7 @@ import { RoutesButton } from '../../shell/topbar/RoutesButton.tsx';
 import { domainActions } from '../../shell/topbar/tabDisplays.ts';
 import { MOOR_SVG } from '../../shell/topbar/tabIcons.ts';
 import { navinRailTap } from '../../shell/topbar/topTabGestures.ts';
-import {
-  addMark,
-  isLake,
-  navZone,
-  state,
-  toast,
-  wxCheckState,
-} from '../../state/index.ts';
+import { addMark, navZone, state, toast } from '../../state/index.ts';
 
 import { ListSign } from './ListSign.tsx';
 import { StartButton } from './StartButton.tsx';
@@ -705,13 +698,6 @@ function RailButton({
   ) {
     classes.push('menu-here');
   }
-  // The weather check, as PréP: orange blinking while started, green once
-  // every point is ticked (for the day).
-  const check = weather
-    ? wxCheckState(isLake() || navZone() === 'lac')
-    : 'none';
-  if (check === 'ok') classes.push('prep-ready', 'prep-ready-ok');
-  if (check === 'part') classes.push('prep-held', 'menu-here');
   if (press.hit) classes.push('lp-hit');
   return (
     <Button

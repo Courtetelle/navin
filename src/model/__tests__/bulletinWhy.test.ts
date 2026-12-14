@@ -19,7 +19,7 @@ const centres: AnalysisCentre[] = [
   {
     type: 'D',
     hpa: 990,
-    lieu: 'à 400 km à l’ouest de l’Irlande',
+    lieu: 'à 400 km à l’ouest de l’Irlande, soit 500 km au nord-ouest de Brest',
     lat: 53,
     lon: -16,
     km: 1800,
@@ -39,6 +39,7 @@ const input = {
   wind: { t: NOW + 4 * HOUR, from: 45, kn: 16, name: 'bise' },
   lat: 46.46,
   lon: 6.34,
+  position: "ta position (Rolle, 46°27,6' N 006°20,4' E)",
   centres,
   valid: '2026-12-07T12:00:00',
   place: 'Rolle',
@@ -53,10 +54,10 @@ test('the bise: the low of Genoa on its left, the high of the North Sea on its r
   const why = whyWind(input);
   expect(why.title).toBe('Bise, vent de NE, 16 nd, 14:00');
   expect(why.low).toMatch(
-    /^Dépression 1004 hPa sur le golfe de Gênes, à 350 km au SE du point\.$/u,
+    /^Dépression 1004 hPa à 350 km au SE de ta position \(Rolle, 46°27,6' N 006°20,4' E\), sur le golfe de Gênes\.$/u,
   );
   expect(why.high).toMatch(
-    /^Anticyclone 1032 hPa sur la mer du Nord, à 1\u202F0\d0 km au NNO du point\.$/u,
+    /^Anticyclone 1032 hPa à 1\u202F0\d0 km au NNO de ta position \(Rolle, 46°27,6' N 006°20,4' E\), sur la mer du Nord\.$/u,
   );
   expect(why.gap).toContain('Écart de 28 hPa');
   expect(why.region).toHaveLength(1);
@@ -82,6 +83,6 @@ test('no centre where the rule puts it, a light wind, centres of another day', (
 test('without an analysis, it says so', () => {
   const why = whyWind({ ...input, centres: [], place: null });
   expect(why.notes).toStrictEqual([
-    'Centres d’action non lus : aucune analyse récente près du point ; « Analyse complète » pour en demander une.',
+    'Centres d’action non lus : aucune analyse récente près de la position ; « Analyse complète » pour en demander une.',
   ]);
 });

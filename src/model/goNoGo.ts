@@ -8,6 +8,8 @@
  * starting values, to be corrected boat by boat.
  */
 
+import { crestWords } from './waveLength.ts';
+
 /** The light. */
 export type Light = 'go' | 'prudence' | 'nogo';
 /** The point of sail, from the course and the wind. */
@@ -321,7 +323,7 @@ function hitsAt(
       hour.hs,
       limits.shortHs,
       (value, limit) =>
-        `mer courte (${fr(hour.period ?? 0, 1)} s), Hs ${fr(value, 1)} m ≥ ${fr(limit, 1)}`,
+        `mer courte (${fr(hour.period ?? 0, 1)} s, ${crestWords(hour.period ?? 0)}), Hs ${fr(value, 1)} m ≥ ${fr(limit, 1)}`,
     );
   }
   if (
