@@ -105,6 +105,7 @@ async function smnLive(
           lon,
           net: METEO_SWISS,
           air: numberOf(last?.tre200s0),
+          dew: numberOf(last?.tde200s0),
           baro: numberOf(last?.pp0qffs0),
         };
       } catch {

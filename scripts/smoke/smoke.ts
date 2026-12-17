@@ -3982,6 +3982,22 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
       );
     }),
   );
+  // C9 (Corban, 17/12/2026): « Maintenant » under the title of Prévision,
+  // the air and the felt temperature, measured or said « prévu ».
+  await page
+    .locator('[data-bl="prevision"] [data-now-temp]')
+    .filter({ hasNotText: 'lecture' })
+    .waitFor({ timeout: 15_000 })
+    .catch(() => null);
+  check(
+    theme,
+    'Bulletin › Prévision: « Maintenant », the air and the felt temperature (C9)',
+    /^Maintenant : .*air −?\d+ °C, ressenti −?\d+ °C/u.test(
+      (await page
+        .locator('[data-bl="prevision"] [data-now-temp]')
+        .textContent()) ?? '',
+    ),
+  );
   check(
     theme,
     'Bulletin › Fiabilité et sources: forecast against measured and the hour of the run',
@@ -4150,6 +4166,9 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
       return (
         table.querySelectorAll('thead th').length === 25 &&
         names.length >= 4 &&
+        // C9: the air and the felt temperature, last rows of the frieze.
+        names.at(-2)?.textContent === 'Air (°C)' &&
+        names.at(-1)?.textContent === 'Ressenti (°C)' &&
         names.every((name) => /\(.+\)/u.test(name.textContent ?? '')) &&
         table.querySelectorAll('td[class^="bl-lt-"]').length > 0
       );

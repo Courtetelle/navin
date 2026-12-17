@@ -2,7 +2,9 @@
  * What the foot of the bulletin reads besides the forecast (recadrage des
  * bulletins, lot 3, rule A7): the last run of the model, from the file that
  * Open-Meteo publishes for each model (kept 30 minutes), and the wind of the
- * nearest station on the water over the last 3 hours (LiveMétéo).
+ * nearest station on the water over the last 3 hours (LiveMétéo). The same
+ * reading gives the air of « Maintenant » (rule C9, 17/12/2026): the nearest
+ * station on the water that measures it.
  */
 
 import type {
@@ -11,6 +13,7 @@ import type {
   ModelRun,
 } from '../../model/bulletinFoot.ts';
 import { MEASURED_SPAN_MS } from '../../model/bulletinFoot.ts';
+import type { AirMeasured } from '../../model/feelsLike.ts';
 import { store } from '../../storage/store.ts';
 
 import { liveStations } from './liveStations.ts';
@@ -75,11 +78,14 @@ export async function readModelRun(
 export interface Measured {
   station: MeasuredStation;
   points: MeasuredPoint[];
+  /** The air of the nearest station on the water that measures it, or null. */
+  air: AirMeasured | null;
 }
 
 /**
  * The wind of the nearest station within 15 km, on the water (500 m of the
- * sea, 1 km of a lake, the rule of LiveMétéo), over the last 3 hours.
+ * sea, 1 km of a lake, the rule of LiveMétéo), over the last 3 hours, and
+ * the air of the nearest one that measures it.
  * @param point - The point of the bulletin.
  * @param point.lat - Latitude.
  * @param point.lon - Longitude.
@@ -98,6 +104,21 @@ export async function readMeasured(
   const near = await nearSea500(found, () => lake).catch(() => found);
   const station = near.find((one) => (one.km ?? 0) <= MEASURED_KM);
   if (!station) return null;
+  const warm = near.find(
+    (one) => (one.km ?? 0) <= MEASURED_KM && one.air != null,
+  );
+  const air: AirMeasured | null =
+    warm?.air == null
+      ? null
+      : {
+          name: warm.name,
+          net: warm.net ?? '',
+          km: warm.km ?? 0,
+          t: warm.t,
+          airC: warm.air,
+          windKn: warm.avg,
+          dewC: warm.dew ?? warm.metar?.dewp ?? null,
+        };
   const points = await stationHistory(
     station,
     mfKey,
@@ -108,5 +129,6 @@ export async function readMeasured(
   return {
     station: { name: station.name, net: station.net, km: station.km ?? 0 },
     points: points.some((one) => one.t === last.t) ? points : [...points, last],
+    air,
   };
 }

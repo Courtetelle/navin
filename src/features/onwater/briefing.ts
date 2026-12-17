@@ -5,6 +5,7 @@ import { bft, compassPoint } from '../../lib/wind.ts';
 import { degreeOfHeight } from '../../model/beaufortDouglas.ts';
 import { offsetNote, roundedPlace } from '../../model/bulletinAi.ts';
 import { forecastTimeZone } from '../../model/cruiseAreas.ts';
+import { tempRange } from '../../model/feelsLike.ts';
 import type { DayVerdict, Hour, Thresholds } from '../../model/goNoGo.ts';
 import {
   corrected,
@@ -387,6 +388,8 @@ export function hoursOf(
       currentKn:
         currentKmh[index] == null ? null : currentKmh[index] / KMH_PER_KNOT,
       currentToward: at('ocean_current_direction')[index] ?? null,
+      airC: at('temperature_2m')[index] ?? null,
+      dewC: at('dew_point_2m')[index] ?? null,
     };
   });
 }
@@ -544,6 +547,9 @@ function dayOf(
   let rain = 0;
   for (const hour of hours) rain += hour.rain ?? 0;
   if (rain >= 1) lines.push(`Pluie : ${fr(rain)} mm sur la fenêtre.`);
+  // The air and the felt temperature of the window (Corban, 17/12/2026).
+  const temps = tempRange(hours);
+  if (temps) lines.push(`Températures : ${temps}.`);
   return { date, rank, hours, verdict, force, degree, windMax, gustMax, lines };
 }
 
