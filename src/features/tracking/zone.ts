@@ -1,4 +1,4 @@
-import { tabletSideways } from '../../lib/useWide.ts';
+import { railsScreen } from '../../lib/useWide.ts';
 import type { Basin } from '../../model/basins.ts';
 import { BASIN_CYC, BASIN_NAMES } from '../../model/basins.ts';
 import { tickClock } from '../../shell/topbar/clockState.ts';
@@ -57,9 +57,9 @@ export function zoneSet(zone: string): void {
   tickClock();
   resetTopTabs();
   if (state.view.currentView.peek() === 'tracker') trkZoneRecenter(zone);
-  // On X the boat and NavIn share one button: two touches bring the GPS
-  // back (rule G13).
-  const back = tabletSideways()
+  // The boat and NavIn share one button around the map: two touches bring
+  // the GPS back (rule G13).
+  const back = railsScreen()
     ? 'deux touchers sur NavIn ramènent au GPS'
     : 'la flèche du bateau ramène au GPS';
   toast(
