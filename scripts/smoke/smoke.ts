@@ -893,7 +893,8 @@ async function bars(page: Page, theme: string): Promise<void> {
   // As on X (Corban, 17/12/2026): the boat and NavIn share one button,
   // two touches within 2 s turn it (rule G13); NavIn unrolls ＋ and − only.
   await page.locator(NAVIN).click();
-  await page.waitForTimeout(400);
+  // The button touched sinks in a moment (pressFeedback): wait it is back.
+  await page.waitForTimeout(1100);
   check(
     theme,
     'T upright: NavIn on the place of the boat, ＋ and − under it, no row of the phone',
@@ -908,8 +909,8 @@ async function bars(page: Page, theme: string): Promise<void> {
         document.body.classList.contains('rail-navin') &&
         globalThis.getComputedStyle(boat).visibility === 'hidden' &&
         globalThis.getComputedStyle(navin).visibility === 'visible' &&
-        Math.abs(here.left - at.left) < 2 &&
-        Math.abs(here.top - at.top) < 2 &&
+        Math.abs(here.left + here.width / 2 - at.left - at.width / 2) < 2 &&
+        Math.abs(here.top + here.height / 2 - at.top - at.height / 2) < 2 &&
         plus.getBoundingClientRect().top >= here.bottom - 1 &&
         document.querySelector('.navin-row') === null
       );
