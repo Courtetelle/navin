@@ -7,6 +7,8 @@
  */
 
 import { fmtWhen } from '../lib/format.ts';
+import { distKm } from '../lib/geo.ts';
+import { sunTimes } from '../lib/sun.ts';
 import { bft } from '../lib/wind.ts';
 
 /** The kind of a zone, for its bulletin. */
@@ -69,13 +71,15 @@ export const GRADIENT_PLACES = {
   zurich: { lat: 47.46, lon: 8.55, name: 'Zurich' },
   lugano: { lat: 46, lon: 8.96, name: 'Lugano' },
   genes: { lat: 44.4, lon: 8.93, name: 'Gênes' },
+  // The cold air of the joran comes over the Jura from France (J2).
+  besancon: { lat: 47.24, lon: 6.02, name: 'Besançon' },
 } as const;
 
 /** The places read for a kind of zone. */
 export function gradientPlaces(
   kind: ZoneKind,
 ): Array<keyof typeof GRADIENT_PLACES> {
-  if (kind === 'lac') return ['geneve', 'zurich', 'lugano'];
+  if (kind === 'lac') return ['geneve', 'zurich', 'lugano', 'besancon'];
   if (kind === 'med') return ['genes'];
   return [];
 }
@@ -373,7 +377,7 @@ export function situationLines(input: SituationInput): {
   } else if (kind !== 'manche') {
     missing.push(
       kind === 'lac'
-        ? 'Pressions de Genève, Zurich et Lugano non lues (gradient de bise et de fœhn).'
+        ? 'Pressions de Genève, Zurich, Lugano et Besançon non lues (gradient de bise, de fœhn et de joran).'
         : 'Pression de Gênes non lue (creusement du golfe de Gênes).',
     );
   }
@@ -450,6 +454,280 @@ export function onPetitLac(place: { lat: number; lon: number }): boolean {
 /** June to August, the summer of the séchard, the bornan and the môlan. */
 const summer = (month: number | null | undefined): boolean =>
   month != null && month >= 6 && month <= 8;
+
+/**
+ * Points of the Léman where the Swiss model ICON-CH2 has water, west to
+ * east: its surface stays at the temperature of the lake day and night
+ * (checked on 17/12/2026; the narrow Petit-Lac has none, its shore reads the
+ * water off Rolle).
+ */
+export const LEMAN_WATER: ReadonlyArray<{ lat: number; lon: number }> = [
+  { lat: 46.42, lon: 6.36 }, // off Rolle
+  { lat: 46.45, lon: 6.55 }, // off Morges and Saint-Sulpice
+  { lat: 46.45, lon: 6.7 }, // off Lutry and Cully
+  { lat: 46.44, lon: 6.8 }, // off Vevey
+];
+
+/** Over the Jura vaudois, where the joran comes from (as `vents.py`). */
+export const JURA_VAUDOIS = { lat: 46.62, lon: 6.2 } as const;
+
+/** The slope of M2 is this far inland, north of a place of the shore. */
+const SLOPE_KM = 5;
+
+/**
+ * The water of the lake nearest a place.
+ * @param place - The place.
+ * @param place.lat - Latitude.
+ * @param place.lon - Longitude.
+ * @returns The point of {@link LEMAN_WATER}.
+ */
+export function lemanWaterOf(place: { lat: number; lon: number }): {
+  lat: number;
+  lon: number;
+} {
+  let best = LEMAN_WATER[0] ?? place;
+  for (const water of LEMAN_WATER) {
+    if (
+      distKm(place.lat, place.lon, water.lat, water.lon) <
+      distKm(place.lat, place.lon, best.lat, best.lon)
+    ) {
+      best = water;
+    }
+  }
+  return best;
+}
+
+/**
+ * The slope above a place of the north shore, 5 km inland, where the air
+ * of the morget cools (M2).
+ * @param place - The place.
+ * @param place.lat - Latitude.
+ * @param place.lon - Longitude.
+ * @returns The point.
+ */
+export function lemanSlopeOf(place: { lat: number; lon: number }): {
+  lat: number;
+  lon: number;
+} {
+  return { lat: place.lat + SLOPE_KM / 111.2, lon: place.lon };
+}
+
+/** The air of the lake and of the Jura, as NavIn reads it on the Léman. */
+export interface LemanAir {
+  /** Hours of the lake and of the slope, epoch ms. */
+  t: number[];
+  /** Surface of the lake, °C (ICON-CH2). */
+  lake: Array<number | null>;
+  /** Air at 2 m on the slope, °C (ICON-CH2). */
+  slope: Array<number | null>;
+  /** Hours over the Jura, epoch ms. */
+  juraT: number[];
+  /** Over the Jura vaudois (ICON-D2): 850 hPa (≈ 1 500 m), 700 hPa (≈ 3 000 m), storms. */
+  jura: {
+    t850: Array<number | null>;
+    from850: Array<number | null>;
+    kn850: Array<number | null>;
+    from700: Array<number | null>;
+    cape: Array<number | null>;
+    cin: Array<number | null>;
+    /** Lightning potential index, J/kg. */
+    lpi: Array<number | null>;
+  };
+}
+
+/** What the morget and the joran are read from, at one hour. */
+export interface LemanHour {
+  /** From sunset − 2 h to sunrise + 2 h (M1). */
+  night: boolean;
+  /** The lake warmer than the air of the slope by, °C (M2). */
+  lakeOverLand: number | null;
+  /** Pressure at Zurich minus Genève, hPa (M4). */
+  zurichOverGeneve: number | null;
+  /** Pressure at Besançon minus Genève, hPa (J2). */
+  besanconOverGeneve: number | null;
+  /** Fall of the air at 850 hPa over the Jura in the 6 hours before, °C (J1). */
+  cooling850: number | null;
+  /** Wind at 850 hPa over the Jura: from, degrees, and knots (J3). */
+  from850: number | null;
+  kn850: number | null;
+  /** Wind at 700 hPa over the Jura: from, degrees (O1). */
+  from700: number | null;
+  /** CAPE and CIN over the Jura, J/kg (O1). */
+  cape: number | null;
+  cin: number | null;
+  /** Lightning potential over the Jura, J/kg (O2). */
+  lpi: number | null;
+}
+
+const HOUR_MS = 3_600_000;
+
+/** The value of a series at the hour of a time (within half an hour). */
+function atHour(
+  times: readonly number[],
+  values: ReadonlyArray<number | null> | undefined,
+  t: number,
+): number | null {
+  if (!values || times.length === 0) return null;
+  const index = nearestIndex(times, t);
+  const time = times[index];
+  if (time == null || Math.abs(time - t) > HOUR_MS / 2) return null;
+  const found = values[index];
+  return found == null || !Number.isFinite(found) ? null : found;
+}
+
+/**
+ * From sunset − 2 h to sunrise + 2 h at a place (M1, Corban 17/12/2026).
+ * @param t - The hour, epoch ms.
+ * @param place - The place.
+ * @param place.lat - Latitude.
+ * @param place.lon - Longitude.
+ * @returns Whether it is.
+ */
+export function morgetHours(
+  t: number,
+  place: { lat: number; lon: number },
+): boolean {
+  const sun = sunTimes(t, place.lat, place.lon);
+  if (!sun) return false;
+  return t >= sun.set - 2 * HOUR_MS || t <= sun.rise + 2 * HOUR_MS;
+}
+
+/**
+ * What the morget and the joran are read from at an hour.
+ * @param t - The hour, epoch ms.
+ * @param place - The place of the bulletin.
+ * @param place.lat - Latitude.
+ * @param place.lon - Longitude.
+ * @param air - The air of the lake and of the Jura, or null.
+ * @param gradient - The pressures of the regional winds, or null.
+ * @returns The values; null where they were not read.
+ */
+export function lemanHourAt(
+  t: number,
+  place: { lat: number; lon: number },
+  air: LemanAir | null,
+  gradient: Gradient | null,
+): LemanHour {
+  const lake = air ? atHour(air.t, air.lake, t) : null;
+  const slope = air ? atHour(air.t, air.slope, t) : null;
+  const p = (name: string) =>
+    gradient ? atHour(gradient.t, gradient.p[name], t) : null;
+  const ge = p('geneve');
+  const zh = p('zurich');
+  const be = p('besancon');
+  const jura = (values: ReadonlyArray<number | null>, at = t) =>
+    air ? atHour(air.juraT, values, at) : null;
+  const t850 = air ? jura(air.jura.t850) : null;
+  let warmest: number | null = null;
+  if (air && t850 != null) {
+    for (let back = 1; back <= 6; back += 1) {
+      const before = jura(air.jura.t850, t - back * HOUR_MS);
+      if (before != null && (warmest == null || before > warmest)) {
+        warmest = before;
+      }
+    }
+  }
+  return {
+    night: morgetHours(t, place),
+    lakeOverLand: lake != null && slope != null ? lake - slope : null,
+    zurichOverGeneve: zh != null && ge != null ? zh - ge : null,
+    besanconOverGeneve: be != null && ge != null ? be - ge : null,
+    cooling850: warmest != null && t850 != null ? warmest - t850 : null,
+    from850: air ? jura(air.jura.from850) : null,
+    kn850: air ? jura(air.jura.kn850) : null,
+    from700: air ? jura(air.jura.from700) : null,
+    cape: air ? jura(air.jura.cape) : null,
+    cin: air ? jura(air.jura.cin) : null,
+    lpi: air ? jura(air.jura.lpi) : null,
+  };
+}
+
+/**
+ * The joran of a cold front (Corban 17/12/2026, J1 to J3): the air at
+ * 850 hPa (≈ 1 500 m) over the Jura vaudois falls by 3 °C or more within
+ * 6 hours, the pressure at Besançon is 1 hPa or more above Genève, and the
+ * wind at 850 hPa over the crest blows from 290 to 360°, 15 kn or more.
+ * @param air - The hour.
+ * @returns Whether it is possible.
+ */
+export function joranFront(air: LemanHour): boolean {
+  return (
+    air.cooling850 != null &&
+    air.cooling850 >= 3 &&
+    air.besanconOverGeneve != null &&
+    air.besanconOverGeneve >= 1 &&
+    air.from850 != null &&
+    inSector(air.from850, 290, 360) &&
+    air.kn850 != null &&
+    air.kn850 >= 15
+  );
+}
+
+/**
+ * The joran of a storm (Corban 17/12/2026, O1): in summer, a storm over the
+ * Jura vaudois (CAPE ≥ 500 J/kg, CIN > −50, the thresholds of the bornan)
+ * with the wind at 700 hPa (≈ 3 000 m) from 250 to 340°, which pushes the
+ * storms towards the lake.
+ * @param air - The hour.
+ * @param month - The local month, 1 to 12.
+ * @returns Whether it is possible.
+ */
+export function joranStorm(
+  air: LemanHour,
+  month: number | null | undefined,
+): boolean {
+  return (
+    summer(month) &&
+    air.cape != null &&
+    air.cape >= 500 &&
+    (air.cin == null || air.cin > -50) &&
+    air.from700 != null &&
+    inSector(air.from700, 250, 340)
+  );
+}
+
+/**
+ * The morget (Corban 17/12/2026, M1 to M5): from sunset − 2 h to sunrise
+ * + 2 h; the lake 3 °C or more warmer than the air of the slope 5 km
+ * inland; at most 60 % of cloud (« possible » only until the rules are
+ * checked against the stations); no general wind: less than 7 kn on the
+ * lake and less than 2 hPa from Zurich to Genève, a strong wind on the
+ * crest not stopping it; from 280 to 40° on the north shore, down from
+ * the land (less than 2 km of water before the point). All the year (M6).
+ * @param hour - The hour.
+ * @param hour.from - Where the wind comes from, degrees.
+ * @param hour.wind - Mean wind, knots.
+ * @param hour.fetchKm - Its fetch over the lake, km.
+ * @param hour.place - The point.
+ * @param hour.cloud - The cloud cover, %.
+ * @param air - What the morget is read from at that hour.
+ * @returns Whether it is possible.
+ */
+export function morget(
+  hour: {
+    from: number;
+    wind: number;
+    fetchKm: number;
+    place: { lat: number; lon: number };
+    cloud?: number | null;
+  },
+  air: LemanHour,
+): boolean {
+  const { from, wind, fetchKm, place, cloud } = hour;
+  return (
+    air.night &&
+    air.lakeOverLand != null &&
+    air.lakeOverLand >= 3 &&
+    cloud != null &&
+    cloud <= 60 &&
+    wind < 7 &&
+    air.zurichOverGeneve != null &&
+    air.zurichOverGeneve < 2 &&
+    fetchKm < 2 &&
+    onMorgetShore(place) &&
+    inSector(from, 280, 40)
+  );
+}
 
 /**
  * The vent blanc as Corban described it (11/12/2026): the « vent » of the
@@ -539,9 +817,12 @@ function lemanLocalWind(hour: {
  * The name of a wind of the Léman, by its direction, speed and hour (lot 2
  * of the bulletins, 7/12/2026). With the fetch of the wind over the lake,
  * the light breezes get their names: the rebat by day, blowing from the
- * open lake; the morget by night, down from the land on the shore of Vaud.
+ * open lake; the morget by night, down from the land on the shore of Vaud,
+ * when the lake is warmer than the land (Corban 17/12/2026, M1 to M5).
  * In summer the séchard, the bornan, the môlan and the vent blanc come first
  * (lot 5; the vent blanc 11/12/2026: never in winter nor under the rain).
+ * The joran is named by the air over the Jura (J1 to J3, O1), never by the
+ * direction alone.
  * @param hour - The hour.
  * @param hour.from - Where the wind comes from, degrees.
  * @param hour.wind - Mean wind, knots.
@@ -553,6 +834,7 @@ function lemanLocalWind(hour: {
  * @param hour.cloud - The cloud cover, %, when known.
  * @param hour.pressure - The pressure at sea level, hPa, when known.
  * @param hour.rain - The rain of the hour, mm, when known.
+ * @param hour.air - The lake, the land and the Jura at that hour, when read.
  * @returns The name, or null.
  */
 export function lemanWind(hour: {
@@ -566,23 +848,19 @@ export function lemanWind(hour: {
   cloud?: number | null;
   pressure?: number | null;
   rain?: number | null;
+  air?: LemanHour | null;
 }): string | null {
-  const { from, wind, fetchKm, place } = hour;
+  const { from, wind, fetchKm, place, air, month, cloud } = hour;
   if (from == null || wind == null) return null;
   const local = lemanLocalWind({ ...hour, from, wind });
   if (local) return local;
+  if (air && joranStorm(air, month)) return 'joran d’orage possible';
+  if (air && joranFront(air)) return 'joran possible';
   if (wind < 7 && fetchKm != null) {
     if (hour.hour >= 12 && hour.hour <= 18 && fetchKm >= 4) {
       return 'rebat possible';
     }
-    const night = hour.hour >= 20 || hour.hour <= 7;
-    if (
-      night &&
-      fetchKm < 2 &&
-      place &&
-      onMorgetShore(place) &&
-      inSector(from, 280, 40)
-    ) {
+    if (air && place && morget({ from, wind, fetchKm, place, cloud }, air)) {
       return 'morget possible';
     }
   }
@@ -592,7 +870,6 @@ export function lemanWind(hour: {
       : 'brise de terre de nuit';
   }
   if (inSector(from, 20, 80)) return 'bise';
-  if (inSector(from, 290, 345)) return 'joran possible';
   if (inSector(from, 100, 165)) return 'vaudaire possible';
   if (inSector(from, 200, 285)) return 'vent (SO à O)';
   return null;

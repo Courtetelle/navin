@@ -1,9 +1,20 @@
 /* eslint-disable camelcase -- the names of the variables of Open-Meteo */
 import { expect, test } from 'vitest';
 
-import type { BulletinData, SituationInput } from '../zoneBulletin.ts';
+import type {
+  BulletinData,
+  LemanAir,
+  LemanHour,
+  SituationInput,
+} from '../zoneBulletin.ts';
 import {
+  joranFront,
+  joranStorm,
+  lemanHourAt,
+  lemanSlopeOf,
+  lemanWaterOf,
   lemanWind,
+  morgetHours,
   provenceWind,
   situationLines,
   tendencyWords,
@@ -11,6 +22,38 @@ import {
 } from '../zoneBulletin.ts';
 
 const NOW = Date.UTC(2026, 10, 22, 8);
+
+/** An hour where nothing of the morget nor of the joran is read. */
+const NO_AIR: LemanHour = {
+  night: false,
+  lakeOverLand: null,
+  zurichOverGeneve: null,
+  besanconOverGeneve: null,
+  cooling850: null,
+  from850: null,
+  kn850: null,
+  from700: null,
+  cape: null,
+  cin: null,
+  lpi: null,
+};
+
+/** A night of morget: the lake 4 °C over the slope, no bise. */
+const MORGET_AIR: LemanHour = {
+  ...NO_AIR,
+  night: true,
+  lakeOverLand: 4,
+  zurichOverGeneve: 0.5,
+};
+
+/** A cold front over the Jura: −4 °C in 6 h, Besançon + 2 hPa, NW 25 kn. */
+const FRONT_AIR: LemanHour = {
+  ...NO_AIR,
+  cooling850: 4,
+  besanconOverGeneve: 2,
+  from850: 310,
+  kn850: 25,
+};
 
 function data(
   make: (hour: number) => Record<string, number | null>,
@@ -107,18 +150,32 @@ test('the words of the barometer, the winds and the storms', () => {
   expect(tendencyWords(-4)).toBe('baisse rapide');
   expect(tendencyWords(0.05)).toBe('stationnaire');
   expect(lemanWind({ from: 45, wind: 15, hour: 10 })).toBe('bise');
-  expect(lemanWind({ from: 320, wind: 15, hour: 20 })).toBe('joran possible');
+  // A north-west wind alone is not the joran any more (Corban, 17/12/2026).
+  expect(lemanWind({ from: 320, wind: 15, hour: 20 })).toBeNull();
   expect(provenceWind({ from: 320, wind: 25, hour: 12 })).toBe('mistral');
   expect(provenceWind({ from: 225, wind: 18, hour: 12 })).toBe('labé');
   // The breezes of the Léman, by their fetch: rebat by day from the open
-  // lake, morget by night down from the land at Rolle.
+  // lake, morget by night down from the land at Rolle when the lake is
+  // warmer than the land (Corban, 17/12/2026).
   const rolle = { lat: 46.46, lon: 6.338 };
   expect(
     lemanWind({ from: 190, wind: 5, hour: 15, fetchKm: 12, place: rolle }),
   ).toBe('rebat possible');
   expect(
-    lemanWind({ from: 340, wind: 4, hour: 23, fetchKm: 0.5, place: rolle }),
+    lemanWind({
+      from: 340,
+      wind: 4,
+      hour: 23,
+      fetchKm: 0.5,
+      place: rolle,
+      cloud: 20,
+      air: MORGET_AIR,
+    }),
   ).toBe('morget possible');
+  // Without the lake and the land, NavIn does not say morget.
+  expect(
+    lemanWind({ from: 340, wind: 4, hour: 23, fetchKm: 0.5, place: rolle }),
+  ).toBe('brise de terre de nuit');
   expect(
     lemanWind({
       from: 340,
@@ -126,10 +183,19 @@ test('the words of the barometer, the winds and the storms', () => {
       hour: 23,
       fetchKm: 0.5,
       place: { lat: 46.2, lon: 6.16 },
+      cloud: 20,
+      air: MORGET_AIR,
     }),
   ).toBe('brise de terre de nuit');
   // The morget on all the shore of Vaud (Corban, 11/12/2026), not the south.
-  const night = { from: 350, wind: 4, hour: 2, fetchKm: 0.5 };
+  const night = {
+    from: 350,
+    wind: 4,
+    hour: 2,
+    fetchKm: 0.5,
+    cloud: 20,
+    air: MORGET_AIR,
+  };
   for (const place of [
     { lat: 46.505, lon: 6.5 }, // Morges
     { lat: 46.505, lon: 6.627 }, // Ouchy
@@ -206,4 +272,123 @@ test('the words of the barometer, the winds and the storms', () => {
     'vent (SO à O)',
   );
   expect(lemanWind({ from: 245, wind: 20, ...blanc })).toBe('vent (SO à O)');
+});
+
+test('the morget, as Corban chose it (17/12/2026, M1 to M5)', () => {
+  const rolle = { lat: 46.46, lon: 6.338 };
+  const hour = {
+    from: 350,
+    wind: 4,
+    hour: 21,
+    fetchKm: 0.5,
+    place: rolle,
+    cloud: 20,
+  };
+  expect(lemanWind({ ...hour, air: MORGET_AIR })).toBe('morget possible');
+  // M1: only from sunset − 2 h to sunrise + 2 h.
+  expect(lemanWind({ ...hour, air: { ...MORGET_AIR, night: false } })).toBe(
+    'brise de terre de nuit',
+  );
+  // M2: the lake 3 °C or more over the air of the slope.
+  expect(
+    lemanWind({ ...hour, air: { ...MORGET_AIR, lakeOverLand: 2.5 } }),
+  ).toBe('brise de terre de nuit');
+  // M3: at most 60 % of cloud.
+  expect(lemanWind({ ...hour, cloud: 61, air: MORGET_AIR })).toBe(
+    'brise de terre de nuit',
+  );
+  expect(lemanWind({ ...hour, cloud: 60, air: MORGET_AIR })).toBe(
+    'morget possible',
+  );
+  // M4: no bise (Zurich 2 hPa or more over Genève).
+  expect(
+    lemanWind({ ...hour, air: { ...MORGET_AIR, zurichOverGeneve: 2 } }),
+  ).toBe('brise de terre de nuit');
+  // M5: from 280 to 40°, down from the land.
+  expect(lemanWind({ ...hour, from: 200, air: MORGET_AIR })).toBe(
+    'brise de terre de nuit',
+  );
+});
+
+test('the hours of the morget (M1): sunset − 2 h to sunrise + 2 h', () => {
+  const rolle = { lat: 46.46, lon: 6.338 };
+  // At Rolle on 17/12/2026 the sun sets near 15:50 UTC, rises near 07:15 UTC.
+  expect(morgetHours(Date.UTC(2026, 11, 17, 12), rolle)).toBe(false);
+  expect(morgetHours(Date.UTC(2026, 11, 17, 14), rolle)).toBe(true);
+  expect(morgetHours(Date.UTC(2026, 11, 17, 23), rolle)).toBe(true);
+  expect(morgetHours(Date.UTC(2026, 11, 17, 9), rolle)).toBe(true);
+  expect(morgetHours(Date.UTC(2026, 11, 17, 10), rolle)).toBe(false);
+});
+
+test('the joran of a cold front (J1 to J3) and of a storm (O1)', () => {
+  expect(joranFront(FRONT_AIR)).toBe(true);
+  expect(joranFront({ ...FRONT_AIR, cooling850: 2.9 })).toBe(false);
+  expect(joranFront({ ...FRONT_AIR, besanconOverGeneve: 0.9 })).toBe(false);
+  expect(joranFront({ ...FRONT_AIR, from850: 250 })).toBe(false);
+  expect(joranFront({ ...FRONT_AIR, kn850: 14 })).toBe(false);
+  expect(joranFront(NO_AIR)).toBe(false);
+  // Named whatever the wind at the place, which the model may miss.
+  expect(lemanWind({ from: 240, wind: 8, hour: 15, air: FRONT_AIR })).toBe(
+    'joran possible',
+  );
+  const storm: LemanHour = { ...NO_AIR, cape: 800, cin: -10, from700: 280 };
+  expect(joranStorm(storm, 7)).toBe(true);
+  expect(joranStorm(storm, 12)).toBe(false);
+  expect(joranStorm({ ...storm, cape: 400 }, 7)).toBe(false);
+  expect(joranStorm({ ...storm, cin: -80 }, 7)).toBe(false);
+  expect(joranStorm({ ...storm, from700: 200 }, 7)).toBe(false);
+  expect(
+    lemanWind({ from: 300, wind: 12, hour: 18, month: 7, air: storm }),
+  ).toBe('joran d’orage possible');
+});
+
+test('what the morget and the joran are read from, hour by hour', () => {
+  const rolle = { lat: 46.46, lon: 6.338 };
+  // The lake off Rolle, the slope 5 km north (Gimel side).
+  expect(lemanWaterOf(rolle)).toEqual({ lat: 46.42, lon: 6.36 });
+  expect(lemanWaterOf({ lat: 46.46, lon: 6.84 })).toEqual({
+    lat: 46.44,
+    lon: 6.8,
+  });
+  expect(lemanSlopeOf(rolle).lat).toBeCloseTo(46.505, 3);
+  const start = Date.UTC(2026, 11, 17, 12);
+  const t = Array.from({ length: 12 }, (_, hour) => start + hour * 3_600_000);
+  const fill = (value: number) => t.map(() => value);
+  const air: LemanAir = {
+    t,
+    lake: fill(7.5),
+    slope: fill(3.5),
+    juraT: t,
+    jura: {
+      // 4 °C colder from 14:00 to 18:00 UTC.
+      t850: t.map((_, hour) => (hour <= 2 ? 2 : hour >= 6 ? -2 : 2 - hour + 2)),
+      from850: fill(310),
+      kn850: fill(25),
+      from700: fill(300),
+      cape: fill(0),
+      cin: fill(0),
+      lpi: fill(0),
+    },
+  };
+  const gradient = {
+    t,
+    p: {
+      geneve: fill(1015),
+      zurich: fill(1015.5),
+      besancon: fill(1017),
+    },
+  };
+  const at18 = lemanHourAt(Date.UTC(2026, 11, 17, 18), rolle, air, gradient);
+  expect(at18.lakeOverLand).toBe(4);
+  expect(at18.zurichOverGeneve).toBe(0.5);
+  expect(at18.besanconOverGeneve).toBe(2);
+  expect(at18.cooling850).toBe(4);
+  expect(at18.night).toBe(true);
+  expect(joranFront(at18)).toBe(true);
+  // Before the front: no cooling yet.
+  expect(lemanHourAt(start, rolle, air, gradient).cooling850).toBeNull();
+  // Nothing read: nothing said.
+  const none = lemanHourAt(start, rolle, null, null);
+  expect(none.lakeOverLand).toBeNull();
+  expect(none.besanconOverGeneve).toBeNull();
 });

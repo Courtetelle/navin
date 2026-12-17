@@ -25,6 +25,7 @@ import {
 } from '../../features/onwater/lakeWarnWatch.ts';
 import type { LakeWarning } from '../../features/onwater/lakeWarnings.ts';
 import { lakeSpot, warningsNear } from '../../features/onwater/lakeWarnings.ts';
+import { readLemanAir } from '../../features/onwater/lemanAir.ts';
 import type { ScalePoint } from '../../features/onwater/pointSea.ts';
 import { scalePoint } from '../../features/onwater/pointSea.ts';
 import { farFromShore, shoreGrid } from '../../features/onwater/shoreFar.ts';
@@ -37,7 +38,7 @@ import { buildBulletin } from '../../model/bulletin.ts';
 import { inInland } from '../../model/contacts.ts';
 import { fetchOf } from '../../model/fetchWaves.ts';
 import type { Thresholds } from '../../model/goNoGo.ts';
-import type { Gradient } from '../../model/zoneBulletin.ts';
+import type { Gradient, LemanAir } from '../../model/zoneBulletin.ts';
 import { onLeman, zoneKindOf } from '../../model/zoneBulletin.ts';
 
 /** What was read for the bulletin. */
@@ -49,6 +50,8 @@ interface Read {
   fetchKm: ((from: number) => number | null) | null;
   /** The newest analysis near the point (large scales), or null. */
   analysis: NearAnalysis | null;
+  /** On the Léman, the lake, the slope and the Jura, or null. */
+  leman: LemanAir | null;
 }
 
 /**
@@ -91,7 +94,10 @@ function useRead(point: ScalePoint, lake: boolean): Read | 'reading' {
       readGradient(kind),
       lake ? shoreGrid().catch(() => null) : Promise.resolve(null),
       readIndex(import.meta.env.BASE_URL),
-    ]).then(([data, gradient, grid, index]) => {
+      kind === 'lac' && onLeman(point)
+        ? readLemanAir(point)
+        : Promise.resolve(null),
+    ]).then(([data, gradient, grid, index, leman]) => {
       if (closed) return;
       const analysis = index ? analysisNear(index, point.lat, point.lon) : null;
       const fetchKm = grid
@@ -106,7 +112,7 @@ function useRead(point: ScalePoint, lake: boolean): Read | 'reading' {
       if (data) {
         // H6: the analysis of the layers kept for the next time off the network.
         if (analysis) void keepAnalysis(analysis.version.path);
-        setRead({ data, live: true, gradient, fetchKm, analysis });
+        setRead({ data, live: true, gradient, fetchKm, analysis, leman });
         return;
       }
       const kept = keptPackets();
@@ -115,7 +121,14 @@ function useRead(point: ScalePoint, lake: boolean): Read | 'reading' {
         packet && distKm(packet.lat, packet.lon, point.lat, point.lon) < 30
           ? packet
           : null;
-      setRead({ data: near, live: false, gradient, fetchKm, analysis });
+      setRead({
+        data: near,
+        live: false,
+        gradient,
+        fetchKm,
+        analysis,
+        leman,
+      });
     });
     return () => {
       closed = true;
@@ -172,6 +185,7 @@ export function useZoneBulletin(): ZoneBulletin {
         lakeAlerts: trouble ? null : lakeAlertsAt(warnings, point),
         fetchKm: read === 'reading' ? null : read.fetchKm,
         analysis: read === 'reading' ? null : read.analysis,
+        leman: read === 'reading' ? null : read.leman,
       })
     : null;
   return { point, lake, kind, read, data, bulletin, boat, why, limits, now };

@@ -29,6 +29,38 @@ test('every wind NavIn names has its ⓘ', () => {
   const rolle = { lat: 46.46, lon: 6.338 };
   const nyon = { lat: 46.3, lon: 6.2 };
   const names = new Set<string>();
+  const none = {
+    night: false,
+    lakeOverLand: null,
+    zurichOverGeneve: null,
+    besanconOverGeneve: null,
+    cooling850: null,
+    from850: null,
+    kn850: null,
+    from700: null,
+    cape: null,
+    cin: null,
+    lpi: null,
+  };
+  // The air of the morget, of the joran of a front, of the joran of a storm.
+  const airs = [
+    { ...none, night: true, lakeOverLand: 4, zurichOverGeneve: 0 },
+    { ...none, cooling850: 4, besanconOverGeneve: 2, from850: 310, kn850: 20 },
+    { ...none, cape: 900, cin: 0, from700: 290 },
+  ];
+  for (const air of airs) {
+    const name = lemanWind({
+      from: 340,
+      wind: 4,
+      hour: 22,
+      place: rolle,
+      month: 7,
+      cloud: 10,
+      fetchKm: 0.5,
+      air,
+    });
+    if (name) names.add(name);
+  }
   for (const from of [0, 30, 50, 120, 150, 160, 230, 250, 300, 340]) {
     for (const wind of [3, 6, 9, 15, 25]) {
       for (const hour of [3, 12, 15, 22]) {
@@ -55,7 +87,7 @@ test('every wind NavIn names has its ⓘ', () => {
     }
   }
   names.delete('vent (SO à O)');
-  expect(names.size).toBeGreaterThan(12);
+  expect(names.size).toBeGreaterThan(13);
   for (const name of names) {
     expect(windsIn(name).length, name).toBe(1);
   }

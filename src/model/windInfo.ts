@@ -28,8 +28,9 @@ export const NAMED_WINDS: readonly NamedWind[] = [
   {
     key: 'joran',
     name: 'joran',
-    what: 'Joran (nord-ouest, depuis le Jura) : imprévisible, avec de fortes rafales dès le début. Il est souvent annoncé par de gros cumulus noirs sur le Jura et une baisse rapide de la température.',
-    navin: 'vent de 290 à 345°, de 5 nœuds et plus.',
+    what: 'Joran (nord-ouest, depuis le Jura) : vent de chute qui dévale le Jura vers le lac, derrière un front froid toute l’année, sous un orage du Jura en été. Imprévisible, avec de fortes rafales dès le début. Il est souvent annoncé par de gros cumulus noirs sur le Jura et une baisse rapide de la température.',
+    navin:
+      'l’air à 850 hPa (≈ 1 500 m) au-dessus du Jura vaudois refroidit de 3 °C ou plus en 6 h, la pression à Besançon dépasse celle de Genève d’au moins 1 hPa et le vent à 850 hPa y souffle de 290 à 360°, 15 nœuds ou plus ; joran d’orage : de juin à août, orage prévu sur le Jura vaudois (CAPE d’au moins 500 J/kg, CIN au-dessus de −50) avec un vent à 700 hPa (≈ 3 000 m) de 250 à 340°.',
   },
   {
     key: 'vaudaire',
@@ -82,9 +83,9 @@ export const NAMED_WINDS: readonly NamedWind[] = [
   {
     key: 'morget',
     name: 'morget',
-    what: 'Morget : brise nocturne de terre, faible et de beau temps, qui descend vers le lac tout le long de la côte nord (côte vaudoise), dont Morges.',
+    what: 'Morget : brise nocturne de terre, faible et de beau temps, qui descend vers le lac tout le long de la côte nord (côte vaudoise), dont Morges, quand le lac est plus chaud que la terre. Souvent au crépuscule : il démarre 1 h à 1 h 30 avant le coucher du soleil et s’arrête peu après (observations de Corban). Plus régulier d’avril à octobre.',
     navin:
-      'côte vaudoise, de Coppet à Villeneuve, de 20 h à 7 h, vent de moins de 7 nœuds de 280 à 40°, moins de 2 km d’eau devant le point.',
+      'côte vaudoise, de Coppet à Villeneuve, du coucher du soleil moins 2 h au lever plus 2 h, lac plus chaud d’au moins 3 °C que l’air de la pente à 5 km dans les terres, nuages sur 60 % du ciel au plus, vent de moins de 7 nœuds de 280 à 40°, moins de 2 hPa de Zurich à Genève, moins de 2 km d’eau devant le point.',
   },
   {
     key: 'brise-jour',
