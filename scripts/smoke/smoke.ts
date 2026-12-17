@@ -137,15 +137,16 @@ const TOUCHES = new Set<string | symbol>([
 ]);
 
 const NAVIN = 'header.topbar nav.topnav .top-tab[data-view="tracker"]';
-/** The boat button; on X it shares its place with NavIn (rule G13). */
+/** The boat button; it shares its place with NavIn (rule G13). */
 const BOAT = '.rail-boat';
-/** Two touches closer than this turn the shared button of X. */
+/** Two touches closer than this turn the shared button. */
 const TWICE_MS = 2000;
 
 /**
- * On X the boat and NavIn share one button, two touches within 2 s turning
- * it (rule G13): before a touch on one of them, the face wanted is brought,
- * as a finger would, and two touches meant as two are kept apart.
+ * Around the map (X, T, P) the boat and NavIn share one button, two touches
+ * within 2 s turning it (rule G13): before a touch on one of them, the face
+ * wanted is brought, as a finger would, and two touches meant as two are
+ * kept apart.
  * @param page - The page.
  * @param selector - What is about to be touched.
  * @param key - What the finger does.
@@ -167,7 +168,7 @@ async function sharedFace(
   const shared = await page.evaluate(
     () =>
       globalThis.matchMedia(
-        '(orientation: landscape) and (min-width: 560px) and (min-height: 521px)',
+        '(orientation: landscape) and (min-width: 560px), (orientation: portrait)',
       ).matches,
   );
   if (!shared) return;
@@ -808,9 +809,9 @@ async function bars(page: Page, theme: string): Promise<void> {
   ];
   const second = [
     '#searchBtn',
-    '.top-tab[data-view="tracker"]',
     '.rail-photo',
     '.rail-weather',
+    '.side-rail-left .rail-comm',
     '.top-tab.tab-sos',
   ];
   const shownFirst = await rowOf(first);
@@ -826,10 +827,9 @@ async function bars(page: Page, theme: string): Promise<void> {
   const awayFirst = await rowOf(first);
   check(
     theme,
-    'T upright: a swipe left shows magnifier, NavIn, photo, Météo, SOS at the same places',
+    'T upright: a swipe left shows magnifier, photo, Météo, phone or VHF, SOS at the same places',
     shownSecond.join(' ') === shownFirst.join(' ') &&
-      awayFirst.every((left) => left === 'away') &&
-      (await page.locator('.navin-row').count()) === 0,
+      awayFirst.every((left) => left === 'away'),
   );
   await swipe('.rail-photo', 150);
   const back = await rowOf(first);
@@ -890,34 +890,46 @@ async function bars(page: Page, theme: string): Promise<void> {
       );
     }),
   );
+  // As on X (Corban, 17/12/2026): the boat and NavIn share one button,
+  // two touches within 2 s turn it (rule G13); NavIn unrolls ＋ and − only.
   await page.locator(NAVIN).click();
+  // The button touched sinks in a moment (pressFeedback): wait it is back.
+  await page.waitForTimeout(1100);
+  check(
+    theme,
+    'T upright: NavIn on the place of the boat, ＋ and − under it, no row of the phone',
+    await page.evaluate(() => {
+      const boat = document.querySelector('.rail-boat');
+      const navin = document.querySelector('.top-tab[data-view="tracker"]');
+      const plus = document.querySelector('.rail-zoom-in');
+      if (!boat || !navin || !plus) return false;
+      const at = boat.getBoundingClientRect();
+      const here = navin.getBoundingClientRect();
+      return (
+        document.body.classList.contains('rail-navin') &&
+        globalThis.getComputedStyle(boat).visibility === 'hidden' &&
+        globalThis.getComputedStyle(navin).visibility === 'visible' &&
+        Math.abs(here.left + here.width / 2 - at.left - at.width / 2) < 2 &&
+        Math.abs(here.top + here.height / 2 - at.top - at.height / 2) < 2 &&
+        plus.getBoundingClientRect().top >= here.bottom - 1 &&
+        document.querySelector('.navin-row') === null
+      );
+    }),
+  );
+  // Two touches within 2 s on NavIn bring the boat back.
+  const raw = page.mainFrame();
+  await page.waitForTimeout(2200);
+  await raw.locator(NAVIN).click();
+  await page.waitForTimeout(250);
+  await raw.locator(NAVIN).click();
   await page.waitForTimeout(400);
   check(
     theme,
-    'T upright: NavIn unrolls its menus in a column under it',
-    await page.evaluate(() => {
-      // eslint-disable-next-line unicorn/consistent-function-scoping -- runs in the page
-      const box = (selector: string) =>
-        document.querySelector(selector)?.getBoundingClientRect();
-      const column = [
-        '.top-tab[data-view="tracker"]',
-        '.navin-row .rail-comm',
-      ].map(box);
-      if (column.some((item) => !item)) return false;
-      const boxes = column as DOMRect[];
-      const [first] = boxes;
-      return boxes.every((item, index) => {
-        const below = boxes[index - 1];
-        return (
-          !below ||
-          !first ||
-          (item.top >= below.bottom - 1 && Math.abs(item.left - first.left) < 6)
-        );
-      });
-    }),
+    'T upright: two touches on NavIn bring the boat back',
+    !(await page.evaluate(() =>
+      document.body.classList.contains('rail-navin'),
+    )) && (await page.locator('.rail-boat').isVisible()),
   );
-  await page.locator(NAVIN).click();
-  await page.waitForTimeout(400);
 }
 
 async function layers(page: Page, theme: string): Promise<void> {
@@ -2364,13 +2376,18 @@ async function zones(page: Page, theme: string): Promise<void> {
 }
 
 /**
- * X: the boat and NavIn share one button (rule G13). Two touches within 2 s
- * turn it, the sign at its top left says into what and blinks on NavIn;
- * Routes rolls its two buttons back as ＋ and − (rule G7).
- * @param page - The page, X sideways, on the map.
+ * The boat and NavIn share one button (rule G13), on X and, since
+ * 17/12/2026, on T and P. Two touches within 2 s turn it, the sign at its
+ * top left says into what and blinks on NavIn.
+ * @param page - The page, sideways, on the map.
  * @param theme - Theme checked.
+ * @param where - The screen, at the head of each check.
  */
-async function sharedButton(page: Page, theme: string): Promise<void> {
+async function sharedButton(
+  page: Page,
+  theme: string,
+  where: string,
+): Promise<void> {
   const raw = page.mainFrame();
   const face = () =>
     page.evaluate(() => {
@@ -2397,7 +2414,7 @@ async function sharedButton(page: Page, theme: string): Promise<void> {
   }
   check(
     theme,
-    'X: the boat shows the mast and sail of NavIn top left, the red upright arrow bottom right',
+    `${where}: the boat shows the mast and sail of NavIn top left, the red upright arrow bottom right`,
     (await raw
       .locator('.rail-boat .lp-mark-top-left:not(.lp-blink) .lp-navin')
       .count()) === 1 &&
@@ -2413,7 +2430,7 @@ async function sharedButton(page: Page, theme: string): Promise<void> {
   const apart = await face();
   check(
     theme,
-    'X: two touches more than 2 s apart leave the boat',
+    `${where}: two touches more than 2 s apart leave the boat`,
     !apart.navin && apart.boatSeen && !apart.navinSeen,
   );
   await raw.locator(BOAT).click();
@@ -2421,7 +2438,7 @@ async function sharedButton(page: Page, theme: string): Promise<void> {
   const turned = await face();
   check(
     theme,
-    'X: two touches within 2 s turn the boat into NavIn, its arrow blinking top left, ＋ and − beside it',
+    `${where}: two touches within 2 s turn the boat into NavIn, its arrow blinking top left, ＋ and − beside it`,
     turned.navin &&
       !turned.boatSeen &&
       turned.navinSeen &&
@@ -2441,7 +2458,7 @@ async function sharedButton(page: Page, theme: string): Promise<void> {
   }, NAVIN);
   check(
     theme,
-    'X: the logo of NavIn leaves its top left corner to the arrow',
+    `${where}: the logo of NavIn leaves its top left corner to the arrow`,
     logo < 0.8,
   );
   await page.waitForTimeout(2200);
@@ -2452,7 +2469,7 @@ async function sharedButton(page: Page, theme: string): Promise<void> {
   const back = await face();
   check(
     theme,
-    'X: two touches on NavIn bring the boat back, ＋ and − at its right',
+    `${where}: two touches on NavIn bring the boat back, ＋ and − at its right`,
     !back.navin &&
       back.boatSeen &&
       !back.navinSeen &&
@@ -2505,8 +2522,8 @@ async function tablet(page: Page, theme: string): Promise<void> {
         sos !== undefined &&
         sos.bottom > (page.viewportSize()?.height ?? 0) - 30),
   );
-  // X: NavIn on the place of the boat, one button for both (rule G13);
-  // the phone sideways keeps NavIn under the magnifier.
+  // NavIn on the place of the boat, one button for both (rule G13): on X,
+  // and on the phone sideways too since 17/12/2026.
   const shared = await page.evaluate(() => {
     // eslint-disable-next-line unicorn/consistent-function-scoping -- runs in the page
     const box = (selector: string) =>
@@ -2520,12 +2537,11 @@ async function tablet(page: Page, theme: string): Promise<void> {
     }
     return navin.y > search.y ? 'own' : 'elsewhere';
   });
+  const where = tall ? 'X landscape' : 'phone sideways';
   check(
     theme,
-    tall
-      ? 'X landscape: NavIn on the place of the boat, one button for both'
-      : 'phone sideways: NavIn keeps its own button',
-    shared === (tall ? 'shared' : 'own'),
+    `${where}: NavIn on the place of the boat, one button for both`,
+    shared === 'shared',
   );
   check(
     theme,
@@ -2580,23 +2596,9 @@ async function tablet(page: Page, theme: string): Promise<void> {
   await page.waitForTimeout(400);
   check(
     theme,
-    tall
-      ? 'tablet sideways: the phone stands under Météo, NavIn unrolls nothing'
-      : 'phone sideways: a touch on NavIn unrolls the phone, no more PréP, not data nor the settings',
-    tall
-      ? (await page.locator('.navin-row').count()) === 0 &&
-          (await page.locator('.side-rail-left .rail-comm').count()) === 1
-      : (await page.locator('.navin-row .rail-prep').count()) === 0 &&
-          (await page.locator('.navin-row .top-tab.tab-data').count()) === 0 &&
-          (await page.locator('.navin-row #gearBtn').count()) === 0 &&
-          (await page.locator('.navin-row .rail-comm').isVisible()),
-  );
-  await page.locator(NAVIN).click();
-  await page.waitForTimeout(400);
-  check(
-    theme,
-    'tablet: a second touch rolls it back',
-    (await page.locator('.navin-row').count()) === 0,
+    `${where}: the phone stands under Météo, NavIn unrolls nothing but ＋ and −`,
+    (await page.locator('.navin-row').count()) === 0 &&
+      (await page.locator('.side-rail-left .rail-comm').count()) === 1,
   );
   check(
     theme,
@@ -2630,7 +2632,7 @@ async function tablet(page: Page, theme: string): Promise<void> {
     'tablet: ＋ goes away after 3 s shown and 3 s fading',
     (await page.locator('.rail-zoom-in').count()) === 0,
   );
-  if (tall) await sharedButton(page, theme);
+  await sharedButton(page, theme, where);
   const screens: Array<[string, string]> = [
     ['data', '.top-tab.tab-data'],
     ['SOS', '.top-tab.tab-sos'],
@@ -2667,14 +2669,13 @@ async function tablet(page: Page, theme: string): Promise<void> {
         view.x + view.width <= width,
     );
   }
-  // NavIn away from the map: back on the map, the row rolled back.
+  // NavIn away from the map: back on the map.
   await page.locator(NAVIN).click();
   await page.waitForTimeout(800);
   check(
     theme,
-    'tablet: NavIn brings the map back and rolls its row',
-    (await page.locator('#trkMap').isVisible()) &&
-      (await page.locator('.navin-row').count()) === 0,
+    'tablet: NavIn brings the map back',
+    await page.locator('#trkMap').isVisible(),
   );
 }
 
@@ -3196,17 +3197,12 @@ async function trackButton(page: Page, theme: string): Promise<void> {
     'tablet: Amarrage stands at the right of START during a track',
     await has('.rail-depart .rail-moor'),
   );
-  await page.locator(NAVIN).click();
-  await page.waitForTimeout(400);
   check(
     theme,
-    'tablet: during a track the row of NavIn has no PréP, Météo has its own button',
-    (await page.locator('.navin-row .rail-prep').count()) === 0 &&
-      (await page.locator('.navin-row .rail-weather').count()) === 0 &&
-      (await page.locator('.rail-weather').count()) === 1,
+    'tablet: during a track Météo and the phone keep their own buttons',
+    (await page.locator('.rail-weather').count()) === 1 &&
+      (await page.locator('.side-rail-left .rail-comm').count()) === 1,
   );
-  await page.locator(NAVIN).click();
-  await page.waitForTimeout(400);
   await page.locator('.rail-track').click();
   await page.waitForTimeout(300);
   const box = await page.locator('#trkMap').boundingBox();
@@ -3982,6 +3978,22 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
       );
     }),
   );
+  // C9 (Corban, 17/12/2026): « Maintenant » under the title of Prévision,
+  // the air and the felt temperature, measured or said « prévu ».
+  await page
+    .locator('[data-bl="prevision"] [data-now-temp]')
+    .filter({ hasNotText: 'lecture' })
+    .waitFor({ timeout: 15_000 })
+    .catch(() => null);
+  check(
+    theme,
+    'Bulletin › Prévision: « Maintenant », the air and the felt temperature (C9)',
+    /^Maintenant : .*air −?\d+ °C, ressenti −?\d+ °C/u.test(
+      (await page
+        .locator('[data-bl="prevision"] [data-now-temp]')
+        .textContent()) ?? '',
+    ),
+  );
   check(
     theme,
     'Bulletin › Fiabilité et sources: forecast against measured and the hour of the run',
@@ -4150,6 +4162,9 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
       return (
         table.querySelectorAll('thead th').length === 25 &&
         names.length >= 4 &&
+        // C9: the air and the felt temperature, last rows of the frieze.
+        names.at(-2)?.textContent === 'Air (°C)' &&
+        names.at(-1)?.textContent === 'Ressenti (°C)' &&
         names.every((name) => /\(.+\)/u.test(name.textContent ?? '')) &&
         table.querySelectorAll('td[class^="bl-lt-"]').length > 0
       );

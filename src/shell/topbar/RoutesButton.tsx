@@ -17,7 +17,6 @@ import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
 import { ListSign } from '../../pages/tracker/ListSign.tsx';
 import { state, toast } from '../../state/index.ts';
-import { navinRowChosen } from '../navinRow.ts';
 import { go } from '../router.ts';
 import type { RoutesFace } from '../routesFace.ts';
 import {
@@ -112,7 +111,6 @@ export function RoutesButton({ rail = false }: { rail?: boolean }) {
       title={tr(label)}
       onClick={() => {
         buzz();
-        navinRowChosen();
         const shown = routesFace.peek();
         const face = touchRoutesFace(shown);
         // The second touch within 2 s of a touch on a face: the other face,

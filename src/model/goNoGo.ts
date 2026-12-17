@@ -212,6 +212,14 @@ export interface Hour {
   currentKn?: number | null;
   /** @default undefined */
   currentToward?: number | null;
+  /**
+   * Air temperature (°C) and dew point (°C) at 2 m, for the felt
+   * temperature (rule C9 of docs/METEO.md); not a criterion of the lights.
+   * @default undefined
+   */
+  airC?: number | null;
+  /** @default undefined */
+  dewC?: number | null;
 }
 
 /**

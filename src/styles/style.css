@@ -11366,26 +11366,6 @@ html:root body header.topbar nav.topnav .top-tab.tab-sos.active .tb-sos text {
     left: auto !important;
     right: var(--rb-side-r) !important;
   }
-  html body .navin-row {
-    position: fixed;
-    top: calc(var(--rb-top) + 2 * var(--rb-step) + env(safe-area-inset-top));
-    left: calc(var(--rb-side) + var(--rb-x));
-    z-index: 1500;
-    display: flex;
-    gap: var(--rb-gap);
-    pointer-events: none;
-  }
-  html body .navin-row > * {
-    pointer-events: auto;
-  }
-  html body .navin-row .rail-btn {
-    width: var(--rb-w);
-    height: var(--rb-h);
-    margin: 0;
-  }
-  html body .navin-row-comm {
-    margin-left: 0;
-  }
   /* No column on the right any more: the map and its overlays reach the
      right edge. */
   html body .trk-full .trk-over {
@@ -11485,18 +11465,6 @@ html:root body header.topbar nav.topnav .top-tab.tab-sos.active .tb-sos text {
     bottom: var(--rb-bottom) !important;
     left: auto !important;
     right: var(--rb-side-r) !important;
-  }
-  /* What NavIn unrolls, in a column above it, bottom to top: PréP (Météo
-     during a track), data, the settings, the phone or VHF */
-  html body .navin-row {
-    top: auto;
-    bottom: calc(var(--rb-bottom) + var(--rb-step));
-    left: calc(var(--rb-side) + var(--rb-x));
-    flex-direction: column-reverse;
-  }
-  html body .navin-row-comm {
-    margin-left: 0;
-    margin-bottom: 0;
   }
   html body header.topbar nav.topnav .top-tab.top-tab.tab-data,
   html body header.topbar nav.topnav .top-tab.top-tab.tab-data.tab-data {
@@ -11724,16 +11692,6 @@ html:root body header.topbar nav.topnav .top-tab.tab-sos.active .tb-sos text {
   html body header.topbar nav.topnav .top-tab.top-tab.tab-sos {
     left: auto !important;
     right: var(--rb-side-r) !important;
-  }
-  html body .navin-row {
-    top: calc(var(--rb-top) + var(--rb-step) + env(safe-area-inset-top));
-    left: auto;
-    right: calc(var(--rb-side-r) + var(--rb-x));
-    flex-direction: row-reverse;
-  }
-  html body .navin-row-comm {
-    margin-left: 0;
-    margin-right: 0;
   }
   html body header.topbar nav.topnav .top-tab.top-tab.tab-data,
   html body header.topbar nav.topnav .top-tab.top-tab.tab-data.tab-data {
@@ -12995,9 +12953,8 @@ html body .rail-btn.rail-pin.rail-idle .rail-icon {
   }
 }
 
-/* Buttons that roll back on their own: 2 s fully shown, then 3 s fading */
-html body .rail-btn.fading,
-html body.navin-fading .navin-row {
+/* Buttons that roll back on their own: 3 s fully shown, then 3 s fading */
+html body .rail-btn.fading {
   opacity: 0 !important;
   transition: opacity 3s linear !important;
 }
@@ -14510,12 +14467,6 @@ body.route-on .slide-handle.sh-bot {
     left: var(--rb-side) !important;
     right: auto !important;
   }
-  html body .navin-row {
-    top: calc(var(--rb-row) + 7 * var(--rb-step));
-    left: calc(var(--rb-side) + var(--rb-x));
-    right: auto;
-    flex-direction: row;
-  }
   html body .live-chip {
     right: var(--rb-side-r);
   }
@@ -14770,7 +14721,9 @@ body.route-on .slide-handle.sh-bot {
 .bl-scales b {
   margin-right: 0.3em;
 }
-.bl-foot-line {
+/* C9: the line « Maintenant », air and felt temperature (Prévision, GoNoGo). */
+.bl-foot-line,
+.bl-now {
   margin: 0.4em 0;
   font-size: var(--fs-text);
   overflow-wrap: anywhere;
@@ -15099,6 +15052,7 @@ html body .bl-beside .wx-page.wx-one {
   html:root body header.topbar nav.topnav .top-tab.top-tab[data-view='tracker'],
   html:root body .side-rail-left .rail-btn.rail-photo,
   html:root body .side-rail-left .rail-btn.rail-weather,
+  html:root body .side-rail-left .rail-btn.rail-comm,
   html:root body header.topbar nav.topnav .top-tab.top-tab.tab-sos {
     transition:
       translate 0.25s ease,
@@ -15158,6 +15112,7 @@ html body .bl-beside .wx-page.wx-one {
     right: auto !important;
     translate: calc(var(--rp-search, 0) * 100vw) 0;
   }
+  /* NavIn on the place of the boat (rule G13) */
   html:root
     body
     header.topbar
@@ -15166,9 +15121,9 @@ html body .bl-beside .wx-page.wx-one {
     position: fixed !important;
     top: var(--rb-row-top) !important;
     bottom: auto !important;
-    left: calc(var(--rb-side) + var(--ri-navin, 0) * var(--rb-x)) !important;
+    left: calc(var(--rb-side) + var(--ri-boat, 0) * var(--rb-x)) !important;
     right: auto !important;
-    translate: calc(var(--rp-navin, 0) * 100vw) 0;
+    translate: calc(var(--rp-boat, 0) * 100vw) 0;
   }
   html:root body .side-rail-left .rail-btn.rail-photo {
     position: fixed !important;
@@ -15186,6 +15141,15 @@ html body .bl-beside .wx-page.wx-one {
     right: auto !important;
     translate: calc(var(--rp-weather, 0) * 100vw) 0;
   }
+  /* The phone (VHF at sea) after Météo, as on X (Corban, 17/12/2026) */
+  html:root body .side-rail-left .rail-btn.rail-comm {
+    position: fixed !important;
+    top: var(--rb-row-top) !important;
+    bottom: auto !important;
+    left: calc(var(--rb-side) + var(--ri-phone, 0) * var(--rb-x)) !important;
+    right: auto !important;
+    translate: calc(var(--rp-phone, 0) * 100vw) 0;
+  }
   html:root body header.topbar nav.topnav .top-tab.top-tab.tab-sos {
     position: fixed !important;
     top: var(--rb-row-top) !important;
@@ -15193,15 +15157,6 @@ html body .bl-beside .wx-page.wx-one {
     left: calc(var(--rb-side) + var(--ri-sos, 0) * var(--rb-x)) !important;
     right: auto !important;
     translate: calc(var(--rp-sos, 0) * 100vw) 0;
-  }
-  /* What a button unrolls goes under it: NavIn's row in a column under it */
-  html:root body .navin-row {
-    top: calc(var(--rb-row-top) + var(--rb-step));
-    bottom: auto;
-    left: calc(var(--rb-side) + var(--ri-navin, 0) * var(--rb-x));
-    right: auto;
-    flex-direction: column;
-    translate: calc(var(--rp-navin, 0) * 100vw) 0;
   }
   /* The pages under the row of buttons, nothing at the bottom any more */
   html:root body main#view {
@@ -15309,6 +15264,7 @@ html body .bl-beside .wx-page.wx-one {
     right: auto !important;
     translate: 0 calc(var(--rp-search, 0) * 100vh);
   }
+  /* NavIn on the place of the boat (rule G13) */
   html:root
     body
     header.topbar
@@ -15316,12 +15272,12 @@ html body .bl-beside .wx-page.wx-one {
     .top-tab.top-tab[data-view='tracker'] {
     position: fixed !important;
     top: calc(
-      var(--rb-row-top) + var(--ri-navin, 0) * var(--rb-step)
+      var(--rb-row-top) + var(--ri-boat, 0) * var(--rb-step)
     ) !important;
     bottom: auto !important;
     left: var(--rb-side) !important;
     right: auto !important;
-    translate: 0 calc(var(--rp-navin, 0) * 100vh);
+    translate: 0 calc(var(--rp-boat, 0) * 100vh);
   }
   html:root body .side-rail-left .rail-btn.rail-photo {
     position: fixed !important;
@@ -15343,7 +15299,7 @@ html body .bl-beside .wx-page.wx-one {
     right: auto !important;
     translate: 0 calc(var(--rp-weather, 0) * 100vh);
   }
-  /* The phone (VHF at sea) under Météo on the tablet sideways (29/11) */
+  /* The phone (VHF at sea) under Météo (29/11; the phone sideways, 17/12) */
   html:root body .side-rail-left .rail-btn.rail-comm {
     position: fixed !important;
     top: calc(
@@ -15353,25 +15309,12 @@ html body .bl-beside .wx-page.wx-one {
     left: var(--rb-side) !important;
     right: auto !important;
     translate: 0 calc(var(--rp-phone, 0) * 100vh);
-    transition:
-      translate 0.25s ease,
-      top 0.25s ease;
-    touch-action: none;
   }
   html:root body header.topbar nav.topnav .top-tab.top-tab.tab-sos {
     top: auto !important;
     left: var(--rb-side) !important;
     right: auto !important;
     translate: none;
-  }
-  /* NavIn unrolls its row to its right */
-  html:root body .navin-row {
-    top: calc(var(--rb-row-top) + var(--ri-navin, 0) * var(--rb-step));
-    bottom: auto;
-    left: calc(var(--rb-side) + var(--rb-x));
-    right: auto;
-    flex-direction: row;
-    translate: 0 calc(var(--rp-navin, 0) * 100vh);
   }
   /* In from both sides: clear of the column of buttons at the left, and
      of the band of the buttons at the right (Corban, 30/11) */
@@ -15380,21 +15323,12 @@ html body .bl-beside .wx-page.wx-one {
     right: calc(var(--rb-side-r) + var(--rb-w) + 10px) !important;
   }
 }
-/* X sideways: the boat and NavIn share one button under the clock, two
-   touches within 2 s turn it into the other (rule G13, Corban 12/12/2026):
-   NavIn stands on the place of the boat, and only the face shown takes the
-   finger. */
-@media (orientation: landscape) and (min-width: 560px) and (min-height: 521px) {
-  html:root
-    body
-    header.topbar
-    nav.topnav
-    .top-tab.top-tab[data-view='tracker'] {
-    top: calc(
-      var(--rb-row-top) + var(--ri-boat, 0) * var(--rb-step)
-    ) !important;
-    translate: 0 calc(var(--rp-boat, 0) * 100vh);
-  }
+/* Around the map (X, T, P): the boat and NavIn share one button under the
+   clock, two touches within 2 s turn it into the other (rule G13, Corban
+   12/12/2026; on T and P too, 17/12): NavIn stands on the place of the
+   boat, and only the face shown takes the finger. */
+@media (orientation: landscape) and (min-width: 560px),
+  (orientation: portrait) {
   html:root
     body:not(.rail-navin)
     header.topbar
@@ -16741,9 +16675,8 @@ button.trash-line {
 .rail-routes {
   position: relative;
 }
-/* A touch on NavIn unrolls ＋ and − beside the boat (Corban 13/12/2026),
-   and the phone row on the phone sideways: its small arrow shows wherever
-   the buttons stand around the map (rule G7). */
+/* A touch on NavIn unrolls ＋ and − beside it (Corban 13/12/2026): its
+   small arrow shows wherever the buttons stand around the map (rule G7). */
 .navin-unroll {
   display: none;
 }

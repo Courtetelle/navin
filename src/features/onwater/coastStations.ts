@@ -211,6 +211,7 @@ export function mfReading(
     gust: gust == null ? null : gust * MS_TO_KN,
     dir: row.dd ?? null,
     air: typeof row.t === 'number' ? row.t - 273.15 : null,
+    dew: typeof row.td === 'number' ? row.td - 273.15 : null,
     baro: typeof row.pmer === 'number' ? row.pmer / 100 : null,
     net: METEO_FRANCE,
   };

@@ -41,11 +41,10 @@ import {
 import { takePhoto } from '../../features/onwater/index.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
-import { useRails, useTabletSideways } from '../../lib/useWide.ts';
+import { useRails } from '../../lib/useWide.ts';
 import { railFace, touchFace } from '../../shell/gpsNavin.ts';
 import { inMenu, menuButtonPress } from '../../shell/menuOwner.ts';
 import { navBack } from '../../shell/navbar/navActions.ts';
-import { navinRowChosen, navinRowOpen } from '../../shell/navinRow.ts';
 import { go } from '../../shell/router.ts';
 import type { FunctionEntry } from '../../shell/search/searchIndex.ts';
 import { functionEntries } from '../../shell/search/searchIndex.ts';
@@ -144,43 +143,39 @@ function run(key: string): void {
  *
  * The column of the landscape tablet, on the left of the map, top to bottom:
  * the clock, the arrow of the boat with ＋ and − at its right (3 s after
- * the arrow or NavIn), NavIn, START (and Amarrage at its right during a
- * track), Routes (Nouvelle route or Tous les routages, rule G14), the mark,
- * the dividers, the photo, Météo, data, Paramétrages, and SOS at the very
- * bottom. NavIn unrolls at its right PréP and the phone or the VHF.
- * @returns The column, or nothing on a phone held upright.
+ * the arrow or NavIn), NavIn on the same place (rule G13), START (and
+ * Amarrage at its right during a track), Routes (Nouvelle route or Tous
+ * les routages, rule G14), the mark, the dividers, the photo, Météo, the
+ * phone or the VHF, data, Paramétrages, and SOS at the very bottom. The
+ * same buttons on T and P, in the same order (Corban, 17/12/2026).
+ * @returns The buttons, or nothing where they stand in the top bar.
  */
 export function SideRails() {
   const rails = useRails();
-  // The tablet sideways: the phone under Météo, NavIn unrolls nothing.
-  const column = useTabletSideways();
   useRailSwipe();
   if (!rails) return null;
   return (
-    <>
-      <div className="side-rail side-rail-left">
-        <div className="rail-line rail-arrow-line">
-          <BoatButton />
-          <ZoomPair />
-        </div>
-        <div className="rail-navin-place" aria-hidden="true" />
-        <StartLine />
-        {/* Routes under START, on every screen (rule H1): Nouvelle route
+    <div className="side-rail side-rail-left">
+      <div className="rail-line rail-arrow-line">
+        <BoatButton />
+        <ZoomPair />
+      </div>
+      <div className="rail-navin-place" aria-hidden="true" />
+      <StartLine />
+      {/* Routes under START, on every screen (rule H1): Nouvelle route
             and Tous les routages at one place, two touches turn one into
             the other (rule G14). */}
-        <div className="rail-line rail-routes-line">
-          <RoutesButton rail />
-        </div>
-        <PinButton />
-        <RulerButton />
-        <PhotoButton />
-        <WeatherButton />
-        {/* Under Météo on the tablet sideways, data and Paramétrages
-            pushed lower (Corban, 29/11); elsewhere NavIn unrolls it. */}
-        {column ? <CommButton /> : null}
+      <div className="rail-line rail-routes-line">
+        <RoutesButton rail />
       </div>
-      {column ? null : <NavinRow />}
-    </>
+      <PinButton />
+      <RulerButton />
+      <PhotoButton />
+      <WeatherButton />
+      {/* The phone or the VHF under Météo, data and Paramétrages pushed
+            lower (Corban, 29/11), on X as on T and P (17/12). */}
+      <CommButton />
+    </div>
   );
 }
 
@@ -200,24 +195,6 @@ function WeatherButton() {
       className="rail-weather"
       label="Météo · appui long : LiveMétéo"
     />
-  );
-}
-
-/**
- * The row NavIn unrolls at its right: the phone or the VHF
- * (data and Paramétrages stand with the other buttons). Leaving one of their menus
- * rolls it back. Météo has its own button.
- * @returns The row, or nothing while rolled.
- */
-function NavinRow() {
-  useSignals();
-  if (!navinRowOpen.value) return null;
-  return (
-    <div className="navin-row" onClickCapture={navinRowChosen}>
-      <div className="navin-row-comm">
-        <CommButton />
-      </div>
-    </div>
   );
 }
 
@@ -333,21 +310,20 @@ const BOAT_SVG =
  * red, and back to north up, blue: its bottom right corner says what the
  * long press does, the red arrow upright north up, the blue arrow leaning
  * course up (Corban 2/12 and 12/12/2026); its top right corner, the small
- * arrow of the buttons it unrolls (rule G7). On X sideways it shares its
- * place with NavIn: two touches within 2 s turn it into NavIn, the N of
- * NavIn (its mast and sail) at its top left (rule G13).
+ * arrow of the buttons it unrolls (rule G7). It shares its place with
+ * NavIn, on X as on T and P: two touches within 2 s turn it into NavIn, the
+ * I of NavIn (its mast and sail) at its top left (rule G13).
  * @returns The button.
  */
 function BoatButton() {
   useSignals();
   const tr = useTr();
-  const shared = useTabletSideways();
   const [courseUp, setCourseUp] = useState(() => mapOrientation() === 'course');
   const press = useLongPress(() => setCourseUp(boatOrientPress()));
   const classes = ['rail-btn', 'rail-bare', 'rail-boat'];
   if (courseUp) classes.push('course-up');
   if (press.hit) classes.push('lp-hit');
-  const twice = shared ? ' · deux touchers : NavIn' : '';
+  const twice = ' · deux touchers : NavIn';
   return (
     <Button
       type="button"
@@ -359,7 +335,7 @@ function BoatButton() {
           : `Bateau${twice} · appui long : cap en haut`,
       )}
       aria-pressed={courseUp}
-      aria-hidden={shared && railFace.value === 'navin' ? true : undefined}
+      aria-hidden={railFace.value === 'navin' ? true : undefined}
       onClick={() => {
         // The second touch within 2 s: the button turns into NavIn (G13).
         if (touchFace('gps') === 'navin') {
@@ -613,7 +589,7 @@ function StartLine() {
 }
 
 /**
- * Last of the row of NavIn: at sea the VHF, a long press opens the phone
+ * Under Météo: at sea the VHF, a long press opens the phone
  * numbers (the handset then takes the button, the VHF goes small, and a long
  * press goes back); on a lake the phone.
  * @returns The button.

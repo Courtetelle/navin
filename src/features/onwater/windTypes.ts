@@ -53,6 +53,13 @@ export interface WindReading {
    */
   air?: number | null;
   /**
+   * Dew point in °C, where the station measures it (MeteoSwiss,
+   * Météo-France; an airport says it in its METAR): the humidity of the felt
+   * temperature (rule C9 of docs/METEO.md).
+   * @default undefined
+   */
+  dew?: number | null;
+  /**
    * Sea-level pressure in hPa.
    * @default undefined
    */

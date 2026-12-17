@@ -68,6 +68,7 @@ import {
 import { compassPoint } from '../../lib/wind.ts';
 import { parseTyped } from '../../model/beaufortDouglas.ts';
 import { inInland } from '../../model/contacts.ts';
+import { FELT_HOW } from '../../model/feelsLike.ts';
 import type { Thresholds } from '../../model/goNoGo.ts';
 import { NOGO_WIND_MAX, REFERENCE, TIDE_RULES } from '../../model/goNoGo.ts';
 import { isBoatPolar } from '../../model/polars.ts';
@@ -80,6 +81,8 @@ import { state, toast } from '../../state/index.ts';
 import { store } from '../../storage/store.ts';
 
 import { AiPrompt } from './AiPrompt.tsx';
+import { NowTemp } from './NowTemp.tsx';
+import { useMeasured } from './useMeasured.ts';
 
 /** The route planned, by its id ('' : none, the point of the zone). */
 const ROUTE_KEY = 'navin.gngRoute';
@@ -198,6 +201,8 @@ export function GoNoGo() {
       closed = true;
     };
   }, [point, lake]);
+  // The air measured now at the nearest station on the water (C9).
+  const station = useMeasured(point, lake);
   const [measure, setMeasure] = useState<SeaMeasure | null>(keptMeasure);
   const data = read === 'reading' ? null : read.data;
   const days = data
@@ -334,6 +339,10 @@ export function GoNoGo() {
           }
         />
       ) : null}
+      {asking || read === 'reading' ? null : (
+        // The air measured now, even when no forecast could be read (C9).
+        <NowTemp measured={station.measured} data={data} now={station.now} />
+      )}
       {asking ? null : read === 'reading' ? (
         <p className="bd-how">{tr('Lecture de la prévision au point…')}</p>
       ) : data ? (
@@ -403,7 +412,7 @@ export function GoNoGo() {
           <PacketState packets={packets} />
           <ThresholdTable limits={limits} lake={lake} />
           <HelpText>
-            {`Prévision ${data.src}, vagues Open-Meteo, lue le ${fmtDateTime(new Date(data.at))}. Fenêtre de navigation de ${WINDOW.from} h à ${WINDOW.to} h. Règles sans IA : un critère compte s’il est dépassé 2 heures de suite ; le feu du jour est le pire ; deux critères orange en même temps donnent rouge ; une rafale orange ne compte que 12 nœuds au-dessus du vent moyen (toujours pour un multicoque). Seuils du Dufour 445 GL décalés selon la longueur (−6 nœuds et −1 m sous 8 m, −3 et −0,5 de 8 à 11 m, +3 et +0,5 au-delà de 14 m), plafonnés par la catégorie CE ; catégorie CE et type (monocoque, multicoque, dériveur) lus dans la fiche du bateau, Données techniques ; quel que soit le bateau, no-go dès ${NOGO_WIND_MAX} nœuds de vent moyen, sous force 7 ; équipage réduit : −3 nœuds et −0,5 m. Ce sont des valeurs de départ, à corriger. Toujours lire le bulletin côtier, le BMS en cours et la vigilance.`}
+            {`Prévision ${data.src}, vagues Open-Meteo, lue le ${fmtDateTime(new Date(data.at))}. Fenêtre de navigation de ${WINDOW.from} h à ${WINDOW.to} h. Règles sans IA : un critère compte s’il est dépassé 2 heures de suite ; le feu du jour est le pire ; deux critères orange en même temps donnent rouge ; une rafale orange ne compte que 12 nœuds au-dessus du vent moyen (toujours pour un multicoque). Seuils du Dufour 445 GL décalés selon la longueur (−6 nœuds et −1 m sous 8 m, −3 et −0,5 de 8 à 11 m, +3 et +0,5 au-delà de 14 m), plafonnés par la catégorie CE ; catégorie CE et type (monocoque, multicoque, dériveur) lus dans la fiche du bateau, Données techniques ; quel que soit le bateau, no-go dès ${NOGO_WIND_MAX} nœuds de vent moyen, sous force 7 ; équipage réduit : −3 nœuds et −0,5 m. Ce sont des valeurs de départ, à corriger. Températures en degrés Celsius, sur la fenêtre. ${FELT_HOW} Toujours lire le bulletin côtier, le BMS en cours et la vigilance.`}
           </HelpText>
           <ShareButton
             data-gng="share"

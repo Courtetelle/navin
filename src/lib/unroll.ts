@@ -2,8 +2,8 @@ import type { Signal } from '@preact/signals-react';
 import { signal } from '@preact/signals-react';
 
 /**
- * Buttons that a touch unrolls beside another (＋ and − of the boat, the two
- * of Routes, Prolonger and Nouvelle trace, the row of NavIn) stay fully
+ * Buttons that a touch unrolls beside another (＋ and − of the boat and of
+ * NavIn, Prolonger and Nouvelle trace) stay fully
  * shown this long… (rule G7: 3 s, one more than before, Corban 12/12/2026)
  */
 export const UNROLL_SOLID_MS = 3000;

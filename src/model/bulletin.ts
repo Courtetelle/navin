@@ -27,6 +27,7 @@ import { navWords } from './bulletinNav.ts';
 import type { BulletinProfile, FriseRow } from './bulletinProfiles.ts';
 import { PROFILES } from './bulletinProfiles.ts';
 import type { WhyWind } from './bulletinWhy.ts';
+import { degrees, felt, tempRange } from './feelsLike.ts';
 import { fetchSea } from './fetchWaves.ts';
 import type { Hour, Light, Thresholds } from './goNoGo.ts';
 import { LAKE_GUSTS, dayVerdict, hourHits, hourLight } from './goNoGo.ts';
@@ -337,6 +338,16 @@ const douglas = (hs: number): string =>
 
 const stormy = (hour: Hour): boolean =>
   (hour.cape ?? 0) >= 500 && (hour.cin == null || hour.cin > -50);
+
+/** The temperatures of some hours: « air 4 à 7 °C, ressenti −1 à 3 °C » (C9). */
+const tempsOf = (rows: readonly Row[]): string | null =>
+  tempRange(
+    rows.map((row) => ({
+      airC: row.temp,
+      windKn: row.hour.windKn,
+      dewC: row.dew,
+    })),
+  );
 
 const foggy = (row: Row): boolean =>
   row.temp != null &&
@@ -1004,7 +1015,9 @@ function weatherPhrase(input: BulletinInput, rows: readonly Row[]): string {
   if (fog) {
     words += ` ; visibilité réduite, brume ou brouillard possible vers ${when(input, fog.t)}`;
   }
-  return words;
+  // The air and the felt temperature of the period (Corban, 17/12/2026).
+  const temps = tempsOf(rows);
+  return temps ? `${words} ; ${temps}` : words;
 }
 
 function periodLines(input: BulletinInput, rows: readonly Row[]): string[] {
@@ -1068,6 +1081,8 @@ function stepLine(input: BulletinInput, rows: readonly Row[]): string {
   }
   const rain = rows.reduce((sum, row) => sum + (row.hour.rain ?? 0), 0);
   if (rain >= 0.2) parts.push(`pluie ${fr(rain, 1)} mm`);
+  const temps = tempsOf(rows);
+  if (temps) parts.push(temps);
   return parts.join(' · ');
 }
 
@@ -1100,7 +1115,7 @@ function periodsOf(input: BulletinInput, rows: readonly Row[]): Period[] {
 function friseOf(input: BulletinInput, rows: readonly Row[]): FriseColumn[] {
   const shown = rows.slice(0, 24);
   return shown.map((row, index) => {
-    const { hour, chop, t, date } = row;
+    const { hour, chop, t, date, temp } = row;
     const previous = shown[index - 1];
     const cells: Record<FriseRow, string> = {
       vent: hour.windKn == null ? '–' : fr(hour.windKn),
@@ -1111,6 +1126,8 @@ function friseOf(input: BulletinInput, rows: readonly Row[]): FriseColumn[] {
       courant: hour.currentKn == null ? '–' : fr(hour.currentKn, 1),
       clapot: chop ? fr(chop.cm) : '–',
       pluie: (hour.rain ?? 0) >= 0.1 ? fr(hour.rain ?? 0, 1) : '',
+      air: temp == null ? '–' : degrees(temp),
+      ressenti: feltCell(row),
     };
     return {
       t,
@@ -1126,6 +1143,12 @@ function friseOf(input: BulletinInput, rows: readonly Row[]): FriseColumn[] {
       cells,
     };
   });
+}
+
+/** The felt temperature of an hour of the frieze, in whole degrees. */
+function feltCell(row: Row): string {
+  const one = felt(row.temp, row.hour.windKn, row.dew);
+  return one ? degrees(one.c) : '–';
 }
 
 function windowOf(rows: readonly Row[], date: string): Row[] {
@@ -1201,6 +1224,8 @@ function daysOf(input: BulletinInput, rows: readonly Row[]): DayLine[] {
     }
     const rain = part.reduce((sum, row) => sum + (row.hour.rain ?? 0), 0);
     parts.push(rain >= 0.2 ? `pluie ${fr(rain, 1)} mm` : 'sec');
+    const temps = tempsOf(part);
+    if (temps) parts.push(temps);
     const noon = Date.parse(`${date}T12:00:00Z`) - input.data.offset * 1000;
     lines.push({
       date,

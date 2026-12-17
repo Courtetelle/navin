@@ -13,12 +13,10 @@ import type { Measured } from '../../features/onwater/bulletinFoot.ts';
 import {
   MEASURED_KM,
   modelOfSource,
-  readMeasured,
   readModelRun,
 } from '../../features/onwater/bulletinFoot.ts';
 import { BOAT_WHY, boatName } from '../../features/onwater/forecastBoat.ts';
 import type { ScalePoint } from '../../features/onwater/pointSea.ts';
-import { windConfig } from '../../features/onwater/windWatch.ts';
 import { meteoZones, zonesAt } from '../../features/zones/meteoZones.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { showsUtc } from '../../lib/clockMode.ts';
@@ -39,6 +37,7 @@ import {
   headAt,
 } from '../../model/bulletinProfiles.ts';
 import { cruiseAreaAt } from '../../model/cruiseAreas.ts';
+import { FELT_HOW } from '../../model/feelsLike.ts';
 import { windInfoText, windsIn } from '../../model/windInfo.ts';
 import { go } from '../../shell/router.ts';
 import { siteShown } from '../../state/siteLinks.ts';
@@ -46,7 +45,9 @@ import { store } from '../../storage/store.ts';
 
 import { AiPrompt } from './AiPrompt.tsx';
 import { AnalysisLinks } from './AnalysisLinks.tsx';
+import { NowTemp } from './NowTemp.tsx';
 import { shareBulletin } from './bulletinShare.ts';
+import { useMeasured } from './useMeasured.ts';
 import { useZoneBulletin } from './useZoneBulletin.ts';
 import { openMaps, openWhy } from './whyLink.ts';
 
@@ -96,6 +97,8 @@ export function Bulletin() {
     setView(next);
   };
   const coast = useCoastZone(point, kind === 'lac');
+  // One reading of the stations: « Maintenant » and the foot (C9, A7).
+  const station = useMeasured(point, lake);
   const own = bulletin?.profile ?? PROFILES[kind];
   const profile = { ...own, head: headAt(own, point, coast) };
   const french = cruiseAreaAt(point.lat, point.lon) === 'golfe-normand-breton';
@@ -150,6 +153,7 @@ export function Bulletin() {
               </Button>
             </div>
           </div>
+          <NowTemp measured={station.measured} data={data} now={station.now} />
           {view === 'texte' ? (
             <Periods bulletin={bulletin} />
           ) : (
@@ -250,7 +254,13 @@ export function Bulletin() {
             {tr(bulletin.agreement)}
           </p>
         ) : null}
-        {data ? <FootReads point={point} lake={lake} data={data} /> : null}
+        {data ? (
+          <FootReads
+            data={data}
+            measured={station.measured}
+            now={station.now}
+          />
+        ) : null}
         <p className="bl-boat" data-bl-boat={why}>
           <b>{tr(`⛵ Seuils : ${boatName(boat)}`)}</b>
           <small>{tr(BOAT_WHY[why])}</small>
@@ -258,7 +268,7 @@ export function Bulletin() {
         {data ? (
           <p className="keep-help" data-bl-source>
             {tr(
-              `PRÉVISION, pas une mesure : ${data.src}, écrite par les règles de NavIn, sans IA.${!showsUtc() && french ? ' Aux îles Anglo-Normandes, l’heure légale a une heure de moins que celle du bulletin.' : ''} Unités : vent en nœuds (nd) et force Beaufort${profile.kmh ? ', rafales aussi en km/h' : ''}, ${kind === 'lac' ? 'clapot en centimètres' : 'mer et houle en mètres, périodes en secondes'}${kind === 'manche' ? ', courant en nœuds' : ''}, pluie en millimètres.`,
+              `PRÉVISION, pas une mesure : ${data.src}, écrite par les règles de NavIn, sans IA.${!showsUtc() && french ? ' Aux îles Anglo-Normandes, l’heure légale a une heure de moins que celle du bulletin.' : ''} Unités : vent en nœuds (nd) et force Beaufort${profile.kmh ? ', rafales aussi en km/h' : ''}, ${kind === 'lac' ? 'clapot en centimètres' : 'mer et houle en mètres, périodes en secondes'}${kind === 'manche' ? ', courant en nœuds' : ''}, pluie en millimètres, températures en degrés Celsius. ${FELT_HOW}`,
             )}
           </p>
         ) : null}
@@ -373,38 +383,31 @@ function sourcesOf(
  * The foot read over the network (A7): forecast against measured at the
  * nearest station on the water, and the hour of the run of the model.
  * @param props - The foot.
- * @param props.point - The point of the bulletin.
- * @param props.lake - On a lake.
  * @param props.data - The forecast.
+ * @param props.measured - The station read, null without, or 'reading'.
+ * @param props.now - When it was read, epoch ms.
  * @returns The lines.
  */
 function FootReads({
-  point,
-  lake,
   data,
+  measured,
+  now,
 }: {
-  point: ScalePoint;
-  lake: boolean;
   data: BriefingData;
+  measured: Measured | null | 'reading';
+  now: number;
 }) {
   const tr = useTr();
-  const [measured, setMeasured] = useState<Measured | null | 'reading'>(
-    'reading',
-  );
   const [run, setRun] = useState<ModelRun | null | 'reading'>('reading');
-  const [now] = useState(() => Date.now());
   useEffect(() => {
     let closed = false;
-    void readMeasured(point, lake, windConfig().mfKey, now).then((found) => {
-      if (!closed) setMeasured(found);
-    });
     void readModelRun(modelOfSource(data.src), now).then((found) => {
       if (!closed) setRun(found);
     });
     return () => {
       closed = true;
     };
-  }, [point, lake, data.src, now]);
+  }, [data.src, now]);
   return (
     <>
       <p className="bl-foot-line" data-bl-measured>

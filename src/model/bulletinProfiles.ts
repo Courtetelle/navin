@@ -15,7 +15,16 @@ export type Rubric = 'vent' | 'rafales' | 'mer' | 'courant' | 'plan' | 'temps';
 
 /** A row of the frieze of 24 h. */
 export type FriseRow =
-  'vent' | 'bft' | 'rafales' | 'mer' | 'houle' | 'courant' | 'clapot' | 'pluie';
+  | 'vent'
+  | 'bft'
+  | 'rafales'
+  | 'mer'
+  | 'houle'
+  | 'courant'
+  | 'clapot'
+  | 'pluie'
+  | 'air'
+  | 'ressenti';
 
 /** The profile of a kind of water. */
 export interface BulletinProfile {
@@ -50,6 +59,8 @@ export const FRISE_LABELS: Readonly<Record<FriseRow, string>> = {
   courant: 'Courant (nd)',
   clapot: 'Clapot (cm)',
   pluie: 'Pluie (mm)',
+  air: 'Air (°C)',
+  ressenti: 'Ressenti (°C)',
 };
 
 /** The three profiles of lot 1. */
@@ -62,7 +73,17 @@ export const PROFILES: Readonly<Record<ZoneKind, BulletinProfile>> = {
     kmh: false,
     head: ['wx-bms-manche', 'wx-vigilance'],
     links: ['wx-shom-marees', 'wx-mf-marine', 'wx-meteoconsult'],
-    frise: ['vent', 'bft', 'rafales', 'mer', 'houle', 'courant', 'pluie'],
+    frise: [
+      'vent',
+      'bft',
+      'rafales',
+      'mer',
+      'houle',
+      'courant',
+      'pluie',
+      'air',
+      'ressenti',
+    ],
   },
   med: {
     kind: 'med',
@@ -72,7 +93,16 @@ export const PROFILES: Readonly<Record<ZoneKind, BulletinProfile>> = {
     kmh: false,
     head: ['wx-bms-provence', 'wx-vigilance'],
     links: ['wx-mf-marine', 'wx-meteoconsult'],
-    frise: ['vent', 'bft', 'rafales', 'mer', 'houle', 'pluie'],
+    frise: [
+      'vent',
+      'bft',
+      'rafales',
+      'mer',
+      'houle',
+      'pluie',
+      'air',
+      'ressenti',
+    ],
   },
   lac: {
     kind: 'lac',
@@ -82,7 +112,7 @@ export const PROFILES: Readonly<Record<ZoneKind, BulletinProfile>> = {
     kmh: true,
     head: ['wx-meteoswiss'],
     links: ['wx-meteoswiss-mesures', 'wx-windfinder'],
-    frise: ['vent', 'bft', 'rafales', 'clapot', 'pluie'],
+    frise: ['vent', 'bft', 'rafales', 'clapot', 'pluie', 'air', 'ressenti'],
   },
 };
 
