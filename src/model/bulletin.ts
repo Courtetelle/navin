@@ -35,10 +35,14 @@ import type {
   BulletinData,
   Gradient,
   LakeAlert,
+  LemanAir,
+  LemanHour,
   SituationLine,
   ZoneKind,
 } from './zoneBulletin.ts';
 import {
+  joranStorm,
+  lemanHourAt,
   lemanWind,
   onLeman,
   onPetitLac,
@@ -197,6 +201,8 @@ export interface BulletinInput {
   fetchKm: ((from: number) => number | null) | null;
   /** The newest analysis near the point, or null (none, or not read). */
   analysis: NearAnalysis | null;
+  /** On the Léman, the lake, the slope and the Jura (morget, joran), or null. */
+  leman?: LemanAir | null;
 }
 
 /** Hours scanned for the warnings. */
@@ -390,6 +396,16 @@ function minOf(
 /** The local month of a row, 1 to 12. */
 const monthOf = (row: Row): number => Number(row.date.slice(5, 7));
 
+/**
+ * The lake, the land and the Jura at an hour, on the Léman.
+ * @param input - What the bulletin is made from.
+ * @param row - The hour.
+ * @returns What the morget and the joran are read from.
+ */
+function lemanAirAt(input: BulletinInput, row: Row): LemanHour {
+  return lemanHourAt(row.t, input, input.leman ?? null, input.gradient);
+}
+
 /** The name of a wind of the Léman, the « vent » included, or null. */
 function lemanName(input: BulletinInput, row: Row): string | null {
   if (input.kind !== 'lac' || !onLeman(input)) return null;
@@ -408,6 +424,7 @@ function lemanName(input: BulletinInput, row: Row): string | null {
     cloud: row.cloud,
     pressure: row.hour.pressure,
     rain: row.hour.rain,
+    air: lemanAirAt(input, row),
   });
 }
 
@@ -607,7 +624,9 @@ const STORM_WORDS: Readonly<Record<ZoneKind, string>> = {
 
 /**
  * What a storm brings: on the Léman in summer, the wind of the storms of
- * the place, as Corban described them (7/12/2026): the môlan on the
+ * the place, as Corban described them (7/12/2026): the joran when the
+ * storms of the Jura are pushed towards the lake (O1, 17/12/2026; O2: the
+ * lightning forecast over the Jura says so), else the môlan on the
  * Petit-Lac, the bornan on the Grand-Lac down to the Haut-Lac.
  * @param input - What the bulletin is made from.
  * @param row - The hour of the storm.
@@ -616,6 +635,10 @@ const STORM_WORDS: Readonly<Record<ZoneKind, string>> = {
 function stormWords(input: BulletinInput, row: Row): string {
   const month = monthOf(row);
   if (input.kind === 'lac' && onLeman(input) && month >= 6 && month <= 8) {
+    const air = lemanAirAt(input, row);
+    if (joranStorm(air, month)) {
+      return `joran d’orage possible${(air.lpi ?? 0) > 0 ? ', foudre prévue sur le Jura' : ''}`;
+    }
     return onPetitLac(input)
       ? 'môlan possible, parfois tempétueux'
       : `bornan possible, ${gustWords(input, 40, 'jusqu’à ')}`;
@@ -1392,6 +1415,11 @@ function missingOf(input: BulletinInput, rows: readonly Row[]): string[] {
     }
     if (!input.fetchKm) {
       missing.push('Carte des rives non chargée : clapot non calculé.');
+    }
+    if (onLeman(input) && !input.leman) {
+      missing.push(
+        'Lac, air de la pente et Jura non lus : morget et joran non nommés.',
+      );
     }
   } else {
     missing.push(

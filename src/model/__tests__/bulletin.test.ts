@@ -315,6 +315,64 @@ test('Léman in summer: the storms bring the bornan on the Grand-Lac, the môlan
   expect(allText(late)).not.toMatch(/bornan|môlan/u);
 });
 
+test('Léman in summer: the storms of the Jura pushed to the lake bring the joran (O1, O2)', () => {
+  const start = Date.UTC(2027, 6, 15, 12);
+  const t = Array.from({ length: 48 }, (_, hour) => start + hour * HOUR);
+  const fill = (value: number) => t.map(() => value);
+  const jura = (lpi: number) => ({
+    t,
+    lake: fill(22),
+    slope: fill(20),
+    juraT: t,
+    jura: {
+      t850: fill(16),
+      from850: fill(270),
+      kn850: fill(10),
+      from700: fill(290),
+      cape: fill(1200),
+      cin: fill(-5),
+      lpi: fill(lpi),
+    },
+  });
+  const rolle = (lpi: number): Bulletin => {
+    const data = dataOf(summerStorm, start);
+    return buildBulletin({
+      kind: 'lac',
+      lat: 46.46,
+      lon: 6.338,
+      data,
+      hours: hoursOf(data),
+      limits,
+      course: null,
+      now: start,
+      gradient: null,
+      lakeAlerts: null,
+      fetchKm: () => 12,
+      analysis: null,
+      leman: jura(lpi),
+    });
+  };
+  const storm = rolle(2).avis.find((line) => line.theme === 'orages');
+  expect(storm?.text).toContain(
+    'joran d’orage possible, foudre prévue sur le Jura',
+  );
+  expect(words(storm?.text ?? '')).toBeLessThanOrEqual(15);
+  expect(
+    rolle(0).avis.find((line) => line.theme === 'orages')?.text,
+  ).not.toContain('foudre');
+  expect(rolle(0).missing.join(' ')).not.toContain('morget');
+  // Without the lake and the Jura, the bulletin says so.
+  const none = bulletin(calm, {
+    kind: 'lac',
+    lat: 46.46,
+    lon: 6.338,
+    fetchKm: () => 12,
+  });
+  expect(none.missing).toContain(
+    'Lac, air de la pente et Jura non lus : morget et joran non nommés.',
+  );
+});
+
 test('lake: the gusts of the warnings of MeteoSwiss light the GoNoGo (Q4)', () => {
   const lake = (gust: number) =>
     bulletin(
