@@ -142,7 +142,7 @@ test('calm: no warning, three periods of fixed rubrics, unrolled hour by hour (C
   expect(first?.lines[0]).toBe('Vent : SO 3 (8 nd).');
   expect(first?.lines[1]).toContain('peu agitée (1,2 m) ; houle O 1 m, 10 s');
   expect(first?.lines[2]).toContain('vers ENE');
-  expect(first?.lines[3]).toBe('Temps : sec.');
+  expect(first?.lines[3]).toBe('Temps : sec ; air 10 °C, ressenti 10 °C.');
   expect(one.frise).toHaveLength(24);
   expect(one.days.length).toBeGreaterThanOrEqual(3);
   expect(one.days.length).toBeLessThanOrEqual(4);
@@ -583,4 +583,34 @@ test('navigation (D5): one line a day on a validated basin, none on a no-go day 
   expect(bulletin(calm, { lat: 48.65, lon: -2.03 }).navigation).toStrictEqual(
     [],
   );
+});
+
+test('temperatures (Corban, 17/12): air and felt in each period, each hour, the frieze and the days (C9)', () => {
+  // 2 °C and 20 kn: the wind chill of JAG/TI, −4 °C.
+  const one = bulletin((hour) => ({
+    ...calm(hour),
+    wind_speed_10m: 20,
+    wind_gusts_10m: 26,
+    temperature_2m: 2,
+    dew_point_2m: 0,
+  }));
+  const [first] = one.periods;
+  expect(first?.lines.at(-1)).toBe('Temps : sec ; air 2 °C, ressenti −4 °C.');
+  expect(first?.lines.length).toBeLessThanOrEqual(4);
+  expect(first?.steps[0]).toMatch(/ · air 2 °C, ressenti −4 °C$/u);
+  expect(one.profile.frise.slice(-2)).toStrictEqual(['air', 'ressenti']);
+  expect(one.frise[0]?.cells.air).toBe('2');
+  expect(one.frise[0]?.cells.ressenti).toBe('−4');
+  expect(one.days[0]?.text).toMatch(/ ; air 2 °C, ressenti −4 °C$/u);
+});
+
+test('temperatures: without the air of the model (light packet), nothing is said and the frieze shows –', () => {
+  const one = bulletin((hour) => ({
+    ...calm(hour),
+    temperature_2m: null,
+    dew_point_2m: null,
+  }));
+  expect(one.periods[0]?.lines.at(-1)).toBe('Temps : sec.');
+  expect(one.frise[0]?.cells.air).toBe('–');
+  expect(one.frise[0]?.cells.ressenti).toBe('–');
 });

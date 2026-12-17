@@ -14770,7 +14770,9 @@ body.route-on .slide-handle.sh-bot {
 .bl-scales b {
   margin-right: 0.3em;
 }
-.bl-foot-line {
+/* C9: the line « Maintenant », air and felt temperature (Prévision, GoNoGo). */
+.bl-foot-line,
+.bl-now {
   margin: 0.4em 0;
   font-size: var(--fs-text);
   overflow-wrap: anywhere;
