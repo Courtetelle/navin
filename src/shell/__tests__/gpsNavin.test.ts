@@ -4,15 +4,15 @@ import { createMemoryStorage } from '../../storage/memoryStorage.ts';
 import { hasBodyClass } from '../bodyClass.ts';
 import { TWICE_MS, railFace, setRailFace, touchFace } from '../gpsNavin.ts';
 
-const screen = vi.hoisted(() => ({ x: true }));
-vi.mock('../../lib/useWide.ts', () => ({ tabletSideways: () => screen.x }));
+const screen = vi.hoisted(() => ({ rails: true }));
+vi.mock('../../lib/useWide.ts', () => ({ railsScreen: () => screen.rails }));
 
 beforeEach(() => {
-  screen.x = true;
+  screen.rails = true;
   setRailFace('gps');
 });
 
-test('on X, two touches within 2 s turn the boat into NavIn, and back (rule G13)', () => {
+test('around the map (X, T, P), two touches within 2 s turn the boat into NavIn, and back (rule G13)', () => {
   expect(touchFace('gps', 1000)).toBe('gps');
   expect(railFace.value).toBe('gps');
   expect(touchFace('gps', 1000 + TWICE_MS)).toBe('navin');
@@ -32,8 +32,8 @@ test('two touches more than 2 s apart stay on the same face', () => {
   expect(railFace.value).toBe('gps');
 });
 
-test('the boat and NavIn keep their own buttons away from X', () => {
-  screen.x = false;
+test('where the buttons stand in the top bar, a touch keeps its face', () => {
+  screen.rails = false;
   expect(touchFace('gps', 0)).toBe('gps');
   expect(touchFace('gps', 100)).toBe('gps');
   expect(railFace.value).toBe('gps');

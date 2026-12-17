@@ -140,10 +140,10 @@ function TopTab({ tab, active }: TopTabProps) {
       ) : (
         content
       )}
-      {/* NavIn unrolls the phone or the VHF at its right on the phone
-          sideways only: its small arrow shows there (rule G7). On X it
-          shares its place with the boat: the arrow of the boat at its top
-          left, what two touches turn it into (rule G13). */}
+      {/* Around the map NavIn shares its place with the boat, on X as on
+          T and P: the arrow of the boat at its top left, what two touches
+          turn it into (rule G13); a touch shows ＋ and − beside it, its
+          small arrow top right (rule G7). */}
       {tab === 'tracker' ? (
         <>
           <GpsNavinSign face="navin" />

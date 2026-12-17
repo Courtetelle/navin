@@ -1,12 +1,11 @@
 import { boatTouch } from '../../features/map/navinScale.ts';
 import { showZoom } from '../../features/map/zoomShown.ts';
 import { buzz } from '../../lib/dom.ts';
-import { railsScreen, tabletSideways } from '../../lib/useWide.ts';
+import { railsScreen } from '../../lib/useWide.ts';
 import { state, toast } from '../../state/index.ts';
 import { touchFace } from '../gpsNavin.ts';
 import { menuButtonPress } from '../menuOwner.ts';
 import { navBack } from '../navbar/navActions.ts';
-import { closeNavinRow, navinRowChosen, toggleNavinRow } from '../navinRow.ts';
 import { go } from '../router.ts';
 
 import { TAB_ORDER, tabDisplays, topMenuDomainActions } from './tabDisplays.ts';
@@ -21,7 +20,7 @@ import {
 
 let pressTimer: ReturnType<typeof setTimeout> | undefined;
 
-/** X or T: NavIn holds a row of menus. */
+/** X, T or P: NavIn shares its place with the boat, around the map. */
 function wideScreen(): boolean {
   return railsScreen();
 }
@@ -93,11 +92,10 @@ export function tabClick(key: TopTabKey, active: boolean): void {
     showBaseHint('sos');
     return;
   }
-  // Landscape tablet: NavIn unrolls its row of menus at its right, or rolls
-  // it back.
+  // Around the map (X, T, P): NavIn brings the map on the place of the zone.
   if (key === 'tracker' && wideScreen()) {
     for (const other of TAB_ORDER) if (other !== key) resetTab(other);
-    // On X, a second touch within 2 s turns NavIn into the boat (G13).
+    // A second touch within 2 s turns NavIn into the boat (G13).
     if (touchFace('navin') === 'gps') {
       boatTouch();
       return;
@@ -108,7 +106,6 @@ export function tabClick(key: TopTabKey, active: boolean): void {
   // data: one step back at each touch inside its menu, the same rule as the
   // other menu buttons.
   if (key === 'more') {
-    navinRowChosen();
     for (const other of TAB_ORDER) resetTab(other);
     menuButtonPress('more', navBack);
     return;
@@ -141,22 +138,20 @@ export function tabClick(key: TopTabKey, active: boolean): void {
 
 /**
  * A touch on NavIn among the buttons around the map: away from the map, the
- * map back and the row rolled; on the map, the map back on the place of the
- * zone (from the GPS, back to the zone where the boat is), the row of the
- * phone rolling in or out (none on X, the phone stands under Météo). Either
- * way ＋ and − show beside the boat for a moment, as after a touch on the
- * boat (Corban 13/12/2026, rule G7).
+ * map back; on the map, the map back on the place of the zone (from the
+ * GPS, back to the zone where the boat is). Either way ＋ and − show beside
+ * it for a moment, as after a touch on the boat (Corban 13/12/2026, rule
+ * G7). It unrolls nothing else: the phone or the VHF has its own button
+ * under Météo, on X as on T and P (Corban, 17/12/2026).
  */
 export function navinRailTap(): void {
   if (state.view.currentView.value !== 'tracker') {
-    closeNavinRow();
     go('tracker');
     showZoom();
     return;
   }
   topMenuDomainActions().zoneTap();
   showZoom();
-  if (!tabletSideways()) toggleNavinRow();
 }
 
 /**

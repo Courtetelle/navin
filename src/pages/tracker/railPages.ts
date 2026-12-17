@@ -9,7 +9,8 @@ import { TABLET_SIDEWAYS_QUERY } from '../../lib/useWide.ts';
  * the five that stood in the bottom row, data and Paramétrages under Météo
  * in the columns of landscape (Corban, 24/11/2026), SOS last. Upright they
  * all stand in the top row too, turned by a swipe (rule H1, lot 3): no tab
- * any more.
+ * any more. NavIn has no place of its own: it shares the place of the boat,
+ * on X as on T and P (rule G13, Corban 17/12/2026).
  */
 export const RAIL_ORDER = [
   'clock',
@@ -19,10 +20,9 @@ export const RAIL_ORDER = [
   'pin',
   'ruler',
   'search',
-  'navin',
   'photo',
   'weather',
-  // The phone (VHF at sea) under Météo on the tablet sideways (Corban, 29/11).
+  // The phone (VHF at sea) under Météo (Corban, 29/11; on T and P, 17/12).
   'phone',
   'data',
   'gear',
@@ -97,21 +97,15 @@ const MENUS_LAST = new Set<RailKey>(['routes', 'data', 'gear']);
 
 /**
  * The buttons that turn, in their order: all of them (rule H1), but SOS
- * sideways (its own place at the foot), the phone away from X (NavIn
- * unrolls it) and NavIn on X, where it shares the place of the boat (rule
- * G13, Corban 12/12/2026). Upright, Routes, data and Paramétrages make a
- * third packet, so that SOS stays one swipe away, at the end of the second.
+ * sideways (its own place at the foot). Upright, Routes, data and
+ * Paramétrages make a third packet, so that SOS stays one swipe away, at
+ * the end of the second.
  * @returns Their keys.
  */
 export function railKeys(): RailKey[] {
-  const tablet = matches(TABLET_SIDEWAYS_QUERY);
-  const sideways = tablet || matches(PHONE_SIDEWAYS_QUERY);
-  const keys = RAIL_ORDER.filter(
-    (key) =>
-      !(sideways && key === 'sos') &&
-      !(!tablet && key === 'phone') &&
-      !(tablet && key === 'navin'),
-  );
+  const sideways =
+    matches(TABLET_SIDEWAYS_QUERY) || matches(PHONE_SIDEWAYS_QUERY);
+  const keys = RAIL_ORDER.filter((key) => !(sideways && key === 'sos'));
   if (!matches(PORTRAIT_QUERY)) return keys;
   return [
     ...keys.filter((key) => !MENUS_LAST.has(key)),
