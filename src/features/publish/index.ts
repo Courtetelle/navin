@@ -70,6 +70,14 @@
  * print stylesheet to `<head>` (`css`, default `PRINT_CSS_A4_PORTRAIT`), sets `document.title`,
  * calls `window.print()` after `delay` ms and removes everything at `afterprint`.
  * `removeStale: true` first removes old `.lx-print` holders (`prepReportPrint`).
+ *
+ * ## `printFrame(theme, sheet)` and `frameOnce(texts, date)`: each piece said once
+ *
+ * Rule F25 (Corban, 18/12/2026): a produced document says NavIn and the date in its header, and its
+ * footer only what the header does not say, often nothing. A printed page writes its header and
+ * footer from `printFrame(theme, { title, kicker, sub })` (`top`, `title`, `sub`, `foot`, each left
+ * out when empty), and its section titles through `sectionOnce(title, frame)`; never a hand-made
+ * « NavIn · date » footer (guard rail in `src/styles/__tests__/harmony.test.ts`).
  */
 export { cardsPng } from './cardsPng.ts';
 export { ListPublishRow } from './ListPublishRow.tsx';
@@ -96,3 +104,5 @@ export type {
   LxTheme,
 } from './types.ts';
 export { alertWhen } from './alertItems.ts';
+export { frameOnce, printFrame, sectionOnce } from './sayOnce.ts';
+export type { DocumentFrame } from './sayOnce.ts';

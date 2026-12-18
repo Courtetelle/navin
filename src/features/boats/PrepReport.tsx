@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 
-import { fmtShortDate } from '../../lib/format.ts';
 import type { CardsPhoto, CardsRow, LxTheme } from '../publish/index.ts';
+import { printFrame, sectionOnce } from '../publish/index.ts';
 
 import type { PrepReportDocument } from './prepReportData.ts';
 import { cachedPrepReport } from './prepReportData.ts';
@@ -22,17 +22,18 @@ export interface PrepReportProps {
  * @returns The page.
  */
 export function PrepReport({ document, theme }: PrepReportProps) {
+  const frame = printFrame(theme, document);
   return (
     <div className={`lx-th-${theme}`}>
       <section className={`pg lx-doc prep-print lx-th-${theme}`}>
         <header className="lx-hd">
-          <div className="lx-k">⛵ NavIn · {document.kicker}</div>
-          <h1>{document.title}</h1>
-          <p>{document.sub}</p>
+          {frame.top ? <div className="lx-k">{frame.top}</div> : null}
+          <h1>{frame.title}</h1>
+          {frame.sub ? <p>{frame.sub}</p> : null}
         </header>
         {document.sections.map((section) => (
           <section key={section.title} className="lx-card">
-            <h2>{section.title}</h2>
+            <SectionTitle title={sectionOnce(section.title ?? '', frame)} />
             <div className="lx-rows">
               {withKeys(section.rows, rowKey).map(({ key, item }) => (
                 <div key={key} className="lx-r">
@@ -57,10 +58,14 @@ export function PrepReport({ document, theme }: PrepReportProps) {
             ))}
           </section>
         ) : null}
-        <footer className="lx-ft">NavIn · {fmtShortDate(new Date())}</footer>
+        {frame.foot ? <footer className="lx-ft">{frame.foot}</footer> : null}
       </section>
     </div>
   );
+}
+
+function SectionTitle({ title }: { title: string }) {
+  return title ? <h2>{title}</h2> : null;
 }
 
 /**

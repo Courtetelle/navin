@@ -1,5 +1,6 @@
 import { fmtShortDate } from '../../lib/format.ts';
 import type { VoyageSection } from '../../model/voyages.ts';
+import { frameOnce } from '../publish/index.ts';
 
 /**
  * The tables on one A4 page.
@@ -15,9 +16,10 @@ export function VoyagePrintPage({
   title: string;
   sections: readonly VoyageSection[];
 }) {
+  const frame = frameOnce({ top: '', title }, fmtShortDate(new Date()));
   return (
     <section className="pg">
-      <h1>{title}</h1>
+      <h1>{frame.title}</h1>
       {sections.map((section, index) => (
         // eslint-disable-next-line react/no-array-index-key -- fixed list, printed once
         <div key={index}>
@@ -35,7 +37,7 @@ export function VoyagePrintPage({
           </table>
         </div>
       ))}
-      <p className="voy-foot">NavIn · {fmtShortDate(new Date())}</p>
+      {frame.foot ? <p className="voy-foot">{frame.foot}</p> : null}
     </section>
   );
 }

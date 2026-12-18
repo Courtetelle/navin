@@ -2,21 +2,35 @@ import { upperKeepBrands } from '../../lib/brand.ts';
 
 import type { CardsPen } from './cardsPen.ts';
 import { CARD_WIDTH, SERIF, font } from './cardsStyle.ts';
+import type { LxTheme } from './types.ts';
 
-/** Texts of the card header. */
+/** Texts of the card header, each piece said once (`frameOnce`). */
 interface HeaderTexts {
   /** Main title. */
   title: string;
   /** Line under the title. */
   sub: string;
-  /** Small line above the title (`mini`). */
-  kicker: string;
+  /** Small line above the title, from {@link headerTop}. */
+  top: string;
+}
+
+/**
+ * The small line a layout writes above the title: « ⛵ NavIn » in `cards`,
+ * « NavIn · Fiche » in `mini`, nothing in `carnet`.
+ * @param theme - Layout.
+ * @param kicker - What the document is.
+ * @returns The line, empty when the layout has none.
+ */
+export function headerTop(theme: LxTheme, kicker: string): string {
+  if (theme === 'cards') return '⛵ NavIn';
+  if (theme === 'carnet') return '';
+  return kicker ? `NavIn · ${kicker}` : 'NavIn';
 }
 
 /**
  * Lay out the header of the current layout; `pen.y` ends under it.
  * @param pen - Pen.
- * @param texts - Title, sub-title and kicker.
+ * @param texts - Small line above the title, title and line under it.
  */
 export function layOutHeader(pen: CardsPen, texts: HeaderTexts): void {
   if (pen.theme === 'cards') cardsHeader(pen, texts);
@@ -24,7 +38,7 @@ export function layOutHeader(pen: CardsPen, texts: HeaderTexts): void {
   else miniHeader(pen, texts);
 }
 
-function cardsHeader(pen: CardsPen, { title, sub }: HeaderTexts): void {
+function cardsHeader(pen: CardsPen, { title, sub, top }: HeaderTexts): void {
   const { avatar, avatarHeight, context, drawing, style } = pen;
   const { margin } = style;
   const titleFont = font(50, 800);
@@ -47,7 +61,7 @@ function cardsHeader(pen: CardsPen, { title, sub }: HeaderTexts): void {
     context.fillRect(0, height, CARD_WIDTH, 8);
     context.font = font(24, 800);
     context.fillStyle = 'rgba(255,255,255,.7)';
-    context.fillText('⛵ NavIn', margin, 52);
+    context.fillText(top, margin, 52);
   }
   let y = 66;
   y += pen.text(lines, {
@@ -121,14 +135,14 @@ function carnetHeader(pen: CardsPen, { title, sub }: HeaderTexts): void {
   pen.y = y + 30;
 }
 
-function miniHeader(pen: CardsPen, { title, sub, kicker }: HeaderTexts): void {
+function miniHeader(pen: CardsPen, { title, sub, top }: HeaderTexts): void {
   const { avatar, avatarHeight, context, drawing, style } = pen;
   const { margin } = style;
   let y = 70;
   if (drawing) {
     context.font = font(22, 700);
     context.fillStyle = '#1c6ef2';
-    pen.spaced(upperKeepBrands(`NavIn · ${kicker}`), margin, y + 22, 4);
+    pen.spaced(upperKeepBrands(top), margin, y + 22, 4);
   }
   y += 40;
   const titleFont = font(84, 800);
