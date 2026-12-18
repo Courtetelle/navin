@@ -34,6 +34,7 @@ import {
 } from '../../state/index.ts';
 import { getPhoto, putPhoto } from '../../storage/photos.ts';
 import { store } from '../../storage/store.ts';
+import { syncCrewFromMembers } from '../crew/crewActions.ts';
 import { mergeRoutings } from '../map/routingState.ts';
 import { mergePhoneBook } from '../safety/phoneBook.ts';
 import { mergeHomePorts } from '../voyages/homePorts.ts';
@@ -283,7 +284,8 @@ export function mergeSynced(file: BackupFile, tracked?: string): void {
   mergePhoneBook(file.phoneBook);
   mergeHomePorts(file.homePorts);
   mergeSiteLinks(file.siteLinks);
-  restoreRecords(file);
+  // A card changed there: its line in the open cruise follows here too.
+  syncCrewFromMembers(restoreRecords(file));
   // Saving a merged cruise marks it current: the open one stays so.
   if (currentId) store.set('ldb.current', currentId);
   else store.del('ldb.current');
@@ -308,13 +310,18 @@ function cruisesOf(
   return cruises;
 }
 
-function restoreRecords(file: BackupFile): void {
+/**
+ * Merge the records of a backup or of another device.
+ * @param file - The data.
+ * @returns The ids of the cards whose content changed here.
+ */
+function restoreRecords(file: BackupFile): string[] {
   if (Array.isArray(file.boats)) {
     mergeBoats(file.boats as Boat[], file.boatsAt);
   }
-  if (Array.isArray(file.members)) {
-    mergeMembers(file.members as Member[], file.membersAt);
-  }
+  const changed = Array.isArray(file.members)
+    ? mergeMembers(file.members as Member[], file.membersAt)
+    : [];
   if (Array.isArray(file.ckLib)) mergeCkLib(file.ckLib as ChecklistBase[]);
   if (file.uiEdits) mergeUiEdits(file.uiEdits);
   if (file.marks) mergeMarks(file.marks);
@@ -332,6 +339,7 @@ function restoreRecords(file: BackupFile): void {
   ) {
     setTaskTpl(taskTpl);
   }
+  return changed;
 }
 
 function restoreSosLogs(file: BackupFile): void {

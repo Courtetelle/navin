@@ -80,13 +80,14 @@ const GONE_MS = 180 * 24 * 3600 * 1000;
  * The relay keeps everything in a Cloudflare KV whose free plan allows
  * 1 000 writes a day for the whole account (Corban, 1/12/2026: half of it
  * used before noon). A pack sent is one write (two with an older relay), a
- * photo one: what changed leaves together, never more often than below.
+ * photo one: what changed leaves together, never more often than below,
+ * except when NavIn leaves the screen (see sendGap).
  */
 /** Sent at most this often by the rounds NavIn runs by itself. */
 const SEND_EVERY_MS = 15 * 60 * 1000;
 /**
- * NavIn leaving the screen, or a list swiped hard: sent at once if this
- * long passed (not while a track is recorded, which changes all the time).
+ * A list swiped hard: sent at once if this long passed (not while a track is
+ * recorded, which changes all the time).
  */
 const SOON_MS = 5 * 60 * 1000;
 /** Photos sent in one round, and in one day (UTC) by this device. */
@@ -101,10 +102,11 @@ const WAIT_MS = 60_000;
 
 /**
  * Why a round runs: `auto` by itself (start, every 5 minutes on screen),
- * `soon` NavIn leaves the screen or a list is swiped hard, `now` touched by
- * the user or a recording ended. `true` is `now`, `false` is `auto`.
+ * `soon` a list is swiped hard, `leave` NavIn leaves the screen, `now`
+ * touched by the user or a recording ended. `true` is `now`, `false` is
+ * `auto`.
  */
-export type SyncWhy = 'auto' | 'soon' | 'now';
+export type SyncWhy = 'auto' | 'soon' | 'leave' | 'now';
 
 /** The pack a device leaves on the relay, before encryption. */
 interface SyncPack extends BackupFile {
@@ -180,7 +182,13 @@ export function syncRound(why: SyncWhy | boolean = 'auto'): Promise<void> {
  */
 export function sendGap(why: SyncWhy, tracking: boolean): number {
   if (why === 'now') return 0;
-  return why === 'soon' && !tracking ? SOON_MS : SEND_EVERY_MS;
+  if (tracking) return SEND_EVERY_MS;
+  // Leaving NavIn: what changed here leaves before the device sleeps, or it
+  // would wait there until NavIn is shown again (Corban, 18/12/2026: a
+  // passport changed on X, NavIn closed at once). A pack only leaves when
+  // something changed: one write per change, not per glance.
+  if (why === 'leave') return 0;
+  return why === 'soon' ? SOON_MS : SEND_EVERY_MS;
 }
 
 /**
@@ -215,7 +223,7 @@ async function round(why: SyncWhy): Promise<void> {
     const space = `${relay}/sync/${await hashName(key, 'space')}`;
     noteDeletions();
     await stampKeys();
-    await receive(space, aes);
+    const unread = await receive(space, aes);
     noteKnown();
     // The relay full for the day: what changed waits here, the user may
     // still try.
@@ -227,6 +235,8 @@ async function round(why: SyncWhy): Promise<void> {
       syncStatus.value = { kind: 'error', said: fullText(), at: before };
       return;
     }
+    // A device whose pack could not be read: said, read again next round.
+    if (unread) throw unread;
     syncStatus.value = {
       kind: 'idle',
       said:
@@ -344,22 +354,32 @@ function noteKnown(): void {
 
 /* ---------- What the others sent ---------- */
 
-async function receive(space: string, aes: CryptoKey): Promise<void> {
+/**
+ * Read and merge what the other devices sent since the last time.
+ * @param space - The space on the relay.
+ * @param aes - The key.
+ * @returns The first error of a device whose pack could not be read or
+ * merged: the others are still read, and this device still sends.
+ */
+async function receive(
+  space: string,
+  aes: CryptoKey,
+): Promise<Error | undefined> {
   const listed = await ask(`${space}/index`);
   const index = (await listed.json()) as Record<string, { at?: number }>;
   const seen = store.get<Record<string, number>>('ldb.syncSeen', {});
   const me = syncDevice();
+  let unread: Error | undefined;
   for (const [device, { at = 0 }] of Object.entries(index)) {
     if (device === me || at <= (seen[device] ?? 0)) continue;
-    // eslint-disable-next-line no-await-in-loop -- one device at a time, in memory once
-    const answer = await ask(`${space}/dev/${device}`);
-    if (answer.status === 404) continue;
-    // eslint-disable-next-line no-await-in-loop -- idem
-    const pack = JSON.parse(await unseal(aes, await answer.text())) as SyncPack;
-    // eslint-disable-next-line no-await-in-loop -- idem
-    await take(space, aes, pack);
-    seen[device] = at;
-    store.set('ldb.syncSeen', seen);
+    try {
+      // eslint-disable-next-line no-await-in-loop -- one device at a time, in memory once
+      await readDevice(space, aes, device);
+      seen[device] = at;
+      store.set('ldb.syncSeen', seen);
+    } catch (error) {
+      unread ??= error instanceof Error ? error : new Error(String(error));
+    }
   }
   // The track of a cruise recorded here is merged once the recording ends.
   if (!state.view.tracking.peek()) {
@@ -368,6 +388,18 @@ async function receive(space: string, aes: CryptoKey): Promise<void> {
       mergeSynced(pack);
     }
   }
+  return unread;
+}
+
+async function readDevice(
+  space: string,
+  aes: CryptoKey,
+  device: string,
+): Promise<void> {
+  const answer = await ask(`${space}/dev/${device}`);
+  if (answer.status === 404) return;
+  const pack = JSON.parse(await unseal(aes, await answer.text())) as SyncPack;
+  await take(space, aes, pack);
 }
 
 async function take(

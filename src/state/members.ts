@@ -11,6 +11,7 @@ import { store } from '../storage/store.ts';
 import { data } from './data.ts';
 import { examplesWanted } from './examplesWanted.ts';
 import { preferences } from './preferences.ts';
+import { receivedWins, sameContent, stampChanged } from './recordStamp.ts';
 
 /**
  * Load the member cards (each gets an id), add the example cards once and
@@ -60,16 +61,19 @@ export function saveMembers(keepStamp?: boolean): boolean {
 }
 
 /**
- * Change the member cards with an immer recipe, then save them.
+ * Change the member cards with an immer recipe, then save them; each card
+ * changed takes the time of its change, to travel alone to the other devices.
  * @param recipe - Mutates the draft list.
- * @param keepStamp - As in {@link saveMembers}.
+ * @param keepStamp - As in {@link saveMembers}, and no card time either.
  * @returns `true` when written.
  */
 export function updateMembers(
   recipe: (members: Member[]) => void,
   keepStamp?: boolean,
 ): boolean {
-  data.members.value = produce(data.members.value, recipe);
+  const before = data.members.value;
+  const after = produce(before, recipe);
+  data.members.value = keepStamp === true ? after : stampChanged(before, after);
   return saveMembers(keepStamp);
 }
 
@@ -83,24 +87,33 @@ export function memberName(member: Pick<Member, 'prenom' | 'nom'>): string {
 }
 
 /**
- * Restored cards: unknown ones are added, and when the received list is newer
- * its cards replace those with the same id (legacy `mergeMembers`).
- * @param list - Cards from a backup.
+ * Restored or synchronised cards: unknown ones are added, and each card
+ * changed later than the one here replaces it; between cards never changed
+ * since they carry their time, the newer list wins (legacy `mergeMembers`).
+ * @param list - Cards from a backup or another device.
  * @param at - Stamp of the received list.
+ * @returns The ids of the cards here whose content changed.
  */
-export function mergeMembers(list: readonly Member[], at?: string): void {
-  const newer = (at || '') > store.get('ldb.members.at', '');
+export function mergeMembers(list: readonly Member[], at = ''): string[] {
+  const hereAt = store.get('ldb.members.at', '');
+  const changed: string[] = [];
   data.members.value = produce(data.members.value, (members) => {
     for (const received of list) {
       if (!received?.id) continue;
       const member = normMemberPhones(structuredClone(received));
       const position = members.findIndex((item) => item.id === member.id);
-      if (position === -1) members.push(member);
-      else if (newer) members[position] = member;
+      const here = members[position];
+      if (!here) {
+        members.push(member);
+      } else if (receivedWins(member, here, at, hereAt)) {
+        if (!sameContent(here, member)) changed.push(member.id);
+        members[position] = member;
+      }
     }
   });
-  if (newer) store.set('ldb.members.at', at);
+  if (at > hereAt) store.set('ldb.members.at', at);
   saveMembers(true);
+  return changed;
 }
 
 /**

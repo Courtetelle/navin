@@ -283,3 +283,116 @@ test('the routings of « Routages » travel too, and their deletion', async () =
 
   expect(savedRoutings.peek().map((item) => item.id)).not.toContain('r9');
 });
+
+/** Another device leaves its pack, as the relay would keep it. */
+async function leave(device: string, pack: object, at: number): Promise<void> {
+  const space = await hashName(key, 'space');
+  kv.set(
+    `sync:${space}:dev:${device}`,
+    await seal(await aesKey(key), JSON.stringify(pack)),
+  );
+  kv.set(
+    `sync:${space}:index`,
+    JSON.stringify({
+      ...(JSON.parse(kv.get(`sync:${space}:index`) ?? '{}') as object),
+      [device]: { at },
+    }),
+  );
+}
+
+test('a passport changed on X reaches this device, and its line on board follows', async () => {
+  const { crewFromMember, openCruise, saveCruiseRecord } =
+    await import('../../../state/index.ts');
+  const hour = 3600 * 1000;
+  const before = new Date(Date.now() - 3 * hour).toISOString();
+  const onX = new Date(Date.now() - hour).toISOString();
+  updateMembers((members) => {
+    members.push({
+      id: 'm7',
+      prenom: 'Ana',
+      nom: 'Vidal',
+      piece: 'P111',
+      mod: before,
+    });
+  });
+  const card = state.data.members.peek().find((member) => member.id === 'm7');
+  if (!card) throw new Error('no card m7');
+  saveCruiseRecord(
+    {
+      id: 'c7',
+      entries: [],
+      info: {},
+      crew: [crewFromMember(card, 'Skipper')],
+      days: {},
+    } as never,
+    true,
+  );
+  openCruise('c7');
+  // After the change on X, another card changed here: this list is newer.
+  updateMembers((members) => {
+    const other = members.find((member) => member.id === 'm3');
+    if (other) other.nom = 'Aubert-Roy';
+  });
+  await leave(
+    'X',
+    {
+      all: true,
+      from: 'X',
+      cruises: [],
+      photoNames: {},
+      members: [
+        { ...card, piece: 'P222', mod: onX },
+        { id: 'm3', prenom: 'Zoé', nom: 'Aubert' },
+      ],
+      membersAt: onX,
+    },
+    Date.now() + 30_000,
+  );
+  await syncRound(true);
+  const here = (id: string) =>
+    state.data.members.peek().find((member) => member.id === id);
+
+  expect(here('m7')?.piece).toBe('P222');
+  expect(here('m3')?.nom).toBe('Aubert-Roy');
+  expect(state.data.cruise.peek()?.crew[0]).toMatchObject({
+    memberId: 'm7',
+    fonction: 'Skipper',
+    piece: 'P222',
+  });
+  const pack = await packOf();
+  const sent = pack.members as Array<{ id: string; piece?: string }>;
+
+  expect(sent.find((member) => member.id === 'm7')?.piece).toBe('P222');
+});
+
+test('a pack that cannot be read does not stop the others', async () => {
+  const space = await hashName(key, 'space');
+  kv.set(`sync:${space}:dev:Z`, 'not a pack');
+  kv.set(
+    `sync:${space}:index`,
+    JSON.stringify({
+      Z: { at: Date.now() + 40_000 },
+      ...(JSON.parse(kv.get(`sync:${space}:index`) ?? '{}') as object),
+    }),
+  );
+  await leave(
+    'F',
+    {
+      all: true,
+      from: 'F',
+      cruises: [],
+      photoNames: {},
+      members: [{ id: 'm11', prenom: 'Noa', nom: 'Favre' }],
+    },
+    Date.now() + 40_000,
+  );
+  await syncRound(true);
+
+  expect(ids()).toContain('m11');
+  expect(syncStatus.peek().kind).toBe('error');
+  const pack = await packOf();
+
+  expect((pack.members as Array<{ id: string }>).map((m) => m.id)).toContain(
+    'm11',
+  );
+});

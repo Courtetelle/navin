@@ -5,6 +5,7 @@ import { store } from '../storage/store.ts';
 
 import { readBoats } from './boatsLoad.ts';
 import { data } from './data.ts';
+import { receivedWins, stampChanged } from './recordStamp.ts';
 
 /** Load the boats, run their one-shot migrations and save them (legacy boot, lake.js 301-415). */
 export function loadBoats(): void {
@@ -24,16 +25,19 @@ export function saveBoats(keepStamp?: boolean): boolean {
 }
 
 /**
- * Change the boats with an immer recipe, then save them.
+ * Change the boats with an immer recipe, then save them; each boat changed
+ * takes the time of its change, to travel alone to the other devices.
  * @param recipe - Mutates the draft list.
- * @param keepStamp - As in {@link saveBoats}.
+ * @param keepStamp - As in {@link saveBoats}, and no boat time either.
  * @returns `true` when written.
  */
 export function updateBoats(
   recipe: (boats: Boat[]) => void,
   keepStamp?: boolean,
 ): boolean {
-  data.boats.value = produce(data.boats.value, recipe);
+  const before = data.boats.value;
+  const after = produce(before, recipe);
+  data.boats.value = keepStamp === true ? after : stampChanged(before, after);
   return saveBoats(keepStamp);
 }
 
@@ -71,21 +75,23 @@ export function boatById(id: string | null | undefined): Boat | undefined {
 }
 
 /**
- * Restored boats: unknown ones are added; when the received list is newer,
- * its boats replace those with the same id (legacy `mergeBoats`).
- * @param list - Boats from a backup.
+ * Restored or synchronised boats: unknown ones are added, and each boat
+ * changed later than the one here replaces it; between boats never changed
+ * since they carry their time, the newer list wins (legacy `mergeBoats`).
+ * @param list - Boats from a backup or another device.
  * @param at - Stamp of the received list.
  */
-export function mergeBoats(list: readonly Boat[], at?: string): void {
-  const newer = (at || '') > store.get('ldb.boats.at', '');
+export function mergeBoats(list: readonly Boat[], at = ''): void {
+  const hereAt = store.get('ldb.boats.at', '');
   data.boats.value = produce(data.boats.value, (boats) => {
     for (const boat of list) {
       if (!boat?.id) continue;
       const position = boats.findIndex((item) => item.id === boat.id);
-      if (position === -1) boats.push(boat);
-      else if (newer) boats[position] = boat;
+      const here = boats[position];
+      if (!here) boats.push(boat);
+      else if (receivedWins(boat, here, at, hereAt)) boats[position] = boat;
     }
   });
-  if (newer) store.set('ldb.boats.at', at);
+  if (at > hereAt) store.set('ldb.boats.at', at);
   saveBoats(true);
 }
