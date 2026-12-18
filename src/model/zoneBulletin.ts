@@ -11,6 +11,8 @@ import { distKm } from '../lib/geo.ts';
 import { sunTimes } from '../lib/sun.ts';
 import { bft } from '../lib/wind.ts';
 
+import type { AnalysisLeman } from './analysis.ts';
+
 /** The kind of a zone, for its bulletin. */
 export type ZoneKind = 'lac' | 'manche' | 'med';
 
@@ -557,9 +559,58 @@ export interface LemanHour {
   cin: number | null;
   /** Lightning potential over the Jura, J/kg (O2). */
   lpi: number | null;
+  /**
+   * Share of the scenarios of the ensemble that meet J1 to J3, %, or null
+   * when the analysis does not cover the hour (J4).
+   */
+  joranShare: number | null;
+  /** A cold front of the DWD maps within 100 km of the Jura, ± 3 h (J1). */
+  frontNear: boolean;
 }
 
 const HOUR_MS = 3_600_000;
+
+/** A DWD map shows the front within this of its valid time (J1). */
+const FRONT_MS = 3 * HOUR_MS;
+
+/** The joran is possible from this share of the scenarios, % (J4). */
+export const JORAN_SHARE = 30;
+
+/**
+ * The lake of Alplakes at an hour, at the point nearest the place, read
+ * within its step of 3 hours.
+ * @param lake - The lake of the analysis, or null.
+ * @param place - The place.
+ * @param place.lat - Latitude.
+ * @param place.lon - Longitude.
+ * @param t - The hour, epoch ms.
+ * @returns °C, or null.
+ */
+export function alplakesAt(
+  lake: AnalysisLeman['lake'],
+  place: { lat: number; lon: number },
+  t: number,
+): number | null {
+  if (!lake) return null;
+  const water = lemanWaterOf(place);
+  let point = lake.points[0];
+  for (const one of lake.points) {
+    if (
+      point &&
+      distKm(water.lat, water.lon, one.lat, one.lon) <
+        distKm(water.lat, water.lon, point.lat, point.lon)
+    ) {
+      point = one;
+    }
+  }
+  if (!point || distKm(water.lat, water.lon, point.lat, point.lon) > 5) {
+    return null;
+  }
+  const index = nearestIndex(point.t, t);
+  const time = point.t[index];
+  if (time == null || Math.abs(time - t) > 1.5 * HOUR_MS) return null;
+  return point.v[index] ?? null;
+}
 
 /** The value of a series at the hour of a time (within half an hour). */
 function atHour(
@@ -600,6 +651,8 @@ export function morgetHours(
  * @param place.lon - Longitude.
  * @param air - The air of the lake and of the Jura, or null.
  * @param gradient - The pressures of the regional winds, or null.
+ * @param analysis - The lake of Alplakes, the scenarios of the joran and
+ * the fronts of the DWD read by the analysis (lot 2), or null.
  * @returns The values; null where they were not read.
  */
 export function lemanHourAt(
@@ -607,8 +660,12 @@ export function lemanHourAt(
   place: { lat: number; lon: number },
   air: LemanAir | null,
   gradient: Gradient | null,
+  analysis: AnalysisLeman | null = null,
 ): LemanHour {
-  const lake = air ? atHour(air.t, air.lake, t) : null;
+  // The lake of reference is Alplakes; ICON-CH2 when it does not cover the hour.
+  const lake =
+    alplakesAt(analysis?.lake ?? null, place, t) ??
+    (air ? atHour(air.t, air.lake, t) : null);
   const slope = air ? atHour(air.t, air.slope, t) : null;
   const p = (name: string) =>
     gradient ? atHour(gradient.t, gradient.p[name], t) : null;
@@ -639,21 +696,28 @@ export function lemanHourAt(
     cape: air ? jura(air.jura.cape) : null,
     cin: air ? jura(air.jura.cin) : null,
     lpi: air ? jura(air.jura.lpi) : null,
+    joranShare: analysis?.joran
+      ? atHour(analysis.joran.t, analysis.joran.p, t)
+      : null,
+    frontNear:
+      analysis?.fronts?.near.some((at) => Math.abs(at - t) <= FRONT_MS) ??
+      false,
   };
 }
 
 /**
  * The joran of a cold front (Corban 17/12/2026, J1 to J3): the air at
  * 850 hPa (≈ 1 500 m) over the Jura vaudois falls by 3 °C or more within
- * 6 hours, the pressure at Besançon is 1 hPa or more above Genève, and the
- * wind at 850 hPa over the crest blows from 290 to 360°, 15 kn or more.
+ * 6 hours, or a cold front of the DWD maps reaches the Jura; the pressure
+ * at Besançon is 1 hPa or more above Genève; the wind at 850 hPa over the
+ * crest blows from 290 to 360°, 15 kn or more. One scenario: the ensemble
+ * of the analysis gives the share of them (J4, {@link lemanWind}).
  * @param air - The hour.
  * @returns Whether it is possible.
  */
 export function joranFront(air: LemanHour): boolean {
   return (
-    air.cooling850 != null &&
-    air.cooling850 >= 3 &&
+    ((air.cooling850 != null && air.cooling850 >= 3) || air.frontNear) &&
     air.besanconOverGeneve != null &&
     air.besanconOverGeneve >= 1 &&
     air.from850 != null &&
@@ -855,7 +919,14 @@ export function lemanWind(hour: {
   const local = lemanLocalWind({ ...hour, from, wind });
   if (local) return local;
   if (air && joranStorm(air, month)) return 'joran d’orage possible';
-  if (air && joranFront(air)) return 'joran possible';
+  // J4: the scenarios of the ensemble decide the hours they cover.
+  if (air?.joranShare != null) {
+    if (air.joranShare >= JORAN_SHARE) {
+      return `joran possible (${Math.round(air.joranShare)} % des scénarios)`;
+    }
+  } else if (air && joranFront(air)) {
+    return 'joran possible';
+  }
   if (wind < 7 && fetchKm != null) {
     if (hour.hour >= 12 && hour.hour <= 18 && fetchKm >= 4) {
       return 'rebat possible';

@@ -1,7 +1,7 @@
 /* eslint-disable camelcase -- the names of the variables of Open-Meteo */
 import { expect, test } from 'vitest';
 
-import type { NearAnalysis } from '../analysis.ts';
+import type { AnalysisLeman, NearAnalysis } from '../analysis.ts';
 import type { Bulletin, BulletinInput } from '../bulletin.ts';
 import { buildBulletin } from '../bulletin.ts';
 import type { Hour } from '../goNoGo.ts';
@@ -371,6 +371,73 @@ test('Léman in summer: the storms of the Jura pushed to the lake bring the jora
   expect(none.missing).toContain(
     'Lac, air de la pente et Jura non lus : morget et joran non nommés.',
   );
+});
+
+test('Léman: the analysis of the lake at the foot, Alplakes named (CC BY), what it lacks said (lot 2)', () => {
+  const lake = {
+    kind: 'lac' as const,
+    lat: 46.46,
+    lon: 6.338,
+    fetchKm: () => 12,
+  };
+  const leman: AnalysisLeman = {
+    at: NOW - HOUR,
+    lake: {
+      source: 'Alplakes (Eawag), CC BY 4.0',
+      points: [
+        {
+          lat: 46.42,
+          lon: 6.36,
+          t: [NOW - HOUR, NOW + 2 * HOUR],
+          v: [8.5, 8.6],
+        },
+      ],
+    },
+    measured: {
+      source: 'LéXPLORE (Datalakes, Eawag)',
+      lat: 46.5,
+      lon: 6.67,
+      t: NOW - 2 * HOUR,
+      v: 9.6,
+    },
+    joran: { model: 'ECMWF IFS ENS', members: 51, t: [NOW], p: [0] },
+    fronts: { read: [NOW + 24 * HOUR], near: [] },
+  };
+  const full = bulletin(calm, {
+    ...lake,
+    lemanAnalysis: { place: 'Rolle', leman },
+  });
+  expect(full.lemanSource).toContain(
+    'lac du modèle 3D Alplakes (Eawag), CC BY 4.0 : 8,5 °C au plus près maintenant, 9,6 °C mesurés devant Pully à',
+  );
+  expect(full.lemanSource).toContain(
+    'joran d’après 51 scénarios ECMWF IFS ENS',
+  );
+  expect(full.lemanSource).toContain('fronts froids des cartes du DWD');
+  expect(
+    full.lemanSource?.startsWith(
+      'Morget et joran : analyse du Léman (Rolle) de ',
+    ),
+  ).toBe(true);
+  expect(full.missing.join(' ')).not.toContain('analyse du Léman');
+  const partial = bulletin(calm, {
+    ...lake,
+    lemanAnalysis: {
+      place: 'Rolle',
+      leman: { ...leman, lake: null, joran: null },
+    },
+  });
+  expect(partial.missing).toContain('Lac d’Alplakes non lu : lac d’ICON-CH2.');
+  expect(partial.missing).toContain(
+    'Scénarios du joran non lus par l’analyse : joran sur un seul scénario.',
+  );
+  const none = bulletin(calm, lake);
+  expect(none.lemanSource).toBeNull();
+  expect(none.missing).toContain(
+    'Aucune analyse du Léman de moins de 6 h : lac d’ICON-CH2, joran sur un seul scénario, sans les fronts du DWD.',
+  );
+  // Off the Léman, nothing.
+  expect(bulletin(calm).lemanSource).toBeNull();
 });
 
 test('lake: the gusts of the warnings of MeteoSwiss light the GoNoGo (Q4)', () => {

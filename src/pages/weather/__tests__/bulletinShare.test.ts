@@ -51,6 +51,7 @@ const short: Bulletin = {
   situation: [{ scale: 'europe', text: 'Dépression 990 hPa.' }],
   analysisNote: null,
   agreement: null,
+  lemanSource: null,
   missing: [],
   old: false,
 };

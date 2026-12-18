@@ -25,6 +25,34 @@ export interface AnalysisVersion {
   jours?: unknown[];
   /** The lines of the large scales for the bulletin (since lot 3). */
   situation?: AnalysisSituation;
+  /** On the Léman, the lake, the joran of the scenarios and the fronts. */
+  leman?: AnalysisLeman;
+}
+
+/**
+ * What the analysis reads for the morget and the joran on the Léman
+ * (`analyse/bin/leman.py`, lot 2 of Corban, 18/12/2026). Times in epoch ms.
+ */
+export interface AnalysisLeman {
+  /** When it was read. */
+  at: number;
+  /** Surface of the lake by the 3D model Alplakes (Eawag), °C, or null. */
+  lake: {
+    source: string;
+    points: Array<{ lat: number; lon: number; t: number[]; v: number[] }>;
+  } | null;
+  /** The surface of the lake measured at LéXPLORE, off Pully, °C, or null. */
+  measured: {
+    source: string;
+    lat: number;
+    lon: number;
+    t: number;
+    v: number;
+  } | null;
+  /** Share of the scenarios of an ensemble that meet J1 to J3, %, or null. */
+  joran: { model: string; members: number; t: number[]; p: number[] } | null;
+  /** Valid times of the DWD maps read, and those with a cold front near the Jura. */
+  fronts: { read: number[]; near: number[] } | null;
 }
 
 /** A low or a high at sea level, near the zone of the analysis. */
@@ -134,6 +162,9 @@ export function parseIndex(raw: unknown): AnalysisIndex | null {
       const situation = parseSituation(version.situation);
       if (situation) version.situation = situation;
       else delete version.situation;
+      const leman = parseLeman(version.leman);
+      if (leman) version.leman = leman;
+      else delete version.leman;
     }
     if (versions.length === 0) continue;
     zones[id] = {
@@ -222,6 +253,122 @@ export function parseSituation(raw: unknown): AnalysisSituation | null {
     centres,
     gouttes,
   };
+}
+
+/** Seconds of `leman.py` to epoch ms, null when one is not a number. */
+function epochsMs(raw: unknown): number[] | null {
+  if (!Array.isArray(raw)) return null;
+  const out = raw.map(Number);
+  return out.every((one) => Number.isFinite(one))
+    ? out.map((one) => one * 1000)
+    : null;
+}
+
+/** Numbers, null when one is not. */
+function numbers(raw: unknown): number[] | null {
+  if (!Array.isArray(raw)) return null;
+  const out = raw.map(Number);
+  return out.every((one) => Number.isFinite(one)) ? out : null;
+}
+
+/**
+ * The Léman of a version (`leman` written by `leman.py`, times in seconds),
+ * kept only when well formed.
+ * @param raw - `leman` of the version.
+ * @returns It, times in ms, or null.
+ */
+export function parseLeman(raw: unknown): AnalysisLeman | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const value = raw as Record<string, unknown>;
+  const at =
+    typeof value.fait === 'string' ? Date.parse(value.fait) : Number.NaN;
+  if (!Number.isFinite(at)) return null;
+  const lakeRaw = value.lac as Record<string, unknown> | undefined;
+  const points = Array.isArray(lakeRaw?.points)
+    ? lakeRaw.points.flatMap((one: unknown) => {
+        const point = (one ?? {}) as Record<string, unknown>;
+        const t = epochsMs(point.t);
+        const v = numbers(point.v);
+        const lat = Number(point.lat);
+        const lon = Number(point.lon);
+        return t?.length &&
+          t.length === v?.length &&
+          Number.isFinite(lat) &&
+          Number.isFinite(lon)
+          ? [{ lat, lon, t, v }]
+          : [];
+      })
+    : [];
+  const joranRaw = (value.joran ?? {}) as Record<string, unknown>;
+  const jt = epochsMs(joranRaw.t);
+  const jp = numbers(joranRaw.p);
+  const members = Number(joranRaw.scenarios);
+  const measuredRaw = (value.mesure ?? {}) as Record<string, unknown>;
+  const measured = {
+    source:
+      typeof measuredRaw.source === 'string' ? measuredRaw.source : 'LéXPLORE',
+    lat: Number(measuredRaw.lat),
+    lon: Number(measuredRaw.lon),
+    t: Number(measuredRaw.t) * 1000,
+    v: Number(measuredRaw.v),
+  };
+  const frontsRaw = (value.fronts ?? {}) as Record<string, unknown>;
+  const read = epochsMs(frontsRaw.lus);
+  const near = epochsMs(frontsRaw.pres);
+  const leman: AnalysisLeman = {
+    at,
+    lake:
+      points.length > 0
+        ? {
+            source:
+              typeof lakeRaw?.source === 'string' ? lakeRaw.source : 'Alplakes',
+            points,
+          }
+        : null,
+    measured: [measured.lat, measured.lon, measured.t, measured.v].every(
+      (one) => Number.isFinite(one),
+    )
+      ? measured
+      : null,
+    joran:
+      jt?.length &&
+      jt.length === jp?.length &&
+      typeof joranRaw.modele === 'string' &&
+      Number.isFinite(members)
+        ? { model: joranRaw.modele, members, t: jt, p: jp }
+        : null,
+    fronts: read && read.length > 0 ? { read, near: near ?? [] } : null,
+  };
+  return leman.lake || leman.measured || leman.joran || leman.fronts
+    ? leman
+    : null;
+}
+
+/** The Léman of an analysis is read while younger than this. */
+export const LEMAN_FRESH_MS = 6 * 3_600_000;
+
+/** The Léman of the newest analysis, and where it was made. */
+export interface NearLeman {
+  /** Short name of its zone. */
+  place: string;
+  leman: AnalysisLeman;
+}
+
+/**
+ * The newest Léman of the list, any zone of the lake: the lake, the
+ * ensemble and the fronts are the same for the whole lake.
+ * @param index - The list of the versions.
+ * @param now - Now, epoch ms.
+ * @returns It, or null when none is younger than {@link LEMAN_FRESH_MS}.
+ */
+export function lemanNear(index: AnalysisIndex, now: number): NearLeman | null {
+  let best: NearLeman | null = null;
+  for (const zone of Object.values(index.zones)) {
+    const leman = zone.versions[0]?.leman;
+    if (!leman || now - leman.at > LEMAN_FRESH_MS) continue;
+    if (!best || leman.at > best.leman.at) best = { place: zone.court, leman };
+  }
+  return best;
 }
 
 /**
