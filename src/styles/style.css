@@ -17072,3 +17072,12 @@ textarea.ai-prompt-text {
 .bl-named > .bl-why.bl-line {
   flex: 0 1 auto;
 }
+
+/* A page that failed (PageHost): the error under the notice, to pass on. */
+.page-failed small {
+  display: block;
+  margin-top: 12px;
+  font-size: var(--fs-small);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}

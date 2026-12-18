@@ -22,6 +22,7 @@ import { errorContext } from './errorContext.ts';
 import { installFrameLinks } from './frameLinks.ts';
 import { keepNavPath, reopenNavPath } from './navPath.ts';
 import { preloadPages } from './pageRegistry.ts';
+import { reloadOnPreloadError } from './pageReload.ts';
 import { installParityHook, parityStarted } from './parityHook.ts';
 import { installPressFeedback } from './pressFeedback.ts';
 import { addNavigationListener, go } from './router.ts';
@@ -118,6 +119,7 @@ function start(): void {
   setTimeout(followTabEdits, 0);
   parityStarted();
   registerServiceWorker();
+  reloadOnPreloadError();
   navigator.storage?.persist?.().catch(() => undefined);
   preloadPages();
   // The weather analysis follows the boat by itself (Corban 2/12/2026).
