@@ -254,6 +254,11 @@ export function Bulletin() {
             {tr(bulletin.agreement)}
           </p>
         ) : null}
+        {bulletin?.lemanSource ? (
+          <p className="bl-foot-line" data-bl-leman>
+            {tr(bulletin.lemanSource)}
+          </p>
+        ) : null}
         {data ? (
           <FootReads
             data={data}

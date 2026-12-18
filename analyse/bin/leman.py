@@ -1,7 +1,9 @@
 """Le lac, l'ensemble et les fronts du Léman pour le morget et le joran de NavIn (lot 2 de Corban, 18/12/2026 ;
 règles dans docs/METEO.md, section 5) :
 - lac : température de surface du modèle 3D Alplakes (Eawag, licence CC BY 4.0) aux points d'eau de NavIn
-  (LEMAN_WATER de src/model/zoneBulletin.ts), lue ici parce que l'API refuse le navigateur ;
+  (LEMAN_WATER de src/model/zoneBulletin.ts), lue ici parce que l'API refuse le navigateur ; et la dernière mesure
+  de surface (0,25 m) de la chaîne de thermistances de LéXPLORE, devant Pully (Datalakes, Eawag, jeu 448), pour
+  comparer le modèle à la mesure ;
 - joran : part des scénarios d'un ensemble qui réunissent J1 à J3 (J4), heure par heure. ICON-D2-EPS du DWD
   (20 scénarios, 48 h) d'abord, sinon ECMWF IFS ENS (51 scénarios), par l'API d'ensemble d'Open-Meteo ; un modèle
   n'est pris que s'il donne les quatre grandeurs pour ses scénarios. ICON-CH1-EPS n'a pas de niveaux de pression par
@@ -63,6 +65,19 @@ def lake(now):
                 print('leman : Alplakes', lat, lon, len(ok), 'valeurs', ok[0], ok[-1], flush=True)
             break
     return dict(source='Alplakes (Eawag), CC BY 4.0', points=points) if points else None
+
+
+def measured(now):
+    """Surface du lac mesurée à LéXPLORE (jeu 448 de Datalakes : x = heures, y1 = surface) : dernière mesure de moins de 3 h."""
+    A = 'https://api.datalakes-eawag.ch'
+    f = get_json(f'{A}/files/recent/448')
+    d = get_json(f"{A}/files/{int(f['id'])}?get=raw", 120)
+    for t, v in zip(reversed(d['x']), reversed(d['y1'])):
+        if v is None or not math.isfinite(v) or not -2 < v < 35: continue
+        if now.timestamp() - t > 3 * 3600: return None
+        print('leman : LéXPLORE', dt.datetime.fromtimestamp(t, UTC), round(v, 2), '°C', flush=True)
+        return dict(source='LéXPLORE (Datalakes, Eawag)', lat=46.5, lon=6.67, t=int(t), v=round(v, 1))
+    return None
 
 
 def fronts():
@@ -146,7 +161,7 @@ def main():
         return
     now = dt.datetime.now(UTC).replace(minute=0, second=0, microsecond=0)
     out = dict(fait=now.strftime('%Y-%m-%dT%H:00Z'))
-    for key, fn in (('lac', lambda: lake(now)), ('fronts', fronts)):
+    for key, fn in (('lac', lambda: lake(now)), ('mesure', lambda: measured(now)), ('fronts', fronts)):
         try:
             got = fn()
             if got: out[key] = got

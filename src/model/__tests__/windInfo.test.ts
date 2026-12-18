@@ -41,6 +41,8 @@ test('every wind NavIn names has its ⓘ', () => {
     cape: null,
     cin: null,
     lpi: null,
+    joranShare: null,
+    frontNear: false,
   };
   // The air of the morget, of the joran of a front, of the joran of a storm.
   const airs = [

@@ -1,6 +1,7 @@
 /* eslint-disable camelcase -- the names of the variables of Open-Meteo */
 import { expect, test } from 'vitest';
 
+import type { AnalysisLeman } from '../analysis.ts';
 import type {
   BulletinData,
   LemanAir,
@@ -8,6 +9,8 @@ import type {
   SituationInput,
 } from '../zoneBulletin.ts';
 import {
+  JORAN_SHARE,
+  alplakesAt,
   joranFront,
   joranStorm,
   lemanHourAt,
@@ -36,6 +39,8 @@ const NO_AIR: LemanHour = {
   cape: null,
   cin: null,
   lpi: null,
+  joranShare: null,
+  frontNear: false,
 };
 
 /** A night of morget: the lake 4 °C over the slope, no bise. */
@@ -391,4 +396,81 @@ test('what the morget and the joran are read from, hour by hour', () => {
   const none = lemanHourAt(start, rolle, null, null);
   expect(none.lakeOverLand).toBeNull();
   expect(none.besanconOverGeneve).toBeNull();
+});
+
+test('the analysis of the lake (lot 2): Alplakes, the scenarios of the joran, the fronts of the DWD', () => {
+  const rolle = { lat: 46.46, lon: 6.338 };
+  const start = Date.UTC(2026, 11, 19, 6);
+  const t = Array.from({ length: 12 }, (_, hour) => start + hour * 3_600_000);
+  const fill = (value: number) => t.map(() => value);
+  const air: LemanAir = {
+    t,
+    lake: fill(7.4),
+    slope: fill(3.5),
+    juraT: t,
+    jura: {
+      t850: fill(2),
+      from850: fill(310),
+      kn850: fill(25),
+      from700: fill(300),
+      cape: fill(0),
+      cin: fill(0),
+      lpi: fill(0),
+    },
+  };
+  const gradient = { t, p: { geneve: fill(1015), besancon: fill(1017) } };
+  const three = [0, 3, 6, 9].map((step) => start + step * 3_600_000);
+  const analysis: AnalysisLeman = {
+    at: start,
+    lake: {
+      source: 'Alplakes (Eawag), CC BY 4.0',
+      points: [
+        { lat: 46.42, lon: 6.36, t: three, v: [8.5, 8.5, 8.6, 8.6] },
+        { lat: 46.44, lon: 6.8, t: three, v: [8.1, 8.1, 8.1, 8.1] },
+      ],
+    },
+    measured: null,
+    joran: {
+      model: 'ECMWF IFS ENS',
+      members: 51,
+      t,
+      p: t.map((_, h) => h * 5),
+    },
+    // A cold front within 100 km of the Jura at 12:00 UTC.
+    fronts: { read: [start + 6 * 3_600_000], near: [start + 6 * 3_600_000] },
+  };
+  // The lake of reference is Alplakes, read within its step of 3 hours.
+  expect(alplakesAt(analysis.lake, rolle, start + 1 * 3_600_000)).toBe(8.5);
+  expect(alplakesAt(analysis.lake, { lat: 46.46, lon: 6.84 }, start)).toBe(8.1);
+  expect(alplakesAt(analysis.lake, rolle, start + 11 * 3_600_000)).toBeNull();
+  const at = (hour: number) =>
+    lemanHourAt(start + hour * 3_600_000, rolle, air, gradient, analysis);
+  expect(at(1).lakeOverLand).toBeCloseTo(5, 5);
+  // ICON-CH2 when Alplakes does not cover the hour.
+  expect(at(11).lakeOverLand).toBeCloseTo(3.9, 5);
+  expect(at(4).joranShare).toBe(20);
+  // J1: the front of the DWD within 3 hours, without the cooling at 850 hPa.
+  expect(at(3).frontNear).toBe(true);
+  expect(at(9).frontNear).toBe(true);
+  expect(at(10).frontNear).toBe(false);
+  expect(at(3).cooling850).toBe(0);
+  expect(joranFront(at(3))).toBe(true);
+  expect(joranFront(at(10))).toBe(false);
+  // J4: the scenarios decide the hours they cover, from 30 %.
+  expect(JORAN_SHARE).toBe(30);
+  const wind = { from: 240, wind: 8, hour: 15 };
+  expect(lemanWind({ ...wind, air: at(6) })).toBe(
+    'joran possible (30 % des scénarios)',
+  );
+  // 25 %: below the share, the joran is not named.
+  expect(lemanWind({ ...wind, air: at(5) })).toBe('vent (SO à O)');
+  // Without the scenarios, one scenario: the rules of lot 1.
+  expect(lemanWind({ ...wind, air: { ...at(5), joranShare: null } })).toBe(
+    'joran possible',
+  );
+  // Without the analysis, the lake of ICON-CH2 and no front.
+  const alone = lemanHourAt(start + 3_600_000, rolle, air, gradient);
+  expect(alone.lakeOverLand).toBeCloseTo(3.9, 5);
+  expect(alone.joranShare).toBeNull();
+  expect(alone.frontNear).toBe(false);
 });

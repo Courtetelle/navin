@@ -20,7 +20,7 @@ import { fmtHourAt, fmtWeekday, fmtWhen } from '../lib/format.ts';
 import { bearing, distNM } from '../lib/geo.ts';
 import { bft, compassPoint, kmh } from '../lib/wind.ts';
 
-import type { NearAnalysis } from './analysis.ts';
+import type { NearAnalysis, NearLeman } from './analysis.ts';
 import { COMPARE_KM, analysisDays } from './analysis.ts';
 import { degreeOfHeight } from './beaufortDouglas.ts';
 import { navWords } from './bulletinNav.ts';
@@ -42,6 +42,7 @@ import type {
   ZoneKind,
 } from './zoneBulletin.ts';
 import {
+  alplakesAt,
   joranStorm,
   lemanHourAt,
   lemanWind,
@@ -178,6 +179,8 @@ export interface Bulletin {
   analysisNote: string | null;
   /** The agreement of the models on the strongest wind (E4), or null. */
   agreement: string | null;
+  /** On the Léman, what the morget and the joran are read from, or null. */
+  lemanSource: string | null;
   /** What NavIn could not read, said once, at the foot. */
   missing: string[];
   /** The forecast is older than 6 h. */
@@ -204,6 +207,11 @@ export interface BulletinInput {
   analysis: NearAnalysis | null;
   /** On the Léman, the lake, the slope and the Jura (morget, joran), or null. */
   leman?: LemanAir | null;
+  /**
+   * On the Léman, the lake of Alplakes, the scenarios of the joran and the
+   * fronts of the DWD read by the newest analysis of the lake (lot 2), or null.
+   */
+  lemanAnalysis?: NearLeman | null;
 }
 
 /** Hours scanned for the warnings. */
@@ -414,7 +422,46 @@ const monthOf = (row: Row): number => Number(row.date.slice(5, 7));
  * @returns What the morget and the joran are read from.
  */
 function lemanAirAt(input: BulletinInput, row: Row): LemanHour {
-  return lemanHourAt(row.t, input, input.leman ?? null, input.gradient);
+  return lemanHourAt(
+    row.t,
+    input,
+    input.leman ?? null,
+    input.gradient,
+    input.lemanAnalysis?.leman ?? null,
+  );
+}
+
+/**
+ * What the morget and the joran are read from, at the foot (the licence of
+ * Alplakes asks its name): the analysis of the lake, its sources.
+ * @param input - What the bulletin is made from.
+ * @returns The line, or null off the Léman or without analysis.
+ */
+function lemanSourceOf(input: BulletinInput): string | null {
+  const { lemanAnalysis: near, kind, now, data } = input;
+  if (kind !== 'lac' || !onLeman(input) || !near) return null;
+  const { leman, place } = near;
+  const model = alplakesAt(leman.lake, input, now);
+  const lake = [
+    leman.lake && model != null
+      ? `${fr(model, 1)} °C au plus près maintenant`
+      : null,
+    leman.measured
+      ? `${fr(leman.measured.v, 1)} °C mesurés devant Pully à ${fmtWhen(leman.measured.t, now, data.offset)} (${leman.measured.source})`
+      : null,
+  ].filter((part): part is string => part != null);
+  const parts = [
+    leman.lake
+      ? `lac du modèle 3D ${leman.lake.source}${lake.length > 0 ? ` : ${lake.join(', ')}` : ''}`
+      : lake.length > 0
+        ? `lac : ${lake.join(', ')}`
+        : null,
+    leman.joran
+      ? `joran d’après ${leman.joran.members} scénarios ${leman.joran.model}`
+      : null,
+    leman.fronts ? 'fronts froids des cartes du DWD' : null,
+  ].filter((part): part is string => part != null);
+  return `Morget et joran : analyse du Léman (${place}) de ${fmtWhen(leman.at, now, data.offset)} ; ${parts.join(' ; ')}.`;
 }
 
 /** The name of a wind of the Léman, the « vent » included, or null. */
@@ -1446,6 +1493,19 @@ function missingOf(input: BulletinInput, rows: readonly Row[]): string[] {
         'Lac, air de la pente et Jura non lus : morget et joran non nommés.',
       );
     }
+    const near = input.lemanAnalysis?.leman;
+    if (onLeman(input) && !near) {
+      missing.push(
+        'Aucune analyse du Léman de moins de 6 h : lac d’ICON-CH2, joran sur un seul scénario, sans les fronts du DWD.',
+      );
+    } else if (onLeman(input) && near) {
+      if (!near.lake) missing.push('Lac d’Alplakes non lu : lac d’ICON-CH2.');
+      if (!near.joran) {
+        missing.push(
+          'Scénarios du joran non lus par l’analyse : joran sur un seul scénario.',
+        );
+      }
+    }
   } else {
     missing.push(
       'Texte du BMS en cours non lisible par NavIn : ouvrez le BMS côte de la zone.',
@@ -1497,6 +1557,7 @@ export function buildBulletin(input: BulletinInput): Bulletin {
     situation: situation.lines,
     analysisNote: situation.note,
     agreement: agreementOf(input, rows),
+    lemanSource: lemanSourceOf(input),
     missing: [
       ...local.missing,
       ...situation.missing,

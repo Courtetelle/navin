@@ -31,8 +31,8 @@ import { scalePoint } from '../../features/onwater/pointSea.ts';
 import { farFromShore, shoreGrid } from '../../features/onwater/shoreFar.ts';
 import { readGradient } from '../../features/onwater/zoneGradient.ts';
 import { distKm } from '../../lib/geo.ts';
-import type { NearAnalysis } from '../../model/analysis.ts';
-import { analysisNear, readIndex } from '../../model/analysis.ts';
+import type { NearAnalysis, NearLeman } from '../../model/analysis.ts';
+import { analysisNear, lemanNear, readIndex } from '../../model/analysis.ts';
 import type { Bulletin as BulletinText } from '../../model/bulletin.ts';
 import { buildBulletin } from '../../model/bulletin.ts';
 import { inInland } from '../../model/contacts.ts';
@@ -52,6 +52,8 @@ interface Read {
   analysis: NearAnalysis | null;
   /** On the Léman, the lake, the slope and the Jura, or null. */
   leman: LemanAir | null;
+  /** On the Léman, the newest analysis of the lake (lot 2), or null. */
+  lemanAnalysis: NearLeman | null;
 }
 
 /**
@@ -100,6 +102,10 @@ function useRead(point: ScalePoint, lake: boolean): Read | 'reading' {
     ]).then(([data, gradient, grid, index, leman]) => {
       if (closed) return;
       const analysis = index ? analysisNear(index, point.lat, point.lon) : null;
+      const lemanAnalysis =
+        index && kind === 'lac' && onLeman(point)
+          ? lemanNear(index, Date.now())
+          : null;
       const fetchKm = grid
         ? (from: number) =>
             fetchOf(
@@ -112,7 +118,15 @@ function useRead(point: ScalePoint, lake: boolean): Read | 'reading' {
       if (data) {
         // H6: the analysis of the layers kept for the next time off the network.
         if (analysis) void keepAnalysis(analysis.version.path);
-        setRead({ data, live: true, gradient, fetchKm, analysis, leman });
+        setRead({
+          data,
+          live: true,
+          gradient,
+          fetchKm,
+          analysis,
+          leman,
+          lemanAnalysis,
+        });
         return;
       }
       const kept = keptPackets();
@@ -128,6 +142,7 @@ function useRead(point: ScalePoint, lake: boolean): Read | 'reading' {
         fetchKm,
         analysis,
         leman,
+        lemanAnalysis,
       });
     });
     return () => {
@@ -186,6 +201,7 @@ export function useZoneBulletin(): ZoneBulletin {
         fetchKm: read === 'reading' ? null : read.fetchKm,
         analysis: read === 'reading' ? null : read.analysis,
         leman: read === 'reading' ? null : read.leman,
+        lemanAnalysis: read === 'reading' ? null : read.lemanAnalysis,
       })
     : null;
   return { point, lake, kind, read, data, bulletin, boat, why, limits, now };

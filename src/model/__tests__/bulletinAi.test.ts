@@ -40,6 +40,7 @@ const bulletin: Bulletin = {
   ],
   analysisNote: null,
   agreement: null,
+  lemanSource: null,
   missing: ['Mesure de la station la plus proche non lue.'],
   old: false,
 };

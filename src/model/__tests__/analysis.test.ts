@@ -10,7 +10,9 @@ import {
   formatPosition,
   inAnalysisDomain,
   isOld,
+  lemanNear,
   parseIndex,
+  parseLeman,
   pointInputs,
   servingKm,
   shouldAsk,
@@ -305,5 +307,104 @@ describe('the large scales for the bulletin (lot 3)', () => {
     expect(near?.km).toBeGreaterThan(20);
     expect(near?.at).toBe(Date.parse('2026-12-07T07:00+01:00'));
     expect(analysisNear(index, 43, 6.2)).toBeNull();
+  });
+});
+
+describe('the Léman of the analysis (lot 2 of the morget and the joran)', () => {
+  const raw = {
+    fait: '2026-12-18T13:00Z',
+    lac: {
+      source: 'Alplakes (Eawag), CC BY 4.0',
+      points: [
+        {
+          lat: 46.42,
+          lon: 6.36,
+          prof: 0.17,
+          t: [1797584400, 1797595200],
+          v: [8.5, 8.6],
+        },
+        { lat: 46.45, lon: 6.55, t: [1797584400], v: ['x'] },
+      ],
+    },
+    mesure: {
+      source: 'LéXPLORE (Datalakes, Eawag)',
+      lat: 46.5,
+      lon: 6.67,
+      t: 1797600000,
+      v: 9.6,
+    },
+    fronts: { lus: [1797681600, 1797768000], pres: [1797681600] },
+    joran: { modele: 'ECMWF IFS ENS', scenarios: 51, t: [1797584400], p: [12] },
+  };
+
+  it('keeps what is well formed, times from seconds to ms', () => {
+    const leman = parseLeman(raw);
+    expect(leman?.at).toBe(Date.UTC(2026, 11, 18, 13));
+    expect(leman?.lake?.points).toEqual([
+      {
+        lat: 46.42,
+        lon: 6.36,
+        t: [1797584400000, 1797595200000],
+        v: [8.5, 8.6],
+      },
+    ]);
+    expect(leman?.measured).toEqual({
+      source: 'LéXPLORE (Datalakes, Eawag)',
+      lat: 46.5,
+      lon: 6.67,
+      t: 1797600000000,
+      v: 9.6,
+    });
+    expect(leman?.fronts).toEqual({
+      read: [1797681600000, 1797768000000],
+      near: [1797681600000],
+    });
+    expect(leman?.joran).toEqual({
+      model: 'ECMWF IFS ENS',
+      members: 51,
+      t: [1797584400000],
+      p: [12],
+    });
+    expect(parseLeman({ fait: 'x', lac: raw.lac })).toBeNull();
+    expect(parseLeman({ fait: raw.fait })).toBeNull();
+    expect(
+      parseLeman({ fait: raw.fait, joran: { ...raw.joran, p: [] } }),
+    ).toBeNull();
+  });
+
+  it('reads the newest Léman of any zone, younger than 6 h', () => {
+    const index = parseIndex({
+      zones: {
+        rolle: {
+          court: 'Rolle',
+          lat: 46.46,
+          lon: 6.338,
+          versions: [{ ...version('2', '2026-12-18T14:05+01:00'), leman: raw }],
+        },
+        'gps-46p516_6p537': {
+          court: 'Position GPS',
+          lat: 46.516,
+          lon: 6.537,
+          versions: [
+            {
+              ...version('3', '2026-12-18T17:05+01:00'),
+              leman: { ...raw, fait: '2026-12-18T16:00Z' },
+            },
+          ],
+        },
+        'saint-quay': {
+          court: 'Saint-Quay',
+          lat: 48.65,
+          lon: -2.83,
+          versions: [
+            { ...version('4', '2026-12-18T17:05+01:00'), leman: 'nope' },
+          ],
+        },
+      },
+    });
+    expect(index?.zones['saint-quay']?.versions[0]?.leman).toBeUndefined();
+    const at = Date.UTC(2026, 11, 18, 18);
+    expect(index && lemanNear(index, at)?.place).toBe('Position GPS');
+    expect(index && lemanNear(index, Date.UTC(2026, 11, 18, 23))).toBeNull();
   });
 });

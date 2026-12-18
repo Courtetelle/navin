@@ -151,6 +151,8 @@ def build(store, zid, Z, L, auto):
         print(open(log).read()[-3000:]); raise SystemExit(f'{zid} : niveau local en échec, aucune version publiée')
     # plans et coupes des vents régionaux de la zone, J à J+4 (couche 3 du bulletin de NavIn, lot 4) ; un échec n'arrête rien
     sh(py + [os.path.join(BIN, 'vents.py')], W, env, log, 1200)
+    # Léman : lac d'Alplakes et de LéXPLORE, part des scénarios du joran, fronts du DWD (morget et joran, lot 2 du 18/12)
+    sh(py + [os.path.join(BIN, 'leman.py')], W, env, log, 600)
     # goutte froide : 12 UTC de chaque jour, sur le run IFS de l'analyse
     r_ifs = dt.datetime.strptime(L['ifs'], '%Y%m%d%H')
     steps = [int((dt.datetime(d.year, d.month, d.day, 12) - r_ifs).total_seconds() // 3600) for d in DAYS]
@@ -178,10 +180,13 @@ def build(store, zid, Z, L, auto):
     entry = dict(id=vid, label=f"{JC[t.weekday()]} {t.day:02d}/{t.month:02d} {t.hour} h {t.minute:02d} · IFS {L['ifs'][6:8]}/{L['ifs'][4:6]} {L['ifs'][8:]} UTC, ICON {L['icon'][8:]} UTC",
                  at=t.isoformat(timespec='minutes'), path=f'{zid}/{vid}/index.html', auto=auto, runs=L, jours=summ.get('jours', []), type=summ.get('type'),
                  situation=summ.get('situation'))
+    leman = jload(os.path.join(W, 'data', 'leman.json'), None)
+    if leman: entry['leman'] = leman
     idx = jload(os.path.join(store, 'index.json'), {'zones': {}})
     zz = idx['zones'].setdefault(zid, dict(nom=Z['nom'], court=Z['court'], lat=Z['lat'], lon=Z['lon'], versions=[]))
     zz.update(nom=Z['nom'], court=Z['court'], lat=Z['lat'], lon=Z['lon'])
     zz['versions'] = [entry] + [v for v in zz['versions'] if v['id'] != vid]
+    for v in zz['versions'][1:]: v.pop('leman', None)   # NavIn ne lit le Léman que de la dernière version
     idx['updated'] = t.isoformat(timespec='minutes')
     jsave(os.path.join(store, 'index.json'), idx)
     shutil.rmtree(W, ignore_errors=True)
