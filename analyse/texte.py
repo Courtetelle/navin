@@ -101,6 +101,14 @@ def grande_echelle():
     return long_, court
 
 
+# avant jets_txt(), appelé au chargement de la page (sinon NameError, analyses en échec du 14 au 18/12/2026)
+def jet_ou(km, lieu, pt, fem=False):
+    """« à 250 km au nord-est de ta position (…), triangulé à … » ; sans le point (ancien fichier) : « à 250 km de ta position
+    (…), triangulé à … »."""
+    if pt: return reperer(pt[0], pt[1], *ZP, POS, fem)
+    return f"à {nb(km)} km {de_pos(POS)}, {repere(lieu, fem)}"
+
+
 def jets_txt():
     if not JET: MANQUE.append('courants-jets : run ECMWF non lu'); return [], []
     out, court = [], []
@@ -437,13 +445,6 @@ def phrase(s):
     """Une ligne de « L'essentiel » en texte simple pour NavIn : sans balises, majuscule, point final."""
     s = html.unescape(re.sub(r'<[^>]+>', '', s)).strip()
     return (s[0].upper() + s[1:] + ('' if s.endswith('.') else '.')) if s else s
-
-
-def jet_ou(km, lieu, pt, fem=False):
-    """« à 250 km au nord-est de ta position (…), triangulé à … » ; sans le point (ancien fichier) : « à 250 km de ta position
-    (…), triangulé à … »."""
-    if pt: return reperer(pt[0], pt[1], *ZP, POS, fem)
-    return f"à {nb(km)} km {de_pos(POS)}, {repere(lieu, fem)}"
 
 
 def jets_proches():
