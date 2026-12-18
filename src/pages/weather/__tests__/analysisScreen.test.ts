@@ -72,6 +72,32 @@ describe('page of the analysis (F21)', () => {
     expect(py).not.toContain('<select');
   });
 
+  it('turns the days of a map shown big by a swipe, with its date over it (Corban, 18/12)', () => {
+    const zoom = js.slice(js.indexOf('// Plein écran'));
+    // a horizontal swipe presses the next or previous day button of the map, then shows it again
+    expect(zoom).toMatch(/addEventListener\(\s*'touchend'/);
+    expect(zoom).toContain('step(dx < 0 ? 1 : -1)');
+    expect(zoom).toContain('to.click()');
+    expect(zoom).toContain("all('button[data-v]', fig)");
+    // a map enlarged with two fingers moves, the day stays
+    expect(zoom).toContain('visualViewport');
+    // the date of the map and its place, « 2 / 5 », written over it
+    expect(zoom).toContain("when.className = 'when'");
+    expect(zoom).toContain("' / ' + list.length");
+    expect(css).toMatch(/#zoom \.when\s*\{[^}]*position:\s*absolute/);
+    expect(css).toMatch(
+      /\[data-theme='night'\] #zoom \.when\s*\{[^}]*color:\s*var\(--fg\)/,
+    );
+    // the help says the gestures in the order of F12: touch, then swipe
+    expect(py).toMatch(/Touchez une carte[^<]*puis glissez/);
+    // no ◀ ▶ over the big map (Concision)
+    expect(zoom).not.toMatch(/◀|▶/);
+  });
+
+  it('keeps « Courants-jets » on its own button, not on the first day', () => {
+    expect(js).toContain(`fig.querySelector('button[data-alt]:not([data-v])')`);
+  });
+
   it('writes its hours « sam. 14:00 » (F3)', () => {
     expect(py).toContain('f"{t.hour:02d}:{t.minute:02d}"');
   });

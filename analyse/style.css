@@ -325,6 +325,75 @@ a {
   border: 0;
   cursor: zoom-out;
 }
+/* Carte en grand : la page derrière ne défile pas ; glisser à gauche ou à droite change de jour */
+html.zoomed {
+  overflow: hidden;
+}
+/* La date de la carte en grand, par-dessus : dans la marge s'il y a la place, sinon sur le coin de la carte */
+#zoom .when {
+  position: absolute;
+  z-index: 1;
+  margin: 0;
+  display: grid;
+  gap: 2px;
+  box-sizing: border-box;
+  max-width: calc(100vw - 32px);
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgba(5, 12, 16, 0.82);
+  color: #fff;
+  font-size: var(--fs-sub);
+  line-height: 1.25;
+  pointer-events: none;
+}
+#zoom .when.beside {
+  text-align: right;
+}
+#zoom .when span {
+  font-size: var(--fs-small);
+  opacity: 0.8;
+}
+#zoom .when[hidden] {
+  display: none;
+}
+:root[data-theme='night'] #zoom .when {
+  background: rgba(0, 0, 0, 0.85);
+  color: var(--fg);
+}
+#zoom .map.from-right {
+  animation: from-right 0.22s ease-out;
+}
+#zoom .map.from-left {
+  animation: from-left 0.22s ease-out;
+}
+#zoom .map.edge-right {
+  animation: edge-right 0.3s ease-out;
+}
+#zoom .map.edge-left {
+  animation: edge-left 0.3s ease-out;
+}
+@keyframes from-right {
+  from {
+    transform: translateX(48px);
+    opacity: 0.3;
+  }
+}
+@keyframes from-left {
+  from {
+    transform: translateX(-48px);
+    opacity: 0.3;
+  }
+}
+@keyframes edge-right {
+  50% {
+    transform: translateX(-16px);
+  }
+}
+@keyframes edge-left {
+  50% {
+    transform: translateX(16px);
+  }
+}
 
 /* ---------------- Écran couché : X (1004 × 627, 543 avec les barres d'Android), iPad ---------------- */
 @media (orientation: landscape) and (min-width: 760px) and (min-height: 480px) {
@@ -455,5 +524,6 @@ a {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+    animation: none !important;
   }
 }

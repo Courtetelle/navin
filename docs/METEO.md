@@ -223,6 +223,7 @@ Faite par le workflow « Analyse météo » (`analyse/`, sans IA), toutes les 30
 - L'essentiel : seulement la grande échelle pertinente (jets, A et D, thalwegs et dorsales qui touchent la zone), chaque structure située par un lieu (anciennes règles 13 à 15).
 - Hémisphère Nord centré sur l'Europe, jours J à J+4, bouton des courants-jets (ancienne règle 12) ; Europe (cartes DWD et ses calques), Région, Zone, courants, goutte froide (deux cartes, sol et altitude, seulement si le cœur froid est confirmé : ancienne règle 6) ; plans et coupes des vents régionaux.
 - Annotations par défaut, bouton « Annotations » pour les masquer ; sur chaque carte, seulement le lieu de la zone (G3).
+- Carte touchée : en plein écran ; glisser à gauche ou à droite passe au jour (ou à l'échéance) suivant ou précédent, la date et sa place (« 2 / 5 ») écrites par-dessus (Corban, 18/12/2026 ; F21 du guide de style, test `analysisScreen.test.ts`).
 - Niveaux en hPa avec leur altitude (C7), écarts à la normale (C8), unités sur chaque tableau, en haut et en bas (ancienne règle 4).
 
 ## 8. Les 20 anciennes règles
