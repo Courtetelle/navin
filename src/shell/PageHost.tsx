@@ -6,6 +6,7 @@ import { noteError } from '../storage/errLog.ts';
 
 import { errorContext } from './errorContext.ts';
 import { pages } from './pageRegistry.ts';
+import { isModuleLoadError, reloadOnce } from './pageReload.ts';
 import { blankedNavigation } from './parityHook.ts';
 import { navigation, scrollBack } from './router.ts';
 import type { ViewName } from './routing.ts';
@@ -45,15 +46,22 @@ interface PageBoundaryProps {
 }
 
 interface PageBoundaryState {
-  failed: boolean;
+  /** What the page threw, `null` while it works. */
+  error: Error | null;
+  /** NavIn reloads itself: nothing to show meanwhile. */
+  reloading: boolean;
 }
 
-/** Keeps the chrome alive when a page throws while loading or rendering. */
+/**
+ * Keeps the chrome alive when a page throws while loading or rendering. A
+ * page file that could not be fetched reloads NavIn once, back on the same
+ * screen; otherwise the page says it failed and why, never an empty page.
+ */
 class PageBoundary extends Component<PageBoundaryProps, PageBoundaryState> {
-  override state: PageBoundaryState = { failed: false };
+  override state: PageBoundaryState = { error: null, reloading: false };
 
-  static getDerivedStateFromError(): PageBoundaryState {
-    return { failed: true };
+  static getDerivedStateFromError(error: unknown): Partial<PageBoundaryState> {
+    return { error: error instanceof Error ? error : new Error(String(error)) };
   }
 
   override componentDidCatch(error: unknown, info: ErrorInfo): void {
@@ -62,11 +70,35 @@ class PageBoundary extends Component<PageBoundaryProps, PageBoundaryState> {
       info.componentStack?.split('\n', 2)[1]?.trim() ?? '',
       errorContext,
     );
+    if (isModuleLoadError(error) && reloadOnce()) {
+      this.setState({ reloading: true });
+    }
   }
 
   override render(): ReactNode {
-    return this.state.failed ? null : this.props.children;
+    const { error, reloading } = this.state;
+    if (!error) return this.props.children;
+    if (reloading) return null;
+    return <PageFailed view={this.props.view} error={error} />;
   }
+}
+
+/**
+ * A page that failed: what to do, then the error itself, to pass on.
+ * @param props - Component props.
+ * @param props.view - Screen name.
+ * @param props.error - What it threw.
+ * @returns The notice.
+ */
+export function PageFailed({ view, error }: { view: string; error: Error }) {
+  return (
+    <div className="empty-state page-failed" role="alert">
+      ⚠️ Cet écran n’a pas pu s’ouvrir. Fermez NavIn puis rouvrez-le.
+      <small data-no-hr>
+        {view} : {error.message}
+      </small>
+    </div>
+  );
 }
 
 function isViewName(view: string): view is ViewName {
