@@ -17,8 +17,8 @@ const FIRST_MS = 8000;
 // The synchronisation runs by itself: at the start, every 5 minutes while
 // NavIn is shown, when it comes back on screen or goes away, and when a
 // recording ends (the track kept waiting is merged then). Each round reads
-// what the others sent; what changed here leaves every 15 minutes at most
-// (see syncEngine).
+// what the others sent; what changed here leaves every 15 minutes at most,
+// and at once when NavIn goes away (see syncEngine).
 setTimeout(() => {
   void syncRound();
 }, FIRST_MS);
@@ -27,10 +27,10 @@ setInterval(() => {
 }, LOOK_MS);
 document.addEventListener('visibilitychange', () => {
   // Going away (another app, the screen off, NavIn closed): what changed
-  // here leaves at once if the last pack left 5 minutes ago — otherwise it
-  // would wait until NavIn is shown again on this device. Not more often:
-  // each pack is a write on the relay, 1 000 a day (see syncEngine).
-  void syncRound(document.visibilityState === 'hidden' ? 'soon' : 'auto');
+  // here leaves at once — otherwise it would wait until NavIn is shown again
+  // on this device. Nothing changed, nothing is written: each pack is a
+  // write on the relay, 1 000 a day (see syncEngine).
+  void syncRound(document.visibilityState === 'hidden' ? 'leave' : 'auto');
 });
 let wasTracking = state.view.tracking.peek();
 effect(() => {

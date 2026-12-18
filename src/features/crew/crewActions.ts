@@ -5,6 +5,7 @@ import type { CrewMember, Member } from '../../model/types.ts';
 import {
   crewFromMember,
   memberName,
+  sameContent,
   state,
   updateCruise,
   updateMembers,
@@ -23,6 +24,31 @@ export function syncCrewFromMember(member: Member): void {
   updateCruise((draft) => {
     const line = draft.crew[index];
     if (line) draft.crew[index] = crewFromMember(member, line.fonction);
+  });
+}
+
+/**
+ * Cards changed on another device: their lines of the open cruise follow, as
+ * when a card is changed here (passport changed on X, Corban 18/12/2026);
+ * nothing is written when the lines already match.
+ * @param ids - The cards changed.
+ */
+export function syncCrewFromMembers(ids: readonly string[]): void {
+  const cruise = state.data.cruise.peek();
+  if (!cruise || ids.length === 0) return;
+  const cards = new Map(
+    state.data.members
+      .peek()
+      .filter((member) => ids.includes(member.id))
+      .map((member) => [member.id, member]),
+  );
+  const lines = cruise.crew.map((line) => {
+    const card = cards.get(line.memberId ?? '');
+    return card ? crewFromMember(card, line.fonction) : line;
+  });
+  if (lines.every((line, at) => sameContent(line, cruise.crew[at]))) return;
+  updateCruise((draft) => {
+    draft.crew = lines;
   });
 }
 

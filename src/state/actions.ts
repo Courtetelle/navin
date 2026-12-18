@@ -20,6 +20,7 @@ export * from './position.ts';
 export * from './preferences.ts';
 export * from './prep.ts';
 export * from './prepReady.ts';
+export { sameContent } from './recordStamp.ts';
 export * from './keyAccounts.ts';
 export * from './keyLink.ts';
 export * from './siteCatalog.ts';

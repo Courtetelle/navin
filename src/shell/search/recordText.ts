@@ -70,7 +70,8 @@ export function boatLines(boat: Boat): RecordLine[] {
  * @returns The lines.
  */
 export function memberLines(member: Member): RecordLine[] {
-  const seen = new Set<string>(['id']);
+  // Its id and the time of its last change are not searched.
+  const seen = new Set<string>(['id', 'mod']);
   const lines: RecordLine[] = MEMBER_FIELDS.map((field) => {
     seen.add(field.key);
     return { label: field.label ?? '', value: textValue(member[field.key]) };

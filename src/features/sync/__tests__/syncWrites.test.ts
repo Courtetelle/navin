@@ -138,11 +138,13 @@ test('a pack sent is one write; unchanged, nothing is written', async () => {
   expect(index[syncDevice()]?.at).toBeGreaterThanOrEqual(before);
 });
 
-test('NavIn sends by itself every 15 minutes at most, going away after 5', async () => {
+test('NavIn sends by itself every 15 minutes at most, a list swiped hard after 5, leaving at once', async () => {
   expect(sendGap('auto', false)).toBe(15 * 60_000);
   expect(sendGap('soon', false)).toBe(5 * 60_000);
+  expect(sendGap('leave', false)).toBe(0);
   // A track recorded changes all the time: going away waits as the rounds.
   expect(sendGap('soon', true)).toBe(15 * 60_000);
+  expect(sendGap('leave', true)).toBe(15 * 60_000);
   expect(sendGap('now', true)).toBe(0);
 
   updateMembers((members) => {
@@ -164,6 +166,23 @@ test('NavIn sends by itself every 15 minutes at most, going away after 5', async
   expect(writes).toStrictEqual([]);
 
   await syncRound('soon');
+
+  expect(writes).toStrictEqual([`dev:${syncDevice()}`]);
+});
+
+test('leaving NavIn right after a change sends it; nothing changed, nothing is written', async () => {
+  await syncRound(true);
+  clear();
+  await syncRound('leave');
+
+  expect(writes).toStrictEqual([]);
+
+  // A passport changed on X, NavIn closed at once (Corban, 18/12/2026).
+  updateMembers((members) => {
+    const card = members.find((member) => member.id === 'm1');
+    if (card) card.piece = 'X1234567';
+  });
+  await syncRound('leave');
 
   expect(writes).toStrictEqual([`dev:${syncDevice()}`]);
 });
