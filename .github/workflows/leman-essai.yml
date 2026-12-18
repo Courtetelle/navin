@@ -1,0 +1,65 @@
+# TEMPORAIRE (lot 2 du morget et du joran, 18/12/2026) : essaie analyse/bin/leman.py sur GitHub, où Alplakes, LéXPLORE
+# et l'API d'ensemble répondent. À retirer avant la fusion.
+name: Essai Léman (temporaire)
+
+on:
+  push:
+    branches: [claude/project-thread-17r8ne]
+    paths: ['analyse/bin/leman.py', '.github/workflows/leman-essai.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: analyse/requirements.txt
+      - run: pip install -q -r analyse/requirements.txt
+      - name: Ensembles (grandeurs remplies)
+        continue-on-error: true
+        run: |
+          for m in icon_d2 ecmwf_ifs025; do
+            curl -s -m 120 "https://ensemble-api.open-meteo.com/v1/ensemble?latitude=46.62&longitude=6.2&hourly=temperature_850hPa,wind_speed_850hPa,wind_direction_850hPa,pressure_msl&models=$m&timezone=GMT&forecast_days=3" -o "/tmp/e_$m.json"
+            python3 -c "
+          import json,sys
+          d=json.load(open('/tmp/e_$m.json'))
+          if 'hourly' not in d: print('$m', d); sys.exit()
+          H=d['hourly']
+          for v in ('temperature_850hPa','wind_speed_850hPa','wind_direction_850hPa','pressure_msl'):
+              k=[x for x in H if x==v or x.startswith(v+'_member')]
+              print('$m', v, len(k), 'scénarios', sorted({sum(a is not None for a in H[x]) for x in k}))
+          "
+          done
+      - name: leman.py
+        run: |
+          W=$(mktemp -d) && cd "$W" && mkdir -p fig data site
+          python3 -I "$GITHUB_WORKSPACE/analyse/bin/dwd.py" || true
+          python3 -I "$GITHUB_WORKSPACE/analyse/bin/dwd_geo.py" || true
+          ZONE='{"type":"lac","lat":46.46015,"lon":6.33805}' python3 -I "$GITHUB_WORKSPACE/analyse/bin/leman.py"
+          ls -la data
+          head -c 4000 data/leman.json || true
+      - name: LéXPLORE (Datalakes)
+        continue-on-error: true
+        run: |
+          A=https://api.datalakes-eawag.ch
+          curl -s -m 30 "$A/datasets/448" | head -c 2500; echo
+          curl -s -m 30 "$A/datasetparameters?datasets_id=448" | head -c 4000; echo
+          curl -s -m 30 "$A/files/recent/448" -o /tmp/recent.json; head -c 1500 /tmp/recent.json; echo
+          id=$(python3 -c 'import json;print(json.load(open("/tmp/recent.json"))["id"])')
+          curl -s -m 90 "$A/files/$id?get=raw" -o /tmp/raw.json
+          python3 -c '
+          import json
+          d = json.load(open("/tmp/raw.json"))
+          def shape(v):
+              if isinstance(v, list): return [len(v)] + (shape(v[0]) if v and isinstance(v[0], list) else [])
+              return []
+          for k, v in d.items():
+              print(k, type(v).__name__, shape(v), str(v[:3] if isinstance(v, list) else v)[:300])
+          '
