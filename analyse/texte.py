@@ -199,7 +199,7 @@ parts.append(f"""<header>
   <div class="eyebrow">{E(Z['eyebrow'])} · {E(coord)}</div>
   <h1>{E(title)}, de l'hémisphère au local</h1>
   <p class="meta">Version du {J[GEN.weekday()]} {'1er' if GEN.day == 1 else GEN.day} {MO[GEN.month - 1]} {GEN.year} · {hh(GEN)}, pour {', '.join(jour(dt.datetime(d.year, d.month, d.day, 12), True) for d in DAYS)}. Runs : ECMWF IFS {run_txt(RUNS['ifs'])}, DWD ICON-EU {run_txt(RUNS['icon'])}{', EWAM ' + run_txt(RUNS['ewam']) if SEA else ''}.</p>
-  <p class="meta">Touchez une carte pour l'ouvrir en plein écran.</p>
+  <p class="meta">Touchez une carte pour l'ouvrir en plein écran, puis glissez-la à gauche ou à droite pour passer d'un jour à l'autre.</p>
 </header>""")
 
 parts.append(f"""<section aria-labelledby="h-ess">

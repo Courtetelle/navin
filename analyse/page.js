@@ -61,7 +61,8 @@
     var img = fig.querySelector('img.base');
     var days = all('button[data-v]', fig);
     var ann = fig.querySelector('button[data-ann]');
-    var alt = fig.querySelector('button[data-alt]');
+    // le bouton « Courants-jets » ; les jours portent aussi data-alt (la carte des jets du jour), d'où :not([data-v])
+    var alt = fig.querySelector('button[data-alt]:not([data-v])');
     var none = fig.querySelector('.gap-note');
     var st = {
       v: days.length ? days[0].dataset.v : '',
@@ -233,27 +234,166 @@
   if (wide.addEventListener) wide.addEventListener('change', soon);
   pick();
 
-  // Plein écran : la carte telle qu'elle est montrée (jour, rangée, calques)
+  // Plein écran : la carte telle qu'elle est montrée (jour, rangée, calques). Glisser à gauche ou à droite
+  // passe au jour (ou à l'échéance) suivant ou précédent, comme ses boutons ; la date reste écrite
+  // par-dessus, dans la marge s'il y a la place, sinon sur le coin de la carte (Corban, 18/12/2026).
   var zoom = document.getElementById('zoom');
-  all('.map').forEach(function (m) {
-    m.addEventListener('click', function () {
-      var c = m.cloneNode(true);
-      all('[id]', c).forEach(function (x) {
-        x.removeAttribute('id');
+  var when = document.createElement('p');
+  when.className = 'when';
+  when.setAttribute('aria-live', 'polite');
+  var shown = null; // la carte de la page ouverte en grand
+  var turn = 0;
+  var swiped = 0;
+  function steps(fig) {
+    var days = all('button[data-v]', fig);
+    return days.length ? days : all('#sys-days button', fig);
+  }
+  function pressed(list) {
+    return list.filter(function (b) {
+      return b.getAttribute('aria-pressed') === 'true';
+    })[0];
+  }
+  function writeWhen(fig) {
+    var list = steps(fig);
+    var on = pressed(list);
+    when.hidden = !on;
+    if (!on) return;
+    var text = on.textContent;
+    var hour = fig.querySelector('#sys-hours button[aria-pressed="true"]');
+    if (hour) text += ' ' + hour.textContent.replace('•', '');
+    var gap = fig.querySelector('.gap-note');
+    if (gap && !gap.hidden) text += ' · ' + gap.textContent;
+    when.innerHTML = '';
+    var b = document.createElement('b');
+    b.textContent = text.charAt(0).toUpperCase() + text.slice(1);
+    var n = document.createElement('span');
+    n.textContent = list.indexOf(on) + 1 + ' / ' + list.length;
+    when.appendChild(b);
+    when.appendChild(n);
+  }
+  function place() {
+    var m = zoom.querySelector('.map');
+    if (!m || when.hidden) return;
+    when.style.left = '0px';
+    when.style.top = '0px';
+    var x = m.offsetLeft;
+    var y = m.offsetTop;
+    var w = when.offsetWidth;
+    var h = when.offsetHeight;
+    var beside = x >= w + 16;
+    when.classList.toggle('beside', beside);
+    if (beside) x = x - w - 8;
+    else if (y >= h + 16) y = y - h - 8;
+    else {
+      x += 8;
+      y += 8;
+    }
+    when.style.left = x + 'px';
+    when.style.top = y + 'px';
+  }
+  function show(dir) {
+    var fig = shown.closest('.fig');
+    var c = shown.cloneNode(true);
+    all('[id]', c).forEach(function (x) {
+      x.removeAttribute('id');
+    });
+    all('img', c).forEach(function (x) {
+      x.removeAttribute('loading');
+    });
+    // L'ancienne carte reste à l'écran tant que la nouvelle n'est pas prête (1,2 s au plus)
+    var my = ++turn;
+    var ready = all('img', c)
+      .filter(function (x) {
+        return !x.hidden && x.getAttribute('src') && x.decode;
+      })
+      .map(function (x) {
+        return x.decode().catch(function () {});
       });
-      all('img', c).forEach(function (x) {
-        x.removeAttribute('loading');
-      });
+    Promise.race([
+      Promise.all(ready),
+      new Promise(function (go) {
+        setTimeout(go, 1200);
+      }),
+    ]).then(function () {
+      if (my !== turn || zoom.hidden) return;
+      if (dir) c.classList.add(dir > 0 ? 'from-right' : 'from-left');
       zoom.innerHTML = '';
       zoom.appendChild(c);
+      zoom.appendChild(when);
+      writeWhen(fig);
+      place();
+    });
+  }
+  function step(dir) {
+    var list = steps(shown.closest('.fig'));
+    var to = list[list.indexOf(pressed(list)) + dir];
+    if (!to) {
+      // premier ou dernier jour : la carte bute
+      var m = zoom.querySelector('.map');
+      if (m) {
+        m.classList.remove('edge-left', 'edge-right');
+        void m.offsetWidth;
+        m.classList.add(dir > 0 ? 'edge-right' : 'edge-left');
+      }
+      return;
+    }
+    to.click();
+    show(dir);
+  }
+  function closeZoom() {
+    turn++;
+    zoom.hidden = true;
+    zoom.innerHTML = '';
+    shown = null;
+    root.classList.remove('zoomed');
+  }
+  all('.map').forEach(function (m) {
+    m.addEventListener('click', function () {
+      shown = m;
+      zoom.innerHTML = '';
       zoom.hidden = false;
+      root.classList.add('zoomed');
+      show(0);
     });
   });
   zoom.addEventListener('click', function () {
-    zoom.hidden = true;
-    zoom.innerHTML = '';
+    if (Date.now() - swiped < 500) return;
+    closeZoom();
+  });
+  var t0 = null;
+  zoom.addEventListener(
+    'touchstart',
+    function (e) {
+      var p = e.touches[0];
+      t0 =
+        e.touches.length === 1
+          ? { x: p.clientX, y: p.clientY, t: Date.now() }
+          : null;
+    },
+    { passive: true },
+  );
+  zoom.addEventListener('touchcancel', function () {
+    t0 = null;
+  });
+  zoom.addEventListener('touchend', function (e) {
+    var s = t0;
+    t0 = null;
+    if (!s || !shown || e.touches.length) return;
+    var p = e.changedTouches[0];
+    var dx = p.clientX - s.x;
+    var dy = p.clientY - s.y;
+    // Carte agrandie aux doigts : le glissement la déplace, il ne change pas de jour
+    var vv = window.visualViewport;
+    if (vv && vv.scale > 1.05) return;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+    if (Date.now() - s.t > 1000) return;
+    swiped = Date.now();
+    step(dx < 0 ? 1 : -1);
+  });
+  window.addEventListener('resize', function () {
+    if (!zoom.hidden) place();
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') zoom.hidden = true;
+    if (e.key === 'Escape' && !zoom.hidden) closeZoom();
   });
 })();
