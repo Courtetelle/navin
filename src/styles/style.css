@@ -9473,7 +9473,7 @@ body.has-navtop #view > h1.live-title,
   opacity: 0.3;
 }
 /* Where the wind comes from, under the wind and on its time axis: a dot per
-   measurement, N at the top, E, S, O, N at the bottom (F25). */
+   measurement, N at the top, E, S, O, N at the bottom (F26). */
 /* With the direction, both charts and the time axis leave a margin on the
    left for N E S O N, so that no letter hides a dot. */
 .live-trend.with-dir .live-trend-box,
