@@ -7,7 +7,11 @@ import {
   stationHistory,
   windTrend,
 } from '../../features/onwater/index.ts';
-import { chartPaths, trendText } from '../../features/onwater/trendText.ts';
+import {
+  CARDINALS,
+  chartPaths,
+  trendText,
+} from '../../features/onwater/trendText.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { buzz } from '../../lib/dom.ts';
 
@@ -24,8 +28,10 @@ interface WindTrendChartProps {
 
 /**
  * The wind of the last hours, drawn simply: the mean wind as a line, the
- * gusts as a light band above it, and one sentence for where it goes. It
- * opens on the shortest span holding enough measurements.
+ * gusts as a light band above it, and one sentence for where it goes; under
+ * it, on the same time axis, where the wind comes from, a dot per
+ * measurement between N, E, S, O and N (Corban, 18/12/2026). It opens on the
+ * shortest span holding enough measurements.
  * @param props - The station.
  * @returns The trend, or a short line while it is read.
  */
@@ -103,7 +109,7 @@ export function WindTrendChart({ station, mfKey }: WindTrendChartProps) {
   }
   const paths = chartPaths(points);
   return (
-    <figure className="live-trend">
+    <figure className={paths.dir ? 'live-trend with-dir' : 'live-trend'}>
       {spans}
       <figcaption className="live-trend-txt">
         {tr(trendText(windTrend(points)))}
@@ -124,6 +130,36 @@ export function WindTrendChart({ station, mfKey }: WindTrendChartProps) {
           <path className="live-trend-avg" d={paths.avg} />
         </svg>
       </div>
+      {paths.dir ? (
+        <div className="live-trend-box live-dir-box">
+          <svg
+            viewBox={`0 0 ${paths.width} ${paths.height}`}
+            preserveAspectRatio="none"
+            role="img"
+            aria-label={tr('D’où vient le vent, dernières heures')}
+          >
+            <path
+              className="live-dir-grid"
+              d={[1, 2, 3]
+                .map(
+                  (quarter) =>
+                    `M0 ${(quarter * paths.height) / 4}H${paths.width}`,
+                )
+                .join('')}
+            />
+            <path className="live-dir-dots" d={paths.dir} />
+          </svg>
+          {CARDINALS.map(([letter, at]) => (
+            <span
+              key={at}
+              className="live-dir-tick"
+              style={{ top: `${at * 100}%` }}
+            >
+              {tr(letter)}
+            </span>
+          ))}
+        </div>
+      ) : null}
       <div className="live-trend-axis">
         <span>{tr(paths.since)}</span>
         <span>{tr('maintenant')}</span>
@@ -133,6 +169,11 @@ export function WindTrendChart({ station, mfKey }: WindTrendChartProps) {
         {paths.gust ? (
           <>
             <span className="k-gust" /> {tr('rafales')}
+          </>
+        ) : null}
+        {paths.dir ? (
+          <>
+            <span className="k-dir" /> {tr('d’où vient le vent')}
           </>
         ) : null}
       </div>

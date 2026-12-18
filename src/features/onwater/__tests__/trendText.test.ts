@@ -34,6 +34,18 @@ describe('trendText', () => {
     expect(paths.since).toBe('il y a 3 h');
   });
 
+  it('puts a dot for where the wind comes from, N at the top', () => {
+    const t = Date.parse('2026-11-10T12:00:00Z');
+    const paths = chartPaths([
+      { t: t - 3_600_000, avg: 6, gust: null, dir: 0 },
+      { t: t - 1_800_000, avg: 6, gust: null, dir: null },
+      { t: t - 900_000, avg: 6, gust: null, dir: 180 },
+      { t, avg: 7, gust: null, dir: 270 },
+    ]);
+    expect(paths.dir).toBe('M0.0 0.0l0.1 0M225.0 40.0l0.1 0M300.0 60.0l0.1 0');
+    expect(chartPaths([{ t, avg: 7, gust: null }]).dir).toBe('');
+  });
+
   it('cuts the curve where the record stopped', () => {
     const t = Date.parse('2026-11-10T12:00:00Z');
     const paths = chartPaths([

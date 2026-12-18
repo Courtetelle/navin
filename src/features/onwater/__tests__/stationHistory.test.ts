@@ -34,19 +34,37 @@ describe('stationHistory', () => {
     expect(points).toHaveLength(1);
     expect(points[0]?.avg).toBeCloseTo(10);
     expect(points[0]?.gust).toBeCloseTo(20);
+    expect(points[0]?.dir).toBe(90);
   });
 
   it('reads MeteoSwiss and Météo-France rows', () => {
-    const smn = smnPoints([{ t: NOW, fu3010z0: '18.52', fu3010z1: null }]);
+    const smn = smnPoints([
+      { t: NOW, fu3010z0: '18.52', fu3010z1: null, dkl010z0: '243' },
+      { t: NOW - 10 * MIN, fu3010z0: '18.52', fu3010z1: null },
+    ]);
     expect(smn[0]?.avg).toBeCloseTo(10);
     expect(smn[0]?.gust).toBeNull();
+    expect(smn[0]?.dir).toBe(243);
+    expect(smn[1]?.dir).toBeNull();
     const mf = mfPoints([
-      { validity_time: '2026-11-10T11:54:00Z', ff: 5, fxi10: 10 },
+      { validity_time: '2026-11-10T11:54:00Z', ff: 5, fxi10: 10, dd: 270 },
       { validity_time: '2026-11-10T11:48:00Z', ff: null },
     ]);
     expect(mf).toHaveLength(1);
     expect(mf[0]?.avg).toBeCloseTo(9.72, 1);
     expect(mf[0]?.gust).toBeCloseTo(19.44, 1);
+    expect(mf[0]?.dir).toBe(270);
+  });
+
+  it('keeps the direction of a dropped duplicate', () => {
+    const merged = mergePoints(
+      [{ t: NOW - 10 * MIN, avg: 5, gust: null, dir: null }],
+      [{ t: NOW - 10 * MIN + 20_000, avg: 6, gust: null, dir: 200 }],
+      NOW,
+    );
+    expect(merged).toEqual([
+      { t: NOW - 10 * MIN, avg: 5, gust: null, dir: 200 },
+    ]);
   });
 
   it('merges, sorts and drops old or duplicate points', () => {

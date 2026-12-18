@@ -120,7 +120,8 @@ async function networkHistory(
 }
 
 /**
- * Points of an OpenWindMap archive (km/h).
+ * Points of an OpenWindMap archive (km/h): time, latitude, longitude, wind
+ * min, mean, max, heading, pressure.
  * @param reply - The archive reply.
  * @returns The points.
  */
@@ -133,11 +134,13 @@ export function owmPoints(reply: unknown): WindPoint[] {
     const t = Date.parse(String(row[0]));
     const avg = row[4] as unknown;
     const max = row[5] as unknown;
+    const heading = row[6] as unknown;
     if (!Number.isFinite(t) || typeof avg !== 'number') continue;
     points.push({
       t,
       avg: avg * KMH_TO_KN,
       gust: typeof max === 'number' ? max * KMH_TO_KN : null,
+      dir: typeof heading === 'number' ? heading : null,
     });
   }
   return points;
@@ -154,6 +157,7 @@ export function smnPoints(rows: readonly StationRow[]): WindPoint[] {
     const avg = Number(row.fu3010z0);
     if (row.fu3010z0 == null || !Number.isFinite(avg)) continue;
     const gust = Number(row.fu3010z1);
+    const dir = Number(row.dkl010z0);
     points.push({
       t: row.t,
       avg: avg * KMH_TO_KN,
@@ -161,6 +165,7 @@ export function smnPoints(rows: readonly StationRow[]): WindPoint[] {
         row.fu3010z1 == null || !Number.isFinite(gust)
           ? null
           : gust * KMH_TO_KN,
+      dir: row.dkl010z0 == null || !Number.isFinite(dir) ? null : dir,
     });
   }
   return points;
@@ -184,6 +189,7 @@ export function mfPoints(
       t,
       avg: row.ff * MS_TO_KN,
       gust: gust == null ? null : gust * MS_TO_KN,
+      dir: typeof row.dd === 'number' ? row.dd : null,
     });
   }
   return points;
@@ -191,7 +197,8 @@ export function mfPoints(
 
 /**
  * Points of two sources together, within the hours shown, oldest first; a
- * point less than a minute from another is dropped.
+ * point less than a minute from another is dropped, its direction kept when
+ * the first one has none.
  * @param a - Points.
  * @param b - Other points.
  * @param now - Epoch milliseconds.
@@ -210,7 +217,11 @@ export function mergePoints(
   const kept: WindPoint[] = [];
   for (const point of sorted) {
     const last = kept.at(-1);
-    if (!last || point.t - last.t >= 60_000) kept.push(point);
+    if (!last || point.t - last.t >= 60_000) {
+      kept.push(point);
+    } else if (last.dir == null && point.dir != null) {
+      kept[kept.length - 1] = { ...last, dir: point.dir };
+    }
   }
   return kept;
 }
