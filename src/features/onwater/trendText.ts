@@ -3,6 +3,27 @@ import type { WindPoint, WindTrend } from './stationHistory.ts';
 const WIDTH = 300;
 const HEIGHT = 80;
 
+/**
+ * Cardinal points down the direction chart, at a fraction of its height:
+ * N at the top, E, S, O, and N again at the bottom.
+ */
+export const CARDINALS = [
+  ['N', 0],
+  ['E', 0.25],
+  ['S', 0.5],
+  ['O', 0.75],
+  ['N', 1],
+] as const;
+
+/**
+ * Where a direction falls down the direction chart.
+ * @param degrees - Where the wind comes from, in degrees.
+ * @returns From 0 (N, at the top) to 1 (N, at the bottom).
+ */
+export function dirDown(degrees: number): number {
+  return (((degrees % 360) + 360) % 360) / 360;
+}
+
 /** Paths of the trend chart. */
 interface ChartPaths {
   width: number;
@@ -11,6 +32,12 @@ interface ChartPaths {
   avg: string;
   /** Band from the mean wind up to the gusts, empty without gusts. */
   gust: string;
+  /**
+   * Where the wind comes from, a dot per measurement on the same time axis:
+   * N at the top, then E, S, O and N again at the bottom; empty when the
+   * station gives no direction.
+   */
+  dir: string;
   /** Wind at the top of the chart, in knots. */
   top: number;
   /** Left end of the time axis, in words. */
@@ -33,7 +60,7 @@ export function trendText(trend: WindTrend | null): string {
 
 /**
  * The chart, from the first point to now: the mean wind and the gusts,
- * from 0 to a round top.
+ * from 0 to a round top, and the direction as a cloud of dots.
  * @param points - Points, oldest first.
  * @returns The paths.
  */
@@ -76,12 +103,19 @@ export function chartPaths(points: readonly WindPoint[]): ChartPaths {
         .join('')}Z`;
     })
     .join('');
+  const dir = points
+    .filter((point) => point.dir != null && Number.isFinite(point.dir))
+    .map(
+      (point) =>
+        `M${x(point.t)} ${(dirDown(point.dir ?? 0) * HEIGHT).toFixed(1)}l0.1 0`,
+    )
+    .join('');
   const minutes = Math.round(span / 60_000);
   const since =
     minutes >= 90
       ? `il y a ${Math.round(span / 3_600_000)} h`
       : `il y a ${minutes} min`;
-  return { width: WIDTH, height: HEIGHT, avg, gust, top, since };
+  return { width: WIDTH, height: HEIGHT, avg, gust, dir, top, since };
 }
 
 /** Longer than this without a measurement, the curve is cut. */

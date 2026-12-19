@@ -9472,6 +9472,50 @@ body.has-navtop #view > h1.live-title,
   background: var(--muted);
   opacity: 0.3;
 }
+/* Where the wind comes from, under the wind and on its time axis: a dot per
+   measurement, N at the top, E, S, O, N at the bottom (F26). */
+/* With the direction, both charts and the time axis leave a margin on the
+   left for N E S O N, so that no letter hides a dot. */
+.live-trend.with-dir .live-trend-box,
+.live-trend.with-dir .live-trend-axis {
+  margin-left: 18px;
+}
+.live-dir-box {
+  margin-top: 6px;
+}
+.live-dir-box svg {
+  height: 72px;
+  overflow: visible;
+}
+.live-dir-grid {
+  fill: none;
+  stroke: var(--hair);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.live-dir-dots {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.live-dir-tick {
+  position: absolute;
+  left: -18px;
+  width: 14px;
+  transform: translateY(-50%);
+  font-size: 12px;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--muted);
+}
+.live-trend-key .k-dir {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--r-round);
+  background: var(--fg);
+}
 :root[data-theme='night'] .live-mk,
 :root[data-theme='night'] .live-badge,
 :root[data-theme='night'] .live-head {
@@ -12939,6 +12983,12 @@ html body .rail-btn.rail-pin.rail-idle .rail-icon {
     display: grid;
     gap: 10px;
     min-width: 0;
+  }
+  /* The gap of the column is enough: the direction under the wind still
+     fits on X (1004 × 627) */
+  html body .live-detail .live-trend,
+  html body .live-detail .live-spans {
+    margin: 0;
   }
   html body .live-detail .live-map-part {
     display: none;

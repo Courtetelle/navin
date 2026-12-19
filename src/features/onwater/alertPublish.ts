@@ -14,7 +14,7 @@ import type { SeaNow } from './seaNow.ts';
 import { seaNow, seaRows } from './seaNow.ts';
 import type { WindPoint } from './stationHistory.ts';
 import { HISTORY_MS, stationHistory, windTrend } from './stationHistory.ts';
-import { chartPaths, trendText } from './trendText.ts';
+import { CARDINALS, chartPaths, dirDown, trendText } from './trendText.ts';
 import {
   SEA_MODEL,
   seaMarks,
@@ -311,6 +311,9 @@ const font = (size: number, bold = false) =>
 
 /** Size of the trend chart picture. */
 const CHART = { width: 1000, height: 330 };
+/** Gap and band added under the wind for where it comes from. */
+const DIR_GAP = 28;
+const DIR_BAND = 148;
 /** Size of the map picture. */
 const MAP = { width: 1000, height: 620 };
 
@@ -335,12 +338,17 @@ function blankCanvas(size: { width: number; height: number }): {
 
 /**
  * The wind of the last hours as a picture, as LiveMétéo draws it: the mean
- * wind as a line, the gusts as a light band above it, a scale and a key.
+ * wind as a line, the gusts as a light band above it, under it where the
+ * wind comes from (a dot per measurement, N E S O N), a scale and a key.
  * @param points - Points, oldest first.
  * @returns A data URL, null without a canvas.
  */
 export function trendPicture(points: readonly WindPoint[]): string | null {
-  const blank = blankCanvas(CHART);
+  const dirs = points.filter(
+    (point) => point.dir != null && Number.isFinite(point.dir),
+  );
+  const band = dirs.length > 0 ? DIR_GAP + DIR_BAND : 0;
+  const blank = blankCanvas({ ...CHART, height: CHART.height + band });
   if (!blank) return null;
   const { canvas, context } = blank;
   const paths = chartPaths(points);
@@ -381,7 +389,41 @@ export function trendPicture(points: readonly WindPoint[]): string | null {
   context.font = font(24);
   context.fillText(`${Math.round(paths.top)} nd`, 10, box.y + 22);
   context.fillText('0 nd', 10, box.y + box.height);
-  const axis = box.y + box.height + 34;
+  if (band) {
+    const dirBox = {
+      ...box,
+      y: box.y + box.height + DIR_GAP,
+      height: DIR_BAND,
+    };
+    context.fillStyle = '#f2f5f9';
+    context.fillRect(dirBox.x, dirBox.y, dirBox.width, dirBox.height);
+    context.fillStyle = '#5b6575';
+    context.textBaseline = 'middle';
+    for (const [letter, at] of CARDINALS) {
+      const y = dirBox.y + at * dirBox.height;
+      context.fillText(letter, 10, y);
+      if (at > 0 && at < 1) {
+        context.fillStyle = '#dde2ea';
+        context.fillRect(dirBox.x, y - 1, dirBox.width, 2);
+        context.fillStyle = '#5b6575';
+      }
+    }
+    context.textBaseline = 'alphabetic';
+    context.fillStyle = '#1677ff';
+    for (const point of dirs) {
+      context.beginPath();
+      context.arc(
+        px(point.t),
+        dirBox.y + dirDown(point.dir ?? 0) * dirBox.height,
+        6,
+        0,
+        2 * Math.PI,
+      );
+      context.fill();
+    }
+    context.fillStyle = '#5b6575';
+  }
+  const axis = box.y + box.height + band + 34;
   context.fillText(paths.since, box.x, axis);
   const now = 'maintenant';
   context.fillText(
@@ -400,6 +442,20 @@ export function trendPicture(points: readonly WindPoint[]): string | null {
     context.fillRect(at, key - 20, 40, 20);
     context.fillStyle = '#333c4a';
     context.fillText('rafales', at + 52, key);
+  }
+  if (band) {
+    const at =
+      box.x +
+      52 +
+      context.measureText('vent moyen').width +
+      40 +
+      (withGust.length >= 2 ? 92 + context.measureText('rafales').width : 0);
+    context.fillStyle = '#1677ff';
+    context.beginPath();
+    context.arc(at + 20, key - 9, 7, 0, 2 * Math.PI);
+    context.fill();
+    context.fillStyle = '#333c4a';
+    context.fillText('d’où vient le vent', at + 52, key);
   }
   return canvas.toDataURL('image/png');
 }
