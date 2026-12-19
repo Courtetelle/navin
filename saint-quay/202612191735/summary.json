@@ -1,0 +1,84 @@
+{
+ "id": "202612191735",
+ "zone": "saint-quay",
+ "at": "2026-12-19T18:40+01:00",
+ "label": "19/12 18:40",
+ "runs": {
+  "ifs": "2026121906",
+  "icon": "2026121912",
+  "ewam": "2026121912"
+ },
+ "jours": [
+  {
+   "date": "2026-12-20",
+   "feu": "nogo",
+   "vent_kn": 32,
+   "rafales_kn": 50,
+   "hs_m": 3.6
+  },
+  {
+   "date": "2026-12-21",
+   "feu": "prudence",
+   "vent_kn": 22,
+   "rafales_kn": 31,
+   "hs_m": 1.2
+  },
+  {
+   "date": "2026-12-22",
+   "feu": "prudence",
+   "vent_kn": 19,
+   "rafales_kn": 29,
+   "hs_m": 1.6
+  }
+ ],
+ "type": "maree",
+ "nom": "Saint-Quay-Portrieux",
+ "situation": {
+  "valid": "2026-12-20T12:00:00",
+  "run": "2026121906",
+  "hemisphere": [
+   "Dim. 20 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) au-dessus de Saint-Quay.",
+   "Mar. 22 midi : courant-jet de 140 nd à 250 hPa (≈ 10 400 m) au-dessus de Saint-Quay."
+  ],
+  "europe": [
+   "Une thalweg passe à 400 km à l'est de Saint-Quay (48°39,1' N 002°49,8' W), au-dessus de Paris.",
+   "Dépression la plus proche 992 hPa à 400 km à l'est-nord-est de Saint-Quay (48°39,1' N 002°49,8' W), triangulée à 100 km au sud-ouest de Lille et à 150 km au nord de Paris.",
+   "Anticyclone 1 036 hPa à 2 100 km à l'ouest-sud-ouest de Saint-Quay (48°39,1' N 002°49,8' W), situé à 300 km à l'est des Açores."
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 992,
+    "lieu": "à 100 km au sud-ouest de Lille et à 150 km au nord de Paris",
+    "lat": 50.0,
+    "lon": 2.0,
+    "km": 380
+   },
+   {
+    "type": "D",
+    "hpa": 983,
+    "lieu": "à 700 km au sud-ouest de Reykjavik",
+    "lat": 60.0,
+    "lon": -31.0,
+    "km": 2190
+   },
+   {
+    "type": "D",
+    "hpa": 980,
+    "lieu": "à 800 km à l'ouest de Tromsø et à 1 000 km au nord-ouest de Trondheim",
+    "lat": 71.0,
+    "lon": -2.0,
+    "km": 2490
+   },
+   {
+    "type": "A",
+    "hpa": 1036,
+    "lieu": "à 300 km à l'est des Açores",
+    "lat": 38.0,
+    "lon": -24.0,
+    "km": 2070
+   }
+  ],
+  "gouttes": []
+ }
+}

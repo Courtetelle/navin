@@ -1,0 +1,83 @@
+{
+ "id": "202612130813",
+ "zone": "gps-46p521_6p554",
+ "at": "2026-12-13T09:17+01:00",
+ "label": "13/12 09:17",
+ "runs": {
+  "ifs": "2026121300",
+  "icon": "2026121300",
+  "ewam": "2026121300"
+ },
+ "jours": [
+  {
+   "date": "2026-12-13",
+   "feu": "go",
+   "vent_kn": 3,
+   "rafales_kn": 5,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-14",
+   "feu": "go",
+   "vent_kn": 3,
+   "rafales_kn": 5,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-15",
+   "feu": "go",
+   "vent_kn": 4,
+   "rafales_kn": 9,
+   "hs_m": null
+  }
+ ],
+ "type": "terre",
+ "nom": "46°31,257' N  006°33,250' E",
+ "situation": {
+  "valid": "2026-12-13T12:00:00",
+  "run": "2026121300",
+  "hemisphere": [
+   "Dim. 13 midi : courant-jet de 82 nd à 250 hPa (≈ 10 400 m) à 250 km de Point GPS, à 150 km au sud-est de Paris.",
+   "Lun. 14 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS."
+  ],
+  "europe": [
+   "Dépression la plus proche 1 002 hPa à 450 km au sud de Helsinki, soit 500 km au sud-ouest de Saint-Pétersbourg.",
+   "Anticyclone 1 030 hPa à 200 km à l'ouest de Madrid."
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 1002,
+    "lieu": "à 450 km au sud de Helsinki, soit 500 km au sud-ouest de Saint-Pétersbourg",
+    "lat": 56.0,
+    "lon": 26.0,
+    "km": 1710
+   },
+   {
+    "type": "D",
+    "hpa": 962,
+    "lieu": "à 500 km au sud-est du cap Farewell (Groenland)",
+    "lat": 56.0,
+    "lon": -39.0,
+    "km": 3270
+   },
+   {
+    "type": "A",
+    "hpa": 1030,
+    "lieu": "à 200 km à l'ouest de Madrid",
+    "lat": 41.0,
+    "lon": -6.0,
+    "km": 1180
+   },
+   {
+    "type": "A",
+    "hpa": 1029,
+    "lieu": "à 700 km à l'ouest de Lisbonne, soit 800 km à l'ouest de Porto",
+    "lat": 39.0,
+    "lon": -17.0,
+    "km": 2090
+   }
+  ],
+  "gouttes": []
+ }
+}

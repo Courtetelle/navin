@@ -1,0 +1,83 @@
+{
+ "id": "202612121900",
+ "zone": "rolle",
+ "at": "2026-12-12T20:04+01:00",
+ "label": "12/12 20:04",
+ "runs": {
+  "ifs": "2026121206",
+  "icon": "2026121212",
+  "ewam": "2026121212"
+ },
+ "jours": [
+  {
+   "date": "2026-12-13",
+   "feu": "go",
+   "vent_kn": 9,
+   "rafales_kn": 14,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-14",
+   "feu": "go",
+   "vent_kn": 5,
+   "rafales_kn": 8,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-15",
+   "feu": "go",
+   "vent_kn": 2,
+   "rafales_kn": 3,
+   "hs_m": null
+  }
+ ],
+ "type": "lac",
+ "nom": "Rolle, Léman",
+ "situation": {
+  "valid": "2026-12-13T12:00:00",
+  "run": "2026121206",
+  "hemisphere": [
+   "Dim. 13 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 250 km de Rolle, à 150 km au sud-est de Paris.",
+   "Lun. 14 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Rolle, au-dessus de Zurich."
+  ],
+  "europe": [
+   "Dépression la plus proche 1 001 hPa à 450 km au sud de Helsinki, soit 500 km au nord-est de Varsovie.",
+   "Anticyclone 1 031 hPa à 200 km à l'ouest de Madrid."
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 1001,
+    "lieu": "à 450 km au sud de Helsinki, soit 500 km au nord-est de Varsovie",
+    "lat": 56.0,
+    "lon": 25.0,
+    "km": 1670
+   },
+   {
+    "type": "D",
+    "hpa": 963,
+    "lieu": "à 450 km au sud-est du cap Farewell (Groenland)",
+    "lat": 57.0,
+    "lon": -38.0,
+    "km": 3200
+   },
+   {
+    "type": "A",
+    "hpa": 1031,
+    "lieu": "à 200 km à l'ouest de Madrid",
+    "lat": 41.0,
+    "lon": -6.0,
+    "km": 1160
+   },
+   {
+    "type": "A",
+    "hpa": 1030,
+    "lieu": "à 600 km au nord de Madère, soit 800 km à l'ouest de Lisbonne",
+    "lat": 38.0,
+    "lon": -18.0,
+    "km": 2200
+   }
+  ],
+  "gouttes": []
+ }
+}

@@ -1,0 +1,67 @@
+{
+ "id": "202612101858",
+ "zone": "porquerolles",
+ "at": "2026-12-10T20:03+01:00",
+ "label": "10/12 20 h 03",
+ "runs": {
+  "ifs": "2026121006",
+  "icon": "2026121012",
+  "ewam": "2026121012"
+ },
+ "jours": [
+  {
+   "date": "2026-12-11",
+   "feu": "nogo",
+   "vent_kn": 33,
+   "rafales_kn": 52,
+   "hs_m": 3.1
+  },
+  {
+   "date": "2026-12-12",
+   "feu": "prudence",
+   "vent_kn": 9,
+   "rafales_kn": 14,
+   "hs_m": 2.3
+  },
+  {
+   "date": "2026-12-13",
+   "feu": "nogo",
+   "vent_kn": 26,
+   "rafales_kn": 38,
+   "hs_m": 2.1
+  }
+ ],
+ "type": "mer",
+ "nom": "Porquerolles, Hyères et Toulon",
+ "situation": {
+  "valid": "2026-12-11T12:00:00",
+  "run": "2026121006",
+  "hemisphere": [
+   "Ven. 11 midi : courant-jet de 92 nd à 250 hPa (≈ 10 400 m) au-dessus de Porquerolles.",
+   "Sam. 12 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 250 km de Porquerolles, à 150 km à l'est de Nice."
+  ],
+  "europe": [
+   "Dépression la plus proche 989 hPa à 350 km au nord-est de Varsovie.",
+   "Anticyclone 1 031 hPa à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto."
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 989,
+    "lieu": "à 350 km au nord-est de Varsovie",
+    "lat": 55.0,
+    "lon": 24.0,
+    "km": 1850
+   },
+   {
+    "type": "A",
+    "hpa": 1031,
+    "lieu": "à 700 km à l'ouest de Vigo, soit 700 km à l'ouest de Porto",
+    "lat": 42.0,
+    "lon": -17.0,
+    "km": 1900
+   }
+  ],
+  "gouttes": []
+ }
+}

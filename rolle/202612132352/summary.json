@@ -1,0 +1,67 @@
+{
+ "id": "202612132352",
+ "zone": "rolle",
+ "at": "2026-12-14T00:56+01:00",
+ "label": "14/12 00:56",
+ "runs": {
+  "ifs": "2026121312",
+  "icon": "2026121318",
+  "ewam": "2026121312"
+ },
+ "jours": [
+  {
+   "date": "2026-12-14",
+   "feu": "go",
+   "vent_kn": 5,
+   "rafales_kn": 7,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-15",
+   "feu": "go",
+   "vent_kn": 3,
+   "rafales_kn": 5,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-16",
+   "feu": "go",
+   "vent_kn": 5,
+   "rafales_kn": 10,
+   "hs_m": null
+  }
+ ],
+ "type": "lac",
+ "nom": "Rolle, Léman",
+ "situation": {
+  "valid": "2026-12-14T12:00:00",
+  "run": "2026121312",
+  "hemisphere": [
+   "Lun. 14 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 150 km de Rolle, à 100 km au sud-ouest de Zurich."
+  ],
+  "europe": [
+   "Une dorsale passe à 750 km de Rolle, axe à 100 km au nord-ouest de Cherbourg.",
+   "Dépression la plus proche 962 hPa à 250 km au sud-ouest de Reykjavik.",
+   "Anticyclone 1 031 hPa à 150 km au nord-ouest de Madrid."
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 962,
+    "lieu": "à 250 km au sud-ouest de Reykjavik",
+    "lat": 63.0,
+    "lon": -26.0,
+    "km": 2720
+   },
+   {
+    "type": "A",
+    "hpa": 1031,
+    "lieu": "à 150 km au nord-ouest de Madrid",
+    "lat": 41.0,
+    "lon": -5.0,
+    "km": 1090
+   }
+  ],
+  "gouttes": []
+ }
+}

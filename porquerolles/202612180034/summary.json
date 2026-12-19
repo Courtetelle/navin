@@ -1,0 +1,77 @@
+{
+ "id": "202612180034",
+ "zone": "porquerolles",
+ "at": "2026-12-18T01:38+01:00",
+ "label": "18/12 01:38",
+ "runs": {
+  "ifs": "2026121712",
+  "icon": "2026121718",
+  "ewam": "2026121712"
+ },
+ "jours": [
+  {
+   "date": "2026-12-18",
+   "feu": "prudence",
+   "vent_kn": 21,
+   "rafales_kn": 28,
+   "hs_m": 2.6
+  },
+  {
+   "date": "2026-12-19",
+   "feu": "prudence",
+   "vent_kn": 17,
+   "rafales_kn": 25,
+   "hs_m": 2.1
+  },
+  {
+   "date": "2026-12-20",
+   "feu": "prudence",
+   "vent_kn": 12,
+   "rafales_kn": 18,
+   "hs_m": 2.5
+  }
+ ],
+ "type": "mer",
+ "nom": "Porquerolles, Hyères et Toulon",
+ "situation": {
+  "valid": "2026-12-18T12:00:00",
+  "run": "2026121712",
+  "hemisphere": [
+   "Ven. 18 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) au-dessus de Porquerolles.",
+   "Sam. 19 midi : courant-jet de 93 nd à 250 hPa (≈ 10 400 m) au-dessus de Porquerolles.",
+   "Dim. 20 midi : courant-jet de 82 nd à 250 hPa (≈ 10 400 m) au-dessus de Porquerolles."
+  ],
+  "europe": [
+   "Une thalweg passe à 450 km à l'ouest-sud-ouest de Porquerolles (43°00,0' N 006°12,1' E), triangulé à 100 km au nord-ouest de Barcelone et à 200 km au sud de Toulouse.",
+   "Dépression la plus proche 964 hPa à 2 500 km au nord-ouest de Porquerolles (43°00,0' N 006°12,1' E), triangulée à 900 km à l'ouest de Galway et à 1 000 km au nord-ouest de Cork.",
+   "Anticyclone 1 027 hPa à 2 000 km au sud-est de Porquerolles (43°00,0' N 006°12,1' E), triangulé à 600 km au sud-ouest de la Crète et à 900 km au sud d'Athènes."
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 964,
+    "lieu": "à 900 km à l'ouest de Galway et à 1 000 km au nord-ouest de Cork",
+    "lat": 55.0,
+    "lon": -23.0,
+    "km": 2490
+   },
+   {
+    "type": "A",
+    "hpa": 1027,
+    "lieu": "à 600 km au sud-ouest de la Crète et à 900 km au sud d'Athènes",
+    "lat": 30.0,
+    "lon": 22.0,
+    "km": 2010
+   },
+   {
+    "type": "A",
+    "hpa": 1033,
+    "lieu": "à 900 km au sud-ouest des Açores",
+    "lat": 34.0,
+    "lon": -35.0,
+    "km": 3680
+   }
+  ],
+  "gouttes": []
+ }
+}

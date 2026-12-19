@@ -1,0 +1,86 @@
+{
+ "id": "202612091240",
+ "zone": "porquerolles",
+ "at": "2026-12-09T13:43+01:00",
+ "label": "09/12 13 h 43",
+ "runs": {
+  "ifs": "2026120906",
+  "icon": "2026120906",
+  "ewam": "2026120900"
+ },
+ "jours": [
+  {
+   "date": "2026-12-09",
+   "feu": "go",
+   "vent_kn": 11,
+   "rafales_kn": 16,
+   "hs_m": 1.6
+  },
+  {
+   "date": "2026-12-10",
+   "feu": "prudence",
+   "vent_kn": 20,
+   "rafales_kn": 27,
+   "hs_m": 2.3
+  },
+  {
+   "date": "2026-12-11",
+   "feu": "nogo",
+   "vent_kn": 29,
+   "rafales_kn": 45,
+   "hs_m": 3.1
+  }
+ ],
+ "type": "mer",
+ "nom": "Porquerolles, Hyères et Toulon",
+ "situation": {
+  "valid": "2026-12-09T12:00:00",
+  "run": "2026120906",
+  "hemisphere": [
+   "Mer. 9 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) au-dessus de Porquerolles.",
+   "Jeu. 10 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 250 km de Porquerolles, à 100 km au sud-est de Lyon.",
+   "Ven. 11 midi : courant-jet de 100 nd à 250 hPa (≈ 10 400 m) au-dessus de Porquerolles."
+  ],
+  "europe": [
+   "Dépression la plus proche 999 hPa à 300 km à l'est de Kiev.",
+   "Anticyclone 1 036 hPa à 600 km à l'ouest de Vigo, soit 600 km à l'ouest de La Corogne.",
+   "Goutte froide confirmée à 500 hPa (≈ 5 600 m) à 600 km au sud-est de Rabat, soit 700 km au sud-est de Gibraltar, à 1 500 km (cœur -24,0 °C, pourtour -16,7 °C)."
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 999,
+    "lieu": "à 300 km à l'est de Kiev",
+    "lat": 51.0,
+    "lon": 35.0,
+    "km": 2340
+   },
+   {
+    "type": "D",
+    "hpa": 985,
+    "lieu": "à 400 km à l'ouest de Tromsø",
+    "lat": 70.0,
+    "lon": 9.0,
+    "km": 3010
+   },
+   {
+    "type": "A",
+    "hpa": 1036,
+    "lieu": "à 600 km à l'ouest de Vigo, soit 600 km à l'ouest de La Corogne",
+    "lat": 43.0,
+    "lon": -16.0,
+    "km": 1800
+   }
+  ],
+  "gouttes": [
+   {
+    "valid": "2026-12-09T12:00:00",
+    "lat": 31.0,
+    "lon": -1.0,
+    "km": 1478,
+    "lieu": "à 600 km au sud-est de Rabat, soit 700 km au sud-est de Gibraltar",
+    "niveau": 0
+   }
+  ]
+ }
+}

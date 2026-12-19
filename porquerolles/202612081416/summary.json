@@ -1,0 +1,78 @@
+{
+ "id": "202612081416",
+ "zone": "porquerolles",
+ "at": "2026-12-08T15:20+01:00",
+ "label": "08/12 15 h 20",
+ "runs": {
+  "ifs": "2026120806",
+  "icon": "2026120806",
+  "ewam": "2026120800"
+ },
+ "jours": [
+  {
+   "date": "2026-12-09",
+   "feu": "go",
+   "vent_kn": 13,
+   "rafales_kn": 18,
+   "hs_m": 1.5
+  },
+  {
+   "date": "2026-12-10",
+   "feu": "prudence",
+   "vent_kn": 20,
+   "rafales_kn": 26,
+   "hs_m": 2.2
+  },
+  {
+   "date": "2026-12-11",
+   "feu": "nogo",
+   "vent_kn": 33,
+   "rafales_kn": 49,
+   "hs_m": 2.9
+  }
+ ],
+ "type": "mer",
+ "nom": "Porquerolles, Hyères et Toulon",
+ "situation": {
+  "valid": "2026-12-09T12:00:00",
+  "run": "2026120806",
+  "hemisphere": [
+   "Mer. 9 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Porquerolles, au-dessus de Nice.",
+   "Jeu. 10 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 200 km de Porquerolles, à 150 km au sud de Lyon.",
+   "Ven. 11 midi : courant-jet de 92 nd à 250 hPa (≈ 10 400 m) au-dessus de Porquerolles."
+  ],
+  "europe": [
+   "Dépression la plus proche 985 hPa à 400 km à l'ouest de Tromsø.",
+   "Anticyclone 1 036 hPa à 500 km à l'ouest de La Corogne, soit 500 km au nord-ouest de Vigo.",
+   "Goutte froide confirmée à 500 hPa (≈ 5 600 m) à 600 km au sud-est de Rabat, soit 700 km au sud-est de Gibraltar, à 1 500 km (cœur -24,1 °C, pourtour -16,6 °C)."
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 985,
+    "lieu": "à 400 km à l'ouest de Tromsø",
+    "lat": 70.0,
+    "lon": 8.0,
+    "km": 3000
+   },
+   {
+    "type": "A",
+    "hpa": 1036,
+    "lieu": "à 500 km à l'ouest de La Corogne, soit 500 km au nord-ouest de Vigo",
+    "lat": 44.0,
+    "lon": -15.0,
+    "km": 1710
+   }
+  ],
+  "gouttes": [
+   {
+    "valid": "2026-12-09T12:00:00",
+    "lat": 31.0,
+    "lon": -1.0,
+    "km": 1478,
+    "lieu": "à 600 km au sud-est de Rabat, soit 700 km au sud-est de Gibraltar",
+    "niveau": 0
+   }
+  ]
+ }
+}

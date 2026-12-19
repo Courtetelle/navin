@@ -1,0 +1,85 @@
+{
+ "id": "202612072112",
+ "zone": "porquerolles",
+ "at": "2026-12-07T22:16+01:00",
+ "label": "07/12 22 h 16",
+ "runs": {
+  "ifs": "2026120712",
+  "icon": "2026120712",
+  "ewam": "2026120712"
+ },
+ "jours": [
+  {
+   "date": "2026-12-08",
+   "feu": "go",
+   "vent_kn": 13,
+   "rafales_kn": 17,
+   "hs_m": 0.5
+  },
+  {
+   "date": "2026-12-09",
+   "feu": "go",
+   "vent_kn": 11,
+   "rafales_kn": 16,
+   "hs_m": 1.6
+  },
+  {
+   "date": "2026-12-10",
+   "feu": "prudence",
+   "vent_kn": 13,
+   "rafales_kn": 17,
+   "hs_m": 2.2
+  }
+ ],
+ "type": "mer",
+ "nom": "Porquerolles, Hyères et Toulon",
+ "situation": {
+  "valid": "2026-12-08T12:00:00",
+  "run": "2026120712",
+  "hemisphere": [
+   "Mer. 9 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km de Porquerolles, au-dessus de Nice.",
+   "Jeu. 10 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 250 km de Porquerolles, à 150 km au sud de Lyon."
+  ],
+  "europe": [
+   "Dépression la plus proche 993 hPa à 900 km à l'est de Saint-Jean de Terre-Neuve.",
+   "Anticyclone 1 038 hPa à 250 km au sud de Brest.",
+   "Goutte froide confirmée à 500 hPa (≈ 5 600 m) à 350 km à l'est de Rabat, à 1 350 km (cœur -23,2 °C, pourtour -16,3 °C)."
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 993,
+    "lieu": "à 900 km à l'est de Saint-Jean de Terre-Neuve",
+    "lat": 48.0,
+    "lon": -40.0,
+    "km": 3590
+   },
+   {
+    "type": "A",
+    "hpa": 1038,
+    "lieu": "à 250 km au sud de Brest",
+    "lat": 46.0,
+    "lon": -5.0,
+    "km": 950
+   }
+  ],
+  "gouttes": [
+   {
+    "valid": "2026-12-08T12:00:00",
+    "lat": 33.0,
+    "lon": -3.0,
+    "km": 1372,
+    "lieu": "à 350 km à l'est de Rabat",
+    "niveau": 0
+   },
+   {
+    "valid": "2026-12-09T12:00:00",
+    "lat": 31.0,
+    "lon": 0.0,
+    "km": 1442,
+    "lieu": "à 700 km au sud-ouest d'Alger, soit 800 km au sud-est de Gibraltar",
+    "niveau": 0
+   }
+  ]
+ }
+}

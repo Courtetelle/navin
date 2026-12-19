@@ -1,0 +1,68 @@
+{
+ "id": "202612072109",
+ "zone": "saint-quay",
+ "at": "2026-12-07T22:12+01:00",
+ "label": "07/12 22 h 12",
+ "runs": {
+  "ifs": "2026120712",
+  "icon": "2026120712",
+  "ewam": "2026120712"
+ },
+ "jours": [
+  {
+   "date": "2026-12-08",
+   "feu": "go",
+   "vent_kn": 9,
+   "rafales_kn": 13,
+   "hs_m": 0.3
+  },
+  {
+   "date": "2026-12-09",
+   "feu": "go",
+   "vent_kn": 13,
+   "rafales_kn": 18,
+   "hs_m": 0.7
+  },
+  {
+   "date": "2026-12-10",
+   "feu": "prudence",
+   "vent_kn": 20,
+   "rafales_kn": 26,
+   "hs_m": 0.9
+  }
+ ],
+ "type": "maree",
+ "nom": "Saint-Quay-Portrieux",
+ "situation": {
+  "valid": "2026-12-08T12:00:00",
+  "run": "2026120712",
+  "hemisphere": [
+   "Mer. 9 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 300 km de Saint-Quay, à 150 km au nord-ouest de Paris.",
+   "Jeu. 10 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) au-dessus de Saint-Quay."
+  ],
+  "europe": [
+   "Une dorsale passe à 750 km de Saint-Quay, axe à 500 km au sud-ouest de Cork, soit 600 km au nord-ouest de La Corogne.",
+   "Dépression la plus proche 993 hPa à 900 km à l'est de Saint-Jean de Terre-Neuve.",
+   "Anticyclone 1 038 hPa à 250 km au sud de Brest."
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 993,
+    "lieu": "à 900 km à l'est de Saint-Jean de Terre-Neuve",
+    "lat": 48.0,
+    "lon": -40.0,
+    "km": 2720
+   },
+   {
+    "type": "A",
+    "hpa": 1038,
+    "lieu": "à 250 km au sud de Brest",
+    "lat": 46.0,
+    "lon": -5.0,
+    "km": 340
+   }
+  ],
+  "gouttes": []
+ }
+}

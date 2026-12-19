@@ -1,0 +1,67 @@
+{
+ "id": "202612131620",
+ "zone": "gps-46p509_6p498",
+ "at": "2026-12-13T17:23+01:00",
+ "label": "13/12 17:23",
+ "runs": {
+  "ifs": "2026121306",
+  "icon": "2026121312",
+  "ewam": "2026121312"
+ },
+ "jours": [
+  {
+   "date": "2026-12-14",
+   "feu": "go",
+   "vent_kn": 4,
+   "rafales_kn": 6,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-15",
+   "feu": "go",
+   "vent_kn": 5,
+   "rafales_kn": 8,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-16",
+   "feu": "go",
+   "vent_kn": 4,
+   "rafales_kn": 6,
+   "hs_m": null
+  }
+ ],
+ "type": "lac",
+ "nom": "Morges, District de Morges, Vaud",
+ "situation": {
+  "valid": "2026-12-14T12:00:00",
+  "run": "2026121306",
+  "hemisphere": [
+   "Lun. 14 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS."
+  ],
+  "europe": [
+   "Une dorsale passe à 750 km de Point GPS, axe à 100 km au nord-ouest de Saint-Malo.",
+   "Dépression la plus proche 963 hPa à 300 km au sud-ouest de Reykjavik.",
+   "Anticyclone 1 031 hPa à 200 km au nord-ouest de Madrid."
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 963,
+    "lieu": "à 300 km au sud-ouest de Reykjavik",
+    "lat": 62.0,
+    "lon": -25.0,
+    "km": 2630
+   },
+   {
+    "type": "A",
+    "hpa": 1031,
+    "lieu": "à 200 km au nord-ouest de Madrid",
+    "lat": 42.0,
+    "lon": -5.0,
+    "km": 1040
+   }
+  ],
+  "gouttes": []
+ }
+}

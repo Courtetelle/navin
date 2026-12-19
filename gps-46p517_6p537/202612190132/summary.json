@@ -1,0 +1,94 @@
+{
+ "id": "202612190132",
+ "zone": "gps-46p517_6p537",
+ "at": "2026-12-19T02:35+01:00",
+ "label": "19/12 02:35",
+ "runs": {
+  "ifs": "2026121818",
+  "icon": "2026121818",
+  "ewam": "2026121812"
+ },
+ "jours": [
+  {
+   "date": "2026-12-19",
+   "feu": "go",
+   "vent_kn": 11,
+   "rafales_kn": 26,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-20",
+   "feu": "go",
+   "vent_kn": 13,
+   "rafales_kn": 24,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-21",
+   "feu": "go",
+   "vent_kn": 12,
+   "rafales_kn": 20,
+   "hs_m": null
+  }
+ ],
+ "type": "lac",
+ "nom": "Position GPS 46°31,003' N  006°32,217' E",
+ "situation": {
+  "valid": "2026-12-19T12:00:00",
+  "run": "2026121818",
+  "hemisphere": [
+   "Sam. 19 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) au-dessus de ta position.",
+   "Dim. 20 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 150 km à l'est de ta position (Morges, 46°31,0' N 006°32,2' E), triangulé à 100 km au nord-ouest de Milan et à 100 km au sud de Zurich.",
+   "Lun. 21 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 300 km au sud-sud-ouest de ta position (Morges, 46°31,0' N 006°32,2' E), triangulé à 100 km au nord de Marseille et à 100 km au nord-ouest de Toulon."
+  ],
+  "europe": [
+   "Dépression la plus proche 970 hPa à 1 100 km à l'ouest-nord-ouest de ta position (Morges, 46°31,0' N 006°32,2' E), triangulée à 150 km au sud-est de Cork et à 200 km à l'ouest de Plymouth.",
+   "Anticyclone 1 033 hPa à 3 000 km à l'ouest de ta position (Morges, 46°31,0' N 006°32,2' E), situé à 400 km au nord-ouest des Açores.",
+   "Goutte froide confirmée à 500 hPa (≈ 5 600 m) à 1 200 km au nord-ouest de ta position (Morges, 46°31,0' N 006°32,2' E), triangulée à 100 km à l'est de Cork et à 150 km au sud de Dublin (cœur -27,4 °C, pourtour -24,4 °C)."
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 970,
+    "lieu": "à 150 km au sud-est de Cork et à 200 km à l'ouest de Plymouth",
+    "lat": 51.0,
+    "lon": -7.0,
+    "km": 1110
+   },
+   {
+    "type": "D",
+    "hpa": 976,
+    "lieu": "à 700 km au nord des îles Féroé et à 800 km au nord-ouest de Trondheim",
+    "lat": 68.0,
+    "lon": -4.0,
+    "km": 2460
+   },
+   {
+    "type": "D",
+    "hpa": 999,
+    "lieu": "à 500 km à l'ouest de Reykjavik",
+    "lat": 64.0,
+    "lon": -33.0,
+    "km": 3090
+   },
+   {
+    "type": "A",
+    "hpa": 1033,
+    "lieu": "à 400 km au nord-ouest des Açores",
+    "lat": 41.0,
+    "lon": -31.0,
+    "km": 3050
+   }
+  ],
+  "gouttes": [
+   {
+    "valid": "2026-12-19T12:00:00",
+    "lat": 52.0,
+    "lon": -7.0,
+    "km": 1153,
+    "lieu": "à 100 km à l'est de Cork et à 150 km au sud de Dublin",
+    "niveau": 0
+   }
+  ]
+ }
+}

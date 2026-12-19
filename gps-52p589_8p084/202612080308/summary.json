@@ -1,0 +1,69 @@
+{
+ "id": "202612080308",
+ "zone": "gps-52p589_8p084",
+ "at": "2026-12-08T04:12+01:00",
+ "label": "08/12 4 h 12",
+ "runs": {
+  "ifs": "2026120718",
+  "icon": "2026120718",
+  "ewam": "2026120712"
+ },
+ "jours": [
+  {
+   "date": "2026-12-08",
+   "feu": "go",
+   "vent_kn": 10,
+   "rafales_kn": 19,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-09",
+   "feu": "go",
+   "vent_kn": 12,
+   "rafales_kn": 27,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-10",
+   "feu": "go",
+   "vent_kn": 12,
+   "rafales_kn": 24,
+   "hs_m": null
+  }
+ ],
+ "type": "terre",
+ "nom": "52°35,317' N  008°05,041' E",
+ "situation": {
+  "valid": "2026-12-08T12:00:00",
+  "run": "2026120718",
+  "hemisphere": [
+   "Mar. 8 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 250 km de Point GPS, à 100 km au nord-ouest de Berlin.",
+   "Mer. 9 midi : courant-jet de 83 nd à 250 hPa (≈ 10 400 m) au-dessus de Point GPS.",
+   "Jeu. 10 midi : courant-jet de 83 nd à 250 hPa (≈ 10 400 m) à 300 km de Point GPS, au-dessus de Bruxelles."
+  ],
+  "europe": [
+   "Une dorsale passe à 750 km de Point GPS, axe à 50 km à l'est d'Aberdeen.",
+   "Dépression la plus proche 994 hPa à 1000 km à l'est de Saint-Jean de Terre-Neuve.",
+   "Anticyclone 1 039 hPa à 250 km au sud-ouest de Nantes."
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 994,
+    "lieu": "à 1000 km à l'est de Saint-Jean de Terre-Neuve",
+    "lat": 48.0,
+    "lon": -39.0,
+    "km": 3320
+   },
+   {
+    "type": "A",
+    "hpa": 1039,
+    "lieu": "à 250 km au sud-ouest de Nantes",
+    "lat": 46.0,
+    "lon": -4.0,
+    "km": 1140
+   }
+  ],
+  "gouttes": []
+ }
+}

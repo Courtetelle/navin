@@ -1,0 +1,93 @@
+{
+ "id": "202612181527",
+ "zone": "rolle",
+ "at": "2026-12-18T16:31+01:00",
+ "label": "18/12 16:31",
+ "runs": {
+  "ifs": "2026121806",
+  "icon": "2026121812",
+  "ewam": "2026121800"
+ },
+ "jours": [
+  {
+   "date": "2026-12-19",
+   "feu": "go",
+   "vent_kn": 17,
+   "rafales_kn": 25,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-20",
+   "feu": "go",
+   "vent_kn": 17,
+   "rafales_kn": 26,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-21",
+   "feu": "go",
+   "vent_kn": 12,
+   "rafales_kn": 19,
+   "hs_m": null
+  }
+ ],
+ "type": "lac",
+ "nom": "Rolle, Léman",
+ "situation": {
+  "valid": "2026-12-19T12:00:00",
+  "run": "2026121806",
+  "hemisphere": [
+   "Sam. 19 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) au-dessus de Rolle.",
+   "Dim. 20 midi : courant-jet de 80 nd à 250 hPa (≈ 10 400 m) à 150 km à l'est-sud-est de Rolle (46°27,6' N 006°20,3' E), triangulé à 100 km au nord-ouest de Milan et à 150 km au sud de Zurich."
+  ],
+  "europe": [
+   "Dépression la plus proche 969 hPa à 1 200 km au nord-ouest de Rolle (46°27,6' N 006°20,3' E), au-dessus de Cork.",
+   "Anticyclone 1 033 hPa à 3 000 km à l'ouest de Rolle (46°27,6' N 006°20,3' E), situé à 300 km au nord-ouest des Açores.",
+   "Goutte froide confirmée à 500 hPa (≈ 5 600 m) à 1 200 km au nord-ouest de Rolle (46°27,6' N 006°20,3' E), au-dessus de Cork (cœur -27,0 °C, pourtour -24,7 °C)."
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 969,
+    "lieu": "au-dessus de Cork",
+    "lat": 52.0,
+    "lon": -8.0,
+    "km": 1210
+   },
+   {
+    "type": "D",
+    "hpa": 976,
+    "lieu": "à 700 km au nord des îles Féroé et à 800 km au nord-ouest de Trondheim",
+    "lat": 68.0,
+    "lon": -4.0,
+    "km": 2470
+   },
+   {
+    "type": "D",
+    "hpa": 999,
+    "lieu": "à 700 km au nord-ouest de Reykjavik",
+    "lat": 66.0,
+    "lon": -36.0,
+    "km": 3290
+   },
+   {
+    "type": "A",
+    "hpa": 1033,
+    "lieu": "à 300 km au nord-ouest des Açores",
+    "lat": 40.0,
+    "lon": -30.0,
+    "km": 3000
+   }
+  ],
+  "gouttes": [
+   {
+    "valid": "2026-12-19T12:00:00",
+    "lat": 52.0,
+    "lon": -8.0,
+    "km": 1207,
+    "lieu": "au-dessus de Cork",
+    "niveau": 1
+   }
+  ]
+ }
+}

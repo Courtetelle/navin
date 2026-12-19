@@ -1,0 +1,82 @@
+{
+ "id": "202612121856",
+ "zone": "porquerolles",
+ "at": "2026-12-12T20:00+01:00",
+ "label": "12/12 20:00",
+ "runs": {
+  "ifs": "2026121206",
+  "icon": "2026121212",
+  "ewam": "2026121212"
+ },
+ "jours": [
+  {
+   "date": "2026-12-13",
+   "feu": "prudence",
+   "vent_kn": 21,
+   "rafales_kn": 29,
+   "hs_m": 1.5
+  },
+  {
+   "date": "2026-12-14",
+   "feu": "go",
+   "vent_kn": 16,
+   "rafales_kn": 24,
+   "hs_m": 1.9
+  },
+  {
+   "date": "2026-12-15",
+   "feu": "go",
+   "vent_kn": 12,
+   "rafales_kn": 16,
+   "hs_m": 1.1
+  }
+ ],
+ "type": "mer",
+ "nom": "Porquerolles, Hyères et Toulon",
+ "situation": {
+  "valid": "2026-12-13T12:00:00",
+  "run": "2026121206",
+  "hemisphere": [
+   "Lun. 14 midi : courant-jet de 81 nd à 250 hPa (≈ 10 400 m) à 200 km de Porquerolles, à 100 km au nord d'Ajaccio."
+  ],
+  "europe": [
+   "Dépression la plus proche 1 001 hPa à 450 km au sud de Helsinki, soit 500 km au nord-est de Varsovie.",
+   "Anticyclone 1 031 hPa à 200 km à l'ouest de Madrid."
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 1001,
+    "lieu": "à 450 km au sud de Helsinki, soit 500 km au nord-est de Varsovie",
+    "lat": 56.0,
+    "lon": 25.0,
+    "km": 1970
+   },
+   {
+    "type": "D",
+    "hpa": 963,
+    "lieu": "à 450 km au sud-est du cap Farewell (Groenland)",
+    "lat": 57.0,
+    "lon": -38.0,
+    "km": 3440
+   },
+   {
+    "type": "A",
+    "hpa": 1031,
+    "lieu": "à 200 km à l'ouest de Madrid",
+    "lat": 41.0,
+    "lon": -6.0,
+    "km": 1030
+   },
+   {
+    "type": "A",
+    "hpa": 1030,
+    "lieu": "à 600 km au nord de Madère, soit 800 km à l'ouest de Lisbonne",
+    "lat": 38.0,
+    "lon": -18.0,
+    "km": 2110
+   }
+  ],
+  "gouttes": []
+ }
+}

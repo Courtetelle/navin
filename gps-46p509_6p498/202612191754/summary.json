@@ -1,0 +1,83 @@
+{
+ "id": "202612191754",
+ "zone": "gps-46p509_6p498",
+ "at": "2026-12-19T19:00+01:00",
+ "label": "19/12 19:00",
+ "runs": {
+  "ifs": "2026121906",
+  "icon": "2026121912",
+  "ewam": "2026121912"
+ },
+ "jours": [
+  {
+   "date": "2026-12-20",
+   "feu": "go",
+   "vent_kn": 17,
+   "rafales_kn": 25,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-21",
+   "feu": "go",
+   "vent_kn": 17,
+   "rafales_kn": 26,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-22",
+   "feu": "go",
+   "vent_kn": 5,
+   "rafales_kn": 9,
+   "hs_m": null
+  }
+ ],
+ "type": "lac",
+ "nom": "Morges, District de Morges, Vaud",
+ "situation": {
+  "valid": "2026-12-20T12:00:00",
+  "run": "2026121906",
+  "hemisphere": [
+   "Dim. 20 midi : courant-jet de 83 nd à 250 hPa (≈ 10 400 m) à 200 km à l'est de ta position (Morges, 46°30,6' N 006°29,9' E), triangulé à 100 km au nord de Milan et à 150 km au sud de Zurich."
+  ],
+  "europe": [
+   "Une thalweg passe à 250 km à l'ouest-sud-ouest de ta position (Morges, 46°30,6' N 006°29,9' E), triangulé à 150 km à l'ouest de Lyon et à 250 km à l'ouest de Genève.",
+   "Dépression la plus proche 992 hPa à 500 km au nord-ouest de ta position (Morges, 46°30,6' N 006°29,9' E), triangulée à 100 km au sud-ouest de Lille et à 150 km au nord de Paris.",
+   "Anticyclone 1 036 hPa à 2 700 km à l'ouest de ta position (Morges, 46°30,6' N 006°29,9' E), situé à 300 km à l'est des Açores."
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 992,
+    "lieu": "à 100 km au sud-ouest de Lille et à 150 km au nord de Paris",
+    "lat": 50.0,
+    "lon": 2.0,
+    "km": 510
+   },
+   {
+    "type": "D",
+    "hpa": 980,
+    "lieu": "à 800 km à l'ouest de Tromsø et à 1 000 km au nord-ouest de Trondheim",
+    "lat": 71.0,
+    "lon": -2.0,
+    "km": 2760
+   },
+   {
+    "type": "D",
+    "hpa": 983,
+    "lieu": "à 700 km au sud-ouest de Reykjavik",
+    "lat": 60.0,
+    "lon": -31.0,
+    "km": 2850
+   },
+   {
+    "type": "A",
+    "hpa": 1036,
+    "lieu": "à 300 km à l'est des Açores",
+    "lat": 38.0,
+    "lon": -24.0,
+    "km": 2660
+   }
+  ],
+  "gouttes": []
+ }
+}
