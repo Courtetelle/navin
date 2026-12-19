@@ -26,16 +26,18 @@ export function layOutSection(pen: CardsPen, section: LoadedSection): void {
 }
 
 /**
- * Lay out the footer.
+ * Lay out the footer: only what the header does not say (rule F25), often
+ * nothing, then the bottom margin.
  * @param pen - Pen.
- * @param date - Date printed in the footer.
+ * @param foot - Footer from `frameOnce`, empty for none.
  * @returns The height of the whole card.
  */
-export function layOutFooter(pen: CardsPen, date: string): number {
+export function layOutFooter(pen: CardsPen, foot: string): number {
   const { context, drawing, style, theme } = pen;
   const { margin } = style;
+  if (!foot) return Math.ceil(pen.y + margin);
   const y = pen.y + 30;
-  const footer = [`NavIn · ${date}`];
+  const footer = [foot];
   if (theme === 'mini') {
     if (drawing) {
       context.fillStyle = '#111';

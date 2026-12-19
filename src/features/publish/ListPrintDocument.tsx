@@ -1,11 +1,13 @@
 import type { ReactElement, ReactNode } from 'react';
 
 import { useCaptionLight } from '../../components/shared/useCaptionLight.ts';
-import { fmtShortDate } from '../../lib/format.ts';
 
 import { stripName } from './listDocument.ts';
+import type { DocumentFrame } from './sayOnce.ts';
+import { printFrame, sectionOnce } from './sayOnce.ts';
 import type {
   CardsDocument,
+  LxTheme,
   PublishItem,
   PublishPhoto,
   PublishSection,
@@ -15,6 +17,8 @@ import type {
 interface ListPrintDocumentProps {
   /** Title, kicker and subtitle. */
   sheet: Pick<CardsDocument, 'title' | 'kicker' | 'sub'>;
+  /** Layout: `carnet` hides the small line above the title. */
+  theme: LxTheme;
   /** Elements to print. */
   list: readonly PublishItem[];
   /** Data URL of each photo. */
@@ -31,6 +35,7 @@ interface ListPrintDocumentProps {
  */
 export function ListPrintDocument({
   sheet,
+  theme,
   list,
   urls,
   avatars,
@@ -38,23 +43,22 @@ export function ListPrintDocument({
   const one = list.length === 1;
   const [first] = list;
   const firstAvatar = first ? avatars.get(first.id) : undefined;
+  const frame = printFrame(theme, sheet);
   return (
     <section className="pg lx-doc">
       <header className={one && firstAvatar ? 'lx-hd lx-hd-av' : 'lx-hd'}>
         {one && first ? <Avatar item={first} avatars={avatars} /> : null}
-        <div className="lx-k">
-          ⛵ NavIn{sheet.kicker ? ` · ${sheet.kicker}` : ''}
-        </div>
-        <h1>{sheet.title}</h1>
-        <p>{sheet.sub}</p>
+        {frame.top ? <div className="lx-k">{frame.top}</div> : null}
+        <h1>{frame.title}</h1>
+        {frame.sub ? <p>{frame.sub}</p> : null}
       </header>
       {list.map((item) => (
         <div key={item.id} className="lx-item">
-          {cardsOf(item, one, avatars)}
+          {cardsOf(item, one, avatars, frame)}
           <Photos item={item} one={one} urls={urls} />
         </div>
       ))}
-      <footer className="lx-ft">NavIn · {fmtShortDate(new Date())}</footer>
+      {frame.foot ? <footer className="lx-ft">{frame.foot}</footer> : null}
     </section>
   );
 }
@@ -83,14 +87,19 @@ function Card({
   one,
   avatar,
   avatars,
+  frame,
 }: {
   item: PublishItem;
   section: PublishSection;
   one: boolean;
   avatar: boolean;
   avatars: ReadonlyMap<string, string>;
+  frame: DocumentFrame;
 }): ReactElement {
-  const title = one ? stripName(section.title, item.name) : section.title;
+  const title = sectionOnce(
+    one ? stripName(section.title, item.name) : section.title,
+    frame,
+  );
   let heading: ReactNode = null;
   if (avatar) {
     heading = (
@@ -114,6 +123,7 @@ function cardsOf(
   item: PublishItem,
   one: boolean,
   avatars: ReadonlyMap<string, string>,
+  frame: DocumentFrame,
 ): ReactElement[] {
   const cards: ReactElement[] = [];
   for (const [position, section] of item.sections.entries()) {
@@ -125,6 +135,7 @@ function cardsOf(
         one={one}
         avatar={!one && position === 0 && avatars.has(item.id)}
         avatars={avatars}
+        frame={frame}
       />,
     );
   }

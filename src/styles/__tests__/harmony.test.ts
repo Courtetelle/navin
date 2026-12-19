@@ -25,6 +25,11 @@ const SWIPE_EYES = 0;
  * only an hour computed for a station, never shown (4/12/2026).
  */
 const LOCALE_DATES = 1;
+/**
+ * Footers « NavIn · date » written by hand rather than by `frameOnce`, which
+ * leaves out what the header already says (rule F25, Corban 18/12/2026).
+ */
+const HAND_FOOTERS = 0;
 
 const SRC = fileURLToPath(new URL('../..', import.meta.url));
 const css = readFileSync(join(SRC, 'styles/style.css'), 'utf8');
@@ -194,6 +199,12 @@ describe('harmonisation: what may only go down', () => {
 
   it('keeps the double tap for what destroys nothing (rule C7)', () => {
     expect(countInSources(/<ArmedButton\b/g)).toBeLessThanOrEqual(ARMED);
+  });
+
+  it('writes the footer of a produced document through frameOnce (rule F25)', () => {
+    expect(
+      countInSources(/NavIn · (?:\$?\{\s*(?:fmtShortDate|date)\b)/g),
+    ).toBeLessThanOrEqual(HAND_FOOTERS);
   });
 
   it('has 👁 in a swiped menu only where nothing else shows the line (rule C2)', () => {
