@@ -1,11 +1,12 @@
 import { fmtShortDate } from '../../lib/format.ts';
 
-import { layOutHeader } from './cardsHeader.ts';
+import { headerTop, layOutHeader } from './cardsHeader.ts';
 import { CardsPen } from './cardsPen.ts';
 import { layOutPhotos } from './cardsPhotos.ts';
 import { layOutFooter, layOutSection } from './cardsSections.ts';
 import { CARDS_STYLES, CARD_WIDTH } from './cardsStyle.ts';
 import type { LoadedPhoto, LoadedSection } from './cardsTypes.ts';
+import { frameOnce, sectionOnce } from './sayOnce.ts';
 import { shareTheme } from './shareTheme.ts';
 import type { CardsDocument, CardsPhoto, LxTheme } from './types.ts';
 
@@ -79,18 +80,25 @@ export function layOutCard(
   photos: readonly LoadedPhoto[],
   cuts: number[] = [],
 ): number {
-  layOutHeader(pen, {
-    title: sheet.title,
-    sub: sheet.sub ?? '',
-    kicker: sheet.kicker ?? '',
-  });
+  const frame = frameOnce(
+    {
+      top: headerTop(pen.theme, sheet.kicker ?? ''),
+      title: sheet.title,
+      sub: sheet.sub,
+    },
+    fmtShortDate(new Date()),
+  );
+  layOutHeader(pen, frame);
   for (const [index, section] of sections.entries()) {
     if (index > 0) cuts.push(pen.y);
-    layOutSection(pen, section);
+    layOutSection(pen, {
+      ...section,
+      title: sectionOnce(section.title, frame),
+    });
   }
   if (photos.length > 0 && sections.length > 0) cuts.push(pen.y);
   layOutPhotos(pen, photos, sheet.photosTitle || 'Photos');
-  return layOutFooter(pen, fmtShortDate(new Date()));
+  return layOutFooter(pen, frame.foot);
 }
 
 function loadImage(source: string): Promise<HTMLImageElement | null> {

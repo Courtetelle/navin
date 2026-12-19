@@ -30,6 +30,7 @@ export async function printList(
     content: (
       <ListPrintDocument
         sheet={documentOf(list, title, kind)}
+        theme={listTheme(kind)}
         list={list}
         urls={urls}
         avatars={avatars}
