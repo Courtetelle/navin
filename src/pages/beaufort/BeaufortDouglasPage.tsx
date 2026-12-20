@@ -33,7 +33,7 @@ import { summaryLine } from './bdSummary.ts';
 
 /**
  * Screens `beaufort` and `douglas`: the two scales in one table, read
- * together (« B / D » with a colour per kind of conditions), and a tool that
+ * together (« 5 Bft » and « 4 Dss », a colour per kind of conditions), and a tool that
  * combines a wind and a sea, either one corrected by hand.
  * @returns The screen content.
  */
@@ -61,30 +61,44 @@ export function BeaufortDouglasPage() {
 }
 
 /**
- * One colour chip: « 5 / 4 », a colour per side when they differ.
+ * The reading as two labels, the number large and « Bft » or « Dss » small on
+ * its right, each in the colour of its kind of conditions: one over the other
+ * on the phone, side by side on the tablets (Corban, 20/12/2026).
  * @param props - The reading.
  * @param props.force - Beaufort force.
  * @param props.degree - Douglas degree.
- * @param props.tail - After the note, the period.
- * @returns The chip.
+ * @returns The two labels.
  */
-function BdChip({
-  force,
-  degree,
-  tail = '',
-}: {
-  force: number;
-  degree: number;
-  tail?: string;
-}) {
-  const wind = groupOfForce(force);
-  const sea = groupOfDegree(degree);
+function BdChip({ force, degree }: { force: number; degree: number }) {
   return (
     <span className="bd-chip" data-bd={`${force}/${degree}`}>
-      <span style={paint(wind)}>{`Bft ${force}`}</span>
-      <span className="bd-slash">/</span>
-      <span style={paint(sea)}>{`Dss ${degree}`}</span>
-      {tail ? <span className="bd-tail">{tail}</span> : null}
+      <BdLabel group={groupOfForce(force)} value={force} scale="Bft" />
+      <BdLabel group={groupOfDegree(degree)} value={degree} scale="Dss" />
+    </span>
+  );
+}
+
+/**
+ * One label: the number large, the scale small on its right.
+ * @param props - The label.
+ * @param props.group - Its kind of conditions, for the colour.
+ * @param props.value - The force or the degree.
+ * @param props.scale - « Bft » or « Dss ».
+ * @returns The label.
+ */
+function BdLabel({
+  group,
+  value,
+  scale,
+}: {
+  group: ScaleGroup;
+  value: number;
+  scale: string;
+}) {
+  return (
+    <span className="bd-label" style={paint(group)}>
+      <span className="bd-n">{value}</span>
+      <span className="bd-scale">{scale}</span>
     </span>
   );
 }
