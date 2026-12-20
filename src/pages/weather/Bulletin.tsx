@@ -21,12 +21,16 @@ import { meteoZones, zonesAt } from '../../features/zones/meteoZones.ts';
 import { useTr } from '../../i18n/useTr.ts';
 import { showsUtc } from '../../lib/clockMode.ts';
 import { buzz } from '../../lib/dom.ts';
-import { MAP_SCALES, MAP_SCALE_NAMES } from '../../model/analysisMaps.ts';
+import { fmtWhen } from '../../lib/format.ts';
 import type {
   Bulletin as BulletinText,
   Gravity,
 } from '../../model/bulletin.ts';
-import { GRAVITY_WORDS } from '../../model/bulletin.ts';
+import {
+  GRAVITY_WORDS,
+  SITUATION_NAMES,
+  SITUATION_ORDER,
+} from '../../model/bulletin.ts';
 import { AI_USES, aiRequest } from '../../model/bulletinAi.ts';
 import type { ModelRun } from '../../model/bulletinFoot.ts';
 import { measuredLine, runLine } from '../../model/bulletinFoot.ts';
@@ -38,6 +42,8 @@ import {
 } from '../../model/bulletinProfiles.ts';
 import { cruiseAreaAt } from '../../model/cruiseAreas.ts';
 import { FELT_HOW } from '../../model/feelsLike.ts';
+import type { Observed } from '../../model/observations.ts';
+import { OBS_KM, observedLine } from '../../model/observations.ts';
 import { windInfoText, windsIn } from '../../model/windInfo.ts';
 import { go } from '../../shell/router.ts';
 import { siteShown } from '../../state/siteLinks.ts';
@@ -76,9 +82,10 @@ function openGoNoGo() {
 }
 
 /**
- * The forecast of the zone (recadrage des bulletins, lot 1): one bulletin in
- * four fixed blocks, Avis, Prévision, Situation, Fiabilité et sources (lot
- * 3: the scales of the situation and the foot), for the place of
+ * The forecast of the zone (recadrage des bulletins, lot 1), façon BMS
+ * (Corban, 20/12/2026, K1): one bulletin in five fixed blocks, Avis,
+ * Situation générale et évolution, Observations, Prévision, Fiabilité et
+ * sources, for the place of
  * the zone chosen in Paramétrages (sea or lake), else the GPS. Written by
  * the rules of NavIn, without AI, with the thresholds of the boat of rule B5.
  * @returns The screen content.
@@ -97,8 +104,9 @@ export function Bulletin() {
     setView(next);
   };
   const coast = useCoastZone(point, kind === 'lac');
-  // One reading of the stations: « Maintenant » and the foot (C9, A7).
-  const station = useMeasured(point, lake);
+  // One reading of the stations: the Observations, « Maintenant » and the
+  // foot (K9, C9, A7).
+  const station = useMeasured(point, lake, true);
   const own = bulletin?.profile ?? PROFILES[kind];
   const profile = { ...own, head: headAt(own, point, coast) };
   const french = cruiseAreaAt(point.lat, point.lon) === 'golfe-normand-breton';
@@ -130,6 +138,53 @@ export function Bulletin() {
         profile={profile}
         none={read !== 'reading' && !bulletin}
       />
+      <section className="bl-block" data-bl="situation">
+        <h2>{tr('Situation générale et évolution')}</h2>
+        {bulletin && bulletin.situation.length > 0 ? (
+          <ul className="bl-lines bl-scales">
+            {SITUATION_ORDER.map((scale) => {
+              const lines = bulletin.situation.filter(
+                (line) => line.scale === scale,
+              );
+              // Each scale opens its annotated maps (H1, H2).
+              return lines.length > 0 ? (
+                <li key={scale} data-bl-scale={scale}>
+                  <button
+                    type="button"
+                    className="bl-why"
+                    data-bl-maps={scale}
+                    onClick={() => openMaps(scale)}
+                  >
+                    <b>{tr(SITUATION_NAMES[scale])}</b>{' '}
+                    {lines.map((line) => tr(line.text)).join(' ')}
+                    <span className="bl-why-go" aria-hidden="true">
+                      {' ›'}
+                    </span>
+                  </button>
+                </li>
+              ) : null;
+            })}
+          </ul>
+        ) : null}
+        {bulletin?.analysisNote ? (
+          <p className="keep-help" data-bl-analysis>
+            {tr(bulletin.analysisNote)}
+          </p>
+        ) : null}
+        <details className="bl-more" data-bl="analysis">
+          <summary>
+            {tr('🗺 Analyse complète, de l’hémisphère à la zone')}
+          </summary>
+          <AnalysisLinks />
+        </details>
+      </section>
+      <ObservationsBlock
+        observed={station.observed}
+        measured={station.measured}
+        data={data}
+        now={station.now}
+        far={OBS_KM[lake ? 'lake' : 'sea']}
+      />
       {bulletin ? (
         <section className="bl-block" data-bl="prevision">
           <div className="bl-title-row">
@@ -153,7 +208,6 @@ export function Bulletin() {
               </Button>
             </div>
           </div>
-          <NowTemp measured={station.measured} data={data} now={station.now} />
           {view === 'texte' ? (
             <Periods bulletin={bulletin} />
           ) : (
@@ -207,46 +261,6 @@ export function Bulletin() {
           ) : null}
         </section>
       ) : null}
-      <section className="bl-block" data-bl="situation">
-        <h2>{tr('Situation')}</h2>
-        {bulletin && bulletin.situation.length > 0 ? (
-          <ul className="bl-lines bl-scales">
-            {MAP_SCALES.map((scale) => {
-              const lines = bulletin.situation.filter(
-                (line) => line.scale === scale,
-              );
-              // Each scale opens its annotated maps (H1, H2).
-              return lines.length > 0 ? (
-                <li key={scale} data-bl-scale={scale}>
-                  <button
-                    type="button"
-                    className="bl-why"
-                    data-bl-maps={scale}
-                    onClick={() => openMaps(scale)}
-                  >
-                    <b>{tr(MAP_SCALE_NAMES[scale])}</b>{' '}
-                    {lines.map((line) => tr(line.text)).join(' ')}
-                    <span className="bl-why-go" aria-hidden="true">
-                      {' ›'}
-                    </span>
-                  </button>
-                </li>
-              ) : null;
-            })}
-          </ul>
-        ) : null}
-        {bulletin?.analysisNote ? (
-          <p className="keep-help" data-bl-analysis>
-            {tr(bulletin.analysisNote)}
-          </p>
-        ) : null}
-        <details className="bl-more" data-bl="analysis">
-          <summary>
-            {tr('🗺 Analyse complète, de l’hémisphère à la zone')}
-          </summary>
-          <AnalysisLinks />
-        </details>
-      </section>
       <section className="bl-block" data-bl="pied">
         <h2>{tr('Fiabilité et sources')}</h2>
         {bulletin?.agreement ? (
@@ -626,7 +640,83 @@ function AvisBlock({
 }
 
 /**
- * The periods of the text, each unrolled in steps of 2 h when touched.
+ * The Observations (K9, façon BMS): one line per station on the water, the
+ * nearest first, read once with the foot; without a temperature measured,
+ * the line « Maintenant » says the forecast of the hour, « prévu » (C9).
+ * @param props - The block.
+ * @param props.observed - The stations, or 'reading'.
+ * @param props.measured - The nearest station, for « Maintenant ».
+ * @param props.data - The forecast, or null.
+ * @param props.now - When the stations were read, epoch ms.
+ * @param props.far - How far the stations are read, km.
+ * @returns The block.
+ */
+function ObservationsBlock({
+  observed,
+  measured,
+  data,
+  now,
+  far,
+}: {
+  observed: Observed[] | 'reading';
+  measured: Measured | null | 'reading';
+  data: BriefingData | null;
+  now: number;
+  far: number;
+}) {
+  const tr = useTr();
+  const list = observed === 'reading' ? [] : observed;
+  const warm = list.some((one) => one.airC != null);
+  return (
+    <section className="bl-block" data-bl="observations">
+      <h2>{tr('Observations')}</h2>
+      {observed === 'reading' ? (
+        <p className="keep-help">{tr('Lecture des stations…')}</p>
+      ) : null}
+      {observed !== 'reading' && list.length === 0 ? (
+        <p className="keep-help" data-bl-obs-none>
+          {tr(`Aucune station sur l’eau à moins de ${far} km.`)}
+        </p>
+      ) : null}
+      {list.length > 0 ? (
+        <ul className="bl-lines" data-bl="obs">
+          {list.map((one) => (
+            <li key={`${one.net}:${one.name}`}>
+              {tr(observedLine(one, (t) => fmtWhen(t, now, data?.offset)))}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {observed !== 'reading' && !warm ? (
+        <NowTemp measured={measured} data={data} now={now} />
+      ) : null}
+    </section>
+  );
+}
+
+/**
+ * The rubric of a line in bold, as the BMS: « VENT : … ».
+ * @param props - The line.
+ * @param props.line - Its words.
+ * @returns The line.
+ */
+function Rubric({ line }: { line: string }) {
+  const tr = useTr();
+  const [name, ...rest] = line.split(' : ');
+  return rest.length === 0 ? (
+    <>{tr(line)}</>
+  ) : (
+    <>
+      <b className="bl-rubric">{tr(`${name ?? ''} :`)}</b>
+      {tr(` ${rest.join(' : ')}`)}
+    </>
+  );
+}
+
+/**
+ * The periods of the text, a day and a night as the BMS (K2), each unrolled
+ * hour by hour when touched (Q7); a day after today carries its light and
+ * the doubt of the models (E4).
  * @param props - The bulletin.
  * @param props.bulletin - It.
  * @returns The periods.
@@ -642,19 +732,37 @@ function Periods({ bulletin }: { bulletin: BulletinText }) {
           data-bl-period={period.span}
         >
           <summary>
-            <b className="bl-span">{tr(`${period.span} · ${period.label}`)}</b>
+            <b className="bl-span">
+              {period.light ? (
+                <>
+                  <span className="bl-sign" aria-hidden="true">
+                    {LIGHTS[period.light].sign}
+                  </span>{' '}
+                  <span className="bl-grav" data-bl-light={period.light}>
+                    {tr(LIGHTS[period.light].word)}
+                  </span>
+                  {' · '}
+                </>
+              ) : null}
+              {tr(`${period.span} · ${period.label}`)}
+              {period.uncertain ? (
+                <em className="bl-uncertain" data-bl-uncertain>
+                  {tr(` · ${period.uncertain}`)}
+                </em>
+              ) : null}
+            </b>
             {period.lines.map((line, place) =>
               // The first line is the wind: it opens its « pourquoi » (H1).
               place === 0 && period.wind ? (
                 <span key={line} className="bl-line bl-named">
                   <WhyLine line={`p${index}`} block>
-                    {tr(line)}
+                    <Rubric line={line} />
                   </WhyLine>
                   <WindPills text={line} />
                 </span>
               ) : (
                 <span key={line} className="bl-line">
-                  {tr(line)}
+                  <Rubric line={line} />
                   <WindPills text={line} />
                 </span>
               ),

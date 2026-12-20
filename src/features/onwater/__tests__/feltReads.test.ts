@@ -37,10 +37,15 @@ vi.mock('../shoreFar.ts', () => ({
   nearSea500: (found: WindReading[]) => Promise.resolve(found),
 }));
 vi.mock('../stationHistory.ts', () => ({
-  stationHistory: () => Promise.resolve([]),
+  stationHistory: (station: { name: string }) =>
+    Promise.resolve(
+      station.name === 'Ploumanac’h'
+        ? [{ t: NOW - 3 * HOUR, avg: 12, baro: 988.2 }]
+        : [],
+    ),
 }));
 
-const { readMeasured } = await import('../bulletinFoot.ts');
+const { readMeasured, readStations } = await import('../bulletinFoot.ts');
 const { briefingDays } = await import('../briefing.ts');
 const { thresholdsOf } = await import('../../../model/goNoGo.ts');
 
@@ -85,4 +90,69 @@ test('GoNoGo: each day says the air and the felt temperature of its window (C9)'
     NOW,
   );
   expect(days[0]?.lines).toContain('Températures : air 2 °C, ressenti −4 °C.');
+});
+
+test('Observations (K9): the nearest stations on the water, their pressure 3 h before, their visibility', async () => {
+  stations.push(
+    {
+      name: 'Ploumanac’h',
+      net: 'Météo-France',
+      km: 51,
+      t: NOW,
+      avg: 17,
+      gust: 27,
+      dir: 290,
+      lat: 48.83,
+      lon: -3.47,
+      id: '22168001',
+      air: 10,
+      baro: 992,
+    },
+    {
+      name: 'Lanvéoc',
+      net: 'METAR',
+      km: 126,
+      t: NOW,
+      avg: 21,
+      gust: 33,
+      dir: 340,
+      lat: 48.28,
+      lon: -4.45,
+      id: 'LFRL',
+      air: 9,
+      metar: { visib: 2.2, wx: '-RA', dewp: 7 },
+    },
+    {
+      name: 'Trop vieille',
+      net: 'OpenWindMap',
+      km: 60,
+      t: NOW - 3 * HOUR,
+      avg: 5,
+      gust: 8,
+      dir: 0,
+    },
+  );
+  const read = await readStations(
+    { lat: 48.652, lon: -2.831 },
+    false,
+    '',
+    NOW,
+    true,
+  );
+  expect(read.measured?.station.name).toBe('Balise');
+  expect(read.observed.map((one) => one.name)).toStrictEqual([
+    'Balise',
+    'Pully',
+    'Ploumanac’h',
+    'Lanvéoc',
+  ]);
+  const [, , ploumanach, lanveoc] = read.observed;
+  expect(ploumanach?.baro3h).toBeCloseTo(3.8, 5);
+  expect(Math.round(ploumanach?.bearing ?? 0)).toBe(293);
+  expect(Math.round(lanveoc?.visibilityM ?? 0)).toBe(3541);
+  expect(lanveoc?.weather).toBe('pluie (faible)');
+  expect(lanveoc?.dewC).toBe(7);
+  // Without asking, no Observations.
+  const plain = await readStations({ lat: 46.5, lon: 6.6 }, true, '', NOW);
+  expect(plain.observed).toStrictEqual([]);
 });

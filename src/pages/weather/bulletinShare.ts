@@ -67,7 +67,7 @@ export function bulletinDocument(
         title: 'Prévision',
         rows: periods.map((period): CardsRow => [
           `${period.span}, ${period.label}`,
-          period.lines.join(' '),
+          `${period.light ? `${LIGHTS[period.light].word} · ` : ''}${period.lines.join(' ')}${period.uncertain ? ` (${period.uncertain})` : ''}`,
         ]),
       },
       ...(days.length > 0

@@ -120,34 +120,123 @@ const allText = (one: Bulletin): string =>
     ...one.missing,
   ].join(' ');
 
-test('calm: no warning, three periods of fixed rubrics, unrolled hour by hour (Corban, 13/12)', () => {
+/** The rubric names of a period's lines, « VENT », « MER »… */
+const rubrics = (lines: readonly string[] | undefined): string[] =>
+  (lines ?? []).map((line) => line.split(' :', 1)[0] ?? '');
+
+/** The line of a rubric. */
+const rubric = (lines: readonly string[] | undefined, name: string) =>
+  (lines ?? []).find((line) => line.startsWith(`${name} :`));
+
+test('calm: no warning, a day, a night and a day, one line per rubric as the BMS, unrolled hour by hour (K1, K2, Q7)', () => {
   const one = bulletin(calm);
   expect(one.avis).toStrictEqual([]);
+  // 09:00 on Sunday: the day until 18:00, the night, Monday's day.
   expect(one.periods.map((period) => period.span)).toStrictEqual([
-    '0–6 h',
-    '6–12 h',
-    '12–24 h',
+    'Journée de dim. 22',
+    'Nuit de dim. 22 à lun. 23',
+    'Journée de lun. 23',
+  ]);
+  expect(one.periods.map((period) => period.label)).toStrictEqual([
+    '09:00 → 18:00',
+    '18:00 → dem. 06:00',
+    'dem. 06:00 → dem. 18:00',
   ]);
   const [first] = one.periods;
-  expect(first?.lines.map((line) => line.split(' :', 1)[0])).toStrictEqual([
-    'Vent',
-    'Mer',
-    'Courant',
-    'Temps',
+  expect(rubrics(first?.lines)).toStrictEqual([
+    'VENT',
+    'MER',
+    'HOULE',
+    'COURANT',
+    'TEMPS',
+    'VISIBILITÉ',
+    'TEMPÉRATURE',
   ]);
-  expect(first?.lines.length).toBeLessThanOrEqual(4);
   expect(one.periods.map((period) => period.steps.length)).toStrictEqual([
-    6, 6, 12,
+    9, 12, 12,
   ]);
-  expect(first?.lines[0]).toBe('Vent : SO 3 (8 nd).');
-  expect(first?.lines[1]).toContain('peu agitée (1,2 m) ; houle O 1 m, 10 s');
-  expect(first?.lines[2]).toContain('vers ENE');
-  expect(first?.lines[3]).toBe('Temps : sec ; air 10 °C, ressenti 10 °C.');
-  expect(one.frise).toHaveLength(24);
+  expect(first?.lines).toStrictEqual([
+    'VENT : Sud-Ouest 3 (8 nd).',
+    'MER : belle (0,4 m).',
+    'HOULE : moyenne d’Ouest 1 m, 10 s (156 m entre les crêtes, calculé).',
+    'COURANT : jusqu’à 0,8 nd vers ENE.',
+    'TEMPS : sec.',
+    'VISIBILITÉ : bonne (déduite).',
+    'TEMPÉRATURE : air 10 °C, ressenti 10 °C.',
+  ]);
+  // Today's light is in the Avis; Monday's on its period (Concision).
+  expect(one.today?.light).toBe('go');
+  expect(one.periods.map((period) => period.light)).toStrictEqual([
+    null,
+    null,
+    'go',
+  ]);
+  expect(one.periods.map((period) => period.date)).toStrictEqual([
+    '2026-11-22',
+    null,
+    '2026-11-23',
+  ]);
+  // The tendency starts after the last period: Monday is not said twice.
+  expect(one.days[0]?.date).toBe('2026-11-24');
   expect(one.days.length).toBeGreaterThanOrEqual(3);
   expect(one.days.length).toBeLessThanOrEqual(4);
-  expect(one.today?.light).toBe('go');
+  expect(one.days[0]?.text).toMatch(/^Sud-Ouest 3, /u);
+  expect(one.frise).toHaveLength(24);
   expect(one.old).toBe(false);
+});
+
+test('periods: a day ending in less than 3 hours joins the night (K2)', () => {
+  // 16:00 at Saint-Quay: two hours of day left.
+  const late = bulletin(calm, { now: NOW + 7 * HOUR });
+  expect(late.periods[0]?.span).toBe(
+    'Fin de journée et nuit de dim. 22 à lun. 23',
+  );
+  expect(late.periods[0]?.label).toBe('16:00 → dem. 06:00');
+  expect(late.periods.map((period) => period.span).slice(1)).toStrictEqual([
+    'Journée de lun. 23',
+    'Nuit de lun. 23 à mar. 24',
+  ]);
+});
+
+test('the words of the BMS: passagèrement, virant, averses, pluie, visibility deduced (K3 to K7)', () => {
+  const one = bulletin((hour) => ({
+    ...calm(hour),
+    // A peak of 3 hours from 12:00, the wind veering at 21:00.
+    wind_speed_10m: hour >= 3 && hour <= 5 ? 25 : 12,
+    wind_gusts_10m: hour >= 3 && hour <= 5 ? 34 : 16,
+    wind_direction_10m: hour >= 12 ? 300 : 230,
+    // Showers in an unstable air at midday, a steady rain in the night.
+    precipitation:
+      hour >= 3 && hour <= 5 ? 1.5 : hour >= 14 && hour <= 20 ? 0.8 : 0,
+    cape: hour >= 3 && hour <= 5 ? 300 : 0,
+    cloud_cover: hour < 3 ? 30 : 95,
+    swell_wave_height: hour >= 9 ? 0.6 : 1.6,
+    swell_wave_period: 13,
+  }));
+  const [day, night, monday] = one.periods;
+  expect(rubric(day?.lines, 'VENT')).toBe(
+    'VENT : Sud-Ouest 4 (12 nd), passagèrement 6 (25 nd) à la mi-journée ; rafales 34 nd.',
+  );
+  expect(rubric(day?.lines, 'HOULE')).toBe(
+    'HOULE : longue d’Ouest 1,6 m, 13 s (264 m entre les crêtes, calculé).',
+  );
+  expect(rubric(day?.lines, 'TEMPS')).toBe(
+    'TEMPS : averses à la mi-journée (4,5 mm).',
+  );
+  expect(rubric(day?.lines, 'VISIBILITÉ')).toBe(
+    'VISIBILITÉ : mauvaise sous averses (déduite).',
+  );
+  // Clockwise: virant; the force that does not change is not said again.
+  expect(rubric(night?.lines, 'VENT')).toBe(
+    'VENT : Sud-Ouest 4 (12 nd), virant Ouest-Nord-Ouest en première partie de nuit.',
+  );
+  expect(rubric(night?.lines, 'TEMPS')).toBe(
+    'TEMPS : pluie en première partie de nuit (5,6 mm).',
+  );
+  expect(rubric(monday?.lines, 'TEMPS')).toBe('TEMPS : sec, ciel couvert.');
+  expect(rubric(monday?.lines, 'VISIBILITÉ')).toBe(
+    'VISIBILITÉ : bonne (déduite).',
+  );
 });
 
 test('force 7 in 3 h: a red warning of wind, imminent, in 15 words at most', () => {
@@ -164,8 +253,9 @@ test('force 7 in 3 h: a red warning of wind, imminent, in 15 words at most', () 
   );
   for (const line of one.avis) expect(words(line.text)).toBeLessThanOrEqual(15);
   expect(one.today?.light).toBe('nogo');
-  expect(one.periods[0]?.lines[0]).toContain(
-    'fraîchissant 7 en fin de période',
+  // From 12:00: the BMS names the part of the day (K3).
+  expect(one.periods[0]?.lines[0]).toBe(
+    'VENT : Sud-Ouest 4 (12 nd), fraîchissant 7 (30 nd) à la mi-journée ; rafales 40 nd.',
   );
 });
 
@@ -210,7 +300,9 @@ test('wind against current: said in the period, and a warning past the threshold
     ocean_current_velocity: 4.6,
     ocean_current_direction: 230,
   }));
-  expect(one.periods[0]?.lines[2]).toContain('vent contre courant');
+  expect(rubric(one.periods[0]?.lines, 'COURANT')).toContain(
+    'vent contre courant',
+  );
   expect(one.avis.some((line) => line.theme === 'courants')).toBe(true);
 });
 
@@ -249,14 +341,20 @@ test('lake: no word of the sea, gusts in km/h, the lights of MeteoSwiss, the cho
     'Feux d’avis MétéoSuisse, Grand Lac : vent fort (40 éclats/min), en vigueur, jusqu’à 15:00.',
   );
   expect(one.avis[0]?.text).toContain('km/h');
-  expect(
-    one.periods[0]?.lines.map((line) => line.split(' :', 1)[0]),
-  ).toStrictEqual(['Vent', 'Rafales', 'Plan d’eau', 'Temps']);
-  expect(one.periods[0]?.lines[0]).toMatch(/^Vent : Bise, NE/u);
+  expect(rubrics(one.periods[0]?.lines)).toStrictEqual([
+    'VENT',
+    'RAFALES',
+    'PLAN D’EAU',
+    'TEMPS',
+    'VISIBILITÉ',
+    'TEMPÉRATURE',
+  ]);
+  expect(one.periods[0]?.lines[0]).toBe(
+    'VENT : Bise, Nord-Est 3 (10 nd), fraîchissant 6 (26 nd) en fin de matinée.',
+  );
   // The gusts in their own rubric, not in the wind.
-  expect(one.periods[0]?.lines[0]).not.toContain('rafales');
   expect(one.periods[0]?.lines[1]).toMatch(
-    /^Rafales : 14 à 36 nd \(26 à 67 km\/h\), seuil de tempête \(33 nd\) vers /u,
+    /^RAFALES : 14 à 36 nd \(26 à 67 km\/h\), seuil de tempête \(33 nd\) vers /u,
   );
 });
 
@@ -300,11 +398,11 @@ test('Léman in summer: the storms bring the bornan on the Grand-Lac, the môlan
     'bornan possible, rafales jusqu’à 40 nd (74 km/h)',
   );
   expect(words(grand?.text ?? '')).toBeLessThanOrEqual(15);
-  expect(rolle.periods[0]?.lines[0]).toMatch(/^Vent : Bornan possible, S/u);
+  expect(rolle.periods[0]?.lines[0]).toMatch(/^VENT : Bornan possible, Sud/u);
   const nyon = lake(46.3, 6.2);
   const petit = nyon.avis.find((line) => line.theme === 'orages');
   expect(petit?.text).toContain('môlan possible, parfois tempétueux');
-  expect(nyon.periods[0]?.lines[0]).toMatch(/^Vent : Môlan possible, S/u);
+  expect(nyon.periods[0]?.lines[0]).toMatch(/^VENT : Môlan possible, Sud/u);
   // In November, the same storm says nothing of them.
   const late = bulletin(summerStorm, {
     kind: 'lac',
@@ -485,8 +583,8 @@ test('Mediterranean: the labé named, a short sea said short', () => {
     }),
     { kind: 'med', lat: 43, lon: 6.2 },
   );
-  expect(one.periods[0]?.lines[0]).toMatch(/^Vent : Labé, SO 5/u);
-  expect(one.periods[0]?.lines[1]).toContain('courte et creuse');
+  expect(one.periods[0]?.lines[0]).toBe('VENT : Labé, Sud-Ouest 5 (20 nd).');
+  expect(rubric(one.periods[0]?.lines, 'MER')).toContain('courte et creuse');
 });
 
 test('Mediterranean: the mistral named, no current rubric', () => {
@@ -498,10 +596,17 @@ test('Mediterranean: the mistral named, no current rubric', () => {
     }),
     { kind: 'med', lat: 43, lon: 6.2 },
   );
-  expect(one.periods[0]?.lines[0]).toMatch(/^Vent : Mistral, NO 6/u);
-  expect(
-    one.periods[0]?.lines.map((line) => line.split(' :', 1)[0]),
-  ).toStrictEqual(['Vent', 'Mer', 'Temps']);
+  expect(one.periods[0]?.lines[0]).toBe(
+    'VENT : Mistral, Nord-Ouest 6 (22 nd).',
+  );
+  expect(rubrics(one.periods[0]?.lines)).toStrictEqual([
+    'VENT',
+    'MER',
+    'HOULE',
+    'TEMPS',
+    'VISIBILITÉ',
+    'TEMPÉRATURE',
+  ]);
 });
 
 test('the delay words, and an old forecast said old', () => {
@@ -543,6 +648,8 @@ function analysisAt(
         europe: [
           'Dépression la plus proche 998 hPa à 600 km à l’ouest de Brest.',
         ],
+        altitude: [],
+        evolution: null,
         centres: [],
         gouttes: [],
       },
@@ -577,6 +684,87 @@ test('situation: one line per scale, the large ones from the analysis, its age s
   );
 });
 
+test('situation générale et évolution, façon BMS: the centres at the ground, then the zone, then the altitude (K8, K10)', () => {
+  const near = analysisAt(NOW - 2 * HOUR, 3, []);
+  const situation = near.version.situation;
+  if (!situation) throw new Error('fixture');
+  const point = (hours: number, hpa: number, ou: string, lieu: string) => ({
+    valid: new Date(NOW + hours * HOUR).toISOString().slice(0, 19),
+    hpa,
+    lat: 50 - hours / 12,
+    lon: 0.5 + hours / 4,
+    ou,
+    lieu,
+  });
+  const one = bulletin(calm, {
+    analysis: {
+      ...near,
+      version: {
+        ...near.version,
+        situation: {
+          ...situation,
+          altitude: ['Un talweg passe à 400 km à l’est de Saint-Quay.'],
+          evolution: [
+            {
+              type: 'D',
+              mouvement: 'se décalant vers le sud-est en se comblant',
+              fin: true,
+              suivi: [
+                point(
+                  -6,
+                  983,
+                  'à 300 km au nord-est de Saint-Quay (48°39,1′ N 002°49,9′ W), triangulée à 100 km au sud de Londres',
+                  'à 100 km au sud de Londres',
+                ),
+                point(
+                  0,
+                  986,
+                  'à 300 km à l’est-nord-est de Saint-Quay (48°39,1′ N 002°49,9′ W), triangulée à 150 km à l’est de Cherbourg',
+                  'à 150 km à l’est de Cherbourg',
+                ),
+                point(6, 993, 'à 400 km à l’est', 'au-dessus de Paris'),
+                point(12, 999, 'à 500 km à l’est', 'à 150 km à l’est de Paris'),
+              ],
+            },
+            {
+              type: 'A',
+              mouvement: 'quasi stationnaire',
+              fin: false,
+              suivi: [
+                point(
+                  0,
+                  1035,
+                  'à 2 000 km à l’ouest-sud-ouest de Saint-Quay (48°39,1′ N 002°49,9′ W), situé à 300 km à l’est des Açores',
+                  'à 300 km à l’est des Açores',
+                ),
+              ],
+            },
+          ],
+        },
+      },
+    },
+  });
+  // The hour nearest now, its position placed then triangulated; the
+  // positions to come by one place each (K8).
+  expect(one.situation.map((line) => line.scale)).toStrictEqual([
+    'europe',
+    'europe',
+    'zone',
+    'hemisphere',
+    'hemisphere',
+  ]);
+  expect(one.situation[0]?.text).toBe(
+    'À 09:00, dépression 986 hPa à 300 km à l’est-nord-est de Saint-Quay (48°39,1′ N 002°49,9′ W), triangulée à 150 km à l’est de Cherbourg, se décalant vers le sud-est en se comblant : prévue 993 hPa à 15:00 au-dessus de Paris, puis 999 hPa à 21:00 à 150 km à l’est de Paris, puis disparaissant.',
+  );
+  expect(one.situation[1]?.text).toBe(
+    'Anticyclone 1035 hPa à 2 000 km à l’ouest-sud-ouest de Saint-Quay (48°39,1′ N 002°49,9′ W), situé à 300 km à l’est des Açores, quasi stationnaire.',
+  );
+  expect(one.situation[3]?.text).toBe(
+    'Un talweg passe à 400 km à l’est de Saint-Quay.',
+  );
+  expect(one.situation[4]?.text).toContain('courant-jet de 120 nd');
+});
+
 test('fiabilité: the strongest wind against ICON-EU of the analysis, uncertain beyond 8 knots (E4)', () => {
   const agree = bulletin(calm, {
     analysis: analysisAt(NOW - HOUR, 3, [
@@ -592,9 +780,11 @@ test('fiabilité: the strongest wind against ICON-EU of the analysis, uncertain 
     analysis: analysisAt(NOW - HOUR, 3, [{ date: '2026-11-23', vent_kn: 19 }]),
   });
   expect(apart.agreement).toContain('incertain lun. (8 contre 19 nd)');
-  expect(apart.days.find((day) => day.date === '2026-11-23')?.uncertain).toBe(
-    'incertain, 8 à 19 nd selon les modèles',
-  );
+  // Monday is a period now: the doubt goes with it (K1).
+  expect(
+    apart.periods.find((period) => period.date === '2026-11-23')?.uncertain,
+  ).toBe('incertain, 8 à 19 nd selon les modèles');
+  expect(apart.periods[0]?.uncertain).toBeNull();
   // Too far from the analysis: no comparison.
   const far = bulletin(calm, {
     analysis: analysisAt(NOW - HOUR, 60, [{ date: '2026-11-23', vent_kn: 19 }]),
@@ -720,8 +910,7 @@ test('temperatures (Corban, 17/12): air and felt in each period, each hour, the 
     dew_point_2m: 0,
   }));
   const [first] = one.periods;
-  expect(first?.lines.at(-1)).toBe('Temps : sec ; air 2 °C, ressenti −4 °C.');
-  expect(first?.lines.length).toBeLessThanOrEqual(4);
+  expect(first?.lines.at(-1)).toBe('TEMPÉRATURE : air 2 °C, ressenti −4 °C.');
   expect(first?.steps[0]).toMatch(/ · air 2 °C, ressenti −4 °C$/u);
   expect(one.profile.frise.slice(-2)).toStrictEqual(['air', 'ressenti']);
   expect(one.frise[0]?.cells.air).toBe('2');
@@ -735,7 +924,7 @@ test('temperatures: without the air of the model (light packet), nothing is said
     temperature_2m: null,
     dew_point_2m: null,
   }));
-  expect(one.periods[0]?.lines.at(-1)).toBe('Temps : sec.');
+  expect(rubrics(one.periods[0]?.lines)).not.toContain('TEMPÉRATURE');
   expect(one.frise[0]?.cells.air).toBe('–');
   expect(one.frise[0]?.cells.ressenti).toBe('–');
 });

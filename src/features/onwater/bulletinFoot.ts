@@ -7,6 +7,7 @@
  * station on the water that measures it.
  */
 
+import { bearing } from '../../lib/geo.ts';
 import type {
   MeasuredPoint,
   MeasuredStation,
@@ -14,10 +15,15 @@ import type {
 } from '../../model/bulletinFoot.ts';
 import { MEASURED_SPAN_MS } from '../../model/bulletinFoot.ts';
 import type { AirMeasured } from '../../model/feelsLike.ts';
+import type { Observed } from '../../model/observations.ts';
+import { OBS_KM, OBS_MAX_MS, OBS_MOST } from '../../model/observations.ts';
 import { store } from '../../storage/store.ts';
 
+import type { LiveStation } from './liveStations.ts';
 import { liveStations } from './liveStations.ts';
+import { weatherWords } from './metarText.ts';
 import { nearSea500 } from './shoreFar.ts';
+import type { WindPoint } from './stationHistory.ts';
 import { stationHistory } from './stationHistory.ts';
 
 /** Kept this long before the file of the model is read again. */
@@ -82,28 +88,108 @@ export interface Measured {
   air: AirMeasured | null;
 }
 
+/** What one reading of the stations gives the bulletin. */
+export interface StationsRead {
+  /** The nearest station on the water, for the foot and « Maintenant ». */
+  measured: Measured | null;
+  /** The stations of the Observations (K9), nearest first; empty unasked. */
+  observed: Observed[];
+}
+
+/** Stations read per network when the Observations are asked. */
+const OBS_PER_NET = { open: 8, mf: 6 } as const;
+
+/** Statute miles of a METAR to metres; `6+`: 10 km or more. */
+function metarMetres(visib: string | number | undefined): number | null {
+  if (visib == null || visib === '') return null;
+  if (typeof visib === 'string' && visib.endsWith('+')) return 10_000;
+  const miles = Number(visib);
+  return Number.isFinite(miles) ? miles * 1609.344 : null;
+}
+
+/** The change of pressure over the last 3 hours, hPa, or null. */
+function baro3h(
+  points: readonly WindPoint[],
+  last: LiveStation,
+): number | null {
+  if (last.baro == null) return null;
+  const before = points
+    .filter(
+      (point) => point.baro != null && last.t - point.t >= 2.5 * 3_600_000,
+    )
+    .toSorted((a, b) => b.t - a.t)[0];
+  return before?.baro == null || last.t - before.t > 4 * 3_600_000
+    ? null
+    : last.baro - before.baro;
+}
+
 /**
- * The wind of the nearest station within 15 km, on the water (500 m of the
- * sea, 1 km of a lake, the rule of LiveMétéo), over the last 3 hours, and
- * the air of the nearest one that measures it.
+ * The stations on the water around the point, read once for a screen: the
+ * nearest, within {@link MEASURED_KM}, for the foot (its wind of the last
+ * 3 hours) and the air of « Maintenant » (C9); asked by the bulletin, the
+ * nearest {@link OBS_MOST} within {@link OBS_KM} for its Observations (K9),
+ * each with its pressure 3 hours before.
  * @param point - The point of the bulletin.
  * @param point.lat - Latitude.
  * @param point.lon - Longitude.
  * @param lake - On a lake.
- * @param mfKey - The key of Météo-France, empty without one.
+ * @param mfKey - Météo-France key, empty without one.
  * @param now - Epoch ms.
- * @returns It, or null when no station measures near the point.
+ * @param observe - Also read the Observations.
+ * @returns What was read.
  */
-export async function readMeasured(
+export async function readStations(
   point: { lat: number; lon: number },
   lake: boolean,
   mfKey: string,
   now = Date.now(),
-): Promise<Measured | null> {
-  const found = await liveStations(point, MEASURED_KM, mfKey).catch(() => []);
+  observe = false,
+): Promise<StationsRead> {
+  const radius = observe ? OBS_KM[lake ? 'lake' : 'sea'] : MEASURED_KM;
+  const found = await liveStations(
+    point,
+    radius,
+    mfKey,
+    null,
+    observe ? OBS_PER_NET : null,
+  ).catch(() => []);
   const near = await nearSea500(found, () => lake).catch(() => found);
   const station = near.find((one) => (one.km ?? 0) <= MEASURED_KM);
-  if (!station) return null;
+  const chosen = observe
+    ? near.filter((one) => now - one.t <= OBS_MAX_MS).slice(0, OBS_MOST)
+    : [];
+  const histories = new Map<LiveStation, Promise<WindPoint[]>>();
+  const historyOf = (one: LiveStation): Promise<WindPoint[]> => {
+    const known = histories.get(one);
+    if (known) return known;
+    const read = stationHistory(one, mfKey, now, MEASURED_SPAN_MS).catch(
+      () => [],
+    );
+    histories.set(one, read);
+    return read;
+  };
+  const observed = await Promise.all(
+    chosen.map(async (one): Promise<Observed> => {
+      const points = one.baro == null ? [] : await historyOf(one);
+      return {
+        name: one.name,
+        net: one.net,
+        km: one.km ?? 0,
+        bearing: bearing(point, { lat: one.lat, lon: one.lon }),
+        t: one.t,
+        windKn: one.avg,
+        gustKn: one.gust,
+        dir: one.dir,
+        baro: one.baro ?? null,
+        baro3h: baro3h(points, one),
+        visibilityM: metarMetres(one.metar?.visib),
+        weather: one.metar?.wx ? weatherWords(one.metar.wx) : null,
+        airC: one.air ?? null,
+        dewC: one.dew ?? one.metar?.dewp ?? null,
+      };
+    }),
+  );
+  if (!station) return { measured: null, observed };
   const warm = near.find(
     (one) => (one.km ?? 0) <= MEASURED_KM && one.air != null,
   );
@@ -119,16 +205,37 @@ export async function readMeasured(
           windKn: warm.avg,
           dewC: warm.dew ?? warm.metar?.dewp ?? null,
         };
-  const points = await stationHistory(
-    station,
-    mfKey,
-    now,
-    MEASURED_SPAN_MS,
-  ).catch(() => []);
+  const points = await historyOf(station);
   const last = { t: station.t, avg: station.avg, dir: station.dir };
   return {
-    station: { name: station.name, net: station.net, km: station.km ?? 0 },
-    points: points.some((one) => one.t === last.t) ? points : [...points, last],
-    air,
+    measured: {
+      station: { name: station.name, net: station.net, km: station.km ?? 0 },
+      points: points.some((one) => one.t === last.t)
+        ? points
+        : [...points, last],
+      air,
+    },
+    observed,
   };
+}
+
+/**
+ * The nearest station on the water, within {@link MEASURED_KM}: its wind of
+ * the last 3 hours for the foot, the air of « Maintenant » (C9).
+ * @param point - The point of the bulletin.
+ * @param point.lat - Latitude.
+ * @param point.lon - Longitude.
+ * @param lake - On a lake.
+ * @param mfKey - Météo-France key, empty without one.
+ * @param now - Epoch ms.
+ * @returns It, or null when no station measures near the point.
+ */
+export async function readMeasured(
+  point: { lat: number; lon: number },
+  lake: boolean,
+  mfKey: string,
+  now = Date.now(),
+): Promise<Measured | null> {
+  const read = await readStations(point, lake, mfKey, now);
+  return read.measured;
 }

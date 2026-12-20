@@ -13,6 +13,7 @@ import {
   lemanNear,
   parseIndex,
   parseLeman,
+  parseSituation,
   pointInputs,
   servingKm,
   shouldAsk,
@@ -261,6 +262,26 @@ describe('the large scales for the bulletin (lot 3)', () => {
                   { valid: '2026-12-08T12:00:00', lat: 43, lon: 2, niveau: 2 },
                   { valid: '2026-12-09T12:00:00', lat: 'loin', niveau: 0 },
                 ],
+                altitude: ['Un talweg passe à 400 km à l’est.', 3],
+                evolution: [
+                  {
+                    type: 'D',
+                    mouvement: 'se décalant vers l’est',
+                    fin: true,
+                    suivi: [
+                      {
+                        valid: '2026-12-07T09:00:00',
+                        hpa: 1002,
+                        lat: 44,
+                        lon: 9,
+                        ou: 'à 300 km au sud-est de Rolle',
+                        lieu: 'au-dessus de Gênes',
+                      },
+                      { valid: 'plus tard', hpa: 'creuse' },
+                    ],
+                  },
+                  { type: 'X', suivi: [] },
+                ],
               },
             },
             { ...version('a', '2026-12-06T08:00+01:00'), situation: 'non' },
@@ -281,6 +302,29 @@ describe('the large scales for the bulletin (lot 3)', () => {
       { date: '2026-12-07', windKn: 9 },
     ]);
     expect(before?.situation).toBeUndefined();
+    // K8, K10 (20/12/2026): the altitude and the centres followed, the
+    // ill-formed left out; an older version has none.
+    expect(last?.situation?.altitude).toStrictEqual([
+      'Un talweg passe à 400 km à l’est.',
+    ]);
+    expect(last?.situation?.evolution).toStrictEqual([
+      {
+        type: 'D',
+        mouvement: 'se décalant vers l’est',
+        fin: true,
+        suivi: [
+          {
+            valid: '2026-12-07T09:00:00',
+            hpa: 1002,
+            lat: 44,
+            lon: 9,
+            ou: 'à 300 km au sud-est de Rolle',
+            lieu: 'au-dessus de Gênes',
+          },
+        ],
+      },
+    ]);
+    expect(parseSituation({ hemisphere: [] })?.evolution).toBeNull();
   });
 
   it('takes the newest version of the nearest zone within 250 km', () => {

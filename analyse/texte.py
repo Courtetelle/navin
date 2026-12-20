@@ -6,7 +6,7 @@ import os, re, sys, glob, json, math, html, datetime as dt
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bin'))
-from geo import dist, position, reperer, repere, de_pos, axe_pos, loin
+from geo import dist, cap, position, reperer, repere, de_pos, axe_pos, loin, situer
 import htmlunits
 import heures  # heures UTC en rouge, heure locale sans sa zone (F23, Corban 12/12/2026)
 
@@ -500,10 +500,66 @@ def gouttes():
                  niveau=g['niveau']) for g in (GF or {}).get('echeances', []) if g['zone'] in (NAME, Z['court'])]
 
 
+# Situation générale et évolution, façon BMS (Corban, 20/12/2026 ; règle K8 de docs/METEO.md) : la dépression et
+# l'anticyclone les plus proches, suivis toutes les 6 h sur 24 h (evolution.py), chaque position repérée depuis le lieu
+# d'observation puis triangulée (A9), un seul repère pour les positions prévues ; NavIn écrit la phrase avec ses heures.
+EVOL = load('evolution.json')
+SUIVI_KM = 450        # un centre ne fait pas plus de 450 km en 6 h ; au-delà, c'est un autre centre
+LOIN_KM = dict(D=2500, A=3500)
+VERS = ['le nord', 'le nord-est', "l'est", 'le sud-est', 'le sud', 'le sud-ouest', "l'ouest", 'le nord-ouest']
+
+
+def suivre(kind, start, steps):
+    """La trajectoire d'un centre d'échéance en échéance : le centre du même type le plus proche à moins de SUIVI_KM."""
+    path = [start]
+    for st in steps:
+        c = path[-1]
+        near = [x for x in st[kind] if dist(c['lat'], c['lon'], x['lat'], x['lon']) <= SUIVI_KM]
+        if not near: break
+        path.append(dict(min(near, key=lambda x: dist(c['lat'], c['lon'], x['lat'], x['lon'])), valid=st['valid']))
+    return path
+
+
+def mouvement(kind, path):
+    """« se décalant vers le sud-est en se comblant », « quasi stationnaire, se renforçant » (mots du Guide marine)."""
+    a, b = path[0], path[-1]
+    km = dist(a['lat'], a['lon'], b['lat'], b['lon'])
+    h = (utc(b['valid']) - utc(a['valid'])).total_seconds() / 3600
+    dp = b['hpa'] - a['hpa']
+    if kind == 'D': trend = 'se comblant' if dp >= 3 else 'se creusant' if dp <= -3 else ''
+    else: trend = 'se renforçant' if dp >= 3 else "s'affaiblissant" if dp <= -3 else ''
+    if h <= 0 or km < 150 * h / 12:
+        return 'quasi stationnaire' + (f', {trend}' if trend else '')
+    vers = VERS[int(((cap(a['lat'], a['lon'], b['lat'], b['lon']) + 22.5) % 360) // 45)]
+    return f"se décalant vers {vers}" + (f' en {trend}' if trend else '')
+
+
+def evolution():
+    """Les centres suivis, pour NavIn : chaque échéance avec sa pression, sa position repérée depuis le lieu d'observation
+    et triangulée (« ou »), et un seul repère (« lieu ») pour la dire en prévision."""
+    if not EVOL or not EVOL.get('steps'):
+        MANQUE.append('évolution des centres d’action : run ECMWF non lu'); return []
+    first, later = EVOL['steps'][0], EVOL['steps'][1:]
+    out = []
+    for kind in ('D', 'A'):
+        near = sorted(first[kind], key=lambda c: dist(ZP[0], ZP[1], c['lat'], c['lon']))
+        if not near or dist(ZP[0], ZP[1], near[0]['lat'], near[0]['lon']) > LOIN_KM[kind]: continue
+        path = suivre(kind, dict(near[0], valid=first['valid']), later)
+        out.append(dict(type=kind, mouvement=mouvement(kind, path), fin=len(path) < len(later) + 1,
+                        suivi=[dict(valid=c['valid'], hpa=c['hpa'], lat=round(c['lat'], 2), lon=round(c['lon'], 2),
+                                    ou=reperer(c['lat'], c['lon'], *ZP, POS, kind == 'D'),
+                                    lieu=situer(c['lat'], c['lon']).split(' et à ')[0]) for c in path]))
+    return out
+
+
 # Bloc Situation de NavIn (recadrage des bulletins, lot 3) : une ligne par échelle, seulement si elle explique le temps
 # de la zone (A4, règles 13 à 15) ; les échelles région et zone sont écrites par NavIn.
+# `altitude` (talweg ou dorsale, goutte froide) et `evolution` (centres suivis) : la situation façon BMS (K8, K10) ;
+# `europe` reste pour les versions de NavIn d'avant le 20/12/2026.
 SITUATION = dict(valid=NH['valid'] if NH else None, run=RUNS.get('ifs'), hemisphere=jets_proches(),
-                 europe=[phrase(x) for x in ge_court], centres=centres(), gouttes=gouttes())
+                 europe=[phrase(x) for x in ge_court],
+                 altitude=[phrase(x) for x in ge_court if not x.startswith(('dépression la plus proche', 'anticyclone '))],
+                 evolution=evolution(), centres=centres(), gouttes=gouttes())
 summary = dict(id=VID, zone=ZID, at=GEN.isoformat(timespec='minutes'), label=f"{GEN.day:02d}/{GEN.month:02d} {hh(GEN)}",
                runs=RUNS, jours=[dict(date=j['date'], feu=j['feu'], vent_kn=j['vent_kn'], rafales_kn=j['rafales_kn'], hs_m=j.get('hs_m')) for j in JOURS],
                type=LOC['type'], nom=Z['nom'], situation=SITUATION)

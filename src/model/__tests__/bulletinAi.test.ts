@@ -25,11 +25,14 @@ const bulletin: Bulletin = {
   today: null,
   periods: [
     {
-      span: '0–6 h',
-      label: '18:00 à 00:00',
-      lines: ['Vent : Bise, NE 4 à 5 (14 à 18 nd).'],
+      span: 'Nuit de lun. 7 à mar. 8',
+      label: '18:00 → dem. 06:00',
+      lines: ['VENT : Bise, Nord-Est 4 à 5 (14 à 18 nd).'],
       steps: [],
       wind: null,
+      date: null,
+      light: null,
+      uncertain: null,
     },
   ],
   frise: [],
@@ -86,7 +89,7 @@ test('what leaves NavIn: the bulletin, the zone and the hour, never the exact po
   );
   expect(text).not.toContain('heure locale');
   expect(text).toContain('Vent, maintenant : NE 5 (18 nd)');
-  expect(text).toContain('Bise, NE 4 à 5');
+  expect(text).toContain('VENT : Bise, Nord-Est 4 à 5');
   expect(text).toContain('Région : Zurich − Genève');
   expect(text).toContain('non lu : Mesure de la station');
   expect(text).not.toMatch(/46[.,]46|6[.,]338/u);
