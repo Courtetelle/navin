@@ -80,9 +80,42 @@ export interface AnalysisSituation {
   run: string | null;
   hemisphere: string[];
   europe: string[];
+  /**
+   * The trough or ridge and the cold drop, said apart from the centres
+   * (K10, 20/12/2026); empty in an older version.
+   */
+  altitude: string[];
+  /**
+   * The nearest low and high followed every 6 h over 24 h (K8, 20/12/2026);
+   * null in a version made before.
+   */
+  evolution: AnalysisTrack[] | null;
   centres: AnalysisCentre[];
   /** The cold drops confirmed near the zone, at noon UTC of each day (B4). */
   gouttes: AnalysisColdDrop[];
+}
+
+/** One position of a centre followed by `evolution.py`. */
+export interface AnalysisTrackPoint {
+  /** ISO time, UTC, without zone. */
+  valid: string;
+  hpa: number;
+  lat: number;
+  lon: number;
+  /** Placed from the place of observation, then triangulated (A9). */
+  ou: string;
+  /** Placed by one known place, for a forecast position (K8). */
+  lieu: string;
+}
+
+/** A low or a high followed over 24 h (K8). */
+export interface AnalysisTrack {
+  type: 'D' | 'A';
+  /** « se décalant vers le sud-est en se comblant », « quasi stationnaire ». */
+  mouvement: string;
+  /** Lost before the end: filled, or gone out of the map. */
+  fin: boolean;
+  suivi: AnalysisTrackPoint[];
 }
 
 /** A cold drop confirmed by the analysis (cold core at 500 hPa, `gf_auto.py`). */
@@ -250,9 +283,50 @@ export function parseSituation(raw: unknown): AnalysisSituation | null {
     run: typeof value.run === 'string' ? value.run : null,
     hemisphere: texts(value.hemisphere),
     europe: texts(value.europe),
+    altitude: texts(value.altitude),
+    evolution: Array.isArray(value.evolution)
+      ? value.evolution.flatMap(parseTrack)
+      : null,
     centres,
     gouttes,
   };
+}
+
+/**
+ * A centre followed, kept when well formed.
+ * @param raw - One of `evolution`.
+ * @returns It in a list, or an empty list.
+ */
+function parseTrack(raw: unknown): AnalysisTrack[] {
+  const value = (raw ?? {}) as Record<string, unknown>;
+  if (value.type !== 'D' && value.type !== 'A') return [];
+  const suivi = (Array.isArray(value.suivi) ? value.suivi : []).flatMap(
+    (one: unknown): AnalysisTrackPoint[] => {
+      const point = (one ?? {}) as Record<string, unknown>;
+      const { valid, ou, lieu } = point;
+      const hpa = Number(point.hpa);
+      const lat = Number(point.lat);
+      const lon = Number(point.lon);
+      return typeof valid === 'string' &&
+        typeof ou === 'string' &&
+        typeof lieu === 'string' &&
+        Number.isFinite(hpa) &&
+        Number.isFinite(lat) &&
+        Number.isFinite(lon)
+        ? [{ valid, hpa, lat, lon, ou, lieu }]
+        : [];
+    },
+  );
+  return suivi.length > 0
+    ? [
+        {
+          type: value.type,
+          mouvement: typeof value.mouvement === 'string' ? value.mouvement : '',
+          fin: value.fin === true,
+          suivi,
+        },
+      ]
+    : [];
 }
 
 /** Seconds of `leman.py` to epoch ms, null when one is not a number. */

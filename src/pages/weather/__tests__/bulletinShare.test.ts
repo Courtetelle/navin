@@ -20,14 +20,35 @@ const short: Bulletin = {
   ],
   moreAvis: 1,
   official: null,
-  today: { label: 'aujourd’hui', light: 'nogo', reasons: ['vent 30 nd'] },
+  today: {
+    label: 'aujourd’hui',
+    date: '2026-12-07',
+    light: 'nogo',
+    reasons: ['vent 30 nd'],
+  },
   periods: [
     {
-      span: '0–6 h',
-      label: '09:00 à 15:00',
-      lines: ['Vent : SO 5 à 7 (18 à 30 nd).', 'Mer : agitée (1,8 m).'],
+      span: 'Journée de lun. 7',
+      label: '09:00 → 18:00',
+      lines: [
+        'VENT : Sud-Ouest 5 à 7 (18 à 30 nd).',
+        'MER : agitée (1,8 m).',
+      ],
       steps: [],
       wind: null,
+      date: '2026-12-07',
+      light: null,
+      uncertain: null,
+    },
+    {
+      span: 'Journée de mar. 8',
+      label: 'dem. 06:00 → dem. 18:00',
+      lines: ['VENT : Ouest 5 (20 nd).'],
+      steps: [],
+      wind: null,
+      date: '2026-12-08',
+      light: 'prudence',
+      uncertain: 'incertain : 16 à 26 nd',
     },
   ],
   frise: [],
@@ -80,8 +101,13 @@ test('the short bulletin to share: warnings in words, periods, tendency, sailing
   ]);
   expect(forecast?.rows).toStrictEqual([
     [
-      '0–6 h, 09:00 à 15:00',
-      'Vent : SO 5 à 7 (18 à 30 nd). Mer : agitée (1,8 m).',
+      'Journée de lun. 7, 09:00 → 18:00',
+      'VENT : Sud-Ouest 5 à 7 (18 à 30 nd). MER : agitée (1,8 m).',
+    ],
+    // A day after today: its light and the disagreement of the models (E4).
+    [
+      'Journée de mar. 8, dem. 06:00 → dem. 18:00',
+      'Prudence · VENT : Ouest 5 (20 nd). (incertain : 16 à 26 nd)',
     ],
   ]);
   expect(days?.rows).toStrictEqual([

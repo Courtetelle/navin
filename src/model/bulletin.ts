@@ -17,14 +17,27 @@
 
 import { utcMark } from '../lib/clockMode.ts';
 import { fmtHourAt, fmtWeekday, fmtWhen } from '../lib/format.ts';
-import { bearing, distNM } from '../lib/geo.ts';
+import { bearing, distKm, distNM } from '../lib/geo.ts';
 import { bft, compassPoint, kmh } from '../lib/wind.ts';
 
-import type { NearAnalysis, NearLeman } from './analysis.ts';
+import type { AnalysisTrack, NearAnalysis, NearLeman } from './analysis.ts';
 import { COMPARE_KM, analysisDays } from './analysis.ts';
 import { degreeOfHeight } from './beaufortDouglas.ts';
+import {
+  directionSpan,
+  directionWords,
+  halfOf,
+  meanDirection,
+  milesWords,
+  partOf,
+  partWords,
+  swellLength,
+  turnOf,
+  turnWord,
+  visibilityWords,
+} from './bmsWords.ts';
 import { navWords } from './bulletinNav.ts';
-import type { BulletinProfile, FriseRow } from './bulletinProfiles.ts';
+import type { BulletinProfile, FriseRow, Rubric } from './bulletinProfiles.ts';
 import { PROFILES } from './bulletinProfiles.ts';
 import type { WhyWind } from './bulletinWhy.ts';
 import { degrees, felt, tempRange } from './feelsLike.ts';
@@ -94,9 +107,9 @@ export interface OfficialAvis {
   text: string;
 }
 
-/** One period of the forecast. */
+/** One period of the forecast: a half-day of the BMS (K1). */
 export interface Period {
-  /** « 0–6 h », « 6–12 h », « 12–24 h ». */
+  /** « Journée de dim. 20 », « Nuit de dim. 20 à lun. 21 ». */
   span: string;
   /** From when to when. */
   label: string;
@@ -106,6 +119,12 @@ export interface Period {
   steps: string[];
   /** The strongest wind of the period, for its « pourquoi » (H1). */
   wind: WhyWind | null;
+  /** A day's period: its local date, `YYYY-MM-DD`; a night's: null. */
+  date: string | null;
+  /** A day's period: the light of its day (08:00 to 18:00), unless the Avis gives it. */
+  light: Light | null;
+  /** A day's period: the models disagree on its strongest wind (E4), or null. */
+  uncertain: string | null;
 }
 
 /** One hour of the frieze. */
@@ -129,6 +148,8 @@ export interface FriseColumn {
 export interface DayLight {
   /** « aujourd’hui », or « dem. » once today's window is over. */
   label: string;
+  /** Its local date, `YYYY-MM-DD`. */
+  date: string;
   light: Light;
   reasons: string[];
 }
@@ -288,6 +309,8 @@ interface Row {
   /** Cloud cover, %. */
   cloud: number | null;
   swellPeriod: number | null;
+  /** Visibility of the model, metres, or null (most models do not give it). */
+  visibility: number | null;
   /** Chop of a lake, from the wind and the fetch: cm and s, or null. */
   chop: { cm: number; s: number } | null;
 }
@@ -319,6 +342,7 @@ function rowsOf(input: BulletinInput): Row[] {
       dew: value(data, 'dew_point_2m', index),
       cloud: value(data, 'cloud_cover', index),
       swellPeriod: value(data, 'swell_wave_period', index),
+      visibility: value(data, 'visibility', index),
       chop: sea ? { cm: sea.hs * 100, s: sea.period } : null,
     });
   }
@@ -901,64 +925,285 @@ function officialOf(input: BulletinInput): OfficialAvis[] | null {
     });
 }
 
-// ── Prévision ───────────────────────────────────────────────────────────
+// ── Prévision, façon BMS (rule K, Corban 20/12/2026) ─────────────────────
 
-/** The wind of a period: « SO 4 à 5 (12 à 18 nd), rafales 22 nd, … ». */
+/** The hours of a period cut into the parts the BMS names (bmsWords.ts). */
+function partsOfRows(rows: readonly Row[]): Row[][] {
+  const parts: Row[][] = [];
+  let last = -1;
+  for (const row of rows) {
+    const part = partOf(row.localHour);
+    if (part !== last || parts.length === 0) parts.push([]);
+    parts.at(-1)?.push(row);
+    last = part;
+  }
+  return parts;
+}
+
+/** The time words of a run of hours: those of its first hour's part. */
+const timeOf = (rows: readonly Row[]): string =>
+  rows[0] ? partWords(rows[0].localHour) : '';
+
+/** Evolutions joined as the BMS does: « …, … puis … ». */
+function chain(first: string, evolutions: readonly string[]): string {
+  if (evolutions.length === 0) return first;
+  const head = evolutions.slice(0, -1);
+  const tail = evolutions.at(-1) ?? '';
+  return `${[first, ...head].join(', ')}${head.length > 0 ? ' puis' : ','} ${tail}`;
+}
+
+/** A run of hours of the same wind. */
+interface WindRun {
+  rows: Row[];
+  /** Mean wind of its first two hours, knots: a slow change still splits. */
+  kn: number;
+  /** Mean direction of its first two hours, by the wind, null for a calm. */
+  dir: number | null;
+}
+
+function windRun(rows: Row[]): WindRun {
+  const known = rows.filter((row) => row.hour.windKn != null);
+  const kn =
+    known.reduce((sum, row) => sum + (row.hour.windKn ?? 0), 0) /
+    Math.max(1, known.length);
+  const dir = meanDirection(
+    known
+      .filter((row) => row.hour.windFrom != null && (row.hour.windKn ?? 0) >= 4)
+      .map((row) => ({
+        deg: row.hour.windFrom ?? 0,
+        weight: row.hour.windKn ?? 0,
+      })),
+  );
+  return { rows, kn, dir };
+}
+
+/** A change of wind is said from this many knots, and one force. */
+const WIND_STEP_KN = 5;
+
+/**
+ * Two runs that say the same wind: less than one force and 5 knots apart
+ * (so that a wind on the edge of two forces does not change at each hour),
+ * and less than 45° (K3).
+ */
+function sameWind(one: WindRun, other: WindRun, forces: number): boolean {
+  const turned =
+    one.dir != null &&
+    other.dir != null &&
+    Math.abs(turnOf(one.dir, other.dir)) >= 45;
+  const changed =
+    Math.abs(bft(one.kn) - bft(other.kn)) >= forces &&
+    Math.abs(one.kn - other.kn) >= WIND_STEP_KN * forces;
+  return !turned && !changed;
+}
+
+/**
+ * The runs of a period, hour by hour: a run is said by its first two hours;
+ * a change starts at the first hour that, with the next one, says another
+ * wind (one odd hour does not split), and the BMS names the part of the day
+ * of that hour.
+ */
+function windRuns(rows: readonly Row[], forceStep: number): WindRun[] {
+  const runs: WindRun[] = [];
+  let current: WindRun | null = null;
+  for (const [index, row] of rows.entries()) {
+    const next = rows[index + 1];
+    const changes =
+      current != null &&
+      !sameWind(current, windRun([row]), forceStep) &&
+      (next == null || !sameWind(current, windRun([next]), forceStep));
+    if (current == null || changes) {
+      current = { ...windRun(rows.slice(index, index + 2)), rows: [row] };
+      runs.push(current);
+    } else {
+      current.rows.push(row);
+    }
+  }
+  return runs;
+}
+
+/** « 6 à 7 » of some hours: the forces of {@link forceWords}, without the knots. */
+const beaufort = (rows: readonly Row[]): string =>
+  forceWords(rows).split(' (', 1)[0] ?? '';
+
+/** « 6 à 7 (24 à 30 nd) » for some hours. */
+function forceWords(rows: readonly Row[]): string {
+  const winds = rows
+    .map((row) => row.hour.windKn)
+    .filter((wind): wind is number => wind != null);
+  if (winds.length === 0) return '';
+  const forces = winds.map((wind) => bft(wind));
+  return `${range(String(Math.min(...forces)), String(Math.max(...forces)))} (${range(fr(Math.min(...winds)), fr(Math.max(...winds)))} nd)`;
+}
+
+/**
+ * The directions of some hours in full words, the calms left out: one name,
+ * or the two ends within 45° (« Nord à Nord-Ouest »); a wind turning more
+ * than that is said by its start, its turn coming after.
+ */
+function dirWords(rows: readonly Row[]): string | null {
+  const list = rows
+    .filter((row) => row.hour.windFrom != null && (row.hour.windKn ?? 0) >= 4)
+    .map((row) => row.hour.windFrom ?? 0);
+  const [first] = list;
+  if (first == null) return null;
+  const turns = list.map((deg) => turnOf(first, deg));
+  if (Math.max(...turns) - Math.min(...turns) <= 45) return directionSpan(list);
+  const start = meanDirection(
+    list.slice(0, 2).map((deg) => ({ deg, weight: 1 })),
+  );
+  return directionWords(start ?? first);
+}
+
+/**
+ * The wind of a period as the BMS writes it (K3): the wind of its start,
+ * then each change at the part of the day it comes, « Nord-Ouest 7 à 8 (31 à
+ * 35 nd), mollissant 5 à 6 (22 à 27 nd) en deuxième partie de nuit puis 4 à 5
+ * (16 à 20 nd) en fin de nuit ; rafales 47 nd ».
+ */
 function windPhrase(input: BulletinInput, rows: readonly Row[]): string {
   const known = rows.filter((row) => row.hour.windKn != null);
   const top = strongest(known);
   if (top?.hour.windKn == null) return 'non disponible';
-  const winds = known.map((row) => row.hour.windKn ?? 0);
-  const forces = winds.map((wind) => bft(wind));
-  const lowKn = Math.min(...winds);
-  const highKn = Math.max(...winds);
-  const lowF = Math.min(...forces);
-  const highF = Math.max(...forces);
-  const forceWords = range(String(lowF), String(highF));
-  const knWords = `${range(fr(lowKn), fr(highKn))} nd`;
-  if (highKn < 4) return `variable ${forceWords} (${knWords})`;
+  const highKn = Math.max(...known.map((row) => row.hour.windKn ?? 0));
+  if (highKn < 4) return `variable ${forceWords(known)}`;
+  // At most three changes (C2): beyond, only the changes of 2 forces.
+  let runs = windRuns(known, 1);
+  if (runs.length > 4) runs = windRuns(known, 2);
+  const [first, ...next] = runs;
+  if (!first) return 'non disponible';
   const name = windName(input, top);
-  const from =
-    top.hour.windFrom == null ? '' : `${compassPoint(top.hour.windFrom)} `;
-  const parts = [
-    `${name ? `${name[0]?.toUpperCase()}${name.slice(1)}, ` : ''}${from}${forceWords} (${knWords})`,
-  ];
+  const head = `${name ? `${name[0]?.toUpperCase()}${name.slice(1)}, ` : ''}${dirWords(first.rows) ?? 'Variable'} ${forceWords(first.rows)}`;
+  const evolutions: string[] = [];
+  let before = first;
+  let lastVerb = '';
+  for (let index = 0; index < next.length; index++) {
+    const run = next[index];
+    if (!run) continue;
+    const after = next[index + 1];
+    const turn =
+      before.dir != null && run.dir != null ? turnOf(before.dir, run.dir) : 0;
+    // A peak of 3 hours at most between two runs of the same wind.
+    if (
+      after &&
+      Math.abs(turn) < 45 &&
+      run.rows.length <= 3 &&
+      sameWind(before, after, 1) &&
+      run.kn > before.kn
+    ) {
+      evolutions.push(
+        `passagèrement ${forceWords(run.rows)} ${timeOf(run.rows)}`,
+      );
+      index++;
+      continue;
+    }
+    const turned = Math.abs(turn) >= 45;
+    const verb = turned
+      ? `${turnWord(turn)} ${dirWords(run.rows) ?? ''}`
+      : run.kn > before.kn
+        ? 'fraîchissant'
+        : 'mollissant';
+    // « mollissant 6 … puis 4 à 5 … »: a verb is not said twice in a row.
+    const said = verb === lastVerb ? '' : `${verb} `;
+    // A wind that only turns keeps its force unsaid, as the BMS.
+    const force =
+      turned && beaufort(run.rows) === beaufort(before.rows)
+        ? ''
+        : `${forceWords(run.rows)} `;
+    evolutions.push(`${said}${force}${timeOf(run.rows)}`);
+    lastVerb = verb;
+    before = run;
+  }
+  const tail: string[] = [];
   // On a lake the gusts have their own rubric (lot 2).
   const gust = PROFILES[input.kind].rubrics.includes('rafales')
     ? null
     : maxOf(known.map((row) => row.hour.gustKn));
-  if (gust != null && gust >= highKn + 5) parts.push(gustWords(input, gust));
-  const third = Math.max(1, Math.ceil(forces.length / 3));
-  const mean = (list: readonly number[]) =>
-    list.reduce((sum, one) => sum + one, 0) / Math.max(1, list.length);
-  const early = mean(forces.slice(0, third));
-  const lateForces = forces.slice(-third);
-  const late = mean(lateForces);
-  if (late - early >= 1) {
-    parts.push(`fraîchissant ${Math.max(...lateForces)} en fin de période`);
-  } else if (early - late >= 1) {
-    parts.push(`mollissant ${Math.min(...lateForces)} en fin de période`);
-  }
-  const first = known[0]?.hour;
-  const last = known.at(-1)?.hour;
-  if (
-    first?.windFrom != null &&
-    last?.windFrom != null &&
-    (first.windKn ?? 0) >= 6 &&
-    (last.windKn ?? 0) >= 6 &&
-    Math.abs(turn(first.windFrom, last.windFrom)) >= 45
-  ) {
-    parts.push(`s’orientant ${compassPoint(last.windFrom)}`);
-  }
-  if (known.some((row) => stormy(row.hour))) parts.push('rafales sous grains');
-  return parts.join(', ');
+  if (gust != null && gust >= highKn + 5) tail.push(gustWords(input, gust));
+  if (known.some((row) => stormy(row.hour))) tail.push('rafales sous grains');
+  const said = chain(head, evolutions).replaceAll(/\s+/gu, ' ').trim();
+  return tail.length > 0 ? `${said} ; ${tail.join(', ')}` : said;
 }
 
-/** The sea of a period: « peu agitée à agitée (0,9 à 1,6 m) ; houle O 1,2 m, 10 s ». */
+/** A run of hours of the same height of water. */
+interface HeightRun {
+  rows: Row[];
+  /** Mean height of its first part, m. */
+  mean: number;
+}
+
+/**
+ * The runs of a height in a period: its parts, merged while the height
+ * stays within the step.
+ */
+function heightRuns(
+  rows: readonly Row[],
+  pick: (row: Row) => number | null | undefined,
+  apart: (one: number, other: number) => boolean,
+): HeightRun[] {
+  const runs: HeightRun[] = [];
+  const meanOf = (list: readonly Row[]): number => {
+    const values = list
+      .map(pick)
+      .filter((one): one is number => one != null && Number.isFinite(one));
+    return (
+      values.reduce((sum, one) => sum + one, 0) / Math.max(1, values.length)
+    );
+  };
+  for (const part of partsOfRows(rows)) {
+    if (part.every((row) => pick(row) == null)) continue;
+    const mean = meanOf(part);
+    const last = runs.at(-1);
+    // Compared with the first part of the run: a slow change still splits.
+    if (last && !apart(last.mean, mean)) last.rows.push(...part);
+    else runs.push({ rows: part, mean });
+  }
+  return runs;
+}
+
+/** Two heights that differ: by half a metre, or a quarter of the higher. */
+const heightsApart = (one: number, other: number): boolean =>
+  Math.abs(one - other) >= Math.max(0.5, 0.25 * Math.max(one, other));
+
+/** « 1,2 à 1,6 m » of some hours. */
+function metresWords(
+  rows: readonly Row[],
+  pick: (row: Row) => number | null | undefined,
+): string {
+  const low = minOf(rows.map(pick));
+  const high = maxOf(rows.map(pick));
+  return low == null || high == null
+    ? ''
+    : `${range(fr(low, 1), fr(high, 1))} m`;
+}
+
+/** The Douglas words of some hours: « agitée à forte ». */
+function douglasWords(
+  rows: readonly Row[],
+  pick: (row: Row) => number | null | undefined,
+): string {
+  const low = minOf(rows.map(pick));
+  const high = maxOf(rows.map(pick));
+  return low == null || high == null ? '' : range(douglas(low), douglas(high));
+}
+
+/**
+ * The sea of a period, as the BMS writes it (K4): the sea of the wind by
+ * the Douglas scale, « agitée (1,3 à 2,2 m), devenant forte (2,9 à 3,7 m)
+ * l'après-midi » ; without the sea of the wind, the whole sea.
+ */
 function seaPhrase(rows: readonly Row[]): string | null {
-  const low = minOf(rows.map((row) => row.hour.hs));
-  const high = maxOf(rows.map((row) => row.hour.hs));
-  if (low == null || high == null) return null;
+  const windSea = rows.some((row) => row.hour.windSeaHs != null);
+  const pick = (row: Row) => (windSea ? row.hour.windSeaHs : row.hour.hs);
+  const runs = heightRuns(rows, pick, heightsApart).slice(0, 3);
+  const [first, ...next] = runs;
+  if (!first) return null;
+  const said = (run: HeightRun) =>
+    `${douglasWords(run.rows, pick)} (${metresWords(run.rows, pick)})`;
+  // « devenant agitée … puis forte … »: the verb is said once.
+  const evolutions = next.map(
+    (run, index) =>
+      `${index === 0 ? 'devenant ' : ''}${said(run)} ${timeOf(run.rows)}`,
+  );
   // Steep wind sea, or a short sea (period under 6 s) from 1 m: the sea
   // that rises fast in the Mediterranean.
   const short = rows.some(
@@ -968,22 +1213,216 @@ function seaPhrase(rows: readonly Row[]): string | null {
         row.hour.period < 6 &&
         (row.hour.hs ?? 0) >= 1),
   );
-  const parts = [
-    `${range(douglas(low), douglas(high))} (${range(fr(low, 1), fr(high, 1))} m)${short ? ', courte et creuse' : ''}`,
-  ];
-  const swell = topBy(rows, (row) => row.hour.swellHs);
-  if (swell?.hour.swellHs != null && swell.hour.swellHs >= 0.3) {
-    const from =
-      swell.hour.swellDir == null
-        ? ''
-        : `${compassPoint(swell.hour.swellDir)} `;
-    const period =
-      swell.swellPeriod == null
-        ? ''
-        : `, ${fr(swell.swellPeriod)} s (${crestWords(swell.swellPeriod)})`;
-    parts.push(`houle ${from}${fr(swell.hour.swellHs, 1)} m${period}`);
+  return `${chain(said(first), evolutions)}${short ? ', courte et creuse' : ''}`;
+}
+
+/** « d'Ouest », « de Nord-Ouest ». */
+const fromWords = (deg: number): string => {
+  const words = directionWords(deg);
+  return /^[EO]/u.test(words) ? `d’${words}` : `de ${words}`;
+};
+
+/**
+ * The swell of a period, as the BMS writes it (K5), with its length between
+ * the crests (A10): « moyenne de Nord 1,4 à 1,6 m, 11 s (189 m entre les
+ * crêtes, calculé), s'amortissant 0,8 à 1 m en soirée ».
+ */
+function swellPhrase(rows: readonly Row[]): string | null {
+  // Under 0.3 m, no swell said: when it runs with the sea of the wind, the
+  // wave model counts it in the sea of the wind for some hours.
+  const pick = (row: Row) =>
+    (row.hour.swellHs ?? 0) >= 0.3 ? row.hour.swellHs : null;
+  const top = topBy(rows, pick);
+  if (top?.hour.swellHs == null || top.hour.swellHs < 0.3) return null;
+  const runs = heightRuns(
+    rows,
+    pick,
+    (one, other) =>
+      Math.abs(one - other) >= Math.max(0.5, 0.25 * Math.max(one, other)),
+  ).slice(0, 3);
+  const [first, ...next] = runs;
+  if (!first) return null;
+  const head = topBy(first.rows, pick) ?? top;
+  const length =
+    head.swellPeriod == null ? '' : `${swellLength(head.swellPeriod)} `;
+  const from =
+    head.hour.swellDir == null ? '' : `${fromWords(head.hour.swellDir)} `;
+  const period =
+    head.swellPeriod == null
+      ? ''
+      : `, ${fr(head.swellPeriod)} s (${crestWords(head.swellPeriod)})`;
+  const evolutions: string[] = [];
+  let before = first;
+  let lastVerb = '';
+  for (const run of next) {
+    const verb = run.mean > before.mean ? 's’amplifiant' : 's’amortissant';
+    evolutions.push(
+      `${verb === lastVerb ? '' : `${verb} `}${metresWords(run.rows, pick)} ${timeOf(run.rows)}`,
+    );
+    lastVerb = verb;
+    before = run;
   }
-  return parts.join(' ; ');
+  return chain(
+    `${length}${from}${metresWords(first.rows, pick)}${period}`,
+    evolutions,
+  );
+}
+
+/** The kind of weather of some hours. */
+type Sky = 'sec' | 'averses' | 'pluie' | 'orages';
+
+/** CAPE from which rain is said to fall in showers, J/kg. */
+const SHOWER_CAPE = 100;
+
+/**
+ * The weather of some hours: showers when the rain comes and goes, or when
+ * the air is unstable (CAPE of 100 J/kg or more: convective rain); rain
+ * when it lasts in a stable air.
+ */
+function skyOf(rows: readonly Row[]): Sky {
+  const rain = rows.reduce((sum, row) => sum + (row.hour.rain ?? 0), 0);
+  if (rain < 0.2) return 'sec';
+  if (rows.some((row) => stormy(row.hour))) return 'orages';
+  const wet = rows.flatMap((row, index) =>
+    (row.hour.rain ?? 0) >= 0.1 ? [index] : [],
+  );
+  const unstable = wet.some(
+    (index) => (rows[index]?.hour.cape ?? 0) >= SHOWER_CAPE,
+  );
+  // Dry hours between wet ones: showers; dry hours before a rain that
+  // starts, or after it stops, do not make it showers.
+  const first = wet[0] ?? 0;
+  const last = wet.at(-1) ?? 0;
+  const broken = wet.length < last - first + 1;
+  return unstable || broken ? 'averses' : 'pluie';
+}
+
+const SKY_WORDS: Readonly<Record<Sky, string>> = {
+  sec: 'sec',
+  averses: 'averses',
+  pluie: 'pluie',
+  orages: 'averses orageuses possibles',
+};
+
+/** The sky of dry hours: « ciel peu nuageux » (words of Météo-France). */
+function cloudWords(rows: readonly Row[]): string | null {
+  const clouds = rows
+    .map((row) => row.cloud)
+    .filter((one): one is number => one != null);
+  if (clouds.length === 0) return null;
+  const mean = clouds.reduce((sum, one) => sum + one, 0) / clouds.length;
+  if (mean < 15) return 'ciel clair';
+  if (mean < 40) return 'ciel peu nuageux';
+  if (mean < 70) return 'ciel nuageux';
+  if (mean < 90) return 'ciel très nuageux';
+  return 'ciel couvert';
+}
+
+/**
+ * The weather of a period, as the BMS writes it (K6): « averses en soirée,
+ * pluie en fin de nuit (3,2 mm) » ; dry, the sky.
+ */
+function weatherPhrase(rows: readonly Row[]): string {
+  const runs: Array<{ sky: Sky; rows: Row[] }> = [];
+  for (const part of partsOfRows(rows)) {
+    const sky = skyOf(part);
+    const last = runs.at(-1);
+    if (last?.sky === sky) last.rows.push(...part);
+    else runs.push({ sky, rows: [...part] });
+  }
+  const rain = rows.reduce((sum, row) => sum + (row.hour.rain ?? 0), 0);
+  const wet = runs.filter((run) => run.sky !== 'sec');
+  if (wet.length === 0) {
+    const sky = cloudWords(rows);
+    return sky ? `sec, ${sky}` : 'sec';
+  }
+  const amount = rain < 10 ? fr(rain, 1) : fr(rain);
+  const heavy = rain >= 10 ? 'fortes ' : '';
+  if (wet.length === 1 && runs.length === 1) {
+    return `${heavy}${SKY_WORDS[wet[0]?.sky ?? 'pluie']} (${amount} mm)`;
+  }
+  // Each wet run says when it comes; the first one, at the start of the
+  // period and followed by another, needs none (« averses puis pluie à la
+  // mi-journée »).
+  const [first, ...next] = wet;
+  if (!first) return 'sec';
+  const evolutions = next.map(
+    (run) => `${SKY_WORDS[run.sky]} ${timeOf(run.rows)}`,
+  );
+  const startsNow = first.rows[0] === rows[0];
+  const head = `${heavy}${SKY_WORDS[first.sky]}${startsNow && evolutions.length > 0 ? '' : ` ${timeOf(first.rows)}`}`;
+  const said =
+    startsNow && evolutions.length > 0
+      ? `${head} puis ${evolutions.join(' puis ')}`
+      : chain(head, evolutions);
+  return `${said} (${amount} mm)`;
+}
+
+/**
+ * The visibility of a period (K7): from the model when it gives it, in the
+ * words of the BMS ; else deduced from the rain and the air near saturation,
+ * and said so.
+ */
+function visibilityPhrase(input: BulletinInput, rows: readonly Row[]): string {
+  const seen = rows
+    .map((row) => row.visibility)
+    .filter((one): one is number => one != null);
+  if (seen.length >= rows.length / 2) {
+    const low = Math.min(...seen);
+    const high = Math.max(...seen);
+    const worst = rows.find((row) => row.visibility === low);
+    const words = range(visibilityWords(high), visibilityWords(low));
+    return worst && visibilityWords(low) !== visibilityWords(high)
+      ? `${visibilityWords(high)}, ${visibilityWords(low)} ${timeOf([worst])} (${milesWords(low)})`
+      : words;
+  }
+  const parts: string[] = [];
+  const fog = rows.find(foggy);
+  const skies = new Set(partsOfRows(rows).map(skyOf));
+  if (skies.has('averses') || skies.has('orages')) {
+    parts.push('mauvaise sous averses');
+  } else if (skies.has('pluie')) {
+    parts.push('moyenne à mauvaise sous la pluie');
+  }
+  if (fog) {
+    parts.push(`brume ou brouillard possible vers ${when(input, fog.t)}`);
+  }
+  if (parts.length === 0) parts.push('bonne');
+  return `${parts.join(', ')} (déduite)`;
+}
+
+/** The rubric names, in capitals as the BMS writes them (K2). */
+const RUBRIC_NAMES: Readonly<Record<Rubric, string>> = {
+  vent: 'VENT',
+  rafales: 'RAFALES',
+  mer: 'MER',
+  houle: 'HOULE',
+  courant: 'COURANT',
+  plan: 'PLAN D’EAU',
+  temps: 'TEMPS',
+  visibilite: 'VISIBILITÉ',
+  temperature: 'TEMPÉRATURE',
+};
+
+function periodLines(input: BulletinInput, rows: readonly Row[]): string[] {
+  const profile = PROFILES[input.kind];
+  const lines: string[] = [];
+  const add = (rubric: Rubric, text: string | null) => {
+    if (text) lines.push(`${RUBRIC_NAMES[rubric]} : ${text}.`);
+  };
+  for (const rubric of profile.rubrics) {
+    if (rubric === 'vent') add(rubric, windPhrase(input, rows));
+    if (rubric === 'rafales') add(rubric, gustPhrase(input, rows));
+    if (rubric === 'mer') add(rubric, seaPhrase(rows));
+    if (rubric === 'houle') add(rubric, swellPhrase(rows));
+    if (rubric === 'courant') add(rubric, currentPhrase(input, rows));
+    if (rubric === 'plan') add(rubric, chopPhrase(rows));
+    if (rubric === 'temps') add(rubric, weatherPhrase(rows));
+    if (rubric === 'visibilite') add(rubric, visibilityPhrase(input, rows));
+    // The air and the felt temperature (C9, Corban 17/12/2026).
+    if (rubric === 'temperature') add(rubric, tempsOf(rows));
+  }
+  return lines;
 }
 
 /** The current of a period, from the sea model. */
@@ -1042,59 +1481,6 @@ function chopPhrase(rows: readonly Row[]): string | null {
   return `clapot jusqu’à ${fr(top.chop.cm)} cm, ${fr(top.chop.s, 1)} s (${crestWords(top.chop.s)})`;
 }
 
-/** The weather of a period, with the visibility when the air is saturated. */
-function weatherPhrase(input: BulletinInput, rows: readonly Row[]): string {
-  const rain = rows.reduce((sum, row) => sum + (row.hour.rain ?? 0), 0);
-  const wet = rain >= 0.2;
-  let words: string;
-  if (!wet) {
-    words = 'sec';
-  } else if (rows.some((row) => stormy(row.hour))) {
-    words = `averses orageuses possibles (${fr(rain, 1)} mm)`;
-  } else if (rain < 2) {
-    words = `pluie faible (${fr(rain, 1)} mm)`;
-  } else if (rain < 10) {
-    words = `pluie (${fr(rain, 1)} mm)`;
-  } else {
-    words = `fortes pluies (${fr(rain)} mm)`;
-  }
-  const fog = rows.find(foggy);
-  if (fog) {
-    words += ` ; visibilité réduite, brume ou brouillard possible vers ${when(input, fog.t)}`;
-  }
-  // The air and the felt temperature of the period (Corban, 17/12/2026).
-  const temps = tempsOf(rows);
-  return temps ? `${words} ; ${temps}` : words;
-}
-
-function periodLines(input: BulletinInput, rows: readonly Row[]): string[] {
-  const profile = PROFILES[input.kind];
-  const lines: string[] = [];
-  for (const rubric of profile.rubrics) {
-    if (rubric === 'vent') lines.push(`Vent : ${windPhrase(input, rows)}.`);
-    if (rubric === 'rafales') {
-      const gusts = gustPhrase(input, rows);
-      if (gusts) lines.push(`Rafales : ${gusts}.`);
-    }
-    if (rubric === 'mer') {
-      const sea = seaPhrase(rows);
-      if (sea) lines.push(`Mer : ${sea}.`);
-    }
-    if (rubric === 'courant') {
-      const current = currentPhrase(input, rows);
-      if (current) lines.push(`Courant : ${current}.`);
-    }
-    if (rubric === 'plan') {
-      const chop = chopPhrase(rows);
-      if (chop) lines.push(`Plan d’eau : ${chop}.`);
-    }
-    if (rubric === 'temps') {
-      lines.push(`Temps : ${weatherPhrase(input, rows)}.`);
-    }
-  }
-  return lines;
-}
-
 /** One step of 2 h: « 14:00 · SO 5 (17 nd), raf. 23 · mer 1,2 m · … ». */
 function stepLine(input: BulletinInput, rows: readonly Row[]): string {
   const first = rows[0];
@@ -1133,27 +1519,116 @@ function stepLine(input: BulletinInput, rows: readonly Row[]): string {
   return parts.join(' · ');
 }
 
-const SPANS = [
-  { span: '0–6 h', from: 0, to: 6 },
-  { span: '6–12 h', from: 6, to: 12 },
-  { span: '12–24 h', from: 12, to: 24 },
-] as const;
+/** The date after a local date, `YYYY-MM-DD`. */
+const nextDate = (date: string): string =>
+  new Date(Date.parse(`${date}T00:00:00Z`) + 86_400_000)
+    .toISOString()
+    .slice(0, 10);
 
-function periodsOf(input: BulletinInput, rows: readonly Row[]): Period[] {
+/** The date before a local date, `YYYY-MM-DD`. */
+const dateBefore = (date: string): string =>
+  new Date(Date.parse(`${date}T00:00:00Z`) - 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+
+/** « dim. 20 » for a local date. */
+function dayLabel(input: BulletinInput, date: string): string {
+  const noon = Date.parse(`${date}T12:00:00Z`) - input.data.offset * 1000;
+  return `${fmtWeekday(noon, input.data.offset)} ${Number(date.slice(8))}`;
+}
+
+/** A half-day of the BMS: the day from 06:00 to 18:00, or the night. */
+interface Half {
+  kind: 'jour' | 'nuit';
+  /** The local date of the day, or of the evening of the night. */
+  date: string;
+}
+
+function halfKey(row: Row): Half {
+  const kind = halfOf(row.localHour);
+  return {
+    kind,
+    date:
+      kind === 'nuit' && row.localHour < 6 ? dateBefore(row.date) : row.date,
+  };
+}
+
+function halfTitle(input: BulletinInput, half: Half): string {
+  return half.kind === 'jour'
+    ? `journée de ${dayLabel(input, half.date)}`
+    : `nuit de ${dayLabel(input, half.date)} à ${dayLabel(input, nextDate(half.date))}`;
+}
+
+/** Periods of the forecast: the half-day under way, then the next two (K1). */
+const PERIODS = 3;
+/** A half-day under way with fewer hours left joins the next one. */
+const SHORT_HOURS = 3;
+
+/**
+ * The periods of the forecast, as the BMS cuts them (K1, Corban 20/12/2026;
+ * 0–6 h, 6–12 h and 12–24 h before): « Journée de dim. 20 », « Nuit de dim.
+ * 20 à lun. 21 », each with the rubrics of its water and unrolled hour by
+ * hour; a day's period carries the light of the day, unless the Avis says it.
+ * @param input - What the bulletin is made from.
+ * @param rows - The hours.
+ * @param lit - The date whose light the Avis already gives, or null.
+ * @returns The periods.
+ */
+function periodsOf(
+  input: BulletinInput,
+  rows: readonly Row[],
+  lit: string | null,
+): Period[] {
+  const halves: Array<{ half: Half; rows: Row[]; lead: Half | null }> = [];
+  for (const row of rows.slice(0, 48)) {
+    const half = halfKey(row);
+    const last = halves.at(-1);
+    if (last?.half.kind === half.kind && last.half.date === half.date) {
+      last.rows.push(row);
+    } else {
+      halves.push({ half, rows: [row], lead: null });
+    }
+  }
+  const [under, next] = halves;
+  if (under && next && under.rows.length < SHORT_HOURS) {
+    halves.splice(0, 2, {
+      half: next.half,
+      rows: [...under.rows, ...next.rows],
+      lead: under.half,
+    });
+  }
   const periods: Period[] = [];
-  for (const { span, from, to } of SPANS) {
-    const part = rows.slice(from, to);
+  for (const { half, rows: part, lead } of halves.slice(0, PERIODS)) {
     const first = part[0];
     const last = part.at(-1);
     if (!first || !last) continue;
-    // Hour by hour (Corban, 13/12/2026; every 2 h before).
-    const steps = part.map((row) => stepLine(input, [row]));
+    const title = halfTitle(input, half);
+    const span = lead
+      ? `Fin de ${lead.kind === 'jour' ? 'journée' : 'nuit'} et ${title}`
+      : `${title[0]?.toUpperCase()}${title.slice(1)}`;
+    const day = half.kind === 'jour' && half.date !== lit;
+    const window = day ? windowOf(rows, half.date) : [];
+    const top = strongest(window);
     periods.push({
       span,
       label: `${when(input, first.t)} → ${when(input, last.t + HOUR)}`,
       lines: periodLines(input, part),
-      steps,
+      // Hour by hour (Corban, 13/12/2026; every 2 h before).
+      steps: part.map((row) => stepLine(input, [row])),
       wind: windOf(input, strongest(part)),
+      date: half.kind === 'jour' ? half.date : null,
+      light: window.some((row) => row.hour.windKn != null)
+        ? dayVerdict(
+            window.map((row) => row.hour),
+            input.hours,
+            input.limits,
+            input.course,
+          ).light
+        : null,
+      uncertain:
+        half.kind === 'jour' && top?.hour.windKn != null
+          ? uncertainOf(input, half.date, top.hour.windKn)
+          : null,
     });
   }
   return periods;
@@ -1222,6 +1697,7 @@ function todayOf(input: BulletinInput, rows: readonly Row[]): DayLight | null {
     );
     return {
       label: rank === 0 ? 'aujourd’hui' : 'dem.',
+      date,
       light: verdict.light,
       reasons: verdict.reasons,
     };
@@ -1229,13 +1705,18 @@ function todayOf(input: BulletinInput, rows: readonly Row[]): DayLight | null {
   return null;
 }
 
-function daysOf(input: BulletinInput, rows: readonly Row[]): DayLine[] {
+function daysOf(
+  input: BulletinInput,
+  rows: readonly Row[],
+  covered: ReadonlySet<string>,
+): DayLine[] {
   const profile = PROFILES[input.kind];
   const today = new Date(input.now + input.data.offset * 1000)
     .toISOString()
     .slice(0, 10);
+  // The days a period already tells are not told again (Concision, K1).
   const dates = [...new Set(rows.map((row) => row.date))].filter(
-    (date) => date > today,
+    (date) => date > today && !covered.has(date),
   );
   const lines: DayLine[] = [];
   for (const date of dates.slice(0, DAYS_AFTER)) {
@@ -1252,8 +1733,9 @@ function daysOf(input: BulletinInput, rows: readonly Row[]): DayLine[] {
       .map((row) => row.hour.windKn)
       .filter((wind): wind is number => wind != null)
       .map((wind) => bft(wind));
+    // Directions in full words, as the BMS (K3).
     const from =
-      top.hour.windFrom == null ? '' : `${compassPoint(top.hour.windFrom)} `;
+      top.hour.windFrom == null ? '' : `${directionWords(top.hour.windFrom)} `;
     const gust = maxOf(part.map((row) => row.hour.gustKn));
     const parts = [
       `${from}${range(String(Math.min(...forces)), String(Math.max(...forces)))}${gust == null ? '' : `, ${gustWords(input, gust)}`}`,
@@ -1423,6 +1905,75 @@ function agreementOf(
     .join(', ')}, écart de plus de ${DISAGREE_KN} nd.`;
 }
 
+/** Beyond this distance a centre is said without its forecast positions (K8). */
+const TRACK_NEAR_KM = 1500;
+
+/**
+ * The centres of action as the BMS says them (K8): the low and the high at
+ * the hour of the analysis nearest to now, placed from the place of
+ * observation then triangulated (A9), how they move, and for a centre
+ * within 1 500 km its positions to come, each by one known place: « À
+ * 10:00, dépression 986 hPa à 300 km à l’est-nord-est de Saint-Quay (…),
+ * triangulée à …, se décalant vers le sud-est en se comblant : prévue 993 hPa
+ * à 16:00 au-dessus de Paris, puis 999 hPa à 22:00 à 150 km à l’est de
+ * Paris, puis disparaissant. »
+ * @param input - What the bulletin is made from.
+ * @param tracks - The centres followed by the analysis.
+ * @returns The lines, the hour on the first one.
+ */
+function evolutionLines(
+  input: BulletinInput,
+  tracks: readonly AnalysisTrack[],
+): string[] {
+  return tracks.flatMap((track, place) => {
+    const points = track.suivi.map((point) => ({
+      ...point,
+      t: Date.parse(`${point.valid}Z`),
+    }));
+    // The position of the hour nearest to now (the analysis is up to 12 h old).
+    let index = 0;
+    for (const [at, point] of points.entries()) {
+      if (
+        Math.abs(point.t - input.now) <
+        Math.abs((points[index]?.t ?? 0) - input.now)
+      ) {
+        index = at;
+      }
+    }
+    const head = points[index];
+    if (!head) return [];
+    const low = track.type === 'D';
+    const word = low ? 'dépression' : 'anticyclone';
+    const at =
+      place === 0 ? `À ${when(input, head.t)}, ${word}` : capital(word);
+    const said = `${at} ${fr(head.hpa)} hPa ${head.ou}`;
+    const after = points.slice(index + 1);
+    const near =
+      distKm(input.lat, input.lon, head.lat, head.lon) <= TRACK_NEAR_KM;
+    const moving = track.mouvement && !track.mouvement.startsWith('quasi');
+    if (!near || !moving || after.length === 0) {
+      return [`${said}${track.mouvement ? `, ${track.mouvement}` : ''}.`];
+    }
+    // At most three positions: the next two and the last.
+    const shown =
+      after.length <= 3 ? after : [after[0], after[1], after.at(-1)];
+    const next = shown
+      .filter((point) => point != null)
+      .map(
+        (point) =>
+          `${fr(point.hpa)} hPa à ${when(input, point.t)} ${point.lieu}`,
+      )
+      .join(', puis ');
+    return [
+      `${said}, ${track.mouvement} : ${low ? 'prévue' : 'prévu'} ${next}${track.fin ? ', puis disparaissant' : ''}.`,
+    ];
+  });
+}
+
+/** « Anticyclone ». */
+const capital = (word: string): string =>
+  `${word[0]?.toUpperCase() ?? ''}${word.slice(1)}`;
+
 /**
  * The Situation block (A4): the hemisphere and Europe from the analysis
  * (each structure placed by a known place, rules 13 to 15), then the region
@@ -1463,15 +2014,31 @@ function situationOf(
     ? ` (ECMWF IFS ${large.run.slice(6, 8)}/${large.run.slice(4, 6)} ${large.run.slice(8)} UTC)`
     : '';
   const far = near.km >= 5 ? `, à ${fr(near.km)} km` : '';
+  // Façon BMS (K8, K10): at the ground the centres and their evolution,
+  // then the region and the zone, then the altitude; an older analysis
+  // keeps its lines by scale.
+  const lines: SituationLine[] = large.evolution
+    ? [
+        ...evolutionLines(input, large.evolution).map((text) => ({
+          scale: 'europe' as const,
+          text,
+        })),
+        ...local,
+        ...[...large.altitude, ...large.hemisphere].map((text) => ({
+          scale: 'hemisphere' as const,
+          text,
+        })),
+      ]
+    : [
+        ...large.hemisphere.map((text) => ({
+          scale: 'hemisphere' as const,
+          text,
+        })),
+        ...large.europe.map((text) => ({ scale: 'europe' as const, text })),
+        ...local,
+      ];
   return {
-    lines: [
-      ...large.hemisphere.map((text) => ({
-        scale: 'hemisphere' as const,
-        text,
-      })),
-      ...large.europe.map((text) => ({ scale: 'europe' as const, text })),
-      ...local,
-    ],
+    lines,
     note: `Hémisphère et Europe : analyse de ${near.place}${far}, faite à ${when}${run}${age > ANALYSIS_OLD_MS ? ' ; ancienne, plus de 6 h' : ''}.`,
     missing: [],
   };
@@ -1543,16 +2110,21 @@ export function buildBulletin(input: BulletinInput): Bulletin {
     gradient: input.gradient,
   });
   const situation = situationOf(input, local.lines);
+  const today = todayOf(input, rows);
+  const periods = periodsOf(input, rows, today?.date ?? null);
+  const covered = new Set(
+    periods.flatMap((period) => (period.date ? [period.date] : [])),
+  );
   return {
     kind: input.kind,
     profile: PROFILES[input.kind],
     avis,
     moreAvis: more,
     official: officialOf(input),
-    today: todayOf(input, rows),
-    periods: periodsOf(input, rows),
+    today,
+    periods,
     frise: friseOf(input, rows),
-    days: daysOf(input, rows),
+    days: daysOf(input, rows, covered),
     navigation: navigationOf(input, rows),
     situation: situation.lines,
     analysisNote: situation.note,

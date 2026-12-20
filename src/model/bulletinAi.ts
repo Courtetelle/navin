@@ -13,7 +13,14 @@ import { utcClock } from '../lib/clockMode.ts';
 import { MAP_SCALE_NAMES } from './analysisMaps.ts';
 import type { Bulletin } from './bulletin.ts';
 import { GRAVITY_WORDS } from './bulletin.ts';
-import type { Thresholds } from './goNoGo.ts';
+import type { Light, Thresholds } from './goNoGo.ts';
+
+/** The light of a day's period, in the words of the GoNoGo. */
+const LIGHT_WORDS: Readonly<Record<Light, string>> = {
+  go: 'go',
+  prudence: 'prudence',
+  nogo: 'no-go',
+};
 
 /** The two uses of the button (F3). */
 export type AiUse = 'relire' | 'exceptionnel';
@@ -157,7 +164,9 @@ export function aiRequest(input: AiInput): string {
   }
   lines.push('', 'Prévision :');
   for (const period of bulletin.periods) {
-    lines.push(`${period.span} (${period.label}) :`);
+    lines.push(
+      `${period.span} (${period.label})${period.light ? `, ${LIGHT_WORDS[period.light]}` : ''}${period.uncertain ? `, ${period.uncertain}` : ''} :`,
+    );
     for (const line of period.lines) lines.push(`- ${line}`);
   }
   if (bulletin.days.length > 0) {

@@ -144,6 +144,8 @@ def build(store, zid, Z, L, auto):
     more = [dict(env, TARGET=(DAYS[0] + dt.timedelta(days=k)).isoformat(), NH_TAG='1') for k in range(1, 5)]
     with cf.ThreadPoolExecutor(4) as ex: list(ex.map(lambda e: sh(py + [os.path.join(BIN, 'nh_analyse.py')], W, e, log), more))
     sh(py + [os.path.join(BIN, 'jet_nh.py')], W, env, log)
+    # les centres d'action toutes les 6 h sur 24 h, pour la situation générale et son évolution façon BMS (K8, 20/12)
+    sh(py + [os.path.join(BIN, 'evolution.py')], W, env, log)
     if sh(py + [os.path.join(BIN, 'dwd.py')], W, env, log):
         sh(py + [os.path.join(BIN, 'dwd_overlay.py')], W, env, log)
         sh(py + [os.path.join(BIN, 'dwd_geo.py')], W, env, log)   # les fronts dans la visionneuse de NavIn (H2, 11/12)

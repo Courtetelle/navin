@@ -11,7 +11,16 @@ import { inIslandWaters } from './cruiseAreas.ts';
 import type { ZoneKind } from './zoneBulletin.ts';
 
 /** A rubric of a period. */
-export type Rubric = 'vent' | 'rafales' | 'mer' | 'courant' | 'plan' | 'temps';
+export type Rubric =
+  | 'vent'
+  | 'rafales'
+  | 'mer'
+  | 'houle'
+  | 'courant'
+  | 'plan'
+  | 'temps'
+  | 'visibilite'
+  | 'temperature';
 
 /** A row of the frieze of 24 h. */
 export type FriseRow =
@@ -68,7 +77,15 @@ export const PROFILES: Readonly<Record<ZoneKind, BulletinProfile>> = {
   manche: {
     kind: 'manche',
     title: 'Manche et Atlantique',
-    rubrics: ['vent', 'mer', 'courant', 'temps'],
+    rubrics: [
+      'vent',
+      'mer',
+      'houle',
+      'courant',
+      'temps',
+      'visibilite',
+      'temperature',
+    ],
     seaWord: 'Mer',
     kmh: false,
     head: ['wx-bms-manche', 'wx-vigilance'],
@@ -88,7 +105,7 @@ export const PROFILES: Readonly<Record<ZoneKind, BulletinProfile>> = {
   med: {
     kind: 'med',
     title: 'Méditerranée',
-    rubrics: ['vent', 'mer', 'temps'],
+    rubrics: ['vent', 'mer', 'houle', 'temps', 'visibilite', 'temperature'],
     seaWord: 'Mer',
     kmh: false,
     head: ['wx-bms-provence', 'wx-vigilance'],
@@ -107,7 +124,7 @@ export const PROFILES: Readonly<Record<ZoneKind, BulletinProfile>> = {
   lac: {
     kind: 'lac',
     title: 'Léman et lacs',
-    rubrics: ['vent', 'rafales', 'plan', 'temps'],
+    rubrics: ['vent', 'rafales', 'plan', 'temps', 'visibilite', 'temperature'],
     seaWord: 'Plan d’eau',
     kmh: true,
     head: ['wx-meteoswiss'],
