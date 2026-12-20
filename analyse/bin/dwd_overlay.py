@@ -161,7 +161,7 @@ for key,(h0,step) in (('htp_036072',(36,12)),('htp_084120',(84,12))):
     W=max(3,int(9*f))
     for row,e in enumerate(E):
         # vignette de gauche : 500 hPa
-        for L in e['thalwegs']:
+        for L in e['talwegs']:
             a=np.array(L); X,Y,ok=xy(a[:,0],a[:,1],0,row,f); ligne(da,X,Y,ok,(123,45,38,255),W,dash=(int(40*f)+6,int(22*f)+4))
         for L in e['dorsales']:
             a=np.array(L); X,Y,ok=xy(a[:,0],a[:,1],0,row,f); ligne(da,X,Y,ok,(234,88,12,255),W)
@@ -198,12 +198,12 @@ for key,(h0,step) in (('htp_036072',(36,12)),('htp_084120',(84,12))):
     if m:
         cap=m.group(2)+(f" Calques ajoutés par-dessus la carte officielle, non modifiée : {', '.join(n for n,*_ in SITES)} (toujours affiché) ; "
              f"avec le bouton « Avec annotations », éléments remarquables calculés sur ECMWF IFS (run du {run:%d/%m %H} UTC, mêmes échéances) : "
-             f"thalwegs (tirets bruns) et dorsales (orange) à 500 hPa à gauche, dépressions D et anticyclones A avec leur trajectoire depuis la première échéance à droite, "
+             f"talwegs (tirets bruns) et dorsales (orange) à 500 hPa à gauche, dépressions D et anticyclones A avec leur trajectoire depuis la première échéance à droite, "
              f"dépressions fermées à 500 hPa (B) et gouttes froides (GF, seulement si le cœur froid est confirmé).")
         new=(f'<figure data-map><div class="toggle" role="group" aria-label="Affichage"><button type="button" data-v="base" aria-pressed="true">Carte de base</button>'
              f'<button type="button" data-v="ann" aria-pressed="false">Avec annotations</button></div>'
              f'<div class="stack"><img src="{d["fichier"]}" alt="{m.group(1)}" loading="lazy"><img class="rep" src="{out}_rep.png" alt="" loading="lazy">'
-             f'<img class="ann" src="{out}_ann.png" alt="Éléments remarquables : thalwegs, dorsales, dépressions, anticyclones et leurs trajectoires" loading="lazy" hidden></div>'
+             f'<img class="ann" src="{out}_ann.png" alt="Éléments remarquables : talwegs, dorsales, dépressions, anticyclones et leurs trajectoires" loading="lazy" hidden></div>'
              f'<figcaption>{cap}</figcaption></figure>')
         html=html[:m.start()]+new+html[m.end():]
 json.dump(meta,open('data/dwd_overlay.json','w'),indent=1)

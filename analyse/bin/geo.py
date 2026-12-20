@@ -1,4 +1,4 @@
-"""Repères géographiques (consigne de Corban du 9/11/2026) : situer chaque structure décrite (thalweg, dorsale, centre de
+"""Repères géographiques (consigne de Corban du 9/11/2026) : situer chaque structure décrite (talweg, dorsale, centre de
 pression, goutte froide, jet...) par rapport à un lieu connu : « au-dessus de Tolède », « 500 km à l'ouest de Vigo ».
 Usage en Python : from geo import situer ; situer(44.75,-20) -> 'à 800 km à l'ouest de La Corogne'
 En ligne de commande : python3 -I bin/geo.py 44.75 -20"""
@@ -82,6 +82,14 @@ def reperer(lat,lon,plat,plon,pos,fem=False):
     r=10 if d<100 else 50 if d<500 else 100
     head=f"à {nb(int(round(d/r)*r))} km {DIRS16[int(((cap(plat,plon,lat,lon)+11.25)%360)//22.5)]} {de_pos(pos)}"
     return head+', '+repere(situer(lat,lon),fem)
+def axe_pos(lat,lon,plat,plon,pos):
+    """Talweg ou dorsale (Corban, 20/12/2026) : un axe allongé le long des méridiens ne se triangule pas ; seulement la
+    distance et la direction (seize directions, comme reperer) de <pos> au point le plus proche de l'axe : « à 250 km à
+    l'ouest-sud-ouest de <pos> » ; « au-dessus de <pos> » à moins de 5 km."""
+    d=dist(plat,plon,lat,lon)
+    if d<5: return 'au-dessus '+de_pos(pos)
+    r=10 if d<100 else 50 if d<500 else 100
+    return f"à {nb(int(round(d/r)*r))} km {DIRS16[int(((cap(plat,plon,lat,lon)+11.25)%360)//22.5)]} {de_pos(pos)}"
 def repere(lieu,fem=False):
     """Le repère d'une structure après sa position : « triangulé à … et à … », « situé à … », « au-dessus de Tolède »."""
     lieu=lieu.replace(', soit ',' et à ')
