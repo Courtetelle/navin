@@ -30,10 +30,7 @@ const short: Bulletin = {
     {
       span: 'Journée de lun. 7',
       label: '09:00 → 18:00',
-      lines: [
-        'VENT : Sud-Ouest 5 à 7 (18 à 30 nd).',
-        'MER : agitée (1,8 m).',
-      ],
+      lines: ['VENT : Sud-Ouest 5 à 7 (18 à 30 nd).', 'MER : agitée (1,8 m).'],
       steps: [],
       wind: null,
       date: '2026-12-07',

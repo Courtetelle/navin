@@ -51,6 +51,7 @@ import type {
   LakeAlert,
   LemanAir,
   LemanHour,
+  Scale,
   SituationLine,
   ZoneKind,
 } from './zoneBulletin.ts';
@@ -1904,6 +1905,26 @@ function agreementOf(
     )
     .join(', ')}, écart de plus de ${DISAGREE_KN} nd.`;
 }
+
+/**
+ * The lines of the Situation, façon BMS (K8, K10): at the ground first (the
+ * centres and their evolution, the Europe maps), the region, the zone, then
+ * the altitude (trough or ridge, cold drop, jet: the hemisphere maps).
+ */
+export const SITUATION_ORDER: readonly Scale[] = [
+  'europe',
+  'region',
+  'zone',
+  'hemisphere',
+];
+
+/** The name of each line of the Situation, in bold before it. */
+export const SITUATION_NAMES: Readonly<Record<Scale, string>> = {
+  europe: 'Au sol',
+  region: 'Région',
+  zone: 'Zone',
+  hemisphere: 'En altitude',
+};
 
 /** Beyond this distance a centre is said without its forecast positions (K8). */
 const TRACK_NEAR_KM = 1500;

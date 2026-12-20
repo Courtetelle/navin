@@ -1885,7 +1885,7 @@ async function scalesSteady(page: Page, theme: string): Promise<void> {
   await page.waitForTimeout(600);
   check(
     theme,
-    'Prévisions: one bulletin, Avis, Situation, Sources in that order (the forecast between Avis and Situation once read)',
+    'Prévisions: one bulletin, Avis, Situation, Sources in that order (the Observations and the forecast between Situation and Sources once read)',
     await page.evaluate(() => {
       const order = [
         '.bl [data-bl="avis"]',
@@ -3822,6 +3822,25 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
             `Courant-jet de 120 nd à 250 hPa (≈ 10 400 m) à 250 km de ${court}.`,
           ],
           europe: [`Dépression la plus proche 998 hPa à 600 km de ${court}.`],
+          // Façon BMS (K8, K10): the centres followed, the altitude apart.
+          altitude: [`Un talweg passe à 400 km à l’est de ${court}.`],
+          evolution: [
+            {
+              type: 'D',
+              mouvement: 'se décalant vers l’est',
+              fin: false,
+              suivi: [0, 6].map((hours) => ({
+                valid: new Date(Date.now() + hours * 3_600_000)
+                  .toISOString()
+                  .slice(0, 19),
+                hpa: 998,
+                lat: lat + 5,
+                lon: lon - 5 + hours / 2,
+                ou: `à 600 km au nord-ouest de ${court}`,
+                lieu: 'à 500 km à l’ouest de Cork',
+              })),
+            },
+          ],
           centres: [],
         },
       },
@@ -3965,34 +3984,43 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
     .catch(() => null);
   check(
     theme,
-    'Bulletin › Situation: one line per scale, from the hemisphere to the zone, with the analysis they come from',
+    'Bulletin › Situation générale et évolution: at the ground first, the zone, the altitude last, with the analysis they come from (K8, K10)',
     await page.evaluate(() => {
-      const scales = [
+      const lines = [
         ...document.querySelectorAll('[data-bl="situation"] [data-bl-scale]'),
-      ].map((line) => (line as HTMLElement).dataset.blScale);
+      ];
+      const scales = lines.map((line) => (line as HTMLElement).dataset.blScale);
       return (
-        scales[0] === 'hemisphere' &&
-        scales[1] === 'europe' &&
+        scales[0] === 'europe' &&
+        /^Au sol À .*, dépression 998 hPa .*: prévue 998 hPa à /u.test(
+          lines[0]?.textContent ?? '',
+        ) &&
         scales.includes('zone') &&
+        scales.at(-1) === 'hemisphere' &&
+        (lines.at(-1)?.textContent ?? '').startsWith('En altitude Un talweg') &&
         !!document.querySelector('[data-bl="situation"] [data-bl-analysis]')
       );
     }),
   );
-  // C9 (Corban, 17/12/2026): « Maintenant » under the title of Prévision,
-  // the air and the felt temperature, measured or said « prévu ».
+  // K9, C9 (Corban, 17/12 and 20/12/2026): the Observations; no station
+  // here, so said so, and « Maintenant » with the air and the felt
+  // temperature of the forecast, said « prévu ».
   await page
-    .locator('[data-bl="prevision"] [data-now-temp]')
+    .locator('[data-bl="observations"] [data-now-temp]')
     .filter({ hasNotText: 'lecture' })
     .waitFor({ timeout: 15_000 })
     .catch(() => null);
   check(
     theme,
-    'Bulletin › Prévision: « Maintenant », the air and the felt temperature (C9)',
-    /^Maintenant : .*air −?\d+ °C, ressenti −?\d+ °C/u.test(
-      (await page
-        .locator('[data-bl="prevision"] [data-now-temp]')
-        .textContent()) ?? '',
-    ),
+    'Bulletin › Observations: no station said so, then « Maintenant », the air and the felt temperature (K9, C9)',
+    (await page
+      .locator('[data-bl="observations"] [data-bl-obs-none]')
+      .count()) === 1 &&
+      /^Maintenant : .*air −?\d+ °C, ressenti −?\d+ °C/u.test(
+        (await page
+          .locator('[data-bl="observations"] [data-now-temp]')
+          .textContent()) ?? '',
+      ),
   );
   check(
     theme,
@@ -4062,12 +4090,12 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
     );
   check(
     theme,
-    'Bulletin: Avis, Prévision, Situation, Fiabilité et sources, in that order',
+    'Bulletin: Avis, Situation générale et évolution, Observations, Prévision, Fiabilité et sources, in that order (K1)',
     await page.evaluate(
       () =>
         [...document.querySelectorAll('.bl > section[data-bl]')]
           .map((block) => (block as HTMLElement).dataset.bl)
-          .join(',') === 'avis,prevision,situation,pied',
+          .join(',') === 'avis,situation,observations,prevision,pied',
     ),
   );
   check(
@@ -4083,14 +4111,20 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
   await page.waitForTimeout(300);
   check(
     theme,
-    'Bulletin › Texte: three periods, 0–6, 6–12 and 12–24 h, each unrolled by steps of 2 h',
+    'Bulletin › Texte: three periods, day and night as the BMS, each line led by its rubric in bold, each unrolled hour by hour (K2, K11, Q7)',
     await page.evaluate(() => {
       const periods = [...document.querySelectorAll('[data-bl-period]')];
       return (
-        periods
-          .map((one) => (one as HTMLElement).dataset.blPeriod)
-          .join(',') === '0–6 h,6–12 h,12–24 h' &&
-        periods.every((one) => one.querySelectorAll('.bl-steps li').length > 0)
+        periods.length === 3 &&
+        periods.every(
+          (one) =>
+            /^(?:Journée de |Nuit de |Fin de )/u.test(
+              (one as HTMLElement).dataset.blPeriod ?? '',
+            ) &&
+            one.querySelector('summary > .bl-line .bl-rubric')?.textContent ===
+              'VENT :' &&
+            one.querySelectorAll('.bl-steps li').length > 0,
+        )
       );
     }),
   );

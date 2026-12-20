@@ -10,9 +10,8 @@
 
 import { utcClock } from '../lib/clockMode.ts';
 
-import { MAP_SCALE_NAMES } from './analysisMaps.ts';
 import type { Bulletin } from './bulletin.ts';
-import { GRAVITY_WORDS } from './bulletin.ts';
+import { GRAVITY_WORDS, SITUATION_NAMES } from './bulletin.ts';
 import type { Light, Thresholds } from './goNoGo.ts';
 
 /** The light of a day's period, in the words of the GoNoGo. */
@@ -180,7 +179,7 @@ export function aiRequest(input: AiInput): string {
   if (bulletin.situation.length > 0) {
     lines.push('', 'Situation :');
     for (const one of bulletin.situation) {
-      lines.push(`- ${MAP_SCALE_NAMES[one.scale]} : ${one.text}`);
+      lines.push(`- ${SITUATION_NAMES[one.scale]} : ${one.text}`);
     }
   }
   lines.push('', 'Fiabilité :');
