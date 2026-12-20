@@ -9,9 +9,10 @@ import { describe, expect, it } from 'vitest';
  * without an h, everywhere, and is masculine; « dorsale » is feminine. The
  * analysis wrote « une talweg » because one article served both words.
  *
- * Rule A9, same day: a talweg or a ridge is long, along the meridians, so it
- * is not triangulated: only its distance and direction (sixteen of them)
- * from the place of observation.
+ * Rule A9, same day: a talweg, a ridge or a jet is long, so it is not
+ * triangulated: only its distance and direction (sixteen of them) from the
+ * place of observation; for the jet, the nearest one only, where it blows
+ * from and its speed.
  */
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
@@ -100,10 +101,17 @@ describe('un talweg, une dorsale (C10)', () => {
   });
 });
 
-describe('a talweg or a ridge placed without triangulation (A9)', () => {
+/** The source of one Python function, up to the next blank line. */
+function fn(source: string, name: string): string {
+  const pattern = new RegExp(String.raw`def ${name}\(.*?\n(?=def |\n)`, 'su');
+  return pattern.exec(source)?.[0] ?? '';
+}
+
+describe('a talweg, a ridge or a jet placed without triangulation (A9)', () => {
   const texte = read('analyse/texte.py');
   const geo = read('analyse/bin/geo.py');
-  const axePos = /def axe_pos\(.*?\n(?=def )/su.exec(geo)?.[0] ?? '';
+  const noTriangulation =
+    /situer\(|repere\(|reperer\(|jet_ou\(|triangul\p{L}*'/u;
 
   it('the axes go through axe_pos, the centres through reperer', () => {
     const axes = texte.slice(
@@ -111,20 +119,43 @@ describe('a talweg or a ridge placed without triangulation (A9)', () => {
       texte.indexOf("D = sorted([c for c in NH['depressions']"),
     );
     expect(axes).toContain('axe_pos(la, lo, *ZP, POS)');
-    expect(axes).not.toMatch(/reperer\(|situer\(|repere\(/u);
+    expect(axes).not.toMatch(noTriangulation);
   });
 
-  it('axe_pos says a distance and one of sixteen directions, nothing else', () => {
-    expect(axePos).toContain(
+  it('axe_pos and loin say a distance and one of sixteen directions, nothing else', () => {
+    expect(fn(geo, 'loin')).toContain(
       'DIRS16[int(((cap(plat,plon,lat,lon)+11.25)%360)//22.5)]',
     );
-    expect(axePos).toContain('de_pos(pos)');
-    expect(axePos).not.toMatch(/situer\(|repere\(|reperer\(|triangul\p{L}*'/u);
+    expect(fn(geo, 'axe_pos')).toContain('loin(lat,lon,plat,plon)');
+    expect(fn(geo, 'axe_pos')).toContain('de_pos(pos)');
+    for (const name of ['loin', 'axe_pos']) {
+      expect(fn(geo, name).length).toBeGreaterThan(200);
+      expect(fn(geo, name)).not.toMatch(noTriangulation);
+    }
   });
 
-  it('the rule is written with its example', () => {
-    expect(read('docs/METEO.md')).toContain(
+  it('the nearest jet only, where it blows from, its speed and its place', () => {
+    const phrase = fn(texte, 'jet_phrase');
+    expect(phrase).toContain("du(jp['du'])");
+    expect(phrase).toContain("axe_pos(jp['lat'], jp['lon'], *ZP, POS)");
+    expect(phrase).toContain("loin(jp['lat'], jp['lon'], *ZP)");
+    for (const name of ['jet_phrase', 'jets_txt', 'jets_proches']) {
+      expect(fn(texte, name).length).toBeGreaterThan(200);
+      expect(fn(texte, name)).not.toMatch(noTriangulation);
+    }
+    expect(fn(texte, 'jets_txt')).not.toContain('à 250 hPa');
+    expect(read('analyse/bin/jet_nh.py')).toContain(
+      'du=int(round(float(np.degrees(np.arctan2(-uu[y_,x_],-ww[y_,x_])))%360))',
+    );
+  });
+
+  it('the rule is written with its examples', () => {
+    const meteo = read('docs/METEO.md');
+    expect(meteo).toContain(
       "« un talweg passe à 250 km à l'ouest-sud-ouest de ta position (Morges, 46°30,6' N 006°29,9' E) »",
+    );
+    expect(meteo).toContain(
+      "« jet d'ouest-sud-ouest de 81 nd à 150 km à l'est de ta position (Morges, 46°30,6' N 006°29,9' E) »",
     );
   });
 });

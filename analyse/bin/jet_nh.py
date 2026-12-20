@@ -99,10 +99,14 @@ for k,v in enumerate(VT):
     pt={}
     for n,a,b in SITES:
         jj=int(np.argmin(abs(la-a))); ii=int(np.argmin(abs(lon-b)))
-        # jet le plus proche (vent ≥ 80 kn) : distance et repère géographique
+        # jet le plus proche (vent ≥ 80 kn) : distance, repère géographique et direction d'où il souffle (du, degrés ;
+        # Corban 20/12/2026 : sens et vitesse du jet le plus proche, situé par distance et direction depuis le lieu)
         yy,xx=np.where(ss>=80); dd=np.hypot((la[yy]-a)*111,((lon[xx]-b+180)%360-180)*111*np.cos(np.radians(a)))
         jp=None
-        if len(dd): q=int(np.argmin(dd)); jp=dict(km=int(round(dd[q]/50)*50),kn=round(float(ss[yy[q],xx[q]])),lat=round(float(la[yy[q]]),2),lon=round(float(lon[xx[q]]),2),lieu=situer(float(la[yy[q]]),float(lon[xx[q]])))
+        if len(dd):
+            q=int(np.argmin(dd)); y_,x_=yy[q],xx[q]
+            jp=dict(km=int(round(dd[q]/50)*50),kn=round(float(ss[y_,x_])),lat=round(float(la[y_]),2),lon=round(float(lon[x_]),2),lieu=situer(float(la[y_]),float(lon[x_])),
+                    du=int(round(float(np.degrees(np.arctan2(-uu[y_,x_],-ww[y_,x_])))%360)))
         pt[n]=dict(kn=round(float(ss[jj,ii])),normale=(round(float(cn[jj,ii])) if an is not None else None),jet_proche=jp)
     meta.append(dict(k=k,valid=v.isoformat(),step=s,label=lab(v),vmax=vmax,points=pt,anom=an is not None))
     print('jet',k,lab(v),s,vmax,pt,flush=True)

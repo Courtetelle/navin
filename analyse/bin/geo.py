@@ -82,14 +82,19 @@ def reperer(lat,lon,plat,plon,pos,fem=False):
     r=10 if d<100 else 50 if d<500 else 100
     head=f"à {nb(int(round(d/r)*r))} km {DIRS16[int(((cap(plat,plon,lat,lon)+11.25)%360)//22.5)]} {de_pos(pos)}"
     return head+', '+repere(situer(lat,lon),fem)
-def axe_pos(lat,lon,plat,plon,pos):
-    """Talweg ou dorsale (Corban, 20/12/2026) : un axe allongé le long des méridiens ne se triangule pas ; seulement la
-    distance et la direction (seize directions, comme reperer) de <pos> au point le plus proche de l'axe : « à 250 km à
-    l'ouest-sud-ouest de <pos> » ; « au-dessus de <pos> » à moins de 5 km."""
+def loin(lat,lon,plat,plon):
+    """« à 150 km à l'est » : distance arrondie et direction (seize directions) de (plat, plon) à (lat, lon) ; None à moins
+    de 5 km."""
     d=dist(plat,plon,lat,lon)
-    if d<5: return 'au-dessus '+de_pos(pos)
+    if d<5: return None
     r=10 if d<100 else 50 if d<500 else 100
-    return f"à {nb(int(round(d/r)*r))} km {DIRS16[int(((cap(plat,plon,lat,lon)+11.25)%360)//22.5)]} {de_pos(pos)}"
+    return f"à {nb(int(round(d/r)*r))} km {DIRS16[int(((cap(plat,plon,lat,lon)+11.25)%360)//22.5)]}"
+def axe_pos(lat,lon,plat,plon,pos):
+    """Talweg, dorsale ou courant-jet (Corban, 20/12/2026) : une structure allongée ne se triangule pas ; seulement la
+    distance et la direction (seize directions, comme reperer) de <pos> au point le plus proche : « à 250 km à
+    l'ouest-sud-ouest de <pos> » ; « au-dessus de <pos> » à moins de 5 km."""
+    d=loin(lat,lon,plat,plon)
+    return 'au-dessus '+de_pos(pos) if d is None else d+' '+de_pos(pos)
 def repere(lieu,fem=False):
     """Le repère d'une structure après sa position : « triangulé à … et à … », « situé à … », « au-dessus de Tolède »."""
     lieu=lieu.replace(', soit ',' et à ')
