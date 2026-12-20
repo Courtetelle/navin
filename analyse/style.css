@@ -241,10 +241,6 @@ figure {
   height: calc(var(--rows, 4) * 100%);
   object-fit: fill;
 }
-.gap-note {
-  color: var(--muted);
-  font-size: var(--fs-small);
-}
 figcaption {
   font-size: var(--fs-small);
   color: var(--muted);

@@ -219,7 +219,11 @@ parts.append(f"""<section aria-labelledby="h-ess">
   </div>
 </section>""")
 
-# 1. Hémisphère : jours J à J+4, Annotations, et la carte des courants-jets du même instant en bascule (comme Cartes annotées)
+# Numéros des échelles, à la suite, sans trou quand une section manque (jets, DWD, courants…)
+NUM = iter(range(1, 20))
+
+# 1. Hémisphère : la situation, jours J à J+4, Annotations ; les courants-jets ont leur propre section juste dessous
+# (Corban, 20/12/2026 : plus de bouton à bascule entre la situation et les jets, comme les Cartes annotées depuis le 13/12)
 if NH:
     VT = utc(NH['valid'])
     # J (fig/nh_*.png) puis J+1 à J+4 (fig/nh_<AAAAMMJJHH>_*.png, NH_TAG de run.py)
@@ -228,23 +232,32 @@ if NH:
         for t in sorted(re.fullmatch(r'nh_(\d{10})_base\.png', os.path.basename(f)).group(1)
                         for f in glob.glob(os.path.join(W, 'fig', 'nh_*_base.png'))
                         if re.fullmatch(r'nh_(\d{10})_base\.png', os.path.basename(f)))]
-    JET_AT = {utc(c['valid']): f"fig/jet_nh_{c['k']}_base.webp" for c in (JET['cartes'] if JET else [])
-              if os.path.exists(os.path.join(W, 'fig', f"jet_nh_{c['k']}_base.png"))}
-    days = [(t, jour(V, True).capitalize(), f' data-alt="{JET_AT[V]}"' if V in JET_AT else '') for t, V in NH_DAYS]
-    alt = '<button type="button" data-alt="jet" aria-pressed="false">Courants-jets</button>' if JET_AT else ''
-    jet_cap = (f'<span data-cap="alt" hidden>ECMWF IFS, run {utc(JET["run"]):%d/%m %H} UTC, vent à 250 hPa (≈ 10 400 m) en nd, à 12 UTC.</span>'
-               if JET_AT else '')
+    days = [(t, jour(V, True).capitalize(), '') for t, V in NH_DAYS]
     parts.append(f"""<section aria-labelledby="h-nh">
-  <h2 id="h-nh">1. Hémisphère Nord <span class="scale">≈ 10 000 km</span></h2>
+  <h2 id="h-nh">{next(NUM)}. Hémisphère Nord <span class="scale">≈ 10 000 km</span></h2>
   <div class="lead">
     <p>{jour(VT).capitalize()} midi : {'; '.join(ge_long) if ge_long else 'aucune structure marquée près de la zone'}.</p>
-    {f"<h3>Courants-jets à 250 hPa (≈ 10 400 m)</h3><p>{' '.join(jet_long)}</p>" if jet_long else ''}
   </div>
   <figure class="fig" data-fig="nh">
-    {ctl('Hémisphère Nord', [group('Jour', choices(days), 'two'), group('Carte', ANN('nh') + alt)])}
+    {ctl('Hémisphère Nord', [group('Jour', choices(days), 'two'), group('Carte', ANN('nh'))])}
     <div class="map" data-zoom style="--ar:{ratio('nh_annot')}"><img class="base" src="fig/nh_annot.webp" alt="Géopotentiel 500 hPa, pression mer et température 850 hPa sur l'hémisphère Nord"></div>
-    <p class="gap-note" hidden>Pas de carte des courants-jets ce jour-là.</p>
-    <figcaption><span data-cap="base">ECMWF IFS 0,25°, run {utc(NH['run']):%d/%m %H} UTC +{NH['step']} h, {quand(VT)}. 500 hPa (≈ 5 600 m) en noir (dam), pression mer en blanc (hPa), 850 hPa (≈ 1 500 m) en couleurs (°C). Annotations détectées automatiquement : talwegs, dorsales, A, D, gouttes froides (cœur froid confirmé).</span>{jet_cap}</figcaption>
+    <figcaption>ECMWF IFS 0,25°, run {utc(NH['run']):%d/%m %H} UTC +{NH['step']} h, {quand(VT)}. 500 hPa (≈ 5 600 m) en noir (dam), pression mer en blanc (hPa), 850 hPa (≈ 1 500 m) en couleurs (°C). Annotations détectées automatiquement : talwegs, dorsales, A, D, gouttes froides (cœur froid confirmé).</figcaption>
+  </figure>
+</section>""")
+
+# 2. Courants-jets : leur texte et leur carte, avec leurs propres jours (une carte par jour, à 12 UTC, sans annotations)
+JET_DAYS = [(f"fig/jet_nh_{c['k']}_base.webp", jour(utc(c['valid']), True).capitalize()) for c in (JET['cartes'] if JET else [])
+            if os.path.exists(os.path.join(W, 'fig', f"jet_nh_{c['k']}_base.png"))]
+if JET_DAYS:
+    parts.append(f"""<section aria-labelledby="h-jet">
+  <h2 id="h-jet">{next(NUM)}. Courants-jets <span class="scale">≈ 10 000 km</span></h2>
+  <div class="lead">
+    <p>{' '.join(jet_long) if jet_long else f'Vent à 250 hPa (≈ 10 400 m) non lu au-dessus {ici_de()} pour les jours étudiés : la carte reste à lire.'}</p>
+  </div>
+  <figure class="fig" data-fig="jet" data-kind="set">
+    {ctl('Courants-jets', [group('Jour', choices([(str(i), l, f' data-src="{src}"') for i, (src, l) in enumerate(JET_DAYS)]), 'two')])}
+    <div class="map" data-zoom style="--ar:{ratio('jet_nh_0_base')}"><img class="base" src="{JET_DAYS[0][0]}" alt="Vent à 250 hPa et géopotentiel 500 hPa sur l'hémisphère Nord" loading="lazy"></div>
+    <figcaption>ECMWF IFS 0,25°, run {utc(JET['run']):%d/%m %H} UTC, chaque jour à 12 UTC. Vent à 250 hPa (≈ 10 400 m) en couleurs (nd), flèches dans le sens du vent dès 70 nd, 500 hPa (≈ 5 600 m) en traits (dam) ; × : vent le plus fort sur l'Atlantique Nord et l'Europe.</figcaption>
   </figure>
 </section>""")
 
@@ -292,7 +305,7 @@ if DWD:
     <figcaption>{cap}</figcaption>
   </figure>"""
     parts.append(f"""<section aria-labelledby="h-eu">
-  <h2 id="h-eu">2. Atlantique et Europe <span class="scale">≈ 3 000 km</span></h2>
+  <h2 id="h-eu">{next(NUM)}. Atlantique et Europe <span class="scale">≈ 3 000 km</span></h2>
   {figs}
 </section>""")
 else:
@@ -314,7 +327,7 @@ if R:
         txt.append(s + '.')
     reg_nom = Z['reg_nom'][0].upper() + Z['reg_nom'][1:]
     parts.append(f"""<section aria-labelledby="h-reg">
-  <h2 id="h-reg">3. {E(reg_nom)} <span class="scale">≈ 1 000 km</span></h2>
+  <h2 id="h-reg">{next(NUM)}. {E(reg_nom)} <span class="scale">≈ 1 000 km</span></h2>
   <div class="lead"><p>{' '.join(txt)} Annotations : trait orange 18 nd, rouge 25 nd, violet pointillé rafales 35 nd.</p></div>
   <figure class="fig" data-fig="reg">
     {ctl(reg_nom, [group('Jour', choices([(e['tag'], quand(utc(e['valid'])), '') for e in R])), group('Carte', ANN('reg'))])}
@@ -341,7 +354,7 @@ if Lc:
     al = (f'<div class="note alert"><h3>Les modèles ne sont pas d\'accord</h3><p>{" ".join(alerts)} À revoir au prochain run et avec le bulletin en cours.</p></div>' if alerts else '')
     bassin = Z['bassin'][0].upper() + Z['bassin'][1:]
     parts.append(f"""<section aria-labelledby="h-loc">
-  <h2 id="h-loc">4. {E(bassin)} <span class="scale">≈ {LOC_KM} km</span></h2>
+  <h2 id="h-loc">{next(NUM)}. {E(bassin)} <span class="scale">≈ {LOC_KM} km</span></h2>
   <div class="lead"><p>{' '.join(txt)}</p>{al}</div>
   <figure class="fig" data-fig="loc">
     {ctl(bassin, [group('Jour', choices([(e['tag'], quand(utc(e['valid'])), '') for e in Lc])), group('Carte', ANN('loc'))])}
@@ -368,7 +381,7 @@ if CUR and CUR['pics']:
     <figcaption>Copernicus Marine IBI 0,027° (marée et météo), champ instantané au quart d'heure. Vitesse en nd, flèches dans le sens du courant. Annotations : vitesse aux points et, en rouge, vent ICON-EU contre le courant (écart de plus de 135°, courant d'au moins 0,5 nd, vent d'au moins 8 nd). Phase flot / jusant d'après la hauteur d'eau du modèle. Les heures de pleine et basse mer restent à lire dans l'annuaire du SHOM.</figcaption>
   </figure>""" if pk else '')
     parts.append(f"""<section aria-labelledby="h-cur">
-  <h2 id="h-cur">5. Courants <span class="scale">≈ {LOC_KM} km</span></h2>
+  <h2 id="h-cur">{next(NUM)}. Courants <span class="scale">≈ {LOC_KM} km</span></h2>
   <div class="lead">
     <p>Au point « {E(CUR['point'])} », le flot porte {au(CUR['flot_vers'])} ({CUR['flot_vers']}°), le jusant {au(CUR['jusant_vers'])} ({CUR['jusant_vers']}°). Renverses de jour : {rv or 'aucune entre 06:00 et 21:00'}.</p>
     {table(['Moment', 'Phase', 'Courant au point (nd, vers)', 'Vent ICON-EU (nd, du)', 'Effet'], rows)}
@@ -382,7 +395,7 @@ if H:
     lay = [('vent', 'Vent')] + ([('vagues', 'Vagues')] if SEA else []) + ([('courants', 'Courants'), ('annot', 'Annotations')] if CUR else [])
     legend = ['vent en barbules noires'] + (['vagues en flèches bleues'] if SEA else []) + (['courants en flèches violettes'] if CUR else [])
     parts.append(f"""<section aria-labelledby="h-sys">
-  <h2 id="h-sys">6. Vent{', vagues' if SEA else ''}{' et courants' if CUR else ''} ensemble, toutes les 3 h <span class="scale">≈ {LOC_KM} km</span></h2>
+  <h2 id="h-sys">{next(NUM)}. Vent{', vagues' if SEA else ''}{' et courants' if CUR else ''} ensemble, toutes les 3 h <span class="scale">≈ {LOC_KM} km</span></h2>
   <div class="lead"><p>Une carte toutes les 3 heures de jour{', plus une à chaque renverse de courant' if CUR else ''} ; les changements de vent importants (8 nd ou plus, ou 45° ou plus) sont signalés par •. Le vent est montré au départ : ajoutez les autres couches une à une.</p></div>
   <figure class="fig" data-fig="sys" data-kind="sys">
     <div class="ctl"><div class="name">Toutes les 3 h</div>
