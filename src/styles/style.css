@@ -13744,44 +13744,43 @@ h1.menu-title {
   outline-offset: -9px;
 }
 
-/* Beaufort et Douglas read together: « B / D » chips, a colour per kind of
-   conditions, and the combining tool above the table */
+/* Beaufort et Douglas read together: two labels, the number large and « Bft »
+   or « Dss » small on its right, each in the colour of its kind of conditions
+   (Corban, 20/12/2026); one over the other in the narrow first column of the
+   phone (T), side by side on the tablets (P, X) */
 .bd-chip {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 5px;
   font-weight: var(--fw-bold);
   white-space: nowrap;
 }
-.bd-chip > span:not(.bd-slash, .bd-tail) {
-  display: inline-block;
-  min-width: 1.5em;
-  padding: 1px 4px;
+.bd-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  padding: 1px 6px 2px;
   border-radius: var(--r-small);
-  text-align: center;
   border: 1px solid rgb(0 0 0 / 0.25);
+  line-height: 1.1;
 }
-.bd-slash {
-  opacity: 0.7;
+.bd-n {
+  font-size: var(--fs-title);
+  line-height: 1;
 }
-.bd-tail {
-  margin-left: 6px;
-  font-weight: var(--fw-bold);
+.bd-big .bd-n {
+  font-size: var(--fs-digits);
+}
+.bd-scale {
+  font-size: 0.72em;
 }
 .bd-tbl .bd-cell {
   text-align: left;
 }
 .bd-tbl .bd-cell .bd-chip {
   font-size: var(--fs-text);
-}
-/* « Bft 5 » over « Dss 4 » in the narrow first column (Corban, 13/12). */
-.bd-tbl .bd-cell .bd-chip {
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
-}
-.bd-tbl .bd-cell .bd-slash {
-  display: none;
 }
 /* The one line above the combined reading. */
 .bd-sum {
@@ -13790,6 +13789,18 @@ h1.menu-title {
 .scale-tbl.bd-tbl th:nth-child(1),
 .scale-tbl.bd-tbl td:nth-child(1) {
   width: 6em;
+}
+/* The tablets (P upright, P and X sideways): « 12 Bft 9 Dss » on one line. */
+@media (orientation: portrait) and (min-width: 560px),
+  (orientation: landscape) and (min-width: 560px) and (min-height: 521px) {
+  .bd-tbl .bd-cell .bd-chip {
+    flex-direction: row;
+    align-items: center;
+  }
+  .scale-tbl.bd-tbl th:nth-child(1),
+  .scale-tbl.bd-tbl td:nth-child(1) {
+    width: 10.5em;
+  }
 }
 .bd-tbl .bd-group {
   margin-top: 4px;

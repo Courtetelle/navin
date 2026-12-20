@@ -1855,6 +1855,32 @@ async function layoutGaps(page: Page, theme: string): Promise<void> {
 }
 
 /**
+ * How the Beaufort and Douglas labels of the table are laid (rule F27).
+ * @param page - The page, on the Beaufort et Douglas screen.
+ * @returns « column » or « row », or « overflow » when a pair is wider than
+ * its cell.
+ */
+async function bdLabels(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const cells = [...document.querySelectorAll('.bd-tbl td.bd-cell')];
+    const ways = new Set(
+      cells.map((cell) => {
+        const chip = cell.querySelector('.bd-chip');
+        return chip ? globalThis.getComputedStyle(chip).flexDirection : 'none';
+      }),
+    );
+    const wide = cells.filter(
+      (cell) =>
+        (cell.querySelector('.bd-chip')?.getBoundingClientRect().right ?? 0) >
+        cell.getBoundingClientRect().right,
+    );
+    return cells.length === 13 && wide.length === 0
+      ? [...ways].join(',')
+      : 'overflow';
+  });
+}
+
+/**
  * The rule of the scales: in French and in English, the same columns, the
  * same fonts and sizes; nothing moves when the language changes. Opened from
  * the forecast of Météo, their ◀ comes back to it.
@@ -1936,6 +1962,23 @@ async function scalesSteady(page: Page, theme: string): Promise<void> {
       theme,
       `${view}: the combined reading says at which point`,
       (await page.locator('[data-bd-point]').count()) === 1,
+    );
+    // Rule F27: « 5 Bft » over « 4 Dss » on the phone, side by side on the
+    // tablet, never wider than the first column.
+    const onPhone = await bdLabels(page);
+    const phone = page.viewportSize();
+    await page.setViewportSize(X_FULL);
+    await page.waitForTimeout(400);
+    const onTablet = await bdLabels(page);
+    if (phone) await page.setViewportSize(phone);
+    await page.waitForTimeout(400);
+    check(
+      theme,
+      `${view}: the number large, Bft or Dss small, one over the other on the phone, side by side on X (${onPhone} / ${onTablet})`,
+      onPhone === 'column' &&
+        onTablet === 'row' &&
+        (await page.locator('.bd-tbl .bd-label .bd-n').count()) === 26 &&
+        (await page.locator('.bd-tbl .bd-label .bd-scale').count()) === 26,
     );
     await page.locator('[data-slang="fr"]').click();
     await page.waitForTimeout(200);
