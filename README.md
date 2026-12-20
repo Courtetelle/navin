@@ -165,10 +165,9 @@ Documentation: [Claude Code on the web](https://code.claude.com/docs/en/claude-c
 
 Each push to `main` builds the site and publishes it on <https://courtetelle.github.io/navin/> (see [`.github/workflows/pages.yml`](.github/workflows/pages.yml)). Tests, types and lint run on each push and pull request.
 
-Two repository settings must be set once:
+One repository setting must be set once: **Settings › Pages › Source**, choose "GitHub Actions".
 
-1. **Settings › Pages › Source**: choose "GitHub Actions".
-2. **Settings › Actions › General**: enable "Allow GitHub Actions to create and approve pull requests", so that release-please can open its release pull requests. Merging one creates the version tag and updates [`CHANGELOG.md`](CHANGELOG.md).
+There is no release workflow: NavIn has no version numbers, each merge into `main` is published as it is.
 
 ### Configuration
 
