@@ -78,13 +78,14 @@ def grande_echelle():
     if not NH: MANQUE.append('analyse hémisphérique : run ECMWF non lu'); return [], []
     VT = utc(NH['valid']); long_, court = [], []
     eu = lambda c: 30 <= c['lat'] <= 72 and -45 <= c['lon'] <= 35
-    for nom, key in (('dorsale', 'dorsales'), ('thalweg', 'thalwegs')):
+    # une dorsale, un thalweg : le genre de chaque mot, jamais deviné (règle C10 de docs/METEO.md, Corban 20/12/2026)
+    for art, nom, key, fem in (('une', 'dorsale', 'dorsales', True), ('un', 'thalweg', 'thalwegs', False)):
         ax = [(km_to_axis(L), L) for L in NH[key]]
         ax = sorted([a for a in ax if a[0]], key=lambda a: a[0][0])
         if ax and ax[0][0][0] < 800:
             d, la, lo = ax[0][0]
-            p = (f"une <b>{nom}</b> passe {reperer(la, lo, *ZP, POS, nom == 'dorsale')}" if d >= 75
-                 else f"l'axe d'une <b>{nom}</b> passe au-dessus {ici_de()} ({situer(la, lo)})")
+            p = (f"{art} <b>{nom}</b> passe {reperer(la, lo, *ZP, POS, fem)}" if d >= 75
+                 else f"l'axe d'{art} <b>{nom}</b> passe au-dessus {ici_de()} ({situer(la, lo)})")
             long_.append(p); court.append(p)
     D = sorted([c for c in NH['depressions'] if eu(c)], key=lambda c: dist(ZP[0], ZP[1], c['lat'], c['lon']))[:2]
     A = sorted([c for c in NH['anticyclones'] if eu(c)], key=lambda c: dist(ZP[0], ZP[1], c['lat'], c['lon']))[:1]
