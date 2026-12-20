@@ -7,11 +7,12 @@
  */
 
 import { fmtWhen } from '../lib/format.ts';
-import { distKm } from '../lib/geo.ts';
+import { angDiff, distKm } from '../lib/geo.ts';
 import { sunTimes } from '../lib/sun.ts';
 import { bft } from '../lib/wind.ts';
 
 import type { AnalysisLeman } from './analysis.ts';
+import { kmRounded, towardWords } from './positionWords.ts';
 
 /** The kind of a zone, for its bulletin. */
 export type ZoneKind = 'lac' | 'manche' | 'med';
@@ -53,6 +54,36 @@ export interface SituationInput {
   now: number;
   /** Pressures at the places of the regional winds, null if unread. */
   gradient: Gradient | null;
+  /**
+   * The nearest low of the analysis now, from the point: its distance (km)
+   * and its rhumb bearing (degrees); null or absent without a fresh one.
+   */
+  low?: { km: number; dir: number } | null;
+}
+
+/** A low nearer than this explains a weak gradient on the Plateau (km). */
+export const LOW_NEAR_KM = 800;
+
+/** The axis of the Plateau, Genève → Zurich, degrees. */
+const PLATEAU_AXIS = 54;
+
+/**
+ * A weak gradient on the Plateau although a low is near (Corban,
+ * 20/12/2026): « gradient faible : place aux brises » would contradict it.
+ * A low to the north-west or the south-east lowers the pressure across the
+ * Plateau, not along it, so Zurich and Genève stay level.
+ * @param low - The nearest low, from the point.
+ * @param low.km - Its distance, km.
+ * @param low.dir - Its bearing, degrees.
+ * @returns The words after the gap.
+ */
+function weakDespite(low: { km: number; dir: number }): string {
+  const apart = angDiff(low.dir, PLATEAU_AXIS);
+  const across = Math.min(apart, 180 - apart) > 45;
+  const head = `gradient faible le long du Plateau malgré la dépression à ${fr(kmRounded(low.km))} km ${towardWords(low.dir)}`;
+  return across
+    ? `${head}, qui creuse la pression en travers du Plateau et non le long : ni bise ni vent d’ouest canalisé`
+    : `${head} : ni bise ni vent d’ouest canalisé pour l’instant`;
 }
 
 /** The scales of the Situation block, from the largest (A4). */
@@ -297,7 +328,7 @@ export function situationLines(input: SituationInput): {
   lines: SituationLine[];
   missing: string[];
 } {
-  const { kind, now, data, gradient } = input;
+  const { kind, now, data, gradient, low } = input;
   const hours = hoursOf(data, now);
   const lines: SituationLine[] = [];
   const zone = (text: string) => lines.push({ scale: 'zone', text });
@@ -351,7 +382,9 @@ export function situationLines(input: SituationInput): {
               ? 'bise probable'
               : diff <= -3
                 ? 'flux d’ouest à sud-ouest sur le Plateau'
-                : 'gradient faible : place aux brises et aux effets locaux';
+                : low && low.km <= LOW_NEAR_KM
+                  ? weakDespite(low)
+                  : 'gradient faible : place aux brises et aux effets locaux';
         region(`Zurich − Genève : ${signed(diff, 1)} hPa, ${words}.`);
       }
       if (lu != null && zh != null && lu - zh >= 4) {

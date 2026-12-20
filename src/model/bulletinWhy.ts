@@ -8,11 +8,16 @@
  */
 
 import { fmtWhen } from '../lib/format.ts';
-import { angDiff, bearing, distNM } from '../lib/geo.ts';
+import { angDiff, distNM, rhumbBearing } from '../lib/geo.ts';
 import { compassPoint } from '../lib/wind.ts';
 
 import type { AnalysisCentre } from './analysis.ts';
-import { landmark, ofPosition } from './positionWords.ts';
+import {
+  kmRounded,
+  landmark,
+  ofPosition,
+  positionOnce,
+} from './positionWords.ts';
 
 /** The wind a line speaks of. */
 export interface WhyWind {
@@ -104,7 +109,7 @@ function fitting(
     const there = { lat: centre.lat, lon: centre.lon };
     const km = distNM(here, there) * KM_PER_NM;
     if (km > FAR_KM) continue;
-    const dir = bearing(here, there);
+    const dir = rhumbBearing(here, there);
     if (angDiff(dir, want) > FIT_DEG) continue;
     if (!best || angDiff(dir, want) < angDiff(best.dir, want)) {
       best = { centre, dir, km };
@@ -138,7 +143,7 @@ function placed(
   position: string,
 ) {
   const { centre, dir, km } = found;
-  return `${centre.hpa} hPa à ${spaced(round(km, 50))} km ${toward(dir)} ${ofPosition(position)}, ${landmark(centre.lieu, centre.type === 'D')}`;
+  return `${centre.hpa} hPa à ${spaced(kmRounded(km))} km ${toward(dir)} ${ofPosition(position)}, ${landmark(centre.lieu, centre.type === 'D')}`;
 }
 
 /**
@@ -206,10 +211,15 @@ export function whyWind(input: WhyInput): Why {
         : `Centres au sol de ${at} (analyse de ${place}, ECMWF IFS).`,
     );
   }
+  // The position said once (F25): with the low, else with the high.
+  const [lowText, highText] = positionOnce([
+    low ? `Dépression ${placed(low, position)}.` : '',
+    high ? `Anticyclone ${placed(high, position)}.` : '',
+  ]);
   return {
     title,
-    low: low ? `Dépression ${placed(low, position)}.` : null,
-    high: high ? `Anticyclone ${placed(high, position)}.` : null,
+    low: lowText || null,
+    high: highText || null,
     gap,
     rule,
     region: [...region],

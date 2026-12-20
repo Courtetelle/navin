@@ -93,3 +93,69 @@ export function landmark(lieu: string, feminine: boolean): string {
     ? `triangulé${e} ${text}`
     : `situé${e} ${text}`;
 }
+
+/** The 16 directions « au nord », « à l’ouest-nord-ouest »… */
+const TOWARD = [
+  'au nord',
+  'au nord-nord-est',
+  'au nord-est',
+  'à l’est-nord-est',
+  'à l’est',
+  'à l’est-sud-est',
+  'au sud-est',
+  'au sud-sud-est',
+  'au sud',
+  'au sud-sud-ouest',
+  'au sud-ouest',
+  'à l’ouest-sud-ouest',
+  'à l’ouest',
+  'à l’ouest-nord-ouest',
+  'au nord-ouest',
+  'au nord-nord-ouest',
+] as const;
+
+/**
+ * « au nord-nord-ouest »: one of the sixteen directions, like the analysis
+ * (`dir16` of analyse/bin/geo.py).
+ * @param degrees - The bearing, degrees.
+ * @returns The words.
+ */
+export function towardWords(degrees: number): string {
+  return TOWARD[Math.round((((degrees % 360) + 360) % 360) / 22.5) % 16] ?? '';
+}
+
+/**
+ * A distance rounded as the analysis rounds it (`arrondi` of
+ * analyse/bin/geo.py, Corban 20/12/2026): to 10 km under 250 km, to 50 km
+ * under 1 000 km, to 100 km beyond, so that the two landmarks of a
+ * triangulation meet.
+ * @param km - The distance, km.
+ * @returns The rounded distance, km.
+ */
+export function kmRounded(km: number): number {
+  const step = km < 250 ? 10 : km < 1000 ? 50 : 100;
+  return Math.round(km / step) * step;
+}
+
+/** The coordinates after a position: « (Morges, 46°30,6' N 006°29,9' E) ». */
+const COORDINATES =
+  / \((?:[^()]*, )?\d{2}°\d{2},\d['′’] [NS] \d{3}°\d{2},\d['′’] [EW]\)/gu;
+
+/**
+ * The position is said once (Corban, 20/12/2026; F25 of docs/STYLE.md):
+ * the first line that names it keeps its coordinates, the next ones say
+ * only « ta position » or the name of the place. The analysis writes them
+ * in each of its sentences.
+ * @param texts - The lines, in the order they are read.
+ * @returns The lines, the coordinates said once.
+ */
+export function positionOnce(texts: readonly string[]): string[] {
+  const said = new Set<string>();
+  return texts.map((text) =>
+    text.replaceAll(COORDINATES, (found) => {
+      if (said.has(found)) return '';
+      said.add(found);
+      return found;
+    }),
+  );
+}

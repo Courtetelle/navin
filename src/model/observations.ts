@@ -12,6 +12,7 @@ import { bft } from '../lib/wind.ts';
 
 import { directionWords, milesWords } from './bmsWords.ts';
 import { degrees, felt } from './feelsLike.ts';
+import { towardWords } from './positionWords.ts';
 import { tendencyWords } from './zoneBulletin.ts';
 
 /** Stations read at most, nearest first (K9). */
@@ -22,26 +23,6 @@ export const OBS_KM = { sea: 200, lake: 30 } as const;
 
 /** A measurement older than this is not an observation, ms. */
 export const OBS_MAX_MS = 90 * 60_000;
-
-/** The 16 directions « au nord », « à l'ouest-nord-ouest »… */
-const TOWARD = [
-  'au nord',
-  'au nord-nord-est',
-  'au nord-est',
-  'à l’est-nord-est',
-  'à l’est',
-  'à l’est-sud-est',
-  'au sud-est',
-  'au sud-sud-est',
-  'au sud',
-  'au sud-sud-ouest',
-  'au sud-ouest',
-  'à l’ouest-sud-ouest',
-  'à l’ouest',
-  'à l’ouest-nord-ouest',
-  'au nord-ouest',
-  'au nord-nord-ouest',
-] as const;
 
 /** One station observed. */
 export interface Observed {
@@ -81,8 +62,7 @@ export function observedLine(
   one: Observed,
   when: (t: number) => string,
 ): string {
-  const toward =
-    TOWARD[Math.round((((one.bearing % 360) + 360) % 360) / 22.5) % 16];
+  const toward = towardWords(one.bearing);
   const head = `${one.name} (${one.net}, à ${Math.round(one.km)} km ${toward}), ${when(one.t)}`;
   const parts: string[] = [];
   const from =

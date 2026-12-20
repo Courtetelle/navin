@@ -48,6 +48,25 @@ export function bearing(a: LatLon, b: LatLon): number {
 }
 
 /**
+ * The rhumb-line bearing from a to b, 0-360°: the constant course drawn on
+ * a chart, north up. The weather words place a far structure by it, like
+ * the analysis (`cap` of analyse/bin/geo.py, Corban 20/12/2026): seen from
+ * Morges, a high east of the Azores is west-south-west, where the initial
+ * great-circle bearing says west.
+ * @param a - From.
+ * @param b - To.
+ * @returns Bearing in degrees.
+ */
+export function rhumbBearing(a: LatLon, b: LatLon): number {
+  const dLon = rad(((b.lon - a.lon + 540) % 360) - 180);
+  const dPsi = Math.log(
+    Math.tan(Math.PI / 4 + rad(b.lat) / 2) /
+      Math.tan(Math.PI / 4 + rad(a.lat) / 2),
+  );
+  return ((Math.atan2(dLon, dPsi) * 180) / Math.PI + 360) % 360;
+}
+
+/**
  * The point reached from a place on a course, over a distance.
  * @param from - Start.
  * @param course - True course, degrees.

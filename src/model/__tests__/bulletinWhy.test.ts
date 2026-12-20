@@ -56,8 +56,9 @@ test('the bise: the low of Genoa on its left, the high of the North Sea on its r
   expect(why.low).toMatch(
     /^Dépression 1004 hPa à 350 km au SE de ta position \(Rolle, 46°27,6' N 006°20,4' E\), sur le golfe de Gênes\.$/u,
   );
+  // The position said once, with the low (F25).
   expect(why.high).toMatch(
-    /^Anticyclone 1032 hPa à 1\u202F0\d0 km au NNO de ta position \(Rolle, 46°27,6' N 006°20,4' E\), sur la mer du Nord\.$/u,
+    /^Anticyclone 1032 hPa à 1\u202F0\d0 km au NNO de ta position, sur la mer du Nord\.$/u,
   );
   expect(why.gap).toContain('Écart de 28 hPa');
   expect(why.region).toHaveLength(1);

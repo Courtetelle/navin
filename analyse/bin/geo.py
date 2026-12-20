@@ -28,8 +28,21 @@ def dist(a,b,c,d):
     a,b,c,d=map(math.radians,(a,b,c,d))
     return 6371*2*math.asin(math.sqrt(math.sin((c-a)/2)**2+math.cos(a)*math.cos(c)*math.sin((d-b)/2)**2))
 def cap(a,b,c,d):
-    a,b,c,d=map(math.radians,(a,b,c,d)); y=math.sin(d-b)*math.cos(c); x=math.cos(a)*math.sin(c)-math.sin(a)*math.cos(c)*math.cos(d-b)
-    return (math.degrees(math.atan2(y,x))+360)%360
+    """Cap de (a, b) vers (c, d), en degrés : la route loxodromique, à cap constant, celle qu'on trace sur une carte marine
+    et qu'on voit sur une carte, le nord en haut (Corban, 20/12/2026). Le cap initial de l'orthodromie, pris avant, disait
+    « à l'ouest » de Morges un anticyclone situé à l'est des Açores, à l'ouest-sud-ouest sur la carte."""
+    p1,p2=math.radians(a),math.radians(c); dl=math.radians((d-b+540)%360-180)
+    dpsi=math.log(math.tan(math.pi/4+p2/2)/math.tan(math.pi/4+p1/2))
+    return (math.degrees(math.atan2(dl,dpsi))+360)%360
+def arrondi(d):
+    """Distance arrondie, en km (Corban, 20/12/2026) : à 10 km sous 250 km, à 50 km sous 1 000 km, à 100 km au-delà, pour
+    que les deux repères d'une triangulation se recoupent : « à 100 km au sud-ouest de Lille et à 130 km au
+    nord-nord-ouest de Paris » (50 km près et huit directions disaient « à 150 km au nord de Paris »)."""
+    r=10 if d<250 else 50 if d<1000 else 100
+    return int(math.floor(d/r+.5)*r)
+def dir16(c):
+    """« au nord-nord-ouest » : une des seize directions (DIRS16) pour un cap en degrés."""
+    return DIRS16[int(((c+11.25)%360)//22.5)]
 DE={"Açores":"des Açores","Canaries":"des Canaries","Bermudes":"des Bermudes","Shetland":"des Shetland","îles Féroé":"des îles Féroé",
     "Spitzberg":"du Spitzberg","Crète":"de la Crète","Le Caire":"du Caire","cap Farewell (Groenland)":"du cap Farewell (Groenland)","Halifax":"d'Halifax"}
 def de(n):
@@ -38,20 +51,18 @@ def de(n):
     if n.startswith('cap '): return 'du '+n
     return ("d'" if n[0].lower() in 'aeiouéèêîôâ' else 'de ')+n
 def situer(lat,lon,lieux=None):
-    """Phrase courte : « au-dessus de Tolède » (< 60 km) sinon « à 500 km à l'ouest de Vigo et à 600 km au nord-ouest de
-    Porto » (distances arrondies ; le second repère sert à trianguler, Corban 13/12/2026)."""
+    """Phrase courte : « au-dessus de Tolède » (< 30 km) sinon « à 500 km à l'ouest de Vigo et à 600 km au nord-ouest de
+    Porto » (le second repère sert à trianguler, Corban 13/12/2026). Distances par arrondi() et seize directions par cap(),
+    comme le lieu d'observation (reperer), pour que les deux repères se recoupent (Corban, 20/12/2026)."""
     L=sorted(((dist(la,lo,lat,lon),n,la,lo) for n,la,lo in (lieux or P)))
     d,n,la,lo=L[0]
-    if d<60: return 'au-dessus '+de(n)
-    r=50 if d<500 else 100
-    dd=int(round(d/r)*r)
-    txt=f"à {nb(dd)} km {DIRS[int(((cap(la,lo,lat,lon)+22.5)%360)//45)]} {de(n)}"
+    if d<30: return 'au-dessus '+de(n)
+    txt=f"à {nb(arrondi(d))} km {dir16(cap(la,lo,lat,lon))} {de(n)}"
     if lieux is None:   # second repère pour trianguler (Corban, 13/12/2026) : « … et à 800 km à l'ouest de Porto »
         E=[q for q in P if (d<400 or (35<=q[1]<=72 and -10<=q[2]<=40)) and q[0]!=n]
         d2,n2,la2,lo2=min((dist(la,lo,lat,lon),q,la,lo) for q,la,lo in E)
         if d2<=max(1.6*d,d+200) and d2<=1500:
-            r2=50 if d2<500 else 100
-            txt+=f" et à {nb(int(round(d2/r2)*r2))} km {DIRS[int(((cap(la2,lo2,lat,lon)+22.5)%360)//45)]} {de(n2)}"
+            txt+=f" et à {nb(arrondi(d2))} km {dir16(cap(la2,lo2,lat,lon))} {de(n2)}"
     return txt
 
 # Repérage général (Corban, 13/12/2026) : la position par rapport au lieu d'observation d'abord, puis la triangulation :
@@ -79,16 +90,14 @@ def reperer(lat,lon,plat,plon,pos,fem=False):
     Porto » ; « au-dessus de <pos> » à moins de 5 km ; fem : « triangulée » (dépression, goutte froide)."""
     d=dist(plat,plon,lat,lon)
     if d<5: return 'au-dessus '+de_pos(pos)
-    r=10 if d<100 else 50 if d<500 else 100
-    head=f"à {nb(int(round(d/r)*r))} km {DIRS16[int(((cap(plat,plon,lat,lon)+11.25)%360)//22.5)]} {de_pos(pos)}"
+    head=f"à {nb(arrondi(d))} km {dir16(cap(plat,plon,lat,lon))} {de_pos(pos)}"
     return head+', '+repere(situer(lat,lon),fem)
 def loin(lat,lon,plat,plon):
     """« à 150 km à l'est » : distance arrondie et direction (seize directions) de (plat, plon) à (lat, lon) ; None à moins
     de 5 km."""
     d=dist(plat,plon,lat,lon)
     if d<5: return None
-    r=10 if d<100 else 50 if d<500 else 100
-    return f"à {nb(int(round(d/r)*r))} km {DIRS16[int(((cap(plat,plon,lat,lon)+11.25)%360)//22.5)]}"
+    return f"à {nb(arrondi(d))} km {dir16(cap(plat,plon,lat,lon))}"
 def axe_pos(lat,lon,plat,plon,pos):
     """Talweg, dorsale ou courant-jet (Corban, 20/12/2026) : une structure allongée ne se triangule pas ; seulement la
     distance et la direction (seize directions, comme reperer) de <pos> au point le plus proche : « à 250 km à
