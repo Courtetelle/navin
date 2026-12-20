@@ -32,9 +32,9 @@ import {
 /** What the annotations of each scale show (H2). */
 const ANNOTATIONS: Readonly<Record<MapScale, string>> = {
   hemisphere:
-    'Annotations : anticyclones (A), dépressions (D), thalwegs, dorsales et gouttes froides, détectés sur le run.',
+    'Annotations : anticyclones (A), dépressions (D), talwegs, dorsales et gouttes froides, détectés sur le run.',
   europe:
-    'Annotations : anticyclones (A), dépressions (D), thalwegs, dorsales et gouttes froides, détectés sur le run.',
+    'Annotations : anticyclones (A), dépressions (D), talwegs, dorsales et gouttes froides, détectés sur le run.',
   region:
     'Annotations : A et D au sol, vent moyen de 18 et 25 nd, rafales de 35 nd, vent maximal.',
   zone: 'Annotations : vent maximal, vagues de 1 et 2 m en mer.',

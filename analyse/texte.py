@@ -6,7 +6,7 @@ import os, re, sys, glob, json, math, html, datetime as dt
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bin'))
-from geo import situer, dist, position, reperer, repere, de_pos
+from geo import dist, position, reperer, repere, de_pos, axe_pos, loin
 import htmlunits
 import heures  # heures UTC en rouge, heure locale sans sa zone (F23, Corban 12/12/2026)
 
@@ -78,13 +78,15 @@ def grande_echelle():
     if not NH: MANQUE.append('analyse hémisphérique : run ECMWF non lu'); return [], []
     VT = utc(NH['valid']); long_, court = [], []
     eu = lambda c: 30 <= c['lat'] <= 72 and -45 <= c['lon'] <= 35
-    for nom, key in (('dorsale', 'dorsales'), ('thalweg', 'thalwegs')):
+    # une dorsale, un talweg : le genre de chaque mot, jamais deviné (règle C10 de docs/METEO.md, Corban 20/12/2026) ;
+    # un axe allongé ne se triangule pas : distance et direction depuis le lieu d'observation (règle A9, Corban 20/12/2026)
+    for art, nom, key in (('une', 'dorsale', 'dorsales'), ('un', 'talweg', 'talwegs')):
         ax = [(km_to_axis(L), L) for L in NH[key]]
         ax = sorted([a for a in ax if a[0]], key=lambda a: a[0][0])
         if ax and ax[0][0][0] < 800:
             d, la, lo = ax[0][0]
-            p = (f"une <b>{nom}</b> passe {reperer(la, lo, *ZP, POS, nom == 'dorsale')}" if d >= 75
-                 else f"l'axe d'une <b>{nom}</b> passe au-dessus {ici_de()} ({situer(la, lo)})")
+            p = (f"{art} <b>{nom}</b> passe {axe_pos(la, lo, *ZP, POS)}" if d >= 75
+                 else f"l'axe d'{art} <b>{nom}</b> passe au-dessus {de_pos(POS)}")
             long_.append(p); court.append(p)
     D = sorted([c for c in NH['depressions'] if eu(c)], key=lambda c: dist(ZP[0], ZP[1], c['lat'], c['lon']))[:2]
     A = sorted([c for c in NH['anticyclones'] if eu(c)], key=lambda c: dist(ZP[0], ZP[1], c['lat'], c['lon']))[:1]
@@ -103,10 +105,22 @@ def grande_echelle():
 
 # avant jets_txt(), appelé au chargement de la page (sinon NameError, analyses en échec du 14 au 18/12/2026)
 def jet_ou(km, lieu, pt, fem=False):
-    """« à 250 km au nord-est de ta position (…), triangulé à … » ; sans le point (ancien fichier) : « à 250 km de ta position
-    (…), triangulé à … »."""
+    """Goutte froide : « à 250 km au nord-est de ta position (…), triangulée à … » ; sans le point (ancien fichier) :
+    « à 250 km de ta position (…), triangulée à … »."""
     if pt: return reperer(pt[0], pt[1], *ZP, POS, fem)
     return f"à {nb(km)} km {de_pos(POS)}, {repere(lieu, fem)}"
+
+
+def jet_phrase(jp, court=False):
+    """Le jet le plus proche, simplement (Corban, 20/12/2026) : d'où il souffle, sa vitesse, et sa place par la distance et la
+    direction depuis le lieu d'observation, sans triangulation : « jet d'ouest-sud-ouest de 81 nd à 150 km à l'est de ta
+    position (Morges, 46°30,6' N 006°29,9' E) » (règle A9 de docs/METEO.md) ; court : sans le lieu d'observation, pour
+    L'essentiel. Un ancien fichier sans direction ni point : « jet de 81 nd à 150 km »."""
+    sens = f"jet {du(jp['du'])} de" if 'du' in jp else 'jet de'
+    if 'lat' not in jp: ou = f"à {nb(jp['km'])} km" + ('' if court else f" {de_pos(POS)}")
+    elif court: ou = loin(jp['lat'], jp['lon'], *ZP) or f"au-dessus {ici_de()}"
+    else: ou = axe_pos(jp['lat'], jp['lon'], *ZP, POS)
+    return f"{sens} {jp['kn']} nd {ou}"
 
 
 def jets_txt():
@@ -116,15 +130,10 @@ def jets_txt():
     for c in JET['cartes']:
         V = utc(c['valid'])
         if paris(V).date() not in DAYS or not key: continue
-        p = c['points'][key]; jp = p.get('jet_proche')
-        s = f"{jour(V).capitalize()} midi, {p['kn']} nd à 250 hPa (≈ 10 400 m) au-dessus {ici_de()}"
-        if jp:
-            s += (f" : le jet (≥ 80 nd) passe au-dessus de la zone ({jp['kn']} nd {jp['lieu']})" if jp['km'] <= 100 else
-                  f" ; le jet le plus proche (≥ 80 nd), {jp['kn']} nd, est {jet_ou(jp['km'], jp['lieu'], (jp['lat'], jp['lon']) if 'lat' in jp else None)}")
-            if jp['km'] <= 300: court.append(f"{jour(V)} : jet à {nb(jp['km'])} km ({jp['kn']} nd)" if jp['km'] > 100 else f"{jour(V)} : jet au-dessus de la zone ({jp['kn']} nd)")
-        else:
-            s += ', aucun jet de 80 nd ou plus sur la carte'
-        out.append(s + '.')
+        jp = c['points'][key].get('jet_proche')
+        if not jp: out.append(f"{jour(V).capitalize()} midi : aucun jet de 80 nd ou plus sur la carte."); continue
+        out.append(f"{jour(V).capitalize()} midi : {jet_phrase(jp)}.")
+        if jp['km'] <= 300: court.append(f"{jour(V)} : {jet_phrase(jp, True)}")
     return out, court
 
 
@@ -144,7 +153,7 @@ H = LOC['heures']; ECH = LOC['echeances']; CUR = LOC['courants']
 # L'essentiel : la grande échelle seulement. Le vent, la mer, les avis et les feux du bateau sont dans le bulletin de
 # NavIn et son GoNoGo (recadrage des bulletins, lot 6 : plus de doublon, plus de second juge des feux).
 resume = [x for x in jet_court + ge_court][:4]
-lead = ('Grande échelle : ' + ' ; '.join(resume) + '.') if resume else 'Grande échelle : ni jet, ni thalweg, ni dorsale à proximité de la zone.'
+lead = ('Grande échelle : ' + ' ; '.join(resume) + '.') if resume else 'Grande échelle : ni jet, ni talweg, ni dorsale à proximité de la zone.'
 
 
 def f3(s):
@@ -235,7 +244,7 @@ if NH:
     {ctl('Hémisphère Nord', [group('Jour', choices(days), 'two'), group('Carte', ANN('nh') + alt)])}
     <div class="map" data-zoom style="--ar:{ratio('nh_annot')}"><img class="base" src="fig/nh_annot.webp" alt="Géopotentiel 500 hPa, pression mer et température 850 hPa sur l'hémisphère Nord"></div>
     <p class="gap-note" hidden>Pas de carte des courants-jets ce jour-là.</p>
-    <figcaption><span data-cap="base">ECMWF IFS 0,25°, run {utc(NH['run']):%d/%m %H} UTC +{NH['step']} h, {quand(VT)}. 500 hPa (≈ 5 600 m) en noir (dam), pression mer en blanc (hPa), 850 hPa (≈ 1 500 m) en couleurs (°C). Annotations détectées automatiquement : thalwegs, dorsales, A, D, gouttes froides (cœur froid confirmé).</span>{jet_cap}</figcaption>
+    <figcaption><span data-cap="base">ECMWF IFS 0,25°, run {utc(NH['run']):%d/%m %H} UTC +{NH['step']} h, {quand(VT)}. 500 hPa (≈ 5 600 m) en noir (dam), pression mer en blanc (hPa), 850 hPa (≈ 1 500 m) en couleurs (°C). Annotations détectées automatiquement : talwegs, dorsales, A, D, gouttes froides (cœur froid confirmé).</span>{jet_cap}</figcaption>
   </figure>
 </section>""")
 
@@ -454,8 +463,7 @@ def jets_proches():
     for c in (JET['cartes'] if key else []):
         V = utc(c['valid']); jp = c['points'][key].get('jet_proche')
         if paris(V).date() not in DAYS or not jp or jp['km'] > 300: continue
-        where = f"au-dessus {ici_de()}" if jp['km'] <= 100 else jet_ou(jp['km'], jp['lieu'], (jp['lat'], jp['lon']) if 'lat' in jp else None)
-        out.append(f"{jour(V, True).capitalize()} midi : courant-jet de {jp['kn']} nd à 250 hPa (≈ 10 400 m) {where}.")
+        out.append(f"{jour(V, True).capitalize()} midi : {jet_phrase(jp).replace('jet', 'courant-jet', 1)}.")
     return out
 
 
