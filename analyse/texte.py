@@ -435,6 +435,11 @@ parts.append(f"""<section aria-labelledby="h-src">
   </div>
 </section>""")
 
+# Le lieu d'observation et ses coordonnées se disent une fois, dans l'en-tête de la page (Corban, 20/12/2026 ; F25 du
+# guide de style) : dans le texte, « ta position » ou le nom de la zone. summary.json garde les phrases entières, NavIn
+# ne laisse les coordonnées qu'à la première (positionOnce de src/model/positionWords.ts).
+parts = parts[:1] + [p.replace(POS, ICI).replace(E(POS), E(ICI)) for p in parts[1:]]
+
 CSS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'style.css'), encoding='utf-8').read()
 JS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'page.js'), encoding='utf-8').read()
 doc = f"""<!doctype html>

@@ -123,9 +123,8 @@ describe('a talweg, a ridge or a jet placed without triangulation (A9)', () => {
   });
 
   it('axe_pos and loin say a distance and one of sixteen directions, nothing else', () => {
-    expect(fn(geo, 'loin')).toContain(
-      'DIRS16[int(((cap(plat,plon,lat,lon)+11.25)%360)//22.5)]',
-    );
+    expect(fn(geo, 'loin')).toContain('dir16(cap(plat,plon,lat,lon))');
+    expect(fn(geo, 'dir16')).toContain('DIRS16[int(((c+11.25)%360)//22.5)]');
     expect(fn(geo, 'axe_pos')).toContain('loin(lat,lon,plat,plon)');
     expect(fn(geo, 'axe_pos')).toContain('de_pos(pos)');
     for (const name of ['loin', 'axe_pos']) {

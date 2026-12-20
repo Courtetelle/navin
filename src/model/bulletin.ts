@@ -17,7 +17,7 @@
 
 import { utcMark } from '../lib/clockMode.ts';
 import { fmtHourAt, fmtWeekday, fmtWhen } from '../lib/format.ts';
-import { bearing, distKm, distNM } from '../lib/geo.ts';
+import { distKm, distNM, rhumbBearing } from '../lib/geo.ts';
 import { bft, compassPoint, kmh } from '../lib/wind.ts';
 
 import type { AnalysisTrack, NearAnalysis, NearLeman } from './analysis.ts';
@@ -44,6 +44,7 @@ import { degrees, felt, tempRange } from './feelsLike.ts';
 import { fetchSea } from './fetchWaves.ts';
 import type { Hour, Light, Thresholds } from './goNoGo.ts';
 import { LAKE_GUSTS, dayVerdict, hourHits, hourLight } from './goNoGo.ts';
+import { kmRounded, positionOnce } from './positionWords.ts';
 import { crestWords } from './waveLength.ts';
 import type {
   BulletinData,
@@ -819,7 +820,7 @@ function coldDropAvis(input: BulletinInput, rows: readonly Row[]): Avis | null {
       continue;
     }
     const delay = delayWords(input, start);
-    const where = `${fr(Math.round(km / 50) * 50)} km ${compassPoint(bearing(point, drop))}`;
+    const where = `${fr(kmRounded(km))} km ${compassPoint(rhumbBearing(point, drop))}`;
     best = {
       gravity,
       theme: 'gouttefroide',
@@ -1926,6 +1927,9 @@ export const SITUATION_NAMES: Readonly<Record<Scale, string>> = {
   hemisphere: 'En altitude',
 };
 
+/** A line of the centres at the ground, in an analysis of before 20/12 (K8). */
+const AT_GROUND = /^(?:Dépression|Anticyclone|Au sol)/u;
+
 /** Beyond this distance a centre is said without its forecast positions (K8). */
 const TRACK_NEAR_KM = 1500;
 
@@ -1947,20 +1951,7 @@ function evolutionLines(
   tracks: readonly AnalysisTrack[],
 ): string[] {
   return tracks.flatMap((track, place) => {
-    const points = track.suivi.map((point) => ({
-      ...point,
-      t: Date.parse(`${point.valid}Z`),
-    }));
-    // The position of the hour nearest to now (the analysis is up to 12 h old).
-    let index = 0;
-    for (const [at, point] of points.entries()) {
-      if (
-        Math.abs(point.t - input.now) <
-        Math.abs((points[index]?.t ?? 0) - input.now)
-      ) {
-        index = at;
-      }
-    }
+    const { points, index } = headOf(track, input.now);
     const head = points[index];
     if (!head) return [];
     const low = track.type === 'D';
@@ -1989,6 +1980,61 @@ function evolutionLines(
       `${said}, ${track.mouvement} : ${low ? 'prévue' : 'prévu'} ${next}${track.fin ? ', puis disparaissant' : ''}.`,
     ];
   });
+}
+
+/**
+ * The positions of a centre followed, and the one of the hour nearest to
+ * now (the analysis is up to 12 h old).
+ * @param track - The centre.
+ * @param now - Epoch ms.
+ * @returns Its positions with their time, and the index of now's.
+ */
+function headOf(
+  track: AnalysisTrack,
+  now: number,
+): {
+  points: Array<AnalysisTrack['suivi'][number] & { t: number }>;
+  index: number;
+} {
+  const points = track.suivi.map((point) => ({
+    ...point,
+    t: Date.parse(`${point.valid}Z`),
+  }));
+  let index = 0;
+  for (const [at, point] of points.entries()) {
+    if (Math.abs(point.t - now) < Math.abs((points[index]?.t ?? 0) - now)) {
+      index = at;
+    }
+  }
+  return { points, index };
+}
+
+/** A centre followed is said for now within this time of its position. */
+const LOW_NOW_MS = 6 * HOUR;
+
+/**
+ * The nearest low of a fresh analysis now, from the point, for the line of
+ * the region (Corban, 20/12/2026): a weak gradient is said with it.
+ * @param input - What the bulletin is made from.
+ * @returns Its distance and rhumb bearing, or null.
+ */
+function lowNow(input: BulletinInput): { km: number; dir: number } | null {
+  const near = input.analysis;
+  const tracks = near?.version.situation?.evolution;
+  if (!near || !tracks || input.now - near.at > ANALYSIS_STALE_MS) return null;
+  const here = { lat: input.lat, lon: input.lon };
+  let best: { km: number; dir: number } | null = null;
+  for (const track of tracks) {
+    if (track.type !== 'D') continue;
+    const { points, index } = headOf(track, input.now);
+    const head = points[index];
+    if (!head || Math.abs(head.t - input.now) > LOW_NOW_MS) continue;
+    const km = distKm(input.lat, input.lon, head.lat, head.lon);
+    if (!best || km < best.km) {
+      best = { km, dir: rhumbBearing(here, head) };
+    }
+  }
+  return best;
 }
 
 /** « Anticyclone ». */
@@ -2055,11 +2101,26 @@ function situationOf(
           scale: 'hemisphere' as const,
           text,
         })),
-        ...large.europe.map((text) => ({ scale: 'europe' as const, text })),
+        // At the ground only the centres; the talweg and the cold drop of
+        // 500 hPa go to the altitude (Corban, 20/12/2026).
+        ...large.europe.map((text) => ({
+          scale: AT_GROUND.test(text)
+            ? ('europe' as const)
+            : ('hemisphere' as const),
+          text,
+        })),
         ...local,
       ];
+  // Read in the order of the scales; the position said once (F25).
+  const ordered = SITUATION_ORDER.flatMap((scale) =>
+    lines.filter((line) => line.scale === scale),
+  );
+  const said = positionOnce(ordered.map((line) => line.text));
   return {
-    lines,
+    lines: ordered.map((line, at) => ({
+      ...line,
+      text: said[at] ?? line.text,
+    })),
     note: `Hémisphère et Europe : analyse de ${near.place}${far}, faite à ${when}${run}${age > ANALYSIS_OLD_MS ? ' ; ancienne, plus de 6 h' : ''}.`,
     missing: [],
   };
@@ -2129,6 +2190,7 @@ export function buildBulletin(input: BulletinInput): Bulletin {
     data: input.data,
     now: input.now,
     gradient: input.gradient,
+    low: lowNow(input),
   });
   const situation = situationOf(input, local.lines);
   const today = todayOf(input, rows);

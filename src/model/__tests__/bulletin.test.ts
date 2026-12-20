@@ -660,12 +660,13 @@ function analysisAt(
 test('situation: one line per scale, the large ones from the analysis, its age said (A4, E1)', () => {
   const near = analysisAt(NOW - 2 * HOUR, 3, []);
   const one = bulletin(calm, { analysis: near });
+  // In the order they are read: at the ground, the zone, the altitude.
   expect(one.situation.map((line) => line.scale)).toStrictEqual([
-    'hemisphere',
     'europe',
     'zone',
+    'hemisphere',
   ]);
-  expect(one.situation[0]?.text).toContain('courant-jet de 120 nd');
+  expect(one.situation[2]?.text).toContain('courant-jet de 120 nd');
   expect(one.analysisNote).toBe(
     'Hémisphère et Europe : analyse de Saint-Quay, faite à 07:00 (ECMWF IFS 21/11 18 UTC).',
   );
@@ -682,6 +683,46 @@ test('situation: one line per scale, the large ones from the analysis, its age s
   expect(none.missing.join(' ')).toContain(
     'aucune analyse lue à moins de 250 km',
   );
+});
+
+test('« Au sol » says the centres only, the position once (Corban, 20/12, photo of Morges)', () => {
+  const near = analysisAt(NOW - 2 * HOUR, 3, []);
+  const situation = near.version.situation;
+  if (!situation) throw new Error('fixture');
+  const morges = "ta position (Morges, 46°30,6' N 006°29,9' E)";
+  // An analysis of before the BMS (no evolution): its lines of 20/12 13:22.
+  const one = bulletin(calm, {
+    analysis: {
+      ...near,
+      version: {
+        ...near.version,
+        situation: {
+          ...situation,
+          hemisphere: [],
+          europe: [
+            `Un talweg passe à 250 km à l'ouest-sud-ouest de ${morges}.`,
+            `Dépression la plus proche 991 hPa à 500 km au nord-ouest de ${morges}, triangulée à 100 km au sud-ouest de Lille et à 130 km au nord-nord-ouest de Paris.`,
+            `Anticyclone 1 036 hPa à 2 700 km à l'ouest-sud-ouest de ${morges}, situé à 300 km à l'est-sud-est des Açores.`,
+            `Goutte froide confirmée à 500 hPa (≈ 5 600 m) à 500 km au nord-ouest de ${morges}, triangulée à 100 km au sud-ouest de Lille et à 130 km au nord-nord-ouest de Paris (cœur -26,8 °C, pourtour -24,4 °C).`,
+          ],
+        },
+      },
+    },
+  });
+  const said = one.situation.map((line) => `${line.scale}: ${line.text}`);
+  expect(said[0]).toBe(
+    `europe: Dépression la plus proche 991 hPa à 500 km au nord-ouest de ${morges}, triangulée à 100 km au sud-ouest de Lille et à 130 km au nord-nord-ouest de Paris.`,
+  );
+  expect(said[1]).toBe(
+    "europe: Anticyclone 1 036 hPa à 2 700 km à l'ouest-sud-ouest de ta position, situé à 300 km à l'est-sud-est des Açores.",
+  );
+  expect(said.at(-2)).toBe(
+    "hemisphere: Un talweg passe à 250 km à l'ouest-sud-ouest de ta position.",
+  );
+  expect(said.at(-1)).toMatch(
+    /^hemisphere: Goutte froide confirmée à 500 hPa \(≈ 5 600 m\) à 500 km au nord-ouest de ta position, triangulée/u,
+  );
+  expect(said.join(' ').split('46°30,6').length).toBe(2);
 });
 
 test('situation générale et évolution, façon BMS: the centres at the ground, then the zone, then the altitude (K8, K10)', () => {
@@ -757,7 +798,7 @@ test('situation générale et évolution, façon BMS: the centres at the ground,
     'À 09:00, dépression 986 hPa à 300 km à l’est-nord-est de Saint-Quay (48°39,1′ N 002°49,9′ W), triangulée à 150 km à l’est de Cherbourg, se décalant vers le sud-est en se comblant : prévue 993 hPa à 15:00 au-dessus de Paris, puis 999 hPa à 21:00 à 150 km à l’est de Paris, puis disparaissant.',
   );
   expect(one.situation[1]?.text).toBe(
-    'Anticyclone 1035 hPa à 2 000 km à l’ouest-sud-ouest de Saint-Quay (48°39,1′ N 002°49,9′ W), situé à 300 km à l’est des Açores, quasi stationnaire.',
+    'Anticyclone 1035 hPa à 2 000 km à l’ouest-sud-ouest de Saint-Quay, situé à 300 km à l’est des Açores, quasi stationnaire.',
   );
   expect(one.situation[3]?.text).toBe(
     'Un talweg passe à 400 km à l’est de Saint-Quay.',

@@ -145,6 +145,33 @@ test('lake: the gradient of the bise; its pressures said when unread', () => {
   );
 });
 
+test('lake: a weak gradient although a low is near says why (Corban, 20/12)', () => {
+  const level = {
+    kind: 'lac' as const,
+    gradient: {
+      t: [NOW],
+      p: { geneve: [1001.4], zurich: [1001], lugano: [1003] },
+    },
+  };
+  const region = (low: { km: number; dir: number } | null) =>
+    situationLines(input({ ...level, low })).lines.find(
+      (line) => line.scale === 'region',
+    )?.text;
+  expect(region(null)).toBe(
+    'Zurich − Genève : −0,4 hPa, gradient faible : place aux brises et aux effets locaux.',
+  );
+  // Too far to say it: the breezes again.
+  expect(region({ km: 1200, dir: 315 })).toContain('place aux brises');
+  // To the north-west, the low lowers the pressure across the Plateau.
+  expect(region({ km: 511, dir: 319 })).toBe(
+    'Zurich − Genève : −0,4 hPa, gradient faible le long du Plateau malgré la dépression à 500 km au nord-ouest, qui creuse la pression en travers du Plateau et non le long : ni bise ni vent d’ouest canalisé.',
+  );
+  // Along the Plateau, to the south-west: not yet a channelled wind.
+  expect(region({ km: 620, dir: 235 })).toBe(
+    'Zurich − Genève : −0,4 hPa, gradient faible le long du Plateau malgré la dépression à 600 km au sud-ouest : ni bise ni vent d’ouest canalisé pour l’instant.',
+  );
+});
+
 test('the kinds of zone', () => {
   expect(zoneKindOf({ lat: 46.46, lon: 6.34 }, true)).toBe('lac');
   expect(zoneKindOf({ lat: 43, lon: 6.2 }, false)).toBe('med');
