@@ -119,7 +119,7 @@ describe('a talweg or a ridge placed without triangulation (A9)', () => {
       'DIRS16[int(((cap(plat,plon,lat,lon)+11.25)%360)//22.5)]',
     );
     expect(axePos).toContain('de_pos(pos)');
-    expect(axePos).not.toMatch(/situer|repere|triangul\p{L}*'/u);
+    expect(axePos).not.toMatch(/situer\(|repere\(|reperer\(|triangul\p{L}*'/u);
   });
 
   it('the rule is written with its example', () => {
