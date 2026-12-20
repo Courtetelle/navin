@@ -54,21 +54,17 @@
     });
   }
 
-  // Chaque carte : ses jours (ou échéances), « Annotations » et la carte de bascule (courants-jets)
+  // Chaque carte : ses jours (ou échéances) et « Annotations » ; les courants-jets ont leur propre carte (Corban, 20/12/2026)
   all('.fig[data-fig]').forEach(function (fig) {
     var k = fig.dataset.fig;
     var map = fig.querySelector('.map');
     var img = fig.querySelector('img.base');
     var days = all('button[data-v]', fig);
     var ann = fig.querySelector('button[data-ann]');
-    // le bouton « Courants-jets » ; les jours portent aussi data-alt (la carte des jets du jour), d'où :not([data-v])
-    var alt = fig.querySelector('button[data-alt]:not([data-v])');
-    var none = fig.querySelector('.gap-note');
     var st = {
       v: days.length ? days[0].dataset.v : '',
       b: days.length ? days[0] : null,
       a: !ann || ann.getAttribute('aria-pressed') === 'true',
-      j: false,
     };
     function draw() {
       if (fig.dataset.kind === 'rows') {
@@ -76,20 +72,13 @@
       } else if (fig.dataset.kind === 'set') {
         img.src = st.b.dataset.src;
       } else {
-        var other = st.j && st.b && st.b.dataset.alt;
-        img.src = other
-          ? st.b.dataset.alt
-          : 'fig/' +
-            k +
-            '_' +
-            (st.v ? st.v + '_' : '') +
-            (st.a ? 'annot' : 'base') +
-            '.webp';
-        if (ann) ann.hidden = st.j;
-        if (none) none.hidden = !(st.j && !other);
-        all('[data-cap]', fig).forEach(function (c) {
-          c.hidden = c.dataset.cap !== (other ? 'alt' : 'base');
-        });
+        img.src =
+          'fig/' +
+          k +
+          '_' +
+          (st.v ? st.v + '_' : '') +
+          (st.a ? 'annot' : 'base') +
+          '.webp';
       }
     }
     days.forEach(function (b) {
@@ -104,12 +93,6 @@
       ann.addEventListener('click', function () {
         st.a = !st.a;
         ann.setAttribute('aria-pressed', String(st.a));
-        draw();
-      });
-    if (alt)
-      alt.addEventListener('click', function () {
-        st.j = !st.j;
-        alt.setAttribute('aria-pressed', String(st.j));
         draw();
       });
   });
@@ -261,8 +244,6 @@
     var text = on.textContent;
     var hour = fig.querySelector('#sys-hours button[aria-pressed="true"]');
     if (hour) text += ' ' + hour.textContent.replace('•', '');
-    var gap = fig.querySelector('.gap-note');
-    if (gap && !gap.hidden) text += ' · ' + gap.textContent;
     when.innerHTML = '';
     var b = document.createElement('b');
     b.textContent = text.charAt(0).toUpperCase() + text.slice(1);

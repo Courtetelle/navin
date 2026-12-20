@@ -94,8 +94,28 @@ describe('page of the analysis (F21)', () => {
     expect(zoom).not.toMatch(/◀|▶/);
   });
 
-  it('keeps « Courants-jets » on its own button, not on the first day', () => {
-    expect(js).toContain(`fig.querySelector('button[data-alt]:not([data-v])')`);
+  it('gives the jet streams their own section under the hemisphere, with no toggle (Corban, 20/12)', () => {
+    const nh = py.indexOf('<h2 id="h-nh">');
+    const jet = py.indexOf('<h2 id="h-jet">');
+    const eu = py.indexOf('<h2 id="h-eu">');
+    expect(nh).toBeGreaterThan(-1);
+    expect(jet).toBeGreaterThan(nh);
+    expect(eu).toBeGreaterThan(jet);
+    // the jets section has its title, its text and its map, with its own days
+    const section = py.slice(jet, eu);
+    expect(section).toContain('Courants-jets');
+    expect(section).toContain("' '.join(jet_long)");
+    expect(section).toContain('data-fig="jet" data-kind="set"');
+    // the hemisphere map no longer switches to the jets: no « Courants-jets » button, no jets text in it
+    const hemisphere = py.slice(nh, py.indexOf('</section>', nh));
+    expect(hemisphere).not.toContain('Courants-jets');
+    expect(hemisphere).not.toContain('jet_long');
+    expect(py).not.toContain('data-alt');
+    expect(js).not.toContain('data-alt');
+    // the scales are numbered in a row, with no gap when one is missing
+    expect(py).toContain('{next(NUM)}. Hémisphère Nord');
+    expect(py).toContain('{next(NUM)}. Courants-jets');
+    expect(py).not.toMatch(/<h2 id="h-\w+">\d\./);
   });
 
   it('writes its hours « sam. 14:00 » (F3)', () => {
