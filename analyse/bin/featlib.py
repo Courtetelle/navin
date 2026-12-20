@@ -1,5 +1,5 @@
 """Détection automatique des éléments remarquables sur des champs IFS 0,25° (grille open data ECMWF) :
-dépressions D / anticyclones A au sol, thalwegs et dorsales à 500 hPa, dépressions fermées à 500 hPa et gouttes froides
+dépressions D / anticyclones A au sol, talwegs et dorsales à 500 hPa, dépressions fermées à 500 hPa et gouttes froides
 (cœur ≥ 1 °C plus froid que le pourtour). Même méthode que nh_analyse.py. Utilisé par dwd_overlay.py.
 Champs attendus : gh500 (m), t500 (K), msl (Pa) sur la grille 721 x 1440 (lat 90 -> -90, lon -180 -> 180)."""
 import json, time, urllib.request, datetime as dt
@@ -81,4 +81,4 @@ def analyser(F):
                 p=np.array(L['p']); lo=np.degrees(uniform_filter1d(np.unwrap(np.radians(p[:,1])),5,mode='nearest'))
                 res.append([[float(a),float((b+180)%360-180)] for a,b in zip(p[:,0],lo)])
         return res
-    return dict(depressions=extrema(M,'min',15,1005),anticyclones=extrema(M,'max',15,1025),depressions_500=CL,thalwegs=axes('min'),dorsales=axes('max'))
+    return dict(depressions=extrema(M,'min',15,1005),anticyclones=extrema(M,'max',15,1025),depressions_500=CL,talwegs=axes('min'),dorsales=axes('max'))
