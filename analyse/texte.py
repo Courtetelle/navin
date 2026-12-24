@@ -261,7 +261,8 @@ if JET_DAYS:
   </figure>
 </section>""")
 
-# 2. DWD : cartes avec fronts (une image par bouton) ; 500 hPa et pression mer, une échéance (une rangée de l'image) à la fois
+# 2. DWD : cartes avec fronts (une image par bouton) ; 500 hPa et pression mer, une échéance (une rangée de l'image) à la fois,
+# les deux cartes de la rangée l'une sous l'autre, chacune sur toute la largeur (Corban, 24/12/2026)
 if DWD:
     btn = []
     for k, lab in (('ana_eu', 'Analyse'), ('tkb_36', None), ('tkb_60', None), ('tkb_84', None)):
@@ -285,23 +286,27 @@ if DWD:
         rows = len(hs)
         run_dwd = f"{dt.datetime.strptime(d['base'], '%Y%m%d%H%M'):%d/%m à %H} UTC"
         if o and o.get('calque'):
-            layers = (f'<img src="{img.replace(".webp", "_rep.webp")}" alt=""><img id="htp-jet" src="{img.replace(".webp", "_jet.webp")}" alt="" hidden>'
-                      f'<img id="htp-ann" src="{img.replace(".webp", "_ann.webp")}" alt=""><img id="htp-leg" src="{img.replace(".webp", "_leg.webp")}" alt="">')
-            calques = group('Calques sur la carte DWD 500 hPa', '<button type="button" data-layer="htp-ann" aria-pressed="true">Annotations</button>'
+            layers = (f'<img src="{img.replace(".webp", "_rep.webp")}" alt=""><img data-in="htp-jet" src="{img.replace(".webp", "_jet.webp")}" alt="" hidden>'
+                      f'<img data-in="htp-ann" src="{img.replace(".webp", "_ann.webp")}" alt=""><img data-in="htp-leg" src="{img.replace(".webp", "_leg.webp")}" alt="">')
+            calques = group('Calques sur les cartes DWD', '<button type="button" data-layer="htp-ann" aria-pressed="true">Annotations</button>'
                             '<button type="button" data-layer="htp-jet" aria-pressed="false">Courants-jets 250 hPa</button>'
                             '<button type="button" data-layer="htp-leg" data-inverse aria-pressed="false">Légendes DWD d\'origine</button>')
-            dwd_cap = (f"DWD ICON, run du {run_dwd} : 500 hPa (≈ 5 600 m, dam, à gauche) et pression mer (hPa, à droite). Les légendes en clair (jour et heure calculés depuis le run) "
+            dwd_cap = (f"DWD ICON, run du {run_dwd} : 500 hPa (≈ 5 600 m, dam) en haut et pression mer (hPa) dessous. Les légendes en clair (jour et heure calculés depuis le run) "
                    "recouvrent les légendes allemandes ; le bouton « Légendes DWD d'origine » les montre. Calques : le lieu de la zone ; « Annotations » montre ou masque les éléments "
                    f"détectés sur ECMWF IFS (run {utc(o['run_ifs']):%d/%m %H} UTC) aux mêmes heures ; « Courants-jets 250 hPa » ajoute le vent à 250 hPa (≈ 10 400 m) d'IFS aux mêmes heures : "
                    "isotaches 80 nd (jaune), 100 nd (orange), 120 nd (rouge) et 140 nd (bordeaux), flèches dans le sens du vent.")
         else:
             layers, calques = '', ''
-            dwd_cap = f"DWD ICON, run du {run_dwd} : 500 hPa (≈ 5 600 m, dam, à gauche) et pression mer (hPa, à droite). Calques non posés (mise en page DWD changée ou échéances IFS absentes)."
+            dwd_cap = f"DWD ICON, run du {run_dwd} : 500 hPa (≈ 5 600 m, dam) en haut et pression mer (hPa) dessous. Calques non posés (mise en page DWD changée ou échéances IFS absentes)."
+        ar = round(ratio(os.path.splitext(os.path.basename(d['fichier']))[0]) * rows / 2, 4)
+        cartes = '\n    '.join(
+            f'<div class="map rows" data-zoom style="--ar:{ar};--rows:{rows};--row:0;--col:{col}"><img src="{img}" alt="Carte DWD : {alt}" loading="lazy">{layers}</div>'
+            for col, alt in enumerate(('géopotentiel et température à 500 hPa', 'pression au niveau de la mer')))
         figs += f"""
   <figure class="fig" data-fig="htp" data-kind="rows">
     <h3>500 hPa et pression mer</h3>
     {ctl('500 hPa et pression mer', [group('Échéance', choices([(str(i), h, '') for i, h in enumerate(hs)]), label='Échéance')] + ([calques] if calques else []))}
-    <div class="map rows" data-zoom style="--ar:{round(ratio(os.path.splitext(os.path.basename(d['fichier']))[0]) * rows, 4)};--rows:{rows};--row:0"><img src="{img}" alt="Cartes DWD 500 hPa et pression mer" loading="lazy">{layers}</div>
+    {cartes}
     <figcaption>{dwd_cap}</figcaption>
   </figure>"""
     parts.append(f"""<section aria-labelledby="h-eu">

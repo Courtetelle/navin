@@ -57,7 +57,7 @@
   // Chaque carte : ses jours (ou échéances) et « Annotations » ; les courants-jets ont leur propre carte (Corban, 20/12/2026)
   all('.fig[data-fig]').forEach(function (fig) {
     var k = fig.dataset.fig;
-    var map = fig.querySelector('.map');
+    var maps = all('.map', fig);
     var img = fig.querySelector('img.base');
     var days = all('button[data-v]', fig);
     var ann = fig.querySelector('button[data-ann]');
@@ -68,7 +68,9 @@
     };
     function draw() {
       if (fig.dataset.kind === 'rows') {
-        map.style.setProperty('--row', st.v);
+        maps.forEach(function (m) {
+          m.style.setProperty('--row', st.v);
+        });
       } else if (fig.dataset.kind === 'set') {
         img.src = st.b.dataset.src;
       } else {
@@ -97,13 +99,14 @@
       });
   });
 
-  // Calques simples (DWD 500 hPa)
+  // Calques simples (DWD 500 hPa et pression mer : les deux cartes ensemble)
   all('button[data-layer]').forEach(function (b) {
     b.addEventListener('click', function () {
-      var l = document.getElementById(b.dataset.layer);
-      l.hidden = !l.hidden;
-      var on = 'inverse' in b.dataset ? l.hidden : !l.hidden;
+      var on = b.getAttribute('aria-pressed') !== 'true';
       b.setAttribute('aria-pressed', String(on));
+      all('img[data-in="' + b.dataset.layer + '"]').forEach(function (l) {
+        l.hidden = 'inverse' in b.dataset ? on : !on;
+      });
     });
   });
 
@@ -177,7 +180,6 @@
   }
 
   // Écran couché : la colonne de gauche montre les boutons de la carte à l'écran
-  var figs = all('.fig');
   var wide = window.matchMedia(
     '(orientation: landscape) and (min-width: 760px) and (min-height: 480px)',
   );
@@ -188,8 +190,9 @@
     var best = null;
     var most = 0;
     var above = null;
-    figs.forEach(function (f) {
-      var r = f.querySelector('.map').getBoundingClientRect();
+    all('.fig .map').forEach(function (m) {
+      var f = m.closest('.fig');
+      var r = m.getBoundingClientRect();
       var seen = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, top);
       if (seen > most && seen >= Math.min(200, r.height * 0.3)) {
         most = seen;

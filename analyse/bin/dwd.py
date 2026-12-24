@@ -31,7 +31,7 @@ D={}
 D['ana_na']=get('analysis/','ana_bwkman_dwdna_O_000000_000000','dwd_ana_na')
 D['ana_eu']=get('analysis/','ana_bwkman_dwdc_O_000000_000000','dwd_ana_eu')
 for s in (36,60,84,108): D[f'tkb_{s}']=get('forecasts/icon/global/na/',f'ico_tkb_na_N_{s:06d}_000000',f'dwd_tkb_{s:03d}',maxw=1600)
-for rng in ('036072','084120'): D[f'htp_{rng}']=get('forecasts/icon/global/na/',f'ico_htp_na_N_{rng}_000500',f'dwd_htp_{rng}',maxw=1500)
+for rng in ('036072','084120'): D[f'htp_{rng}']=get('forecasts/icon/global/na/',f'ico_htp_na_N_{rng}_000500',f'dwd_htp_{rng}')   # 2000 px : 1000 par carte, chacune sur toute la largeur de l'écran (24/12/2026)
 json.dump(D,open('data/dwd.json','w'),indent=1)
 fig=lambda f,cap: f'<figure><img src="{f}" alt="{cap}" loading="lazy"><figcaption>{cap}</figcaption></figure>'
 parts=['<p>Cartes officielles du service météorologique allemand (DWD), téléchargées telles quelles sur son serveur de données ouvertes. Elles ne sont pas modifiées : ce sont les fronts et les centres d\'action analysés et prévus par les prévisionnistes et le modèle ICON du DWD. « T » = dépression (Tief), « H » = anticyclone (Hoch) ; fronts froids en bleu, chauds en rouge, occlusions en violet.</p>']
