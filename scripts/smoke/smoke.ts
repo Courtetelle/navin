@@ -4331,7 +4331,16 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
   // left one, whose lines open their layer beside it.
   const phone = page.viewportSize();
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.waitForTimeout(500);
+  // Both columns read their data again when the screen turns: the check waits
+  // for them, a fixed 500 ms was too short on a busy machine (24/12/2026).
+  await page
+    .locator('[data-bl-beside="bulletin"] [data-bl="prevision"]')
+    .waitFor({ timeout: 10_000 })
+    .catch(() => null);
+  await page
+    .locator('[data-bl-beside="layer"] [data-plan="plan"]')
+    .waitFor({ timeout: 10_000 })
+    .catch(() => null);
   const beside = await page.evaluate(() => {
     const left = document.querySelector('[data-bl-beside="bulletin"]');
     const right = document.querySelector('[data-bl-beside="layer"]');
