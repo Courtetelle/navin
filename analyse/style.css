@@ -230,14 +230,16 @@ figure {
   height: 100%;
   object-fit: contain;
 }
-/* Cartes DWD 500 hPa + pression mer : une échéance (une rangée de l'image) à la fois */
 .map img[hidden] {
   display: none;
 }
+/* Cartes DWD 500 hPa et pression mer : une échéance (une rangée de l'image) à la fois, chaque moitié de la
+   rangée dans sa propre carte, l'une sous l'autre sur toute la largeur (Corban, 24/12/2026) */
 .map.rows img {
   inset: auto;
-  left: 0;
+  left: calc(var(--col, 0) * -100%);
   top: calc(var(--row, 0) * -100%);
+  width: 200%;
   height: calc(var(--rows, 4) * 100%);
   object-fit: fill;
 }

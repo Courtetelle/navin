@@ -118,6 +118,23 @@ describe('page of the analysis (F21)', () => {
     expect(py).not.toMatch(/<h2 id="h-\w+">\d\./);
   });
 
+  it('puts the two DWD maps, 500 hPa and sea pressure, one under the other over the whole width (Corban, 24/12)', () => {
+    // one map per half of the row, in the same figure, so the same buttons
+    expect(py).toMatch(/class="map rows"[^>]*--ar:\{ar\}[^>]*--col:\{col\}/);
+    expect(py).toContain('* rows / 2, 4)');
+    expect(py).toMatch(/en haut et pression mer \(hPa\) dessous/);
+    expect(py).not.toMatch(/dam, à gauche/);
+    // the image is twice as wide as its map, moved by one map for the second half
+    const half = /\.map\.rows img\s*\{[^}]*\}/.exec(css)?.[0] ?? '';
+    expect(half).toContain('left: calc(var(--col, 0) * -100%)');
+    expect(half).toContain('width: 200%');
+    // the forecast time and the layers change both maps together
+    expect(js).toMatch(/maps\.forEach\([^}]*setProperty\('--row', st\.v\)/);
+    expect(js).toContain(`all('img[data-in="' + b.dataset.layer + '"]')`);
+    // lying down, the buttons stay in the left column while either map is on screen
+    expect(js).toContain("all('.fig .map').forEach");
+  });
+
   it('writes its hours « sam. 14:00 » (F3)', () => {
     expect(py).toContain('f"{t.hour:02d}:{t.minute:02d}"');
   });
