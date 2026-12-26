@@ -1,0 +1,149 @@
+{
+ "id": "202612232134",
+ "zone": "porquerolles",
+ "at": "2026-12-23T22:38+01:00",
+ "label": "23/12 22:38",
+ "runs": {
+  "ifs": "2026122312",
+  "icon": "2026122318",
+  "ewam": "2026122312"
+ },
+ "jours": [
+  {
+   "date": "2026-12-24",
+   "feu": "go",
+   "vent_kn": 10,
+   "rafales_kn": 14,
+   "hs_m": 1.3
+  },
+  {
+   "date": "2026-12-25",
+   "feu": "go",
+   "vent_kn": 9,
+   "rafales_kn": 19,
+   "hs_m": 1.6
+  },
+  {
+   "date": "2026-12-26",
+   "feu": "go",
+   "vent_kn": 8,
+   "rafales_kn": 10,
+   "hs_m": 0.7
+  }
+ ],
+ "type": "mer",
+ "nom": "Porquerolles, Hyères et Toulon",
+ "situation": {
+  "valid": "2026-12-24T12:00:00",
+  "run": "2026122312",
+  "hemisphere": [
+   "Jeu. 24 midi : courant-jet de nord-nord-est de 82 nd à 190 km au nord-nord-est de Porquerolles (43°00,0' N 006°12,1' E).",
+   "Ven. 25 midi : courant-jet de nord-nord-est de 81 nd à 250 km à l'est de Porquerolles (43°00,0' N 006°12,1' E)."
+  ],
+  "europe": [
+   "Dépression la plus proche 961 hPa à 2 900 km au nord-ouest de Porquerolles (43°00,0' N 006°12,1' E), située à 400 km au sud-sud-ouest de Reykjavik.",
+   "Anticyclone 1 034 hPa à 950 km à l'ouest-sud-ouest de Porquerolles (43°00,0' N 006°12,1' E), triangulé à 130 km à l'ouest-nord-ouest de Madrid et à 150 km au nord-nord-ouest de Tolède."
+  ],
+  "altitude": [],
+  "evolution": [
+   {
+    "type": "D",
+    "mouvement": "se décalant vers l'est",
+    "fin": true,
+    "suivi": [
+     {
+      "valid": "2026-12-23T21:00:00",
+      "hpa": 1014,
+      "lat": 35.5,
+      "lon": 18.0,
+      "ou": "à 1 300 km au sud-est de Porquerolles (43°00,0' N 006°12,1' E), triangulée à 300 km à l'est de Malte et à 500 km au sud-est de Palerme",
+      "lieu": "à 300 km à l'est de Malte"
+     },
+     {
+      "valid": "2026-12-24T03:00:00",
+      "hpa": 1013,
+      "lat": 35.5,
+      "lon": 19.0,
+      "ou": "à 1 400 km au sud-est de Porquerolles (43°00,0' N 006°12,1' E), triangulée à 400 km à l'est de Malte et à 500 km à l'ouest-sud-ouest d'Athènes",
+      "lieu": "à 400 km à l'est de Malte"
+     }
+    ]
+   },
+   {
+    "type": "A",
+    "mouvement": "quasi stationnaire",
+    "fin": false,
+    "suivi": [
+     {
+      "valid": "2026-12-23T21:00:00",
+      "hpa": 1035,
+      "lat": 41.5,
+      "lon": -4.5,
+      "ou": "à 900 km à l'ouest de Porquerolles (43°00,0' N 006°12,1' E), triangulé à 140 km au nord-nord-ouest de Madrid et à 190 km au nord-nord-ouest de Tolède",
+      "lieu": "à 140 km au nord-nord-ouest de Madrid"
+     },
+     {
+      "valid": "2026-12-24T03:00:00",
+      "hpa": 1036,
+      "lat": 42.0,
+      "lon": -4.5,
+      "ou": "à 900 km à l'ouest de Porquerolles (43°00,0' N 006°12,1' E), triangulé à 190 km au nord-nord-ouest de Madrid et à 190 km au sud-ouest de Bilbao",
+      "lieu": "à 190 km au nord-nord-ouest de Madrid"
+     },
+     {
+      "valid": "2026-12-24T09:00:00",
+      "hpa": 1038,
+      "lat": 41.5,
+      "lon": -5.0,
+      "ou": "à 950 km à l'ouest de Porquerolles (43°00,0' N 006°12,1' E), triangulé à 160 km au nord-ouest de Madrid et à 200 km au nord-nord-ouest de Tolède",
+      "lieu": "à 160 km au nord-ouest de Madrid"
+     },
+     {
+      "valid": "2026-12-24T15:00:00",
+      "hpa": 1035,
+      "lat": 41.5,
+      "lon": -5.5,
+      "ou": "à 1 000 km à l'ouest de Porquerolles (43°00,0' N 006°12,1' E), triangulé à 190 km au nord-ouest de Madrid et à 220 km au nord-ouest de Tolède",
+      "lieu": "à 190 km au nord-ouest de Madrid"
+     },
+     {
+      "valid": "2026-12-24T21:00:00",
+      "hpa": 1035,
+      "lat": 41.5,
+      "lon": -5.5,
+      "ou": "à 1 000 km à l'ouest de Porquerolles (43°00,0' N 006°12,1' E), triangulé à 190 km au nord-ouest de Madrid et à 220 km au nord-ouest de Tolède",
+      "lieu": "à 190 km au nord-ouest de Madrid"
+     }
+    ]
+   }
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 961,
+    "lieu": "à 400 km au sud-sud-ouest de Reykjavik",
+    "lat": 61.0,
+    "lon": -26.0,
+    "km": 2920
+   },
+   {
+    "type": "A",
+    "hpa": 1034,
+    "lieu": "à 130 km à l'ouest-nord-ouest de Madrid et à 150 km au nord-nord-ouest de Tolède",
+    "lat": 41.0,
+    "lon": -5.0,
+    "km": 950
+   }
+  ],
+  "gouttes": [
+   {
+    "valid": "2026-12-26T12:00:00",
+    "lat": 36.0,
+    "lon": 19.0,
+    "km": 1344,
+    "lieu": "à 400 km à l'est de Malte et à 450 km à l'ouest-sud-ouest d'Athènes",
+    "niveau": 1
+   }
+  ]
+ }
+}

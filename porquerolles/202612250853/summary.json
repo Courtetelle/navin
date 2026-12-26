@@ -1,0 +1,184 @@
+{
+ "id": "202612250853",
+ "zone": "porquerolles",
+ "at": "2026-12-25T09:56+01:00",
+ "label": "25/12 09:56",
+ "runs": {
+  "ifs": "2026122500",
+  "icon": "2026122500",
+  "ewam": "2026122500"
+ },
+ "jours": [
+  {
+   "date": "2026-12-25",
+   "feu": "go",
+   "vent_kn": 11,
+   "rafales_kn": 17,
+   "hs_m": 1.7
+  },
+  {
+   "date": "2026-12-26",
+   "feu": "go",
+   "vent_kn": 15,
+   "rafales_kn": 19,
+   "hs_m": 0.8
+  },
+  {
+   "date": "2026-12-27",
+   "feu": "nogo",
+   "vent_kn": 41,
+   "rafales_kn": 65,
+   "hs_m": 4.4
+  }
+ ],
+ "type": "mer",
+ "nom": "Porquerolles, Hyères et Toulon",
+ "situation": {
+  "valid": "2026-12-25T12:00:00",
+  "run": "2026122500",
+  "hemisphere": [
+   "Ven. 25 midi : courant-jet de nord-nord-est de 82 nd à 300 km à l'est de Porquerolles (43°00,0' N 006°12,1' E).",
+   "Dim. 27 midi : courant-jet de nord-nord-ouest de 82 nd au-dessus de Porquerolles (43°00,0' N 006°12,1' E)."
+  ],
+  "europe": [
+   "Une dorsale passe à 750 km à l'ouest-nord-ouest de Porquerolles (43°00,0' N 006°12,1' E).",
+   "Dépression la plus proche 978 hPa à 3 100 km au nord-nord-ouest de Porquerolles (43°00,0' N 006°12,1' E), triangulée à 850 km au nord-est de Reykjavik et à 900 km au nord des îles Féroé.",
+   "Anticyclone 1 034 hPa à 1 000 km à l'ouest-sud-ouest de Porquerolles (43°00,0' N 006°12,1' E), triangulé à 200 km à l'ouest-nord-ouest de Madrid et à 210 km au nord-ouest de Tolède."
+  ],
+  "altitude": [
+   "Une dorsale passe à 750 km à l'ouest-nord-ouest de Porquerolles (43°00,0' N 006°12,1' E)."
+  ],
+  "evolution": [
+   {
+    "type": "D",
+    "mouvement": "se décalant vers le sud",
+    "fin": false,
+    "suivi": [
+     {
+      "valid": "2026-12-25T09:00:00",
+      "hpa": 1013,
+      "lat": 38.5,
+      "lon": 20.5,
+      "ou": "à 1 300 km à l'est-sud-est de Porquerolles (43°00,0' N 006°12,1' E), située à 300 km à l'ouest-nord-ouest d'Athènes",
+      "lieu": "à 300 km à l'ouest-nord-ouest d'Athènes"
+     },
+     {
+      "valid": "2026-12-25T15:00:00",
+      "hpa": 1012,
+      "lat": 38.5,
+      "lon": 20.5,
+      "ou": "à 1 300 km à l'est-sud-est de Porquerolles (43°00,0' N 006°12,1' E), située à 300 km à l'ouest-nord-ouest d'Athènes",
+      "lieu": "à 300 km à l'ouest-nord-ouest d'Athènes"
+     },
+     {
+      "valid": "2026-12-25T21:00:00",
+      "hpa": 1012,
+      "lat": 37.5,
+      "lon": 21.0,
+      "ou": "à 1 400 km à l'est-sud-est de Porquerolles (43°00,0' N 006°12,1' E), triangulée à 250 km à l'ouest-sud-ouest d'Athènes et à 400 km au nord-ouest de la Crète",
+      "lieu": "à 250 km à l'ouest-sud-ouest d'Athènes"
+     },
+     {
+      "valid": "2026-12-26T03:00:00",
+      "hpa": 1012,
+      "lat": 37.5,
+      "lon": 20.0,
+      "ou": "à 1 300 km à l'est-sud-est de Porquerolles (43°00,0' N 006°12,1' E), triangulée à 350 km à l'ouest d'Athènes et à 500 km à l'ouest-nord-ouest de la Crète",
+      "lieu": "à 350 km à l'ouest d'Athènes"
+     },
+     {
+      "valid": "2026-12-26T09:00:00",
+      "hpa": 1014,
+      "lat": 35.0,
+      "lon": 20.0,
+      "ou": "à 1 500 km au sud-est de Porquerolles (43°00,0' N 006°12,1' E), triangulée à 450 km à l'ouest de la Crète et à 450 km au sud-ouest d'Athènes",
+      "lieu": "à 450 km à l'ouest de la Crète"
+     }
+    ]
+   },
+   {
+    "type": "A",
+    "mouvement": "se décalant vers le nord-est",
+    "fin": false,
+    "suivi": [
+     {
+      "valid": "2026-12-25T09:00:00",
+      "hpa": 1033,
+      "lat": 45.0,
+      "lon": 0.5,
+      "ou": "à 500 km à l'ouest-nord-ouest de Porquerolles (43°00,0' N 006°12,1' E), triangulé à 90 km à l'est-nord-est de Bordeaux et à 170 km au nord-nord-ouest de Toulouse",
+      "lieu": "à 90 km à l'est-nord-est de Bordeaux"
+     },
+     {
+      "valid": "2026-12-25T15:00:00",
+      "hpa": 1033,
+      "lat": 44.5,
+      "lon": -0.5,
+      "ou": "à 550 km à l'ouest-nord-ouest de Porquerolles (43°00,0' N 006°12,1' E), triangulé à 40 km au sud de Bordeaux et à 180 km à l'ouest-nord-ouest de Toulouse",
+      "lieu": "à 40 km au sud de Bordeaux"
+     },
+     {
+      "valid": "2026-12-25T21:00:00",
+      "hpa": 1034,
+      "lat": 46.5,
+      "lon": 3.5,
+      "ou": "à 450 km au nord-nord-ouest de Porquerolles (43°00,0' N 006°12,1' E), triangulé à 130 km au nord-ouest de Lyon et à 210 km à l'ouest de Genève",
+      "lieu": "à 130 km au nord-ouest de Lyon"
+     },
+     {
+      "valid": "2026-12-26T03:00:00",
+      "hpa": 1034,
+      "lat": 46.5,
+      "lon": 3.5,
+      "ou": "à 450 km au nord-nord-ouest de Porquerolles (43°00,0' N 006°12,1' E), triangulé à 130 km au nord-ouest de Lyon et à 210 km à l'ouest de Genève",
+      "lieu": "à 130 km au nord-ouest de Lyon"
+     },
+     {
+      "valid": "2026-12-26T09:00:00",
+      "hpa": 1033,
+      "lat": 46.5,
+      "lon": 4.5,
+      "ou": "à 400 km au nord-nord-ouest de Porquerolles (43°00,0' N 006°12,1' E), triangulé à 90 km au nord-nord-ouest de Lyon et à 130 km à l'ouest-nord-ouest de Genève",
+      "lieu": "à 90 km au nord-nord-ouest de Lyon"
+     }
+    ]
+   }
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 978,
+    "lieu": "à 850 km au nord-est de Reykjavik et à 900 km au nord des îles Féroé",
+    "lat": 70.0,
+    "lon": -9.0,
+    "km": 3120
+   },
+   {
+    "type": "D",
+    "hpa": 975,
+    "lieu": "à 600 km à l'est-nord-est du cap Farewell (Groenland)",
+    "lat": 62.0,
+    "lon": -34.0,
+    "km": 3360
+   },
+   {
+    "type": "A",
+    "hpa": 1034,
+    "lieu": "à 200 km à l'ouest-nord-ouest de Madrid et à 210 km au nord-ouest de Tolède",
+    "lat": 41.0,
+    "lon": -6.0,
+    "km": 1030
+   }
+  ],
+  "gouttes": [
+   {
+    "valid": "2026-12-26T12:00:00",
+    "lat": 36.0,
+    "lon": 19.0,
+    "km": 1344,
+    "lieu": "à 400 km à l'est de Malte et à 450 km à l'ouest-sud-ouest d'Athènes",
+    "niveau": 0
+   }
+  ]
+ }
+}

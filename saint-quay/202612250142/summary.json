@@ -1,0 +1,175 @@
+{
+ "id": "202612250142",
+ "zone": "saint-quay",
+ "at": "2026-12-25T02:48+01:00",
+ "label": "25/12 02:48",
+ "runs": {
+  "ifs": "2026122418",
+  "icon": "2026122418",
+  "ewam": "2026122412"
+ },
+ "jours": [
+  {
+   "date": "2026-12-25",
+   "feu": "go",
+   "vent_kn": 9,
+   "rafales_kn": 12,
+   "hs_m": 0.8
+  },
+  {
+   "date": "2026-12-26",
+   "feu": "prudence",
+   "vent_kn": 19,
+   "rafales_kn": 25,
+   "hs_m": 0.8
+  },
+  {
+   "date": "2026-12-27",
+   "feu": "go",
+   "vent_kn": 14,
+   "rafales_kn": 21,
+   "hs_m": 1.1
+  }
+ ],
+ "type": "maree",
+ "nom": "Saint-Quay-Portrieux",
+ "situation": {
+  "valid": "2026-12-25T12:00:00",
+  "run": "2026122418",
+  "hemisphere": [
+   "Sam. 26 midi : courant-jet de sud-ouest de 81 nd à 70 km au nord-nord-ouest de Saint-Quay (48°39,1' N 002°49,8' W).",
+   "Dim. 27 midi : courant-jet de nord de 80 nd à 80 km au sud-est de Saint-Quay (48°39,1' N 002°49,8' W)."
+  ],
+  "europe": [
+   "Une dorsale passe à 140 km à l'est-sud-est de Saint-Quay (48°39,1' N 002°49,8' W).",
+   "Dépression la plus proche 976 hPa à 2 400 km au nord-ouest de Saint-Quay (48°39,1' N 002°49,8' W), située à 550 km à l'est-nord-est du cap Farewell (Groenland).",
+   "Anticyclone 1 034 hPa à 750 km au sud-sud-ouest de Saint-Quay (48°39,1' N 002°49,8' W), triangulé à 210 km au nord-nord-ouest de Madrid et à 220 km au sud-ouest de Bilbao."
+  ],
+  "altitude": [
+   "Une dorsale passe à 140 km à l'est-sud-est de Saint-Quay (48°39,1' N 002°49,8' W)."
+  ],
+  "evolution": [
+   {
+    "type": "D",
+    "mouvement": "se décalant vers le nord-ouest",
+    "fin": false,
+    "suivi": [
+     {
+      "valid": "2026-12-25T03:00:00",
+      "hpa": 971,
+      "lat": 65.5,
+      "lon": -12.0,
+      "ou": "à 1 900 km au nord-nord-ouest de Saint-Quay (48°39,1' N 002°49,8' W), située à 450 km au nord-nord-ouest des îles Féroé",
+      "lieu": "à 450 km au nord-nord-ouest des îles Féroé"
+     },
+     {
+      "valid": "2026-12-25T09:00:00",
+      "hpa": 976,
+      "lat": 69.0,
+      "lon": -10.0,
+      "ou": "à 2 300 km au nord de Saint-Quay (48°39,1' N 002°49,8' W), triangulée à 750 km au nord-est de Reykjavik et à 800 km au nord des îles Féroé",
+      "lieu": "à 750 km au nord-est de Reykjavik"
+     },
+     {
+      "valid": "2026-12-25T15:00:00",
+      "hpa": 973,
+      "lat": 70.5,
+      "lon": -11.5,
+      "ou": "à 2 500 km au nord de Saint-Quay (48°39,1' N 002°49,8' W), triangulée à 850 km au nord-nord-est de Reykjavik et à 950 km au nord-nord-ouest des îles Féroé",
+      "lieu": "à 850 km au nord-nord-est de Reykjavik"
+     },
+     {
+      "valid": "2026-12-25T21:00:00",
+      "hpa": 972,
+      "lat": 70.0,
+      "lon": -14.5,
+      "ou": "à 2 500 km au nord-nord-ouest de Saint-Quay (48°39,1' N 002°49,8' W), triangulée à 700 km au nord-nord-est de Reykjavik et à 950 km au nord-nord-ouest des îles Féroé",
+      "lieu": "à 700 km au nord-nord-est de Reykjavik"
+     },
+     {
+      "valid": "2026-12-26T03:00:00",
+      "hpa": 971,
+      "lat": 69.5,
+      "lon": -17.0,
+      "ou": "à 2 400 km au nord-nord-ouest de Saint-Quay (48°39,1' N 002°49,8' W), triangulée à 650 km au nord-nord-est de Reykjavik et à 950 km au nord-nord-ouest des îles Féroé",
+      "lieu": "à 650 km au nord-nord-est de Reykjavik"
+     }
+    ]
+   },
+   {
+    "type": "A",
+    "mouvement": "quasi stationnaire",
+    "fin": false,
+    "suivi": [
+     {
+      "valid": "2026-12-25T03:00:00",
+      "hpa": 1033,
+      "lat": 45.0,
+      "lon": 0.5,
+      "ou": "à 500 km au sud-sud-est de Saint-Quay (48°39,1' N 002°49,8' W), triangulé à 90 km à l'est-nord-est de Bordeaux et à 170 km au nord-nord-ouest de Toulouse",
+      "lieu": "à 90 km à l'est-nord-est de Bordeaux"
+     },
+     {
+      "valid": "2026-12-25T09:00:00",
+      "hpa": 1034,
+      "lat": 45.0,
+      "lon": 0.5,
+      "ou": "à 500 km au sud-sud-est de Saint-Quay (48°39,1' N 002°49,8' W), triangulé à 90 km à l'est-nord-est de Bordeaux et à 170 km au nord-nord-ouest de Toulouse",
+      "lieu": "à 90 km à l'est-nord-est de Bordeaux"
+     },
+     {
+      "valid": "2026-12-25T15:00:00",
+      "hpa": 1034,
+      "lat": 44.5,
+      "lon": 0.0,
+      "ou": "à 500 km au sud-sud-est de Saint-Quay (48°39,1' N 002°49,8' W), triangulé à 60 km au sud-est de Bordeaux et à 150 km au nord-ouest de Toulouse",
+      "lieu": "à 60 km au sud-est de Bordeaux"
+     },
+     {
+      "valid": "2026-12-25T21:00:00",
+      "hpa": 1035,
+      "lat": 46.5,
+      "lon": 3.5,
+      "ou": "à 550 km à l'est-sud-est de Saint-Quay (48°39,1' N 002°49,8' W), triangulé à 130 km au nord-ouest de Lyon et à 210 km à l'ouest de Genève",
+      "lieu": "à 130 km au nord-ouest de Lyon"
+     },
+     {
+      "valid": "2026-12-26T03:00:00",
+      "hpa": 1034,
+      "lat": 46.5,
+      "lon": 3.5,
+      "ou": "à 550 km à l'est-sud-est de Saint-Quay (48°39,1' N 002°49,8' W), triangulé à 130 km au nord-ouest de Lyon et à 210 km à l'ouest de Genève",
+      "lieu": "à 130 km au nord-ouest de Lyon"
+     }
+    ]
+   }
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 976,
+    "lieu": "à 550 km à l'est-nord-est du cap Farewell (Groenland)",
+    "lat": 61.0,
+    "lon": -34.0,
+    "km": 2390
+   },
+   {
+    "type": "D",
+    "hpa": 978,
+    "lieu": "à 850 km au nord-est de Reykjavik et à 900 km au nord des îles Féroé",
+    "lat": 70.0,
+    "lon": -10.0,
+    "km": 2400
+   },
+   {
+    "type": "A",
+    "hpa": 1034,
+    "lieu": "à 210 km au nord-nord-ouest de Madrid et à 220 km au sud-ouest de Bilbao",
+    "lat": 42.0,
+    "lon": -5.0,
+    "km": 760
+   }
+  ],
+  "gouttes": []
+ }
+}

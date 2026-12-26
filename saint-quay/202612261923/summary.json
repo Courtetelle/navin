@@ -1,0 +1,117 @@
+{
+ "id": "202612261923",
+ "zone": "saint-quay",
+ "at": "2026-12-26T20:26+01:00",
+ "label": "26/12 20:26",
+ "runs": {
+  "ifs": "2026122606",
+  "icon": "2026122612",
+  "ewam": "2026122612"
+ },
+ "jours": [
+  {
+   "date": "2026-12-27",
+   "feu": "go",
+   "vent_kn": 15,
+   "rafales_kn": 22,
+   "hs_m": 1.2
+  },
+  {
+   "date": "2026-12-28",
+   "feu": "go",
+   "vent_kn": 15,
+   "rafales_kn": 21,
+   "hs_m": 1.1
+  },
+  {
+   "date": "2026-12-29",
+   "feu": "go",
+   "vent_kn": 12,
+   "rafales_kn": 16,
+   "hs_m": 0.8
+  }
+ ],
+ "type": "maree",
+ "nom": "Saint-Quay-Portrieux",
+ "situation": {
+  "valid": "2026-12-27T12:00:00",
+  "run": "2026122606",
+  "hemisphere": [
+   "Dim. 27 midi : courant-jet de nord de 80 nd à 190 km à l'est de Saint-Quay (48°39,1' N 002°49,8' W).",
+   "Lun. 28 midi : courant-jet d'ouest de 82 nd à 10 km au nord-nord-est de Saint-Quay (48°39,1' N 002°49,8' W).",
+   "Mar. 29 midi : courant-jet d'ouest de 95 nd à 10 km au nord-nord-est de Saint-Quay (48°39,1' N 002°49,8' W)."
+  ],
+  "europe": [
+   "Dépression la plus proche 975 hPa à 2 300 km au nord-nord-est de Saint-Quay (48°39,1' N 002°49,8' W), triangulée à 350 km à l'ouest-sud-ouest de Tromsø et à 500 km au nord de Trondheim.",
+   "Anticyclone 1 043 hPa à 1 600 km à l'ouest-sud-ouest de Saint-Quay (48°39,1' N 002°49,8' W), triangulé à 750 km au nord-est des Açores et à 1 100 km à l'ouest de La Corogne."
+  ],
+  "altitude": [],
+  "evolution": [
+   {
+    "type": "D",
+    "mouvement": "quasi stationnaire",
+    "fin": true,
+    "suivi": [
+     {
+      "valid": "2026-12-26T18:00:00",
+      "hpa": 985,
+      "lat": 61.5,
+      "lon": -12.5,
+      "ou": "à 1 600 km au nord-nord-ouest de Saint-Quay (48°39,1' N 002°49,8' W), située à 300 km à l'ouest des îles Féroé",
+      "lieu": "à 300 km à l'ouest des îles Féroé"
+     }
+    ]
+   },
+   {
+    "type": "A",
+    "mouvement": "quasi stationnaire",
+    "fin": true,
+    "suivi": [
+     {
+      "valid": "2026-12-26T18:00:00",
+      "hpa": 1037,
+      "lat": 42.0,
+      "lon": -5.0,
+      "ou": "à 750 km au sud-sud-ouest de Saint-Quay (48°39,1' N 002°49,8' W), triangulé à 210 km au nord-nord-ouest de Madrid et à 220 km au sud-ouest de Bilbao",
+      "lieu": "à 210 km au nord-nord-ouest de Madrid"
+     }
+    ]
+   }
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 975,
+    "lieu": "à 350 km à l'ouest-sud-ouest de Tromsø et à 500 km au nord de Trondheim",
+    "lat": 68.0,
+    "lon": 11.0,
+    "km": 2290
+   },
+   {
+    "type": "D",
+    "hpa": 977,
+    "lieu": "à 550 km à l'ouest de Reykjavik",
+    "lat": 64.0,
+    "lon": -33.0,
+    "km": 2480
+   },
+   {
+    "type": "D",
+    "hpa": 1005,
+    "lieu": "à 200 km à l'est de la Crète",
+    "lat": 35.0,
+    "lon": 27.0,
+    "km": 2870
+   },
+   {
+    "type": "A",
+    "hpa": 1043,
+    "lieu": "à 750 km au nord-est des Açores et à 1 100 km à l'ouest de La Corogne",
+    "lat": 44.0,
+    "lon": -22.0,
+    "km": 1560
+   }
+  ],
+  "gouttes": []
+ }
+}

@@ -1,0 +1,132 @@
+{
+ "id": "202612222130",
+ "zone": "rolle",
+ "at": "2026-12-22T22:33+01:00",
+ "label": "22/12 22:33",
+ "runs": {
+  "ifs": "2026122212",
+  "icon": "2026122218",
+  "ewam": "2026122212"
+ },
+ "jours": [
+  {
+   "date": "2026-12-23",
+   "feu": "go",
+   "vent_kn": 3,
+   "rafales_kn": 5,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-24",
+   "feu": "go",
+   "vent_kn": 4,
+   "rafales_kn": 6,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-25",
+   "feu": "go",
+   "vent_kn": 2,
+   "rafales_kn": 3,
+   "hs_m": null
+  }
+ ],
+ "type": "lac",
+ "nom": "Rolle, Léman",
+ "situation": {
+  "valid": "2026-12-23T12:00:00",
+  "run": "2026122212",
+  "hemisphere": [
+   "Mer. 23 midi : courant-jet de nord de 80 nd à 300 km au sud-est de Rolle (46°27,6' N 006°20,3' E).",
+   "Jeu. 24 midi : courant-jet de nord de 83 nd à 10 km à l'ouest-nord-ouest de Rolle (46°27,6' N 006°20,3' E)."
+  ],
+  "europe": [
+   "Dépression la plus proche 981 hPa à 2 200 km au nord-ouest de Rolle (46°27,6' N 006°20,3' E), triangulée à 400 km au sud-est de Reykjavik et à 500 km à l'ouest des îles Féroé.",
+   "Anticyclone 1 034 hPa à 1 700 km à l'ouest-sud-ouest de Rolle (46°27,6' N 006°20,3' E), triangulé à 450 km à l'ouest de Porto et à 450 km à l'ouest-sud-ouest de Vigo."
+  ],
+  "altitude": [],
+  "evolution": [
+   {
+    "type": "D",
+    "mouvement": "quasi stationnaire",
+    "fin": true,
+    "suivi": [
+     {
+      "valid": "2026-12-22T21:00:00",
+      "hpa": 1004,
+      "lat": 38.0,
+      "lon": 7.0,
+      "ou": "à 950 km au sud de Rolle (46°27,6' N 006°20,3' E), triangulée à 230 km au sud-ouest de Cagliari et à 300 km à l'ouest-nord-ouest de Tunis",
+      "lieu": "à 230 km au sud-ouest de Cagliari"
+     },
+     {
+      "valid": "2026-12-23T03:00:00",
+      "hpa": 1006,
+      "lat": 37.5,
+      "lon": 7.0,
+      "ou": "à 1 000 km au sud de Rolle (46°27,6' N 006°20,3' E), triangulée à 250 km au sud-ouest de Cagliari et à 300 km à l'ouest-nord-ouest de Tunis",
+      "lieu": "à 250 km au sud-ouest de Cagliari"
+     }
+    ]
+   },
+   {
+    "type": "A",
+    "mouvement": "se décalant vers le nord-est",
+    "fin": true,
+    "suivi": [
+     {
+      "valid": "2026-12-22T21:00:00",
+      "hpa": 1033,
+      "lat": 38.0,
+      "lon": -21.0,
+      "ou": "à 2 400 km à l'ouest-sud-ouest de Rolle (46°27,6' N 006°20,3' E), situé à 550 km à l'est des Açores",
+      "lieu": "à 550 km à l'est des Açores"
+     },
+     {
+      "valid": "2026-12-23T03:00:00",
+      "hpa": 1032,
+      "lat": 39.5,
+      "lon": -18.0,
+      "ou": "à 2 100 km à l'ouest-sud-ouest de Rolle (46°27,6' N 006°20,3' E), triangulé à 750 km au nord de Madère et à 750 km à l'ouest de Lisbonne",
+      "lieu": "à 750 km au nord de Madère"
+     },
+     {
+      "valid": "2026-12-23T09:00:00",
+      "hpa": 1033,
+      "lat": 40.0,
+      "lon": -15.5,
+      "ou": "à 1 900 km à l'ouest-sud-ouest de Rolle (46°27,6' N 006°20,3' E), triangulé à 550 km à l'ouest-nord-ouest de Lisbonne et à 600 km à l'ouest-sud-ouest de Porto",
+      "lieu": "à 550 km à l'ouest-nord-ouest de Lisbonne"
+     }
+    ]
+   }
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 981,
+    "lieu": "à 400 km au sud-est de Reykjavik et à 500 km à l'ouest des îles Féroé",
+    "lat": 62.0,
+    "lon": -16.0,
+    "km": 2230
+   },
+   {
+    "type": "D",
+    "hpa": 993,
+    "lieu": "à 600 km au sud-sud-est du cap Farewell (Groenland)",
+    "lat": 55.0,
+    "lon": -39.0,
+    "km": 3260
+   },
+   {
+    "type": "A",
+    "hpa": 1034,
+    "lieu": "à 450 km à l'ouest de Porto et à 450 km à l'ouest-sud-ouest de Vigo",
+    "lat": 41.0,
+    "lon": -14.0,
+    "km": 1740
+   }
+  ],
+  "gouttes": []
+ }
+}

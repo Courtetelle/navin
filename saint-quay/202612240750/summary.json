@@ -1,0 +1,150 @@
+{
+ "id": "202612240750",
+ "zone": "saint-quay",
+ "at": "2026-12-24T08:53+01:00",
+ "label": "24/12 08:53",
+ "runs": {
+  "ifs": "2026122400",
+  "icon": "2026122400",
+  "ewam": "2026122400"
+ },
+ "jours": [
+  {
+   "date": "2026-12-24",
+   "feu": "go",
+   "vent_kn": 13,
+   "rafales_kn": 19,
+   "hs_m": 1.2
+  },
+  {
+   "date": "2026-12-25",
+   "feu": "go",
+   "vent_kn": 8,
+   "rafales_kn": 16,
+   "hs_m": 0.8
+  },
+  {
+   "date": "2026-12-26",
+   "feu": "prudence",
+   "vent_kn": 18,
+   "rafales_kn": 23,
+   "hs_m": 0.8
+  }
+ ],
+ "type": "maree",
+ "nom": "Saint-Quay-Portrieux",
+ "situation": {
+  "valid": "2026-12-24T12:00:00",
+  "run": "2026122400",
+  "hemisphere": [
+   "Sam. 26 midi : courant-jet de sud-ouest de 81 nd à 120 km au nord-ouest de Saint-Quay (48°39,1' N 002°49,8' W)."
+  ],
+  "europe": [
+   "Une dorsale passe à 300 km à l'ouest-nord-ouest de Saint-Quay (48°39,1' N 002°49,8' W).",
+   "Dépression la plus proche 962 hPa à 2 000 km au nord-ouest de Saint-Quay (48°39,1' N 002°49,8' W), située à 400 km au sud-sud-ouest de Reykjavik.",
+   "Anticyclone 1 035 hPa à 850 km au sud-sud-ouest de Saint-Quay (48°39,1' N 002°49,8' W), triangulé à 130 km à l'ouest-nord-ouest de Madrid et à 150 km au nord-nord-ouest de Tolède."
+  ],
+  "altitude": [
+   "Une dorsale passe à 300 km à l'ouest-nord-ouest de Saint-Quay (48°39,1' N 002°49,8' W)."
+  ],
+  "evolution": [
+   {
+    "type": "D",
+    "mouvement": "se décalant vers le sud-est en se comblant",
+    "fin": true,
+    "suivi": [
+     {
+      "valid": "2026-12-24T09:00:00",
+      "hpa": 1002,
+      "lat": 55.0,
+      "lon": 14.5,
+      "ou": "à 1 400 km à l'est-nord-est de Saint-Quay (48°39,1' N 002°49,8' W), triangulée à 140 km à l'est-sud-est de Copenhague et à 300 km au nord-nord-est de Berlin",
+      "lieu": "à 140 km à l'est-sud-est de Copenhague"
+     },
+     {
+      "valid": "2026-12-24T15:00:00",
+      "hpa": 1006,
+      "lat": 54.5,
+      "lon": 16.5,
+      "ou": "à 1 500 km à l'est-nord-est de Saint-Quay (48°39,1' N 002°49,8' W), triangulée à 300 km à l'est-sud-est de Copenhague et à 300 km au nord-est de Berlin",
+      "lieu": "à 300 km à l'est-sud-est de Copenhague"
+     },
+     {
+      "valid": "2026-12-24T21:00:00",
+      "hpa": 1011,
+      "lat": 53.5,
+      "lon": 18.5,
+      "ou": "à 1 600 km à l'est-nord-est de Saint-Quay (48°39,1' N 002°49,8' W), triangulée à 220 km au nord-ouest de Varsovie et à 350 km à l'est-nord-est de Berlin",
+      "lieu": "à 220 km au nord-ouest de Varsovie"
+     }
+    ]
+   },
+   {
+    "type": "A",
+    "mouvement": "quasi stationnaire",
+    "fin": false,
+    "suivi": [
+     {
+      "valid": "2026-12-24T09:00:00",
+      "hpa": 1035,
+      "lat": 44.0,
+      "lon": 1.5,
+      "ou": "à 600 km au sud-sud-est de Saint-Quay (48°39,1' N 002°49,8' W), triangulé à 40 km au nord de Toulouse et à 190 km à l'est-sud-est de Bordeaux",
+      "lieu": "à 40 km au nord de Toulouse"
+     },
+     {
+      "valid": "2026-12-24T15:00:00",
+      "hpa": 1033,
+      "lat": 45.0,
+      "lon": 1.0,
+      "ou": "à 500 km au sud-est de Saint-Quay (48°39,1' N 002°49,8' W), triangulé à 130 km à l'est de Bordeaux et à 160 km au nord-nord-ouest de Toulouse",
+      "lieu": "à 130 km à l'est de Bordeaux"
+     },
+     {
+      "valid": "2026-12-24T21:00:00",
+      "hpa": 1033,
+      "lat": 44.0,
+      "lon": 1.5,
+      "ou": "à 600 km au sud-sud-est de Saint-Quay (48°39,1' N 002°49,8' W), triangulé à 40 km au nord de Toulouse et à 190 km à l'est-sud-est de Bordeaux",
+      "lieu": "à 40 km au nord de Toulouse"
+     },
+     {
+      "valid": "2026-12-25T03:00:00",
+      "hpa": 1033,
+      "lat": 45.5,
+      "lon": 0.5,
+      "ou": "à 450 km au sud-est de Saint-Quay (48°39,1' N 002°49,8' W), triangulé à 110 km au nord-est de Bordeaux et à 220 km au nord-nord-ouest de Toulouse",
+      "lieu": "à 110 km au nord-est de Bordeaux"
+     },
+     {
+      "valid": "2026-12-25T09:00:00",
+      "hpa": 1034,
+      "lat": 45.0,
+      "lon": 0.0,
+      "ou": "à 450 km au sud-sud-est de Saint-Quay (48°39,1' N 002°49,8' W), triangulé à 50 km à l'est-nord-est de Bordeaux et à 190 km au nord-ouest de Toulouse",
+      "lieu": "à 50 km à l'est-nord-est de Bordeaux"
+     }
+    ]
+   }
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 962,
+    "lieu": "à 400 km au sud-sud-ouest de Reykjavik",
+    "lat": 61.0,
+    "lon": -26.0,
+    "km": 2000
+   },
+   {
+    "type": "A",
+    "hpa": 1035,
+    "lieu": "à 130 km à l'ouest-nord-ouest de Madrid et à 150 km au nord-nord-ouest de Tolède",
+    "lat": 41.0,
+    "lon": -5.0,
+    "km": 870
+   }
+  ],
+  "gouttes": []
+ }
+}
