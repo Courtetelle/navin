@@ -3830,6 +3830,95 @@ function bulletinAnswer(marine: boolean) {
 // blocks in order, the three periods unrolled by steps of 2 h, the frieze
 // of 24 h with its units, the official bulletin in Avis, the tendency to
 // J+4, and no page wider than the screen in either view.
+/**
+ * F21, E3 (Corban, 30/12): NavIn opens again on a full analysis the site no
+ * longer keeps: the newest of the place takes over, and without any the
+ * title line keeps its way back, never the 404 page over the whole app.
+ * @param page - The page.
+ * @param theme - Day or night.
+ */
+async function analysisGone(page: Page, theme: string): Promise<void> {
+  const GONE = '202601010000';
+  const NEWEST = '202612300354';
+  const FILES = /analyse\/v\/(?:index\.json|[\w-]+\/\d{12}\/)/u;
+  await page.route(FILES, async (route) => {
+    const asked = route.request().url();
+    if (asked.endsWith('index.json')) {
+      await route.fulfill({
+        json: {
+          zones: {
+            rolle: {
+              nom: 'Rolle',
+              court: 'Rolle',
+              lat: 46.46,
+              lon: 6.338,
+              versions: [
+                {
+                  id: NEWEST,
+                  label: 'smoke',
+                  at: new Date().toISOString(),
+                  path: `rolle/${NEWEST}/index.html`,
+                  auto: true,
+                },
+              ],
+            },
+          },
+        },
+      });
+    } else if (asked.includes(`rolle/${NEWEST}/`)) {
+      await route.fulfill({
+        contentType: 'text/html',
+        body: '<title>Analyse Rolle</title><p>Analyse</p>',
+      });
+    } else {
+      await route.fulfill({
+        status: 404,
+        contentType: 'text/html',
+        body: '<title>Page not found</title><h1>404</h1>',
+      });
+    }
+  });
+  const reopenOn = async (path: string) => {
+    await page.evaluate((arg) => {
+      localStorage.setItem(
+        'ldb.navPath',
+        JSON.stringify({
+          view: 'weather',
+          arg,
+          history: ['tracker', 'weather'],
+          args: [null, 'forecast'],
+        }),
+      );
+    }, `analyse:${path}/${GONE}/index.html`);
+    await page.reload();
+    await page
+      .locator('[data-analysis-screen] iframe, [data-analysis-missing="true"]')
+      .first()
+      .waitFor({ timeout: 10_000 })
+      .catch(() => null);
+  };
+  await reopenOn('rolle');
+  const shown = await page
+    .locator('[data-analysis-screen] iframe')
+    .getAttribute('src')
+    .catch(() => null);
+  await reopenOn('porquerolles');
+  const covered = await page.locator('[data-analysis-screen]').count();
+  await page.locator('#navBack').click();
+  await page
+    .locator('[data-bl="prevision"]')
+    .waitFor({ timeout: 10_000 })
+    .catch(() => null);
+  check(
+    theme,
+    'Analyse complète: a version no longer kept gives way to the newest of the place, else NavIn stays there with its way back',
+    !!shown?.endsWith(`rolle/${NEWEST}/index.html`) &&
+      covered === 0 &&
+      (await page.locator('[data-bl="prevision"]').count()) === 1,
+  );
+  await page.unroute(FILES);
+}
+
 async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
   await page.route(
     /open-meteo\.com\/v1\/(?:forecast|marine)/,
@@ -4502,6 +4591,7 @@ async function zoneBulletinSmoke(page: Page, theme: string): Promise<void> {
     .locator('[data-bl="prevision"]')
     .waitFor({ timeout: 10_000 })
     .catch(() => null);
+  await analysisGone(page, theme);
   await page.unroute(/open-meteo\.com\/v1\/(?:forecast|marine)/);
   await page.unroute(/analyse\/v\/index\.json/u);
   await page.unroute(/analyse\/v\/[^/]+\/smoke\/cartes\.json/u);
