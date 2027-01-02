@@ -1,0 +1,112 @@
+{
+ "id": "202612292336",
+ "zone": "gps-46p517_6p537",
+ "at": "2026-12-30T00:40+01:00",
+ "label": "30/12 00:40",
+ "runs": {
+  "ifs": "2026122912",
+  "icon": "2026122918",
+  "ewam": "2026122912"
+ },
+ "jours": [
+  {
+   "date": "2026-12-30",
+   "feu": "go",
+   "vent_kn": 3,
+   "rafales_kn": 5,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-31",
+   "feu": "nogo",
+   "vent_kn": 16,
+   "rafales_kn": 36,
+   "hs_m": null
+  },
+  {
+   "date": "2027-01-01",
+   "feu": "prudence",
+   "vent_kn": 18,
+   "rafales_kn": 34,
+   "hs_m": null
+  }
+ ],
+ "type": "lac",
+ "nom": "Position GPS 46°31,003' N  006°32,217' E",
+ "situation": {
+  "valid": "2026-12-30T12:00:00",
+  "run": "2026122912",
+  "hemisphere": [
+   "Mer. 30 midi : courant-jet d'ouest de 102 nd au-dessus de ta position (Morges, 46°31,0' N 006°32,2' E).",
+   "Jeu. 31 midi : courant-jet d'ouest-sud-ouest de 109 nd au-dessus de ta position (Morges, 46°31,0' N 006°32,2' E).",
+   "Ven. 1 midi : courant-jet de nord-ouest de 120 nd au-dessus de ta position (Morges, 46°31,0' N 006°32,2' E)."
+  ],
+  "europe": [
+   "Une dorsale passe à 350 km à l'est-sud-est de ta position (Morges, 46°31,0' N 006°32,2' E).",
+   "Dépression la plus proche 980 hPa à 1 700 km au nord-nord-ouest de ta position (Morges, 46°31,0' N 006°32,2' E), triangulée à 220 km au sud des îles Féroé et à 300 km à l'ouest des Shetland.",
+   "Anticyclone 1 027 hPa à 1 600 km au sud de ta position (Morges, 46°31,0' N 006°32,2' E), triangulé à 550 km au sud-sud-est d'Alger et à 700 km au sud-ouest de Tunis."
+  ],
+  "altitude": [
+   "Une dorsale passe à 350 km à l'est-sud-est de ta position (Morges, 46°31,0' N 006°32,2' E)."
+  ],
+  "evolution": [
+   {
+    "type": "D",
+    "mouvement": "quasi stationnaire",
+    "fin": true,
+    "suivi": [
+     {
+      "valid": "2026-12-30T00:00:00",
+      "hpa": 986,
+      "lat": 65.0,
+      "lon": 3.5,
+      "ou": "à 2 100 km au nord de ta position (Morges, 46°31,0' N 006°32,2' E), triangulée à 400 km à l'ouest-nord-ouest de Trondheim et à 500 km au nord de Bergen",
+      "lieu": "à 400 km à l'ouest-nord-ouest de Trondheim"
+     }
+    ]
+   },
+   {
+    "type": "A",
+    "mouvement": "quasi stationnaire",
+    "fin": true,
+    "suivi": [
+     {
+      "valid": "2026-12-30T00:00:00",
+      "hpa": 1025,
+      "lat": 45.0,
+      "lon": 2.5,
+      "ou": "à 350 km à l'ouest-sud-ouest de ta position (Morges, 46°31,0' N 006°32,2' E), triangulé à 180 km au nord-nord-est de Toulouse et à 200 km à l'ouest-sud-ouest de Lyon",
+      "lieu": "à 180 km au nord-nord-est de Toulouse"
+     }
+    ]
+   }
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 980,
+    "lieu": "à 220 km au sud des îles Féroé et à 300 km à l'ouest des Shetland",
+    "lat": 60.0,
+    "lon": -7.0,
+    "km": 1740
+   },
+   {
+    "type": "A",
+    "hpa": 1027,
+    "lieu": "à 550 km au sud-sud-est d'Alger et à 700 km au sud-ouest de Tunis",
+    "lat": 32.0,
+    "lon": 5.0,
+    "km": 1620
+   },
+   {
+    "type": "A",
+    "hpa": 1025,
+    "lieu": "à 70 km à l'ouest d'Ankara",
+    "lat": 40.0,
+    "lon": 32.0,
+    "km": 2170
+   }
+  ],
+  "gouttes": []
+ }
+}

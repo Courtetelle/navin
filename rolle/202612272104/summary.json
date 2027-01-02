@@ -1,0 +1,157 @@
+{
+ "id": "202612272104",
+ "zone": "rolle",
+ "at": "2026-12-27T22:08+01:00",
+ "label": "27/12 22:08",
+ "runs": {
+  "ifs": "2026122712",
+  "icon": "2026122712",
+  "ewam": "2026122712"
+ },
+ "jours": [
+  {
+   "date": "2026-12-28",
+   "feu": "go",
+   "vent_kn": 7,
+   "rafales_kn": 11,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-29",
+   "feu": "go",
+   "vent_kn": 4,
+   "rafales_kn": 6,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-30",
+   "feu": "go",
+   "vent_kn": 10,
+   "rafales_kn": 16,
+   "hs_m": null
+  }
+ ],
+ "type": "lac",
+ "nom": "Rolle, Léman",
+ "situation": {
+  "valid": "2026-12-28T12:00:00",
+  "run": "2026122712",
+  "hemisphere": [
+   "Lun. 28 midi : courant-jet de nord-ouest de 87 nd à 10 km à l'ouest-nord-ouest de Rolle (46°27,6' N 006°20,3' E).",
+   "Mar. 29 midi : courant-jet de nord-ouest de 84 nd à 10 km à l'ouest-nord-ouest de Rolle (46°27,6' N 006°20,3' E).",
+   "Mer. 30 midi : courant-jet d'ouest de 106 nd à 10 km à l'ouest-nord-ouest de Rolle (46°27,6' N 006°20,3' E)."
+  ],
+  "europe": [
+   "Dépression la plus proche 981 hPa à 2 700 km au nord-ouest de Rolle (46°27,6' N 006°20,3' E), située à 210 km au nord-nord-est de Reykjavik.",
+   "Anticyclone 1 040 hPa à 2 300 km à l'ouest de Rolle (46°27,6' N 006°20,3' E), situé à 650 km au nord-est des Açores."
+  ],
+  "altitude": [],
+  "evolution": [
+   {
+    "type": "D",
+    "mouvement": "se décalant vers le sud-est en se comblant",
+    "fin": true,
+    "suivi": [
+     {
+      "valid": "2026-12-27T21:00:00",
+      "hpa": 1010,
+      "lat": 41.0,
+      "lon": 11.0,
+      "ou": "à 700 km au sud-sud-est de Rolle (46°27,6' N 006°20,3' E), triangulée à 160 km au sud-ouest de Rome et à 210 km à l'est-sud-est d'Ajaccio",
+      "lieu": "à 160 km au sud-ouest de Rome"
+     },
+     {
+      "valid": "2026-12-28T03:00:00",
+      "hpa": 1011,
+      "lat": 39.0,
+      "lon": 12.5,
+      "ou": "à 950 km au sud-sud-est de Rolle (46°27,6' N 006°20,3' E), triangulée à 120 km au nord-ouest de Palerme et à 250 km au sud-ouest de Naples",
+      "lieu": "à 120 km au nord-ouest de Palerme"
+     },
+     {
+      "valid": "2026-12-28T09:00:00",
+      "hpa": 1014,
+      "lat": 37.5,
+      "lon": 13.0,
+      "ou": "à 1 100 km au sud-sud-est de Rolle (46°27,6' N 006°20,3' E), triangulée à 80 km au sud-sud-ouest de Palerme et à 220 km au nord-ouest de Malte",
+      "lieu": "à 80 km au sud-sud-ouest de Palerme"
+     },
+     {
+      "valid": "2026-12-28T15:00:00",
+      "hpa": 1014,
+      "lat": 36.5,
+      "lon": 14.0,
+      "ou": "à 1 300 km au sud-sud-est de Rolle (46°27,6' N 006°20,3' E), triangulée à 80 km au nord-ouest de Malte et à 190 km au sud-sud-est de Palerme",
+      "lieu": "à 80 km au nord-ouest de Malte"
+     }
+    ]
+   },
+   {
+    "type": "A",
+    "mouvement": "quasi stationnaire",
+    "fin": false,
+    "suivi": [
+     {
+      "valid": "2026-12-27T21:00:00",
+      "hpa": 1025,
+      "lat": 29.0,
+      "lon": 10.5,
+      "ou": "à 2 000 km au sud de Rolle (46°27,6' N 006°20,3' E), situé à 500 km au sud-sud-ouest de Tripoli",
+      "lieu": "à 500 km au sud-sud-ouest de Tripoli"
+     },
+     {
+      "valid": "2026-12-28T03:00:00",
+      "hpa": 1023,
+      "lat": 29.0,
+      "lon": 12.0,
+      "ou": "à 2 000 km au sud-sud-est de Rolle (46°27,6' N 006°20,3' E), situé à 450 km au sud-sud-ouest de Tripoli",
+      "lieu": "à 450 km au sud-sud-ouest de Tripoli"
+     },
+     {
+      "valid": "2026-12-28T09:00:00",
+      "hpa": 1025,
+      "lat": 27.5,
+      "lon": 13.0,
+      "ou": "à 2 200 km au sud-sud-est de Rolle (46°27,6' N 006°20,3' E), triangulé à 600 km au sud de Tripoli et à 950 km au sud de Malte",
+      "lieu": "à 600 km au sud de Tripoli"
+     },
+     {
+      "valid": "2026-12-28T15:00:00",
+      "hpa": 1021,
+      "lat": 27.5,
+      "lon": 14.0,
+      "ou": "à 2 200 km au sud-sud-est de Rolle (46°27,6' N 006°20,3' E), triangulé à 600 km au sud de Tripoli et à 950 km au sud de Malte",
+      "lieu": "à 600 km au sud de Tripoli"
+     },
+     {
+      "valid": "2026-12-28T21:00:00",
+      "hpa": 1023,
+      "lat": 28.0,
+      "lon": 12.5,
+      "ou": "à 2 100 km au sud-sud-est de Rolle (46°27,6' N 006°20,3' E), situé à 550 km au sud de Tripoli",
+      "lieu": "à 550 km au sud de Tripoli"
+     }
+    ]
+   }
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 981,
+    "lieu": "à 210 km au nord-nord-est de Reykjavik",
+    "lat": 66.0,
+    "lon": -21.0,
+    "km": 2710
+   },
+   {
+    "type": "A",
+    "hpa": 1040,
+    "lieu": "à 650 km au nord-est des Açores",
+    "lat": 43.0,
+    "lon": -22.0,
+    "km": 2260
+   }
+  ],
+  "gouttes": []
+ }
+}

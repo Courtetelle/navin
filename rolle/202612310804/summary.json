@@ -1,0 +1,136 @@
+{
+ "id": "202612310804",
+ "zone": "rolle",
+ "at": "2026-12-31T09:09+01:00",
+ "label": "31/12 09:09",
+ "runs": {
+  "ifs": "2026123100",
+  "icon": "2026123100",
+  "ewam": "2026123100"
+ },
+ "jours": [
+  {
+   "date": "2026-12-31",
+   "feu": "prudence",
+   "vent_kn": 19,
+   "rafales_kn": 31,
+   "hs_m": null
+  },
+  {
+   "date": "2027-01-01",
+   "feu": "nogo",
+   "vent_kn": 26,
+   "rafales_kn": 42,
+   "hs_m": null
+  },
+  {
+   "date": "2027-01-02",
+   "feu": "go",
+   "vent_kn": 8,
+   "rafales_kn": 13,
+   "hs_m": null
+  }
+ ],
+ "type": "lac",
+ "nom": "Rolle, Léman",
+ "situation": {
+  "valid": "2026-12-31T12:00:00",
+  "run": "2026123100",
+  "hemisphere": [
+   "Jeu. 31 midi : courant-jet d'ouest-sud-ouest de 112 nd à 10 km à l'ouest-nord-ouest de Rolle (46°27,6' N 006°20,3' E).",
+   "Ven. 1 midi : courant-jet d'ouest-nord-ouest de 119 nd à 10 km à l'ouest-nord-ouest de Rolle (46°27,6' N 006°20,3' E).",
+   "Sam. 2 midi : courant-jet d'ouest-sud-ouest de 89 nd à 10 km à l'ouest-nord-ouest de Rolle (46°27,6' N 006°20,3' E)."
+  ],
+  "europe": [
+   "Un talweg passe à 220 km à l'ouest-nord-ouest de Rolle (46°27,6' N 006°20,3' E).",
+   "Dépression la plus proche 983 hPa à 1 200 km au nord de Rolle (46°27,6' N 006°20,3' E), triangulée à 300 km à l'est d'Aberdeen et à 400 km à l'est-nord-est d'Édimbourg.",
+   "Anticyclone 1 039 hPa à 2 600 km à l'ouest-sud-ouest de Rolle (46°27,6' N 006°20,3' E), situé à 300 km au nord-nord-est des Açores."
+  ],
+  "altitude": [
+   "Un talweg passe à 220 km à l'ouest-nord-ouest de Rolle (46°27,6' N 006°20,3' E)."
+  ],
+  "evolution": [
+   {
+    "type": "D",
+    "mouvement": "quasi stationnaire",
+    "fin": false,
+    "suivi": [
+     {
+      "valid": "2026-12-31T09:00:00",
+      "hpa": 982,
+      "lat": 56.0,
+      "lon": 1.0,
+      "ou": "à 1 100 km au nord-nord-ouest de Rolle (46°27,6' N 006°20,3' E), triangulée à 230 km au sud-est d'Aberdeen et à 250 km à l'est d'Édimbourg",
+      "lieu": "à 230 km au sud-est d'Aberdeen"
+     },
+     {
+      "valid": "2026-12-31T15:00:00",
+      "hpa": 983,
+      "lat": 55.5,
+      "lon": 4.5,
+      "ou": "à 1 000 km au nord de Rolle (46°27,6' N 006°20,3' E), triangulée à 350 km au nord d'Amsterdam et à 400 km à l'ouest-nord-ouest de Hambourg",
+      "lieu": "à 350 km au nord d'Amsterdam"
+     },
+     {
+      "valid": "2026-12-31T21:00:00",
+      "hpa": 983,
+      "lat": 57.0,
+      "lon": 7.0,
+      "ou": "à 1 200 km au nord de Rolle (46°27,6' N 006°20,3' E), triangulée à 350 km à l'ouest-nord-ouest de Copenhague et à 400 km au sud-sud-est de Bergen",
+      "lieu": "à 350 km à l'ouest-nord-ouest de Copenhague"
+     },
+     {
+      "valid": "2027-01-01T03:00:00",
+      "hpa": 983,
+      "lat": 58.5,
+      "lon": 3.5,
+      "ou": "à 1 400 km au nord de Rolle (46°27,6' N 006°20,3' E), triangulée à 230 km au sud-sud-ouest de Bergen et à 350 km au sud-est des Shetland",
+      "lieu": "à 230 km au sud-sud-ouest de Bergen"
+     },
+     {
+      "valid": "2027-01-01T09:00:00",
+      "hpa": 982,
+      "lat": 57.0,
+      "lon": 5.5,
+      "ou": "à 1 200 km au nord de Rolle (46°27,6' N 006°20,3' E), triangulée à 400 km au sud de Bergen et à 450 km au sud-ouest d'Oslo",
+      "lieu": "à 400 km au sud de Bergen"
+     }
+    ]
+   },
+   {
+    "type": "A",
+    "mouvement": "quasi stationnaire",
+    "fin": true,
+    "suivi": [
+     {
+      "valid": "2026-12-31T09:00:00",
+      "hpa": 1025,
+      "lat": 32.0,
+      "lon": 2.0,
+      "ou": "à 1 700 km au sud-sud-ouest de Rolle (46°27,6' N 006°20,3' E), triangulé à 550 km au sud d'Alger et à 800 km au sud-est de Gibraltar",
+      "lieu": "à 550 km au sud d'Alger"
+     }
+    ]
+   }
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 983,
+    "lieu": "à 300 km à l'est d'Aberdeen et à 400 km à l'est-nord-est d'Édimbourg",
+    "lat": 57.0,
+    "lon": 3.0,
+    "km": 1190
+   },
+   {
+    "type": "A",
+    "hpa": 1039,
+    "lieu": "à 300 km au nord-nord-est des Açores",
+    "lat": 41.0,
+    "lon": -26.0,
+    "km": 2650
+   }
+  ],
+  "gouttes": []
+ }
+}

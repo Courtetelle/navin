@@ -1,0 +1,144 @@
+{
+ "id": "202612301158",
+ "zone": "gps-46p517_6p537",
+ "at": "2026-12-30T13:02+01:00",
+ "label": "30/12 13:02",
+ "runs": {
+  "ifs": "2026123000",
+  "icon": "2026123006",
+  "ewam": "2026123000"
+ },
+ "jours": [
+  {
+   "date": "2026-12-30",
+   "feu": "go",
+   "vent_kn": 2,
+   "rafales_kn": 5,
+   "hs_m": null
+  },
+  {
+   "date": "2026-12-31",
+   "feu": "nogo",
+   "vent_kn": 19,
+   "rafales_kn": 38,
+   "hs_m": null
+  },
+  {
+   "date": "2027-01-01",
+   "feu": "nogo",
+   "vent_kn": 20,
+   "rafales_kn": 39,
+   "hs_m": null
+  }
+ ],
+ "type": "lac",
+ "nom": "Position GPS 46°31,003' N  006°32,217' E",
+ "situation": {
+  "valid": "2026-12-30T12:00:00",
+  "run": "2026123000",
+  "hemisphere": [
+   "Mer. 30 midi : courant-jet d'ouest de 103 nd au-dessus de ta position (Morges, 46°31,0' N 006°32,2' E).",
+   "Jeu. 31 midi : courant-jet d'ouest-sud-ouest de 112 nd au-dessus de ta position (Morges, 46°31,0' N 006°32,2' E).",
+   "Ven. 1 midi : courant-jet de nord-ouest de 125 nd au-dessus de ta position (Morges, 46°31,0' N 006°32,2' E)."
+  ],
+  "europe": [
+   "Une dorsale passe à 350 km à l'est-sud-est de ta position (Morges, 46°31,0' N 006°32,2' E).",
+   "Dépression la plus proche 980 hPa à 1 700 km au nord-ouest de ta position (Morges, 46°31,0' N 006°32,2' E), triangulée à 350 km au sud des îles Féroé et à 400 km à l'ouest-sud-ouest des Shetland.",
+   "Anticyclone 1 027 hPa à 1 600 km au sud de ta position (Morges, 46°31,0' N 006°32,2' E), triangulé à 550 km au sud-sud-est d'Alger et à 700 km au sud-ouest de Tunis."
+  ],
+  "altitude": [
+   "Une dorsale passe à 350 km à l'est-sud-est de ta position (Morges, 46°31,0' N 006°32,2' E)."
+  ],
+  "evolution": [
+   {
+    "type": "D",
+    "mouvement": "se décalant vers le sud-est en se comblant",
+    "fin": false,
+    "suivi": [
+     {
+      "valid": "2026-12-30T12:00:00",
+      "hpa": 978,
+      "lat": 59.0,
+      "lon": -7.5,
+      "ou": "à 1 700 km au nord-ouest de ta position (Morges, 46°31,0' N 006°32,2' E), triangulée à 350 km au sud des îles Féroé et à 400 km à l'ouest-sud-ouest des Shetland",
+      "lieu": "à 350 km au sud des îles Féroé"
+     },
+     {
+      "valid": "2026-12-30T18:00:00",
+      "hpa": 978,
+      "lat": 58.5,
+      "lon": -6.0,
+      "ou": "à 1 600 km au nord-nord-ouest de ta position (Morges, 46°31,0' N 006°32,2' E), triangulée à 300 km à l'ouest-nord-ouest d'Aberdeen et à 350 km au nord-nord-ouest d'Édimbourg",
+      "lieu": "à 300 km à l'ouest-nord-ouest d'Aberdeen"
+     },
+     {
+      "valid": "2026-12-31T00:00:00",
+      "hpa": 980,
+      "lat": 57.5,
+      "lon": -3.0,
+      "ou": "à 1 400 km au nord-nord-ouest de ta position (Morges, 46°31,0' N 006°32,2' E), triangulée à 70 km au nord-ouest d'Aberdeen et à 170 km au nord d'Édimbourg",
+      "lieu": "à 70 km au nord-ouest d'Aberdeen"
+     },
+     {
+      "valid": "2026-12-31T06:00:00",
+      "hpa": 980,
+      "lat": 57.0,
+      "lon": -0.5,
+      "ou": "à 1 300 km au nord-nord-ouest de ta position (Morges, 46°31,0' N 006°32,2' E), triangulée à 100 km à l'est d'Aberdeen et à 200 km au nord-est d'Édimbourg",
+      "lieu": "à 100 km à l'est d'Aberdeen"
+     },
+     {
+      "valid": "2026-12-31T12:00:00",
+      "hpa": 982,
+      "lat": 56.5,
+      "lon": 2.5,
+      "ou": "à 1 100 km au nord-nord-ouest de ta position (Morges, 46°31,0' N 006°32,2' E), triangulée à 300 km à l'est-sud-est d'Aberdeen et à 350 km à l'est d'Édimbourg",
+      "lieu": "à 300 km à l'est-sud-est d'Aberdeen"
+     }
+    ]
+   },
+   {
+    "type": "A",
+    "mouvement": "quasi stationnaire",
+    "fin": true,
+    "suivi": [
+     {
+      "valid": "2026-12-30T12:00:00",
+      "hpa": 1028,
+      "lat": 32.0,
+      "lon": 2.5,
+      "ou": "à 1 700 km au sud-sud-ouest de ta position (Morges, 46°31,0' N 006°32,2' E), triangulé à 550 km au sud d'Alger et à 850 km au sud de Palma de Majorque",
+      "lieu": "à 550 km au sud d'Alger"
+     }
+    ]
+   }
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 980,
+    "lieu": "à 350 km au sud des îles Féroé et à 400 km à l'ouest-sud-ouest des Shetland",
+    "lat": 59.0,
+    "lon": -8.0,
+    "km": 1690
+   },
+   {
+    "type": "A",
+    "hpa": 1027,
+    "lieu": "à 550 km au sud-sud-est d'Alger et à 700 km au sud-ouest de Tunis",
+    "lat": 32.0,
+    "lon": 5.0,
+    "km": 1620
+   },
+   {
+    "type": "A",
+    "hpa": 1025,
+    "lieu": "à 160 km à l'ouest d'Ankara et à 200 km à l'est-sud-est d'Istanbul",
+    "lat": 40.0,
+    "lon": 31.0,
+    "km": 2100
+   }
+  ],
+  "gouttes": []
+ }
+}

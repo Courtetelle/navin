@@ -1,0 +1,112 @@
+{
+ "id": "202701010248",
+ "zone": "porquerolles",
+ "at": "2027-01-01T03:55+01:00",
+ "label": "01/01 03:55",
+ "runs": {
+  "ifs": "2026123118",
+  "icon": "2026123118",
+  "ewam": "2026123112"
+ },
+ "jours": [
+  {
+   "date": "2027-01-01",
+   "feu": "nogo",
+   "vent_kn": 26,
+   "rafales_kn": 37,
+   "hs_m": 2.3
+  },
+  {
+   "date": "2027-01-02",
+   "feu": "nogo",
+   "vent_kn": 30,
+   "rafales_kn": 50,
+   "hs_m": 2.9
+  },
+  {
+   "date": "2027-01-03",
+   "feu": "nogo",
+   "vent_kn": 30,
+   "rafales_kn": 43,
+   "hs_m": 2.8
+  }
+ ],
+ "type": "mer",
+ "nom": "Porquerolles, Hyères et Toulon",
+ "situation": {
+  "valid": "2027-01-01T12:00:00",
+  "run": "2026123118",
+  "hemisphere": [
+   "Ven. 1 midi : courant-jet de nord-ouest de 87 nd au-dessus de Porquerolles (43°00,0' N 006°12,1' E).",
+   "Sam. 2 midi : courant-jet d'ouest-sud-ouest de 88 nd au-dessus de Porquerolles (43°00,0' N 006°12,1' E).",
+   "Dim. 3 midi : courant-jet de nord-nord-ouest de 83 nd à 120 km à l'ouest de Porquerolles (43°00,0' N 006°12,1' E)."
+  ],
+  "europe": [
+   "Un talweg passe à 350 km au nord-nord-ouest de Porquerolles (43°00,0' N 006°12,1' E).",
+   "Dépression la plus proche 976 hPa à 950 km au nord-nord-ouest de Porquerolles (43°00,0' N 006°12,1' E), triangulée à 100 km au sud-est de Londres et à 150 km à l'ouest-nord-ouest de Lille.",
+   "Anticyclone 1 034 hPa à 2 600 km à l'ouest-sud-ouest de Porquerolles (43°00,0' N 006°12,1' E), situé à 400 km à l'est-sud-est des Açores."
+  ],
+  "altitude": [
+   "Un talweg passe à 350 km au nord-nord-ouest de Porquerolles (43°00,0' N 006°12,1' E)."
+  ],
+  "evolution": [
+   {
+    "type": "D",
+    "mouvement": "quasi stationnaire",
+    "fin": true,
+    "suivi": [
+     {
+      "valid": "2027-01-01T03:00:00",
+      "hpa": 983,
+      "lat": 51.5,
+      "lon": -7.5,
+      "ou": "à 1 400 km au nord-ouest de Porquerolles (43°00,0' N 006°12,1' E), triangulée à 80 km à l'est-sud-est de Cork et à 220 km au sud-sud-ouest de Dublin",
+      "lieu": "à 80 km à l'est-sud-est de Cork"
+     }
+    ]
+   },
+   {
+    "type": "A",
+    "mouvement": "se décalant vers le sud-ouest",
+    "fin": true,
+    "suivi": [
+     {
+      "valid": "2027-01-01T03:00:00",
+      "hpa": 1024,
+      "lat": 30.5,
+      "lon": 26.5,
+      "ou": "à 2 300 km au sud-est de Porquerolles (43°00,0' N 006°12,1' E), triangulé à 450 km à l'ouest du Caire et à 550 km au sud-sud-est de la Crète",
+      "lieu": "à 450 km à l'ouest du Caire"
+     },
+     {
+      "valid": "2027-01-01T09:00:00",
+      "hpa": 1026,
+      "lat": 29.5,
+      "lon": 24.5,
+      "ou": "à 2 200 km au sud-est de Porquerolles (43°00,0' N 006°12,1' E), triangulé à 650 km au sud de la Crète et à 950 km au sud d'Athènes",
+      "lieu": "à 650 km au sud de la Crète"
+     }
+    ]
+   }
+  ],
+  "centres": [
+   {
+    "type": "D",
+    "hpa": 976,
+    "lieu": "à 100 km au sud-est de Londres et à 150 km à l'ouest-nord-ouest de Lille",
+    "lat": 51.0,
+    "lon": 1.0,
+    "km": 970
+   },
+   {
+    "type": "A",
+    "hpa": 1034,
+    "lieu": "à 400 km à l'est-sud-est des Açores",
+    "lat": 37.0,
+    "lon": -23.0,
+    "km": 2560
+   }
+  ],
+  "gouttes": []
+ }
+}
